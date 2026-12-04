@@ -41,7 +41,7 @@ Full rules: `docs/adr/0003-respect-for-sources.md`.
 
 Full rules: `docs/adr/0004-agents-on-github-actions.md`.
 
-- Pin actions by commit SHA with the version in a comment. Default `permissions: contents: read`. [check: zizmor, actionlint]
+- Reference actions by version tag and lock them in `.github/workflows/actions.lock`: after changing any `uses:`, run `gh actions-lock` (extension `github/gh-actions-lock`) and commit both files. Never edit the lockfile by hand. Reusable workflows called with `jobs.<id>.uses` are not covered and need a full commit SHA. Default `permissions: contents: read`. [check: zizmor, actionlint; GitHub rejects unlocked tags because SHA pinning is required]
 - No `pull_request_target`. Never run pull request code in a job that holds secrets. [check: zizmor; review]
 - Agents that read web content get no write access and no network; a separate job turns their JSON output into issues and pull requests. [review]
 

@@ -27,7 +27,8 @@ Applies to the default branch. Enforcement: active. No bypass actors; to work ar
 | Setting | Value |
 |---|---|
 | Allowed actions | all |
-| Require actions pinned to a full commit SHA | on |
+| Require actions pinned to a full commit SHA | on (workflows onboarded to `.github/workflows/actions.lock` satisfy it with tag references) |
+| Require lockfile | off (not needed while SHA pinning is required; see #22) |
 
 ## How to read the live values
 
