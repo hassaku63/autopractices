@@ -29,6 +29,7 @@ Full rules: `docs/adr/0003-respect-for-sources.md`.
 - Pick work by rule, not by judgment: `ready` issues, `priority:high` first, then the oldest. Skip issues with an open `Blocked by #N`. [review]
 - Do not start new work while 3 of your pull requests are open. [review]
 - One pull request per issue. Link it with `Closes #N`. [review]
+- An issue about an existing item carries `<!-- autopractices:item=<id> -->` in its body. Search for the marker before opening a new issue, so one item never has two open issues. [review; automation from P2]
 - When a decision is needed, stop and write a proposal: problem, facts vs assumptions, options with reasons, recommendation, what the owner must decide. [review]
 
 ## Pull requests

@@ -14,4 +14,4 @@ This repository is being bootstrapped. See the open issues for the plan and [`do
 
 ## For rights holders
 
-If you hold rights to a source quoted here and want a quote changed or removed, please open an issue. We will remove it.
+If you hold rights to a source quoted here and want a quote changed or removed, please [open a rights holder contact issue](https://github.com/hassaku63/autopractices/issues/new?template=4-rights.yml). We will remove it.

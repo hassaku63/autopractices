@@ -1,0 +1,34 @@
+name: Rights holder contact
+description: You hold rights to a source quoted here and want a quote changed or removed.
+labels: [rights]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reaching out. We remove quotes on request. Please do not include personal contact details; we reply on this issue.
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: The URL or title of your work.
+    validations:
+      required: true
+  - type: textarea
+    id: location
+    attributes:
+      label: Where it is quoted
+      description: File paths or item IDs, if you know them.
+  - type: dropdown
+    id: request
+    attributes:
+      label: Request
+      options:
+        - Remove the quote
+        - Remove the item
+        - Change the attribution
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details

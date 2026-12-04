@@ -1,0 +1,22 @@
+name: Observation
+description: Something you noticed. Not yet a proposal.
+labels: [observation]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What was noticed
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where
+      description: Files, items, workflow runs, or public URLs.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Logs or short excerpts. Do not paste long quotes from sources (ADR 0003).
