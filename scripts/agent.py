@@ -411,7 +411,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "publish":
         results = []
-        for art in sorted(p for p in args.artifacts.iterdir() if p.is_dir()):
+        arts = sorted(p for p in args.artifacts.iterdir() if p.is_dir()) if args.artifacts.is_dir() else []
+        for art in arts:
             if not (art / "proposal.json").exists():
                 results.append(f"{art.name}: no proposal (the work job failed)")
                 continue

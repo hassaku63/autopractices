@@ -68,8 +68,9 @@ jobs:
       - id: schemas
         name: Load output schemas
         run: |
-          echo "proposal=$(jq -c . schema/agent-proposal.schema.json)" >> "$GITHUB_OUTPUT"
-          echo "verdict=$(jq -c . schema/agent-verdict.schema.json)" >> "$GITHUB_OUTPUT"
+          # The CLI validates --json-schema with a validator that does not load the 2020-12 meta-schema.
+          echo "proposal=$(jq -c 'del(."$schema")' schema/agent-proposal.schema.json)" >> "$GITHUB_OUTPUT"
+          echo "verdict=$(jq -c 'del(."$schema")' schema/agent-verdict.schema.json)" >> "$GITHUB_OUTPUT"
       - id: writer
         name: Writer (read-only tools, no network tools)
         uses: anthropics/claude-code-action@v1.0.290
