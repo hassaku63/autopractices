@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync agent-pick agent-prepare agent-check-quotes agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates doctor
+.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -42,6 +42,9 @@ agent-prepare: tools
 
 agent-check-quotes: tools
 	$(UV) python scripts/agent.py check-quotes
+
+agent-check-proposal: tools
+	$(UV) python scripts/agent.py check-proposal
 
 agent-publish: tools
 	$(UV) python scripts/agent.py publish --repo "$$GITHUB_REPOSITORY" --artifacts .cache/agent-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"

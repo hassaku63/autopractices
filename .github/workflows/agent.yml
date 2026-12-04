@@ -94,12 +94,40 @@ jobs:
           test -n "$PROPOSAL" || { echo "::error::the writer returned no structured output"; exit 1; }
           printf '%s' "$PROPOSAL" > .cache/agent/proposal.json
           echo "outcome=$(jq -r .outcome .cache/agent/proposal.json)" >> "$GITHUB_OUTPUT"
-          make agent-check-quotes
+          make agent-check-quotes agent-check-proposal
         env:
           PROPOSAL: ${{ steps.writer.outputs.structured_output }}
+      - id: writer_retry
+        name: Writer, second attempt (only when the first proposal fails the repository's checks)
+        if: steps.proposal.outputs.valid == 'false'
+        uses: anthropics/claude-code-action@v1.0.290
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: >-
+            Follow the instructions in agents/writer.md. Your previous proposal is in .cache/agent/proposal.json
+            and failed the repository's checks; the errors are listed in .cache/agent/validation.txt.
+            Return a corrected proposal.
+          claude_args: >-
+            --model ${{ env.WRITER_MODEL }}
+            --permission-mode default
+            --allowedTools Read,Grep,Glob
+            --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
+            --max-turns 40
+            --json-schema '${{ steps.schemas.outputs.proposal }}'
+      - id: proposal_retry
+        name: Save the second proposal and check it
+        if: steps.proposal.outputs.valid == 'false'
+        run: |
+          test -n "$PROPOSAL" || { echo "::error::the writer returned no structured output"; exit 1; }
+          printf '%s' "$PROPOSAL" > .cache/agent/proposal.json
+          echo "outcome=$(jq -r .outcome .cache/agent/proposal.json)" >> "$GITHUB_OUTPUT"
+          make agent-check-quotes agent-check-proposal
+        env:
+          PROPOSAL: ${{ steps.writer_retry.outputs.structured_output }}
       - id: verifier
         name: Verifier (new session; sees only the proposed item and the sources)
-        if: steps.proposal.outputs.outcome != 'needs-owner'
+        if: (steps.proposal_retry.outputs.outcome || steps.proposal.outputs.outcome) != 'needs-owner'
         uses: anthropics/claude-code-action@v1.0.290
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -113,7 +141,7 @@ jobs:
             --max-turns 40
             --json-schema '${{ steps.schemas.outputs.verdict }}'
       - name: Save the verdict
-        if: steps.proposal.outputs.outcome != 'needs-owner'
+        if: (steps.proposal_retry.outputs.outcome || steps.proposal.outputs.outcome) != 'needs-owner'
         run: |
           test -n "$VERDICT" || { echo "::error::the verifier returned no structured output"; exit 1; }
           printf '%s' "$VERDICT" > .cache/agent/verdict.json

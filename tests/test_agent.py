@@ -184,6 +184,39 @@ class NewItemTest(unittest.TestCase):
             self.assertFalse((root / ".cache" / "agent" / "item.md").exists())
 
 
+class CheckProposalTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_root(Path(self._tmp.name))
+        agent.validate.run(self.root, None, True, agent.dt.date(2026, 12, 7))
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def proposal(self, body=VALID_BODY):
+        return {"outcome": "update", "item_markdown": item_text(old_meta(), body), "summary_en": "s", "summary_ja": "s"}
+
+    def new_manifest(self):
+        return dict(manifest(), mode="new", path=None)
+
+    def test_valid_new_item(self) -> None:
+        self.assertEqual(agent.check_proposal(self.root, self.new_manifest(), self.proposal(), "2026-12-07"), [])
+        self.assertFalse((self.root / "practices" / "example" / "ex-sample-item.md").exists())
+
+    def test_long_claim_is_reported(self) -> None:
+        body = VALID_BODY.replace("Do the safe thing,", "word " * 90)
+        errors = agent.check_proposal(self.root, self.new_manifest(), self.proposal(body), "2026-12-07")
+        self.assertTrue(any("claim is longer" in e for e in errors), errors)
+
+    def test_existing_id_is_reported(self) -> None:
+        write_item(self.root, copy.deepcopy(VALID_META))
+        errors = agent.check_proposal(self.root, self.new_manifest(), self.proposal(), "2026-12-07")
+        self.assertTrue(any("already exists" in e for e in errors), errors)
+
+    def test_needs_owner_is_not_checked(self) -> None:
+        self.assertEqual(agent.check_proposal(self.root, self.new_manifest(), {"outcome": "needs-owner", "item_markdown": ""}, "2026-12-07"), [])
+
+
 class PrepareAndQuotesTest(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
