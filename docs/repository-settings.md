@@ -1,0 +1,38 @@
+# Repository settings
+
+Settings that live on GitHub, not in files. The self-audit (roadmap #1, P5) compares this list with the live settings.
+
+## Ruleset `protect-main`
+
+Applies to the default branch. Enforcement: active. No bypass actors; to work around it in an emergency, disable the ruleset.
+
+| Rule | Setting |
+|---|---|
+| Deletion | blocked |
+| Non-fast-forward (force push) | blocked |
+| Pull request | required; 0 approvals; merge method: squash only |
+| Required status checks | `check` from GitHub Actions (the job in `.github/workflows/ci.yml`); branches need not be up to date |
+
+## Repository
+
+| Setting | Value |
+|---|---|
+| Visibility | public |
+| Merge methods | squash only (merge commits and rebase merging disabled) |
+| Auto-merge | allowed |
+| Delete head branches after merge | on |
+
+## Actions
+
+| Setting | Value |
+|---|---|
+| Allowed actions | all |
+| Require actions pinned to a full commit SHA | on |
+
+## How to read the live values
+
+```sh
+gh api repos/hassaku63/autopractices/rulesets
+gh api repos/hassaku63/autopractices --jq '{visibility, allow_merge_commit, allow_rebase_merge, allow_squash_merge, allow_auto_merge, delete_branch_on_merge}'
+gh api repos/hassaku63/autopractices/actions/permissions
+```
