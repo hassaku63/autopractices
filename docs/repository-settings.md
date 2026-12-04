@@ -29,6 +29,7 @@ Applies to the default branch. Enforcement: active. No bypass actors; to work ar
 | Allowed actions | all |
 | Require actions pinned to a full commit SHA | on (workflows onboarded to `.github/workflows/actions.lock` satisfy it with tag references) |
 | Require lockfile | off (not needed while SHA pinning is required; see #22) |
+| Workflow permissions | read; "Allow GitHub Actions to create and approve pull requests" on (`agent.yml` publish opens pull requests with `GITHUB_TOKEN`; no ruleset requires approvals, so approving grants nothing) |
 
 ## Environments
 

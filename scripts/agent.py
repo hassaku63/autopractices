@@ -79,7 +79,11 @@ def choose(issues: list[dict], open_agent_prs: list[dict], is_open, limit: int =
 
 
 def _gh(args: list[str], stdin: str | None = None) -> str:
-    return subprocess.run(["gh", *args], input=stdin, capture_output=True, text=True, check=True).stdout
+    result = subprocess.run(["gh", *args], input=stdin, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(f"gh {' '.join(args[:3])} failed: {result.stderr.strip()}", file=sys.stderr)
+        result.check_returncode()
+    return result.stdout
 
 
 def _gh_json(args: list[str], payload: dict | None = None):
@@ -271,7 +275,13 @@ def commit_files(repo: str, branch: str, files: dict[str, str], message: str) ->
         "tree": [{"path": p, "mode": "100644", "type": "blob", "content": c} for p, c in files.items()],
     })["sha"]
     commit = _gh_json([f"repos/{repo}/git/commits", "-X", "POST"], {"message": message, "tree": tree, "parents": [base]})["sha"]
-    _gh_json([f"repos/{repo}/git/refs", "-X", "POST"], {"ref": f"refs/heads/{branch}", "sha": commit})
+    # A branch left by an earlier run that failed before opening its pull request is replaced.
+    # pick skips issues that already have an open agent pull request, so no open one is overwritten.
+    exists = subprocess.run(["gh", "api", f"repos/{repo}/git/ref/heads/{branch}"], capture_output=True, text=True).returncode == 0
+    if exists:
+        _gh_json([f"repos/{repo}/git/refs/heads/{branch}", "-X", "PATCH"], {"sha": commit, "force": True})
+    else:
+        _gh_json([f"repos/{repo}/git/refs", "-X", "POST"], {"ref": f"refs/heads/{branch}", "sha": commit})
     return commit
 
 
