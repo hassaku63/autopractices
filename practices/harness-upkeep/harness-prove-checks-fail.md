@@ -6,7 +6,7 @@ kind: anti-pattern
 strength: school
 status: active
 sources:
-  - url: https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
+  - url: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
     title: Demystifying evals for AI agents
     publisher: Anthropic (Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe)
     kind: vendor-blog
