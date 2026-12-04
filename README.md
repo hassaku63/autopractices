@@ -2,4 +2,16 @@
 
 Raw material for AI coding harnesses: software engineering practices collected from public primary sources, with every claim pinned to its source and re-verified on a schedule.
 
-This repository is being bootstrapped. See the open issues for the plan.
+This repository is upstream. It collects, verifies, and keeps practices fresh. Selecting practices for a project and distributing them is done downstream.
+
+This repository is being bootstrapped. See the open issues for the plan and [`docs/adr/`](docs/adr/) for decisions.
+
+## Licenses
+
+- Code (scripts, workflows): MIT. See [`LICENSE`](LICENSE).
+- Text written in this repository (items, syntheses, documents): CC BY 4.0. See [`LICENSE-CONTENT`](LICENSE-CONTENT).
+- Quoted material belongs to its authors and is not covered by either license. Each quote names its source.
+
+## For rights holders
+
+If you hold rights to a source quoted here and want a quote changed or removed, please open an issue. We will remove it.
