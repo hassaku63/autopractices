@@ -1,0 +1,44 @@
+# ADR 0003: Respect for sources and their rights holders
+
+- Status: Accepted
+- Date: 2026-12-05
+
+## Context
+
+This repository is public. It reads other people's documents automatically and publishes short quotes from them. Both the way we fetch and the way we publish must respect the sites and the rights holders.
+
+Legal judgment is made by the owner. Agents do not make it.
+
+## Decision
+
+### Fetching
+
+- Only one deterministic fetch job accesses the network for sources. It passes fetched text to agents as files. Agent jobs have no network access.
+- Prefer machine-oriented channels: RSS and Atom, the GitHub API, `llms.txt`. Fetch HTML pages only when no such channel exists.
+- Follow robots.txt (RFC 9309). Do not fetch disallowed URLs. If a site signals that it opts out of AI use or of text and data mining (for example TDMRep), do not fetch it automatically.
+- Identify the fetcher. The User-Agent contains a name and this repository's URL, for example `autopractices-fetcher/0.1 (+https://github.com/hassaku63/autopractices)`. It contains no personal email address.
+- Keep the load low: one connection per host, a delay between requests, and conditional requests (ETag, Last-Modified). On 429 or 503, follow `Retry-After`. After repeated failures, skip the source until the next run.
+- Never work around a refusal. Record 401, 403, logins, paywalls, and bot challenges as "not fetchable". Do not fake the User-Agent or use a headless browser to get past them. If the source is needed, the owner checks it by hand.
+- Do not fetch automatically from sites whose terms of service forbid it.
+
+### Publishing
+
+- Write claims in our own words. A sentence that only reorders or rephrases the source is not our own words.
+- Keep quotes to what verification needs: about 100 English words per source (about 400 characters for a Japanese source). In each item, the total length of quotes must be shorter than the text written in our own words. The validate check enforces both.
+- Keep quotes separate from our text, in the `quote` field, always with the author or publisher, title, URL, and retrieval date.
+- Do not publish full copies. For change detection, commit only hashes of fetched text. Do not commit the text, and do not upload it as an Actions artifact (artifacts of a public repository can be downloaded by others). Do not paste long quotes into issues or pull requests.
+- Check for over-copying by machine: validate compares item text (excluding quotes) with the fetched source and fails on long overlaps.
+- Record each source's license and attribution requirements in the source registry, and include them in exports.
+- When in doubt, side with the rights holder: summarize and link instead of quoting, or ask the owner.
+- Provide an issue template for rights holders. On a request, remove the quote or the item.
+
+### Licensing of this repository
+
+- Code (scripts, workflows): MIT. See `LICENSE`.
+- Text written here (items, syntheses, documents): CC BY 4.0. See `LICENSE-CONTENT`.
+- Quoted material remains under the rights of its authors and is not covered by either license.
+
+## Consequences
+
+- Some sources stay "not fetchable" and need manual checks. The source registry records why.
+- The validate check needs the fetched source text, so it reads it from the Actions cache, not from the repository.
