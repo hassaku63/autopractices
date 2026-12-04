@@ -6,7 +6,7 @@ kind: review-lens
 strength: consensus
 status: active
 sources:
-  - url: https://www.anthropic.com/engineering/harness-design-long-running-apps
+  - url: https://www.anthropic.com/research/harness-design-long-running-apps
     title: Harness design for long-running apps
     publisher: Anthropic (Prithvi Rajasekaran)
     kind: vendor-blog
