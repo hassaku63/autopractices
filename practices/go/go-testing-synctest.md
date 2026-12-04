@@ -25,7 +25,7 @@ sources:
     retrieved_at: 2026-12-05
     quote: "Time in a bubble only advances when every goroutine in the bubble is durably blocked."
     license: BSD-3-Clause
-verified_at: 2026-12-04
+verified_at: 2026-12-05
 edited_at: 2026-12-05
 review_interval_days: 180
 related: [go-waitgroup-go]
@@ -50,4 +50,3 @@ With a `go` line of 1.25 or later, wrap tests of timeouts, tickers, contexts, an
 - A `sync.WaitGroup` declared directly as a package variable cannot be tied to a bubble, so waiting on it may not count as durably blocking; use a pointer such as `new(sync.WaitGroup)`.
 - `synctest.Test` waits for every goroutine started in the bubble to exit, so goroutines that leak make the test hang or fail. If all goroutines block with no timer left to fire, the test reports a deadlock.
 - Time starts at a fixed fake instant (midnight UTC, 2000-01-01), so assertions on wall-clock values must use relative durations.
-- It speeds up tests that wait on the clock; it is not a race detector and does not replace `go test -race`.
