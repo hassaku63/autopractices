@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Pull requests opened with GITHUB_TOKEN (agent.yml) do not start pull_request runs; agent.yml dispatches this workflow instead.
+  workflow_dispatch:
 
 permissions:
   contents: read
