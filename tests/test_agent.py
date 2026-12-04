@@ -96,6 +96,12 @@ class FinalizeTest(unittest.TestCase):
         new = agent.finalize(old, old, manifest(outcome="not-fetchable"), "2026-12-07", verified=True)
         self.assertIn("retrieved_at: 2026-06-01", new.replace("'", ""))
 
+    def test_dates_never_move_backwards(self) -> None:
+        old = item_text(old_meta())
+        new = agent.finalize(old, old, manifest(), "2026-05-01", verified=True)
+        meta, _ = agent.validate.split_frontmatter(new)
+        self.assertEqual((meta["verified_at"], meta["sources"][0]["retrieved_at"]), ("2026-06-01", "2026-06-01"))
+
     def test_text_change_sets_edited_at(self) -> None:
         old = item_text(old_meta())
         new = agent.finalize(old, old.replace("costly way", "expensive way"), manifest(), "2026-12-07", verified=True)
