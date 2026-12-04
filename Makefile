@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check tools lint-workflows line-budgets test validate index doctor
+.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -25,6 +25,14 @@ validate: tools
 ## index: regenerate the item index in each domain README.
 index: tools
 	$(UV) python scripts/validate.py --write-index --base ''
+
+## freshness-scan: fetch sources politely and write findings to .cache/freshness/report.json (network).
+freshness-scan: tools
+	$(UV) python scripts/freshness.py scan --report .cache/freshness/report.json --state .cache/freshness/state.json
+
+## freshness-sync: open, update, or close one issue per item from the report (GitHub API).
+freshness-sync: tools
+	$(UV) python scripts/freshness.py sync --report .cache/freshness/report.json --repo "$$GITHUB_REPOSITORY" --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
 doctor: tools
 	@uname -sm

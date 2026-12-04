@@ -1,0 +1,219 @@
+"""Tests for scripts/fetcher.py and scripts/freshness.py. No network access."""
+
+from __future__ import annotations
+
+import datetime as dt
+import email.message
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import fetcher as fetcher_mod  # noqa: E402
+import freshness  # noqa: E402
+from tests.test_validate import VALID_META, make_root, write_item  # noqa: E402
+
+TODAY = dt.date(2026, 12, 5)
+
+
+class FakeResponse:
+    def __init__(self, status: int, body: str = "", headers: dict[str, str] | None = None):
+        self.status = status
+        self._body = body.encode()
+        self.headers = email.message.Message()
+        self.headers["Content-Type"] = "text/html; charset=utf-8"
+        for key, value in (headers or {}).items():
+            self.headers[key] = value
+
+    def getcode(self) -> int:
+        return self.status
+
+    def read(self, limit: int = -1) -> bytes:
+        return self._body
+
+
+class FakeOpener:
+    """Maps URL -> FakeResponse. Records requests."""
+
+    def __init__(self, routes: dict[str, FakeResponse]):
+        self.routes = routes
+        self.requests: list[tuple[str, dict]] = []
+
+    def open(self, request, timeout=None):
+        self.requests.append((request.full_url, dict(request.header_items())))
+        return self.routes.get(request.full_url, FakeResponse(404))
+
+
+def make_fetcher(routes: dict[str, FakeResponse]) -> tuple[fetcher_mod.Fetcher, FakeOpener]:
+    opener = FakeOpener(routes)
+    return fetcher_mod.Fetcher(opener=opener, sleep=lambda s: None), opener
+
+
+PAGE = "<html><body><p>Always do the <b>safe</b> thing.</p><script>var x='ignored';</script></body></html>"
+
+
+class FetcherTest(unittest.TestCase):
+    def test_identifies_itself(self) -> None:
+        f, opener = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE)})
+        f.fetch("https://example.com/doc")
+        self.assertTrue(all("autopractices-fetcher" in headers["User-agent"] for _, headers in opener.requests))
+
+    def test_robots_disallow(self) -> None:
+        routes = {"https://example.com/robots.txt": FakeResponse(200, "User-agent: *\nDisallow: /private\n")}
+        f, opener = make_fetcher(routes)
+        result = f.fetch("https://example.com/private/page")
+        self.assertEqual(result.outcome, "not-fetchable")
+        self.assertNotIn("https://example.com/private/page", [u for u, _ in opener.requests])
+
+    def test_robots_unreachable_disallows(self) -> None:
+        f, _ = make_fetcher({"https://example.com/robots.txt": FakeResponse(503)})
+        self.assertEqual(f.fetch("https://example.com/doc").outcome, "not-fetchable")
+
+    def test_robots_missing_allows(self) -> None:
+        f, _ = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE)})
+        self.assertEqual(f.fetch("https://example.com/doc").outcome, "ok")
+
+    def test_refusal_is_not_worked_around(self) -> None:
+        f, opener = make_fetcher({"https://example.com/doc": FakeResponse(403)})
+        result = f.fetch("https://example.com/doc")
+        self.assertEqual(result.outcome, "not-fetchable")
+        self.assertEqual([u for u, _ in opener.requests].count("https://example.com/doc"), 1)
+
+    def test_broken(self) -> None:
+        f, _ = make_fetcher({"https://example.com/doc": FakeResponse(410)})
+        self.assertEqual(f.fetch("https://example.com/doc").outcome, "broken")
+
+    def test_permanent_redirect_checks_robots_on_new_host(self) -> None:
+        routes = {
+            "https://example.com/doc": FakeResponse(301, headers={"Location": "https://other.example/doc"}),
+            "https://other.example/robots.txt": FakeResponse(200, "User-agent: autopractices-fetcher\nDisallow: /\n"),
+        }
+        f, _ = make_fetcher(routes)
+        result = f.fetch("https://example.com/doc")
+        self.assertEqual(result.outcome, "not-fetchable")
+        self.assertTrue(result.permanently_moved)
+
+    def test_conditional_request(self) -> None:
+        f, opener = make_fetcher({"https://example.com/doc": FakeResponse(304)})
+        result = f.fetch("https://example.com/doc", etag='"abc"')
+        self.assertEqual(result.outcome, "not-modified")
+        self.assertEqual(opener.requests[-1][1].get("If-none-match"), '"abc"')
+
+    def test_tdm_reservation_header(self) -> None:
+        f, _ = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE, {"tdm-reservation": "1"})})
+        result = f.fetch("https://example.com/doc")
+        self.assertEqual(result.outcome, "not-fetchable")
+        self.assertIsNone(result.text)
+
+    def test_tdm_reservation_meta(self) -> None:
+        page = '<html><head><meta name="tdm-reservation" content="1"></head><body>x</body></html>'
+        f, _ = make_fetcher({"https://example.com/doc": FakeResponse(200, page)})
+        self.assertEqual(f.fetch("https://example.com/doc").outcome, "not-fetchable")
+
+    def test_delay_between_requests_to_same_host(self) -> None:
+        sleeps: list[float] = []
+        opener = FakeOpener({"https://example.com/a": FakeResponse(200, PAGE), "https://example.com/b": FakeResponse(200, PAGE)})
+        f = fetcher_mod.Fetcher(opener=opener, sleep=sleeps.append, clock=lambda: 0.0)
+        f.fetch("https://example.com/a")
+        f.fetch("https://example.com/b")
+        self.assertTrue(sleeps and all(s > 0 for s in sleeps))
+
+
+class NormalizeTest(unittest.TestCase):
+    def test_quote_found_across_markup_and_typography(self) -> None:
+        text = freshness.page_text("<p>The command’s output — “For” loops</p>")
+        self.assertIn(freshness.normalize("The command's output - \"For\" loops"), text)
+
+    def test_script_text_ignored(self) -> None:
+        self.assertNotIn("ignored", freshness.page_text(PAGE))
+
+
+class ScanTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_root(Path(self._tmp.name))
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def scan(self, routes, meta=None, today=TODAY, state=None):
+        write_item(self.root, meta or dict(VALID_META, sources=[dict(s) for s in VALID_META["sources"]]))
+        f, _ = make_fetcher(routes)
+        report, new_state = freshness.scan(self.root, today, f, state or {}, None, check_pins=False)
+        return report["items"]["ex-sample-item"]["findings"], new_state
+
+    def kinds(self, findings):
+        return sorted(f["kind"] for f in findings)
+
+    def test_fresh_item_has_no_findings(self) -> None:
+        findings, _ = self.scan({"https://example.com/doc": FakeResponse(200, PAGE)})
+        self.assertEqual(findings, [])
+
+    def test_overdue(self) -> None:
+        findings, _ = self.scan({"https://example.com/doc": FakeResponse(200, PAGE)}, today=TODAY + dt.timedelta(days=91))
+        self.assertEqual(self.kinds(findings), ["overdue"])
+
+    def test_quote_missing_is_drift(self) -> None:
+        findings, _ = self.scan({"https://example.com/doc": FakeResponse(200, "<p>Something else entirely.</p>")})
+        self.assertEqual(self.kinds(findings), ["quote-missing"])
+        self.assertEqual(freshness.issue_label(findings), "drift")
+
+    def test_quote_matches_across_inline_markup_spacing(self) -> None:
+        page = "<p>Always do the <code>safe</code>\n thing.</p>"
+        findings, _ = self.scan({"https://example.com/doc": FakeResponse(200, page)})
+        self.assertEqual(findings, [])
+
+    def test_changed_page_with_quote_is_not_reported(self) -> None:
+        page = "<p>New intro paragraph.</p>" + PAGE
+        findings, _ = self.scan({"https://example.com/doc": FakeResponse(200, page)})
+        self.assertEqual(findings, [])
+
+    def test_not_modified_reuses_previous_result(self) -> None:
+        _, state = self.scan({"https://example.com/doc": FakeResponse(200, "<p>nothing</p>", {"ETag": '"v1"'})})
+        findings, _ = self.scan({"https://example.com/doc": FakeResponse(304)}, state=state)
+        self.assertEqual(self.kinds(findings), ["quote-missing"])
+
+    def test_not_fetchable_alone_does_not_open_an_issue(self) -> None:
+        findings, _ = self.scan({"https://example.com/doc": FakeResponse(403)})
+        self.assertEqual(self.kinds(findings), ["not-fetchable"])
+        self.assertEqual(freshness.issue_findings(findings), [])
+
+
+class SyncPlanTest(unittest.TestCase):
+    def report(self, findings):
+        return {"date": "2026-12-05", "items": {"ex-a": {"path": "practices/example/ex-a.md", "findings": findings}}}
+
+    def test_creates_one_issue(self) -> None:
+        actions = freshness.plan_sync(self.report([{"kind": "overdue", "detail": "d"}]), [], None)
+        self.assertEqual([a["action"] for a in actions], ["create"])
+        self.assertIn("<!-- autopractices:item=ex-a -->", actions[0]["body"])
+        self.assertEqual(actions[0]["label"], "stale")
+
+    def test_existing_issue_is_not_duplicated(self) -> None:
+        findings = [{"kind": "overdue", "detail": "d"}]
+        body = freshness.issue_body("ex-a", "practices/example/ex-a.md", findings, "2026-12-01", None)
+        actions = freshness.plan_sync(self.report(findings), [{"number": 7, "body": body, "labels": ["stale"]}], None)
+        self.assertEqual(actions, [])
+
+    def test_changed_findings_update_the_issue(self) -> None:
+        old = freshness.issue_body("ex-a", "practices/example/ex-a.md", [{"kind": "overdue", "detail": "d"}], "2026-12-01", None)
+        new = [{"kind": "quote-missing", "source": 1, "detail": "q"}]
+        actions = freshness.plan_sync(self.report(new), [{"number": 7, "body": old, "labels": ["stale"]}], None)
+        self.assertEqual(actions[0]["action"], "update")
+        self.assertEqual(actions[0]["label"], "drift")
+        self.assertEqual(actions[0]["remove_label"], ["stale"])
+
+    def test_resolved_issue_is_closed(self) -> None:
+        body = freshness.issue_body("ex-a", "p", [{"kind": "overdue", "detail": "d"}], "2026-12-01", None)
+        actions = freshness.plan_sync(self.report([]), [{"number": 7, "body": body, "labels": ["stale"]}], None)
+        self.assertEqual(actions, [{"action": "close", "item": "ex-a", "number": 7}])
+
+    def test_new_issue_cap(self) -> None:
+        report = {"date": "2026-12-05", "items": {f"ex-{i}": {"path": "p", "findings": [{"kind": "overdue", "detail": "d"}]} for i in range(15)}}
+        actions = freshness.plan_sync(report, [], None, max_new=10)
+        self.assertEqual(len(actions), 10)
+
+
+if __name__ == "__main__":
+    unittest.main()
