@@ -30,10 +30,17 @@ Applies to the default branch. Enforcement: active. No bypass actors; to work ar
 | Require actions pinned to a full commit SHA | on (workflows onboarded to `.github/workflows/actions.lock` satisfy it with tag references) |
 | Require lockfile | off (not needed while SHA pinning is required; see #22) |
 
+## Environments
+
+| Environment | Deployment branches | Secrets | Used by |
+|---|---|---|---|
+| `agent` | `main` only | `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`, owner's subscription; ADR 0005) | `agent.yml` job `work` |
+
 ## How to read the live values
 
 ```sh
 gh api repos/hassaku63/autopractices/rulesets
 gh api repos/hassaku63/autopractices --jq '{visibility, allow_merge_commit, allow_rebase_merge, allow_squash_merge, allow_auto_merge, delete_branch_on_merge}'
 gh api repos/hassaku63/autopractices/actions/permissions
+gh api repos/hassaku63/autopractices/environments --jq '.environments[] | {name, deployment_branch_policy}'
 ```

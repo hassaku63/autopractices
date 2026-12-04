@@ -1,0 +1,151 @@
+name: agent
+
+# Weekly re-verification of `ready` stale and drift issues (issue #32, ADR 0005).
+# pick (no LLM) -> work (fetch, writer, verifier; read-only) -> publish (no LLM; opens pull requests).
+
+on:
+  schedule:
+    - cron: "0 21 * * 0" # Monday 06:00 JST
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: agent
+  cancel-in-progress: false
+
+env:
+  # Models are set here and nowhere else (ADR 0004).
+  WRITER_MODEL: claude-opus-5-5
+  VERIFIER_MODEL: claude-opus-5-5
+
+jobs:
+  pick:
+    name: pick issues
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read # list ready issues and check blockers
+      pull-requests: read # count open agent pull requests
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+      count: ${{ steps.pick.outputs.count }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: pick
+        run: make agent-pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  work:
+    name: work on #${{ matrix.issue }}
+    needs: pick
+    if: needs.pick.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: agent
+    permissions:
+      contents: read
+      issues: read # read the issue findings
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.pick.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the item's sources (page text stays in this job; ADR 0003)
+        run: make agent-prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ITEM: ${{ matrix.item }}
+          ISSUE: ${{ matrix.issue }}
+      - id: schemas
+        name: Load output schemas
+        run: |
+          echo "proposal=$(jq -c . schema/agent-proposal.schema.json)" >> "$GITHUB_OUTPUT"
+          echo "verdict=$(jq -c . schema/agent-verdict.schema.json)" >> "$GITHUB_OUTPUT"
+      - id: writer
+        name: Writer (read-only tools, no network tools)
+        uses: anthropics/claude-code-action@v1.0.290
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Follow the instructions in agents/writer.md.
+          claude_args: >-
+            --model ${{ env.WRITER_MODEL }}
+            --permission-mode default
+            --allowedTools Read,Grep,Glob
+            --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
+            --max-turns 40
+            --json-schema '${{ steps.schemas.outputs.proposal }}'
+      - id: proposal
+        name: Save the proposal and check its quotes
+        run: |
+          test -n "$PROPOSAL" || { echo "::error::the writer returned no structured output"; exit 1; }
+          printf '%s' "$PROPOSAL" > .cache/agent/proposal.json
+          echo "outcome=$(jq -r .outcome .cache/agent/proposal.json)" >> "$GITHUB_OUTPUT"
+          make agent-check-quotes
+        env:
+          PROPOSAL: ${{ steps.writer.outputs.structured_output }}
+      - id: verifier
+        name: Verifier (new session; sees only the proposed item and the sources)
+        if: steps.proposal.outputs.outcome != 'needs-owner'
+        uses: anthropics/claude-code-action@v1.0.290
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Follow the instructions in agents/verifier.md.
+          claude_args: >-
+            --model ${{ env.VERIFIER_MODEL }}
+            --permission-mode default
+            --allowedTools Read,Grep,Glob
+            --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
+            --max-turns 40
+            --json-schema '${{ steps.schemas.outputs.verdict }}'
+      - name: Save the verdict
+        if: steps.proposal.outputs.outcome != 'needs-owner'
+        run: |
+          test -n "$VERDICT" || { echo "::error::the verifier returned no structured output"; exit 1; }
+          printf '%s' "$VERDICT" > .cache/agent/verdict.json
+        env:
+          VERDICT: ${{ steps.verifier.outputs.structured_output }}
+      - name: Collect outputs (no page text)
+        run: |
+          mkdir -p .cache/agent-out
+          for f in issue.json manifest.json proposal.json verdict.json quotes.json; do
+            if [ -f ".cache/agent/$f" ]; then cp ".cache/agent/$f" .cache/agent-out/; fi
+          done
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: agent-${{ matrix.issue }}
+          path: .cache/agent-out/
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    name: open pull requests
+    needs: [pick, work]
+    if: always() && needs.pick.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the agent/* branch and commit through the API
+      pull-requests: write # open the pull request and enable auto-merge
+      issues: write # comment on issues that need an owner decision
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: agent-*
+          path: .cache/agent-in
+      - run: make agent-publish
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,205 @@
+"""Tests for scripts/agent.py. No network access and no gh calls."""
+
+from __future__ import annotations
+
+import copy
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import agent  # noqa: E402
+from tests.test_freshness import PAGE, FakeResponse, make_fetcher  # noqa: E402
+from tests.test_validate import VALID_BODY, VALID_META, make_root, write_item  # noqa: E402
+
+MARKER = "<!-- autopractices:item={} -->"
+
+
+def issue(number, labels, created="2026-12-01T00:00:00Z", body=None, item="ex-a"):
+    return {"number": number, "labels": labels, "created_at": created, "body": body if body is not None else MARKER.format(item)}
+
+
+class ChooseTest(unittest.TestCase):
+    def pick(self, issues, prs=(), open_issues=(), limit=3):
+        return agent.choose(list(issues), list(prs), lambda n: n in open_issues, limit)
+
+    def test_requires_ready_and_kind(self) -> None:
+        picked = self.pick([issue(1, ["stale"]), issue(2, ["ready", "candidate"]), issue(3, ["ready", "drift"])])
+        self.assertEqual([p["issue"] for p in picked], [3])
+
+    def test_priority_then_oldest(self) -> None:
+        picked = self.pick([
+            issue(1, ["ready", "stale"], "2026-11-01T00:00:00Z"),
+            issue(2, ["ready", "stale", "priority:high"], "2026-11-20T00:00:00Z"),
+            issue(3, ["ready", "stale"], "2026-10-01T00:00:00Z"),
+        ])
+        self.assertEqual([p["issue"] for p in picked], [2, 3, 1])
+
+    def test_open_pull_requests_use_slots(self) -> None:
+        issues = [issue(n, ["ready", "stale"], item=f"ex-{n}") for n in (1, 2, 3)]
+        picked = self.pick(issues, prs=[{"body": "Closes #9"}, {"body": "Closes #8"}])
+        self.assertEqual(len(picked), 1)
+
+    def test_issue_with_open_pull_request_is_skipped(self) -> None:
+        picked = self.pick([issue(1, ["ready", "stale"])], prs=[{"body": "Closes #1"}])
+        self.assertEqual(picked, [])
+
+    def test_blocked_issue_is_skipped_while_blocker_is_open(self) -> None:
+        blocked = issue(1, ["ready", "stale"], body=MARKER.format("ex-a") + "\nBlocked by #5")
+        self.assertEqual(self.pick([blocked], open_issues={5}), [])
+        self.assertEqual(len(self.pick([blocked], open_issues=set())), 1)
+
+    def test_needs_decision_and_missing_marker_are_skipped(self) -> None:
+        self.assertEqual(self.pick([issue(1, ["ready", "stale", "needs-decision"]), issue(2, ["ready", "stale"], body="no marker")]), [])
+
+
+def item_text(meta=None, body=VALID_BODY) -> str:
+    import yaml
+
+    return "---\n" + yaml.safe_dump(meta or VALID_META, sort_keys=False, allow_unicode=True) + "---\n" + body
+
+
+def manifest(outcome="ok", moved=False, final_url="https://example.com/doc", text_file=None):
+    return {"item": "ex-sample-item", "path": "practices/example/ex-sample-item.md", "sources": [{
+        "index": 1, "url": "https://example.com/doc", "final_url": final_url, "outcome": outcome,
+        "reason": "", "moved": moved, "text_file": text_file,
+    }]}
+
+
+PASS = {"verdict": "pass", "claims": [], "problems": []}
+FOUND = [{"source": 1, "status": "found"}]
+
+
+def old_meta():
+    meta = copy.deepcopy(VALID_META)
+    meta["verified_at"] = meta["edited_at"] = meta["sources"][0]["retrieved_at"] = "2026-06-01"
+    return meta
+
+
+class FinalizeTest(unittest.TestCase):
+    def test_dates_only_when_unchanged(self) -> None:
+        old = item_text(old_meta())
+        new = agent.finalize(old, old, manifest(), "2026-12-07", verified=True)
+        self.assertIn("verified_at: '2026-12-07'".replace("'", ""), new.replace("'", ""))
+        self.assertIn("retrieved_at: 2026-12-07", new.replace("'", ""))
+        self.assertIn("edited_at: 2026-06-01", new.replace("'", ""))
+
+    def test_not_verified_keeps_verified_at(self) -> None:
+        old = item_text(old_meta())
+        new = agent.finalize(old, old, manifest(), "2026-12-07", verified=False)
+        self.assertIn("verified_at: 2026-06-01", new.replace("'", ""))
+
+    def test_unfetched_source_keeps_retrieved_at(self) -> None:
+        old = item_text(old_meta())
+        new = agent.finalize(old, old, manifest(outcome="not-fetchable"), "2026-12-07", verified=True)
+        self.assertIn("retrieved_at: 2026-06-01", new.replace("'", ""))
+
+    def test_text_change_sets_edited_at(self) -> None:
+        old = item_text(old_meta())
+        new = agent.finalize(old, old.replace("costly way", "expensive way"), manifest(), "2026-12-07", verified=True)
+        self.assertIn("edited_at: 2026-12-07", new.replace("'", ""))
+
+
+class MergeGateTest(unittest.TestCase):
+    def test_dates_only_merges(self) -> None:
+        old = item_text(old_meta())
+        new = agent.finalize(old, old, manifest(), "2026-12-07", verified=True)
+        self.assertEqual(agent.merge_gate(old, new, manifest(), PASS, FOUND), [])
+
+    def test_failed_verdict_blocks(self) -> None:
+        old = item_text(old_meta())
+        self.assertTrue(agent.merge_gate(old, old, manifest(), {"verdict": "fail", "claims": [], "problems": ["x"]}, FOUND))
+        self.assertTrue(agent.merge_gate(old, old, manifest(), None, FOUND))
+
+    def test_missing_quote_blocks(self) -> None:
+        old = item_text(old_meta())
+        self.assertTrue(agent.merge_gate(old, old, manifest(), PASS, [{"source": 1, "status": "missing"}]))
+
+    def test_text_change_blocks(self) -> None:
+        old = item_text(old_meta())
+        self.assertIn("the text changed", agent.merge_gate(old, old.replace("costly", "expensive"), manifest(), PASS, FOUND))
+
+    def test_quote_change_blocks(self) -> None:
+        meta = old_meta()
+        meta["sources"][0]["quote"] = "Do the safe thing."
+        reasons = agent.merge_gate(item_text(old_meta()), item_text(meta), manifest(), PASS, FOUND)
+        self.assertTrue(any("other than url" in r for r in reasons), reasons)
+
+    def test_url_to_permanent_redirect_merges(self) -> None:
+        meta = old_meta()
+        meta["sources"][0]["url"] = "https://example.com/new"
+        m = manifest(moved=True, final_url="https://example.com/new")
+        self.assertEqual(agent.merge_gate(item_text(old_meta()), item_text(meta), m, PASS, FOUND), [])
+
+    def test_url_to_other_place_blocks(self) -> None:
+        meta = old_meta()
+        meta["sources"][0]["url"] = "https://elsewhere.example/doc"
+        m = manifest(moved=True, final_url="https://example.com/new")
+        self.assertTrue(agent.merge_gate(item_text(old_meta()), item_text(meta), m, PASS, FOUND))
+
+    def test_strength_change_blocks(self) -> None:
+        meta = old_meta()
+        meta["strength"] = "consensus"
+        self.assertIn("frontmatter other than dates changed", agent.merge_gate(item_text(old_meta()), item_text(meta), manifest(), PASS, FOUND))
+
+
+class PrepareAndQuotesTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_root(Path(self._tmp.name))
+        write_item(self.root, copy.deepcopy(VALID_META))
+        self.work = self.root / ".cache" / "agent"
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def prepare(self, routes):
+        f, _ = make_fetcher(routes)
+        return agent.prepare(self.root, "ex-sample-item", {"issue": 1, "title": "t", "body": "b"}, f, self.work)
+
+    def test_page_text_stays_out_of_artifact_files(self) -> None:
+        m = self.prepare({"https://example.com/doc": FakeResponse(200, PAGE)})
+        self.assertEqual(m["sources"][0]["text_file"], ".cache/agent/sources/1.txt")
+        self.assertIn("Always do the safe thing.", (self.root / m["sources"][0]["text_file"]).read_text())
+        self.assertNotIn("sources", agent.ARTIFACT_FILES)
+        for name in ("manifest.json", "issue.json"):
+            self.assertNotIn("Always do the", (self.work / name).read_text())
+
+    def test_quote_found_and_missing(self) -> None:
+        m = self.prepare({"https://example.com/doc": FakeResponse(200, PAGE)})
+        text = (self.work / "item.md").read_text()
+        self.assertEqual(agent.check_quotes(text, m, self.root), [{"source": 1, "status": "found"}])
+        self.assertEqual(agent.check_quotes(text.replace("Always do the safe thing.", "Never do it."), m, self.root),
+                         [{"source": 1, "status": "missing"}])
+
+    def test_unfetched_source_is_unavailable(self) -> None:
+        m = self.prepare({"https://example.com/doc": FakeResponse(403)})
+        self.assertIsNone(m["sources"][0]["text_file"])
+        text = (self.work / "item.md").read_text()
+        self.assertEqual(agent.check_quotes(text, m, self.root), [{"source": 1, "status": "unavailable"}])
+
+    def test_invalid_item_id_is_rejected(self) -> None:
+        with self.assertRaises(SystemExit):
+            agent.item_path(self.root, "../etc/passwd")
+
+
+class ReadableTextTest(unittest.TestCase):
+    def test_keeps_case_and_drops_scripts(self) -> None:
+        text = agent.readable_text(PAGE)
+        self.assertIn("Always do the safe thing.", text)
+        self.assertNotIn("ignored", text)
+
+
+class SchemaTest(unittest.TestCase):
+    def test_schemas_have_no_single_quotes(self) -> None:
+        # agent.yml passes each schema inside single quotes in claude_args.
+        for name in ("agent-proposal", "agent-verdict"):
+            raw = (Path(__file__).resolve().parent.parent / "schema" / f"{name}.schema.json").read_text()
+            json.loads(raw)
+            self.assertNotIn("'", raw)
+
+
+if __name__ == "__main__":
+    unittest.main()
