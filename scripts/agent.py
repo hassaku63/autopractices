@@ -218,10 +218,13 @@ def finalize(old_text: str | None, new_text: str, manifest: dict, today: str, ve
             source_index += 1
         elif (m := re.match(r"(\s+)retrieved_at:\s*'?([0-9-]+)", line)) and source_index in refresh:
             lines[n] = f"{m.group(1)}retrieved_at: {max(today, m.group(2))}"
-        elif (m := re.match(r"verified_at:\s*'?([0-9-]+)", line)) and verified:
+        elif (m := re.match(r"verified_at:\s*'?([0-9-]+)", line)) and (verified or old_text is None):
             lines[n] = f"verified_at: {max(today, m.group(1))}"
         elif (m := re.match(r"edited_at:\s*'?([0-9-]+)", line)) and edited:
             lines[n] = f"edited_at: {max(today, m.group(1))}"
+        elif old_text is None and not verified and re.match(r"status:\s*active\s*$", line):
+            # A new item the verifier did not pass enters as a draft; the owner promotes it in review.
+            lines[n] = "status: draft"
     return "\n".join(lines)
 
 
@@ -239,6 +242,8 @@ def merge_gate(old_text: str | None, new_text: str, manifest: dict, verdict: dic
     reasons = []
     if old_text is None:
         reasons.append("new items always need owner review (#43)")
+        if not verdict or verdict.get("verdict") != "pass":
+            reasons.append("proposed as `status: draft` because the verifier did not pass it; fix the problems and set `active`")
     if not verdict or verdict.get("verdict") != "pass":
         reasons.append("the verifier did not pass the item")
     if any(q["status"] != "found" for q in quotes):
