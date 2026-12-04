@@ -28,21 +28,27 @@ sha256() {
   fi
 }
 
-archive_url() {
+triple() {
+  case "$platform" in
+    darwin-arm64) echo aarch64-apple-darwin ;;
+    darwin-amd64) echo x86_64-apple-darwin ;;
+    linux-arm64) echo aarch64-unknown-linux-gnu ;;
+    linux-amd64) echo x86_64-unknown-linux-gnu ;;
+  esac
+}
+
+# Prints "<archive URL> <path of the binary inside the archive>".
+archive_info() {
   local tool="$1" version="$2"
   case "$tool" in
     actionlint)
-      echo "https://github.com/rhysd/actionlint/releases/download/v$version/actionlint_${version}_${os}_${arch}.tar.gz"
+      echo "https://github.com/rhysd/actionlint/releases/download/v$version/actionlint_${version}_${os}_${arch}.tar.gz actionlint"
       ;;
     zizmor)
-      local triple
-      case "$platform" in
-        darwin-arm64) triple=aarch64-apple-darwin ;;
-        darwin-amd64) triple=x86_64-apple-darwin ;;
-        linux-arm64) triple=aarch64-unknown-linux-gnu ;;
-        linux-amd64) triple=x86_64-unknown-linux-gnu ;;
-      esac
-      echo "https://github.com/zizmorcore/zizmor/releases/download/v$version/zizmor-$triple.tar.gz"
+      echo "https://github.com/zizmorcore/zizmor/releases/download/v$version/zizmor-$(triple).tar.gz zizmor"
+      ;;
+    uv)
+      echo "https://github.com/astral-sh/uv/releases/download/$version/uv-$(triple).tar.gz uv-$(triple)/uv"
       ;;
     *)
       echo "no download rule for tool: $tool" >&2
@@ -60,7 +66,9 @@ while IFS=' ' read -r tool version plat digest; do
   if [ -x "$bin/$tool" ] && [ -f "$stamp" ]; then
     continue
   fi
-  url="$(archive_url "$tool" "$version")"
+  info="$(archive_info "$tool" "$version")"
+  url="${info%% *}"
+  member="${info#* }"
   tmp="$(mktemp -d)"
   echo "installing $tool $version ($platform)" >&2
   curl -sSfL --retry 3 -o "$tmp/archive.tar.gz" "$url"
@@ -70,8 +78,8 @@ while IFS=' ' read -r tool version plat digest; do
     rm -rf "$tmp"
     exit 1
   fi
-  tar -xzf "$tmp/archive.tar.gz" -C "$tmp" "$tool"
-  install -m 0755 "$tmp/$tool" "$bin/$tool"
+  tar -xzf "$tmp/archive.tar.gz" -C "$tmp" "$member"
+  install -m 0755 "$tmp/$member" "$bin/$tool"
   rm -f "$bin/.$tool-"*
   touch "$stamp"
   rm -rf "$tmp"

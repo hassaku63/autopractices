@@ -1,0 +1,15 @@
+# Domains of practice items. Each item lives in practices/<name>/<id>.md and its ID starts with "<prefix>-".
+# cap: the most items (not counting retired ones) the domain may hold. Over the cap, merge or drop (ADR 0001).
+domains:
+  - name: github-actions
+    prefix: gha
+    cap: 40
+    scope: Writing and securing GitHub Actions workflows and custom actions.
+  - name: harness-upkeep
+    prefix: harness
+    cap: 30
+    scope: Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change.
+  - name: go
+    prefix: go
+    cap: 40
+    scope: The Go language, standard library, and toolchain.
