@@ -3,8 +3,9 @@
 The LLM steps (writer, verifier) run in the workflow with read-only tools. This script does
 everything around them, without an LLM:
 
-- pick:         choose `ready` stale/drift issues by the AGENTS.md rule.
-- prepare:      fetch the item's sources with scripts/fetcher.py into .cache/agent (never uploaded).
+- pick:         choose `ready` stale/drift/candidate issues by the AGENTS.md rule.
+- prepare:      fetch the item's sources (or, for a candidate, the URLs in the issue) with
+                scripts/fetcher.py into .cache/agent (never uploaded).
 - check-quotes: write the proposed item from the writer's JSON and check its quotes against the sources.
 - publish:      apply the proposal, validate, commit through the GitHub API, open a pull request,
                 and enable auto-merge only inside the decision 6 scope.
@@ -35,6 +36,10 @@ MAX_OPEN_AGENT_PRS = 3
 BRANCH_PREFIX = "agent/"
 BLOCKED_RE = re.compile(r"Blocked by #(\d+)", re.I)
 CLOSES_RE = re.compile(r"\bCloses #(\d+)", re.I)
+PROPOSED_ID_RE = re.compile(r"Proposed (?:item )?ID[^`\n]*\n*\s*`([a-z0-9]+(?:-[a-z0-9]+)*)`", re.I)
+URL_RE = re.compile(r"https://[^\s)<>\]`'\"]+")
+OWN_REPO_PREFIX = "https://github.com/hassaku63/autopractices"
+MAX_CANDIDATE_SOURCES = 3
 ITEM_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Items are dated in the owner's time zone; runners use UTC.
 DATE_ZONE = ZoneInfo("Asia/Tokyo")
@@ -53,16 +58,22 @@ def choose(issues: list[dict], open_agent_prs: list[dict], is_open, limit: int =
     picked = []
     for issue in issues:
         labels = set(issue["labels"])
-        if "ready" not in labels or "needs-decision" in labels or not labels & set(KIND_LABELS):
+        if "ready" not in labels or "needs-decision" in labels or issue["number"] in in_progress:
             continue
-        if issue["number"] in in_progress:
+        body = issue.get("body") or ""
+        if labels & set(KIND_LABELS):
+            match = freshness.MARKER_RE.search(body)
+            if not match:
+                continue
+            item = match.group(1)
+        elif "candidate" in labels:
+            match = PROPOSED_ID_RE.search(body)
+            item = match.group(1) if match else ""
+        else:
             continue
-        match = freshness.MARKER_RE.search(issue.get("body") or "")
-        if not match:
+        if any(is_open(int(n)) for n in BLOCKED_RE.findall(body)):
             continue
-        if any(is_open(int(n)) for n in BLOCKED_RE.findall(issue.get("body") or "")):
-            continue
-        picked.append({"issue": issue["number"], "item": match.group(1), "_key": ("priority:high" not in labels, issue["created_at"])})
+        picked.append({"issue": issue["number"], "item": item, "_key": ("priority:high" not in labels, issue["created_at"])})
     picked.sort(key=lambda p: p["_key"])
     return [{k: v for k, v in p.items() if k != "_key"} for p in picked[:slots]]
 
@@ -114,17 +125,34 @@ def item_path(root: Path, item_id: str) -> Path:
     return matches[0]
 
 
-def prepare(root: Path, item_id: str, issue: dict, fetcher: Fetcher, work: Path) -> dict:
-    path = item_path(root, item_id)
-    meta, _ = validate.split_frontmatter(path.read_text(encoding="utf-8"))
+def candidate_urls(body: str) -> list[str]:
+    urls = []
+    for url in URL_RE.findall(body):
+        url = url.rstrip(".,;:")
+        if not url.startswith(OWN_REPO_PREFIX) and url not in urls:
+            urls.append(url)
+    return urls[:MAX_CANDIDATE_SOURCES]
+
+
+def prepare(root: Path, item_id: str, issue: dict, fetcher: Fetcher, work: Path, new: bool = False) -> dict:
+    """Re-verification: fetch the item's sources. New item (candidate issue): fetch the URLs in the issue."""
     (work / "sources").mkdir(parents=True, exist_ok=True)
-    (work / "item.md").write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
     (work / "issue.json").write_text(json.dumps(issue, ensure_ascii=False, indent=2), encoding="utf-8")
-    manifest = {"item": item_id, "path": str(path.relative_to(root)), "sources": []}
-    for index, source in enumerate(meta["sources"], start=1):
-        result = fetcher.fetch(source["url"])
+    if new:
+        if item_id and not ITEM_ID_RE.match(item_id):
+            raise SystemExit(f"invalid item id {item_id!r}")
+        urls = candidate_urls(issue.get("body") or "")
+        manifest = {"mode": "new", "item": item_id, "path": None, "sources": []}
+    else:
+        path = item_path(root, item_id)
+        meta, _ = validate.split_frontmatter(path.read_text(encoding="utf-8"))
+        (work / "item.md").write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+        urls = [source["url"] for source in meta["sources"]]
+        manifest = {"mode": "reverify", "item": item_id, "path": str(path.relative_to(root)), "sources": []}
+    for index, url in enumerate(urls, start=1):
+        result = fetcher.fetch(url)
         entry = {
-            "index": index, "url": source["url"], "final_url": result.final_url, "outcome": result.outcome,
+            "index": index, "url": url, "final_url": result.final_url, "outcome": result.outcome,
             "reason": result.reason, "moved": result.permanently_moved, "text_file": None,
         }
         if result.outcome == "ok" and result.text:
@@ -167,15 +195,15 @@ def _frontmatter_bounds(text: str) -> tuple[int, int]:
     return 1, end
 
 
-def finalize(old_text: str, new_text: str, manifest: dict, today: str, verified: bool) -> str:
+def finalize(old_text: str | None, new_text: str, manifest: dict, today: str, verified: bool) -> str:
     """Set dates the agents may not set: retrieved_at for sources fetched today, verified_at when
     the verifier passed, edited_at when anything but dates changed."""
-    old_meta, old_body = validate.split_frontmatter(old_text)
     new_meta, new_body = validate.split_frontmatter(new_text)
+    old_meta, old_body = validate.split_frontmatter(old_text) if old_text is not None else ({}, None)
     fetched_urls = {s["url"] for s in manifest["sources"] if s["outcome"] == "ok"}
     fetched_urls |= {s["final_url"] for s in manifest["sources"] if s["outcome"] == "ok"}
     refresh = {i for i, s in enumerate(new_meta["sources"]) if s["url"] in fetched_urls}
-    edited = _strip_dates(old_meta) != _strip_dates(new_meta) or old_body.strip() != new_body.strip()
+    edited = old_text is None or _strip_dates(old_meta) != _strip_dates(new_meta) or old_body.strip() != new_body.strip()
 
     lines = new_text.split("\n")
     start, end = _frontmatter_bounds(new_text)
@@ -202,13 +230,17 @@ def _strip_dates(meta: dict) -> dict:
     return meta
 
 
-def merge_gate(old_text: str, new_text: str, manifest: dict, verdict: dict | None, quotes: list[dict]) -> list[str]:
+def merge_gate(old_text: str | None, new_text: str, manifest: dict, verdict: dict | None, quotes: list[dict]) -> list[str]:
     """Reasons why the pull request needs owner review. Empty means auto-merge (decision 6)."""
     reasons = []
+    if old_text is None:
+        reasons.append("new items always need owner review (#43)")
     if not verdict or verdict.get("verdict") != "pass":
         reasons.append("the verifier did not pass the item")
     if any(q["status"] != "found" for q in quotes):
         reasons.append("a quote was not found in its fetched source")
+    if old_text is None:
+        return reasons
     old_meta, old_body = validate.split_frontmatter(old_text)
     new_meta, new_body = validate.split_frontmatter(new_text)
     if old_body.strip() != new_body.strip():
@@ -309,15 +341,35 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     quotes = json.loads(quotes_file.read_text(encoding="utf-8")) if quotes_file.exists() else []
     number = issue["issue"]
 
-    if proposal["outcome"] == "needs-owner":
+    new = manifest.get("mode") == "new"
+    if proposal["outcome"] == "needs-owner" or (new and proposal["outcome"] != "update"):
         _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"],
             f"The weekly agent run could not resolve this without an owner decision.\n\n{proposal['summary_en']}\n\n"
             f"## 日本語の要約\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
         _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "ready"])
         return f"#{number}: needs owner decision"
 
-    path = root / manifest["path"]
-    old_text = path.read_text(encoding="utf-8")
+    if new:
+        try:
+            meta, _ = validate.split_frontmatter(proposal["item_markdown"])
+            item_id, domain = str(meta["id"]), str(meta["domain"])
+        except (ValueError, KeyError, TypeError) as err:
+            meta, item_id, domain = {}, "", ""
+            print(f"#{number}: proposal has no valid frontmatter ({err})")
+        if not ITEM_ID_RE.match(item_id) or not ITEM_ID_RE.match(domain) or not (root / "practices" / domain).is_dir():
+            _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"],
+                f"The weekly agent run produced an item without a valid id or domain, so no pull request was opened.\n\nRun: {run_url or 'local'}\n")
+            return f"#{number}: invalid new item"
+        manifest = dict(manifest, item=item_id, path=f"practices/{domain}/{item_id}.md")
+        path = root / manifest["path"]
+        if path.exists():
+            _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"],
+                f"The weekly agent run proposed `{item_id}`, which already exists, so no pull request was opened.\n\nRun: {run_url or 'local'}\n")
+            return f"#{number}: item exists"
+        old_text = None
+    else:
+        path = root / manifest["path"]
+        old_text = path.read_text(encoding="utf-8")
     new_text = old_text if proposal["outcome"] == "unchanged" else proposal["item_markdown"]
     if not new_text.endswith("\n"):
         new_text += "\n"
@@ -331,7 +383,10 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     files = {manifest["path"]: new_text}
     if readme.read_text(encoding="utf-8") != old_readme:
         files[str(readme.relative_to(root))] = readme.read_text(encoding="utf-8")
-    path.write_text(old_text, encoding="utf-8")
+    if old_text is None:
+        path.unlink()
+    else:
+        path.write_text(old_text, encoding="utf-8")
     readme.write_text(old_readme, encoding="utf-8")
     if report.errors:
         errors = "\n".join(f"- {msg}" for _, msg in report.errors)
@@ -355,10 +410,11 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
              f"{proposal['summary_en']}\n\nRun: {run_url or 'local'}"])
         return f"#{number}: already up to date, closed"
     branch = f"{BRANCH_PREFIX}{manifest['item']}-{number}"
-    commit_files(repo, branch, files, f"Re-verify {manifest['item']}\n\nCloses #{number}")
+    verb = "Add" if new else "Re-verify"
+    commit_files(repo, branch, files, f"{verb} {manifest['item']}\n\nCloses #{number}")
     body = pr_body(number, manifest, proposal, verdict, quotes, reasons, today, run_url)
     url = _gh(["pr", "create", "-R", repo, "--base", "main", "--head", branch,
-               "--title", f"Re-verify {manifest['item']}", "--body-file", "-"], body).strip()
+               "--title", f"{verb} {manifest['item']}", "--body-file", "-"], body).strip()
     _gh(["pr", "comment", url, "-R", repo, "--body-file", "-"], f"## 日本語の要約\n\n{proposal['summary_ja']}\n")
     if not reasons:
         _gh(["pr", "merge", url, "-R", repo, "--squash", "--auto"])
@@ -395,19 +451,25 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "prepare":
-        issue = _gh_json([f"repos/{args.repo}/issues/{args.issue}", "--jq", "{number, title, body}"])
-        if freshness.MARKER.format(id=args.item) not in (issue.get("body") or ""):
+        issue = _gh_json([f"repos/{args.repo}/issues/{args.issue}", "--jq", "{number, title, body, labels: [.labels[].name]}"])
+        new = "candidate" in issue["labels"]
+        if not new and freshness.MARKER.format(id=args.item) not in (issue.get("body") or ""):
             raise SystemExit(f"issue #{args.issue} is not about {args.item}")
-        manifest = prepare(ROOT, args.item, {"issue": args.issue, "title": issue["title"], "body": issue["body"]}, Fetcher(), WORK)
+        manifest = prepare(ROOT, args.item, {"issue": args.issue, "title": issue["title"], "body": issue["body"]}, Fetcher(), WORK, new=new)
         print(json.dumps({s["index"]: s["outcome"] for s in manifest["sources"]}))
         return 0
 
     if args.command == "check-quotes":
         proposal = json.loads((WORK / "proposal.json").read_text(encoding="utf-8"))
         manifest = json.loads((WORK / "manifest.json").read_text(encoding="utf-8"))
-        proposed = (WORK / "item.md").read_text(encoding="utf-8") if proposal["outcome"] != "update" else proposal["item_markdown"]
+        if proposal["outcome"] == "update":
+            proposed = proposal["item_markdown"]
+        elif manifest.get("mode") == "new":
+            proposed = ""
+        else:
+            proposed = (WORK / "item.md").read_text(encoding="utf-8")
         (WORK / "proposed.md").write_text(proposed, encoding="utf-8")
-        quotes = check_quotes(proposed, manifest, ROOT)
+        quotes = check_quotes(proposed, manifest, ROOT) if proposed else []
         (WORK / "quotes.json").write_text(json.dumps(quotes, indent=2), encoding="utf-8")
         print(json.dumps(quotes))
         return 0

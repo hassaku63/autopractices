@@ -1,0 +1,34 @@
+name: watch
+
+# Daily scan of sources/registry.yaml (P4, issue #43). No LLM. Feeds such as the GitHub changelog
+# keep only a few days of entries, so the scan runs daily; the weekly agent run triages the queue.
+
+on:
+  schedule:
+    - cron: "23 22 * * *" # 07:23 JST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  scan:
+    name: scan sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # The agent run's triage job also reads and writes the queue.
+    concurrency:
+      group: watch-state
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restore the queue (entry IDs and metadata; no page text)
+        uses: actions/cache@v6.1.0
+        with:
+          path: .cache/watch/state.json
+          key: watch-state-${{ github.run_id }}
+          restore-keys: watch-state-
+      - run: make watch-scan

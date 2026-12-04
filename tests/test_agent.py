@@ -26,8 +26,17 @@ class ChooseTest(unittest.TestCase):
         return agent.choose(list(issues), list(prs), lambda n: n in open_issues, limit)
 
     def test_requires_ready_and_kind(self) -> None:
-        picked = self.pick([issue(1, ["stale"]), issue(2, ["ready", "candidate"]), issue(3, ["ready", "drift"])])
+        picked = self.pick([issue(1, ["stale"]), issue(2, ["ready", "observation"]), issue(3, ["ready", "drift"])])
         self.assertEqual([p["issue"] for p in picked], [3])
+
+    def test_ready_candidate_uses_proposed_id(self) -> None:
+        body = "### Proposed item ID\n\n`go-new-thing`\n\n### Sources\n\n- https://go.dev/doc/x"
+        picked = self.pick([issue(4, ["ready", "candidate"], body=body)])
+        self.assertEqual(picked, [{"issue": 4, "item": "go-new-thing"}])
+
+    def test_candidate_without_proposed_id(self) -> None:
+        picked = self.pick([issue(5, ["ready", "candidate"], body="see https://go.dev/doc/x")])
+        self.assertEqual(picked, [{"issue": 5, "item": ""}])
 
     def test_priority_then_oldest(self) -> None:
         picked = self.pick([
@@ -149,6 +158,30 @@ class MergeGateTest(unittest.TestCase):
         meta = old_meta()
         meta["strength"] = "consensus"
         self.assertIn("frontmatter other than dates changed", agent.merge_gate(item_text(old_meta()), item_text(meta), manifest(), PASS, FOUND))
+
+
+class NewItemTest(unittest.TestCase):
+    def test_candidate_urls_skip_own_repo_and_cap(self) -> None:
+        body = ("https://go.dev/doc/a. https://github.com/hassaku63/autopractices/issues/1 "
+                "(https://go.dev/doc/b) https://go.dev/doc/a https://c.example/x https://d.example/y")
+        self.assertEqual(agent.candidate_urls(body), ["https://go.dev/doc/a", "https://go.dev/doc/b", "https://c.example/x"])
+
+    def test_new_item_never_auto_merges(self) -> None:
+        new = agent.finalize(None, item_text(old_meta()), manifest(), "2026-12-07", verified=True)
+        self.assertIn("new items always need owner review (#43)", agent.merge_gate(None, new, manifest(), PASS, FOUND))
+
+    def test_new_item_gets_todays_dates(self) -> None:
+        new = agent.finalize(None, item_text(old_meta()), manifest(), "2026-12-07", verified=True)
+        meta, _ = agent.validate.split_frontmatter(new)
+        self.assertEqual((meta["verified_at"], meta["edited_at"], meta["sources"][0]["retrieved_at"]), ("2026-12-07",) * 3)
+
+    def test_prepare_new_fetches_issue_urls(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            f, _ = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE)})
+            m = agent.prepare(root, "ex-new", {"issue": 2, "title": "t", "body": "Source: https://example.com/doc"}, f, root / ".cache" / "agent", new=True)
+            self.assertEqual((m["mode"], m["path"], m["sources"][0]["outcome"]), ("new", None, "ok"))
+            self.assertFalse((root / ".cache" / "agent" / "item.md").exists())
 
 
 class PrepareAndQuotesTest(unittest.TestCase):

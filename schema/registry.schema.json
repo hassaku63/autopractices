@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Watched sources (sources/registry.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sources"],
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "domain", "url", "format", "publisher", "tier", "license"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "domain": { "type": "string" },
+          "url": { "type": "string", "pattern": "^https://" },
+          "format": { "enum": ["atom", "rss", "go-releases"] },
+          "labels": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+          "publisher": { "type": "string", "minLength": 1 },
+          "tier": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "license": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
