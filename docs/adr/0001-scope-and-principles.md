@@ -7,7 +7,7 @@
 
 AI coding harnesses (agent instructions, skills, checks, CI) need practices that are correct for the versions in use. Practices go stale: links rot, versions change, platforms change defaults. Earlier attempts by the owner to keep such knowledge in each project, or in a combined "collect and distribute" repository, detected staleness but stalled before anyone acted on the findings.
 
-A separate repository, hassaku63/ai-dev-methodologies, already selects practices for target repositories and distributes them as Claude Code plugins.
+A separate repository, hassaku63/ai-dev-methodologies, used to select practices for target repositories and distribute them as Claude Code plugins. The owner deleted it on 2026-12-05, judging that this repository can take its place.
 
 ## Decision
 
@@ -24,12 +24,10 @@ This repository is **upstream**. It does:
 
 It does not:
 
-- Adopt practices into target repositories (selection, mapping tables, plugins, checks in target repositories). This is downstream work, for example in ai-dev-methodologies.
+- Adopt practices into target repositories (selection, mapping tables, plugins, checks in target repositories). This is downstream work, done by consumers of the exports.
 - Record general knowledge that models already follow without being told.
 - Record facts specific to a particular repository or organization.
 - Collect non-public information. Sources are public only.
-
-The existing catalog in ai-dev-methodologies moves here item by item, keeping its IDs. An item arrives as `draft` and becomes `active` only after its sources are opened again. When a bundle has moved, ai-dev-methodologies stops checking it.
 
 ### Principles
 
