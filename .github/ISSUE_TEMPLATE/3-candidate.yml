@@ -1,0 +1,57 @@
+name: Candidate practice
+description: Propose a new practice item from public sources.
+labels: [candidate]
+body:
+  - type: input
+    id: id
+    attributes:
+      label: Proposed item ID
+      description: kebab-case, prefixed by domain, e.g. gha-pin-actions-by-sha. Never changes once merged.
+    validations:
+      required: true
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      description: Only these four kinds are accepted (ADR 0001).
+      options:
+        - version-dependent
+        - contested
+        - anti-pattern
+        - review-lens
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Claim
+      description: 2-4 lines in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Public URLs only. Prefer primary sources (standards, official docs).
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this is not general knowledge
+      description: What would an agent get wrong without this item?
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Public sources only
+      options:
+        - label: Every source is publicly accessible without login.
+          required: true

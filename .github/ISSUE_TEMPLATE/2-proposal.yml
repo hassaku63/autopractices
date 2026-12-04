@@ -1,0 +1,40 @@
+name: Proposal
+description: A concrete change. Add needs-decision if the owner must decide.
+labels: [proposal]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Facts and assumptions
+      description: Separate what was checked from what is assumed. For each assumption, say how to check it.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Include the reason for rejecting each option not recommended.
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation
+    validations:
+      required: true
+  - type: textarea
+    id: decide
+    attributes:
+      label: What the owner must decide
+      description: Only what nobody else can decide. Leave empty if nothing.
+  - type: textarea
+    id: slices
+    attributes:
+      label: How to slice the work
+      description: One pull request per slice.
