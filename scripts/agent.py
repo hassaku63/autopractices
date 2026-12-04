@@ -342,9 +342,12 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     reasons = merge_gate(old_text, new_text, manifest, verdict, quotes)
     if new_text == old_text:
         if reasons:
+            problems = "\n".join(f"- {p}" for p in (verdict or {}).get("problems", [])) or "- none listed"
             _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"],
                 "The weekly agent run made no change but could not confirm the item:\n\n"
-                + "\n".join(f"- {r}" for r in reasons) + f"\n\n## 日本語の要約\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
+                + "\n".join(f"- {r}" for r in reasons)
+                + f"\n\n## Verifier problems\n\n{problems}\n\n## Writer summary\n\n{proposal['summary_en']}"
+                + f"\n\n## 日本語の要約（書く役）\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
             _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "ready"])
             return f"#{number}: no change, needs owner decision"
         _gh(["issue", "close", str(number), "-R", repo, "--reason", "completed", "--comment",
