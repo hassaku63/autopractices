@@ -1,0 +1,4 @@
+# Maximum line counts for files that agents always load (ADR 0001, principle 3 applied to instructions).
+# <path> <max lines>. A missing file passes.
+AGENTS.md 100
+CLAUDE.md 5
