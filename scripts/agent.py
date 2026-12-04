@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import freshness  # noqa: E402
@@ -35,6 +36,8 @@ BRANCH_PREFIX = "agent/"
 BLOCKED_RE = re.compile(r"Blocked by #(\d+)", re.I)
 CLOSES_RE = re.compile(r"\bCloses #(\d+)", re.I)
 ITEM_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+# Items are dated in the owner's time zone; runners use UTC.
+DATE_ZONE = ZoneInfo("Asia/Tokyo")
 # Files that leave the work job in the artifact. None of them holds page text (ADR 0003).
 ARTIFACT_FILES = ("issue.json", "manifest.json", "proposal.json", "verdict.json", "quotes.json")
 
@@ -181,12 +184,12 @@ def finalize(old_text: str, new_text: str, manifest: dict, today: str, verified:
         line = lines[n]
         if re.match(r"\s*- url:", line):
             source_index += 1
-        elif (m := re.match(r"(\s+)retrieved_at:", line)) and source_index in refresh:
-            lines[n] = f"{m.group(1)}retrieved_at: {today}"
-        elif line.startswith("verified_at:") and verified:
-            lines[n] = f"verified_at: {today}"
-        elif line.startswith("edited_at:") and edited:
-            lines[n] = f"edited_at: {today}"
+        elif (m := re.match(r"(\s+)retrieved_at:\s*'?([0-9-]+)", line)) and source_index in refresh:
+            lines[n] = f"{m.group(1)}retrieved_at: {max(today, m.group(2))}"
+        elif (m := re.match(r"verified_at:\s*'?([0-9-]+)", line)) and verified:
+            lines[n] = f"verified_at: {max(today, m.group(1))}"
+        elif (m := re.match(r"edited_at:\s*'?([0-9-]+)", line)) and edited:
+            lines[n] = f"edited_at: {max(today, m.group(1))}"
     return "\n".join(lines)
 
 
@@ -337,6 +340,17 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
         return f"#{number}: validation failed"
 
     reasons = merge_gate(old_text, new_text, manifest, verdict, quotes)
+    if new_text == old_text:
+        if reasons:
+            _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"],
+                "The weekly agent run made no change but could not confirm the item:\n\n"
+                + "\n".join(f"- {r}" for r in reasons) + f"\n\n## 日本語の要約\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
+            _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "ready"])
+            return f"#{number}: no change, needs owner decision"
+        _gh(["issue", "close", str(number), "-R", repo, "--reason", "completed", "--comment",
+             f"Re-verified on {today}: the verifier passed and every quote was found; the item is already up to date, so no pull request is needed.\n\n"
+             f"{proposal['summary_en']}\n\nRun: {run_url or 'local'}"])
+        return f"#{number}: already up to date, closed"
     branch = f"{BRANCH_PREFIX}{manifest['item']}-{number}"
     commit_files(repo, branch, files, f"Re-verify {manifest['item']}\n\nCloses #{number}")
     body = pr_body(number, manifest, proposal, verdict, quotes, reasons, today, run_url)
@@ -365,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", required=True)
     p.add_argument("--artifacts", type=Path, required=True)
     p.add_argument("--run-url")
-    p.add_argument("--today", default=dt.date.today().isoformat())
+    p.add_argument("--today", default=dt.datetime.now(DATE_ZONE).date().isoformat())
     args = parser.parse_args(argv)
 
     if args.command == "pick":
