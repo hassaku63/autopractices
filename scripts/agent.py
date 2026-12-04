@@ -411,7 +411,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "publish":
         results = []
-        arts = sorted(p for p in args.artifacts.iterdir() if p.is_dir()) if args.artifacts.is_dir() else []
+        # download-artifact extracts a single matching artifact without a subdirectory, so look for issue.json.
+        arts = sorted({p.parent for p in args.artifacts.rglob("issue.json")}) if args.artifacts.is_dir() else []
         for art in arts:
             if not (art / "proposal.json").exists():
                 results.append(f"{art.name}: no proposal (the work job failed)")
