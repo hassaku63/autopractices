@@ -1,0 +1,325 @@
+"""Freshness scan and issue sync (issue #24; ADR 0001 and ADR 0003).
+
+    python scripts/freshness.py scan --report report.json [--state state.json] [--today YYYY-MM-DD]
+    python scripts/freshness.py sync --report report.json --repo OWNER/REPO [--run-url URL] [--dry-run]
+
+`scan` is the only part that reaches sources on the network. It writes findings, never page text.
+`sync` reads the report and opens, updates, or closes one issue per item through the GitHub CLI.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import html
+import html.parser
+import json
+import os
+import re
+import subprocess
+import sys
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import validate  # noqa: E402
+from fetcher import Fetcher, FetchResult  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+MARKER = "<!-- autopractices:item={id} -->"
+MARKER_RE = re.compile(r"<!-- autopractices:item=([a-z0-9-]+) -->")
+MAX_NEW_ISSUES = 10
+SCANNED_STATUSES = {"draft", "active", "deprecated"}
+ISSUE_KINDS = {"overdue", "broken", "moved", "quote-missing"}
+
+# ---------------------------------------------------------------------------
+# Text normalization
+
+
+class _TextExtractor(html.parser.HTMLParser):
+    SKIP = {"script", "style", "noscript", "template", "svg"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self._skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIP:
+            self._skip += 1
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP and self._skip:
+            self._skip -= 1
+
+    def handle_data(self, data):
+        if not self._skip:
+            self.parts.append(data)
+
+
+_PUNCT = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "`": None, " ": " "})
+
+
+def normalize(text: str) -> str:
+    text = unicodedata.normalize("NFKC", html.unescape(text)).translate(_PUNCT)
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def page_text(raw: str) -> str:
+    if "<" in raw[:2000] and re.search(r"<(html|body|div|p)\b", raw[:20000], re.I):
+        extractor = _TextExtractor()
+        extractor.feed(raw)
+        raw = " ".join(extractor.parts)
+    return normalize(raw)
+
+
+def compact(text: str) -> str:
+    """Normalized text without any whitespace. Markup adds or drops spaces around inline elements,
+    so quotes are matched with whitespace removed on both sides."""
+    return re.sub(r"\s+", "", normalize(text))
+
+
+def quote_key(quote: str) -> str:
+    return hashlib.sha256(normalize(quote).encode()).hexdigest()[:16]
+
+
+# ---------------------------------------------------------------------------
+# Scan
+
+
+def overdue(meta: dict, today: dt.date) -> str | None:
+    due = dt.date.fromisoformat(meta["verified_at"]) + dt.timedelta(days=meta["review_interval_days"])
+    if today > due:
+        return f"verified {meta['verified_at']}, interval {meta['review_interval_days']} days, due {due.isoformat()}"
+    return None
+
+
+def check_source(fetcher: Fetcher, source: dict, state: dict) -> tuple[list[tuple[str, str]], dict]:
+    """Return findings for one source and its new state entry."""
+    url = source["url"]
+    previous = state.get(url, {})
+    quotes = previous.get("quotes", {})
+    key = quote_key(source["quote"]) if source.get("quote") else None
+    use_validators = key is None or key in quotes
+    result: FetchResult = fetcher.fetch(
+        url,
+        previous.get("etag") if use_validators else None,
+        previous.get("last_modified") if use_validators else None,
+    )
+    findings: list[tuple[str, str]] = []
+    entry = {"outcome": result.outcome, "final_url": result.final_url, "quotes": quotes,
+             "etag": previous.get("etag"), "last_modified": previous.get("last_modified")}
+    if result.outcome == "ok":
+        text = re.sub(r"\s+", "", page_text(result.text or ""))
+        if key:
+            quotes = {**quotes, key: compact(source["quote"]) in text}
+        entry.update(quotes=quotes, etag=result.etag, last_modified=result.last_modified)
+    if result.outcome == "broken":
+        findings.append(("broken", f"{url} returned {result.reason}"))
+    elif result.outcome in ("not-fetchable", "error"):
+        findings.append(("not-fetchable", f"{url}: {result.reason}"))
+    if result.permanently_moved:
+        findings.append(("moved", f"{url} permanently redirects to {result.final_url}"))
+    if key and result.outcome in ("ok", "not-modified") and quotes.get(key) is False:
+        findings.append(("quote-missing", f"the quote was not found in the current text of {url}"))
+    return findings, entry
+
+
+def _github_get(path: str, token: str | None):
+    request = urllib.request.Request(
+        f"https://api.github.com/{path}",
+        headers={"Accept": "application/vnd.github+json", **({"Authorization": f"Bearer {token}"} if token else {})},
+    )
+    with urllib.request.urlopen(request, timeout=20) as response:
+        return json.load(response)
+
+
+def pinned_change(source: dict, token: str | None) -> str | None:
+    """Informational: has the pinned file changed on the default branch after the pinned commit?"""
+    match = re.fullmatch(r"([\w.-]+)/([\w.-]+)@([0-9a-f]{7,40}):(.+)", source.get("pinned", ""))
+    if not match:
+        return None
+    owner, repo, sha, path = match.groups()
+    try:
+        commits = _github_get(f"repos/{owner}/{repo}/commits?" + urllib.parse.urlencode({"path": path, "per_page": 1}), token)
+        if not commits:
+            return None
+        latest = commits[0]["sha"]
+        # "behind" or "identical": the latest change to the file is already contained in the pinned commit.
+        status = _github_get(f"repos/{owner}/{repo}/compare/{sha}...{latest}", token)["status"]
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError):
+        return None
+    if status in ("behind", "identical"):
+        return None
+    return f"{path} changed after the pinned commit: https://github.com/{owner}/{repo}/compare/{sha[:12]}...{latest[:12]}"
+
+
+def scan(root: Path, today: dt.date, fetcher: Fetcher, state: dict, token: str | None, check_pins: bool = True) -> tuple[dict, dict]:
+    report: dict = {"date": today.isoformat(), "items": {}}
+    new_state: dict = {}
+    loader = validate.Report()
+    for item in validate.load_items(root, loader):
+        meta = item.meta
+        if meta.get("status") not in SCANNED_STATUSES:
+            continue
+        findings: list[dict] = []
+        late = overdue(meta, today)
+        if late:
+            findings.append({"kind": "overdue", "detail": late})
+        for index, source in enumerate(meta.get("sources", []), start=1):
+            source_findings, entry = check_source(fetcher, source, state)
+            new_state[source["url"]] = entry
+            for kind, detail in source_findings:
+                findings.append({"kind": kind, "source": index, "detail": detail})
+            if check_pins:
+                info = pinned_change(source, token)
+                if info:
+                    findings.append({"kind": "pinned-changed", "source": index, "detail": info})
+        report["items"][meta["id"]] = {"path": item.rel, "findings": findings}
+    return report, new_state
+
+
+# ---------------------------------------------------------------------------
+# Issues
+
+
+def issue_findings(findings: list[dict]) -> list[dict]:
+    """Findings that justify an issue. not-fetchable and pinned-changed only accompany an overdue item."""
+    kinds = {f["kind"] for f in findings}
+    if not kinds & ISSUE_KINDS:
+        return []
+    return findings
+
+
+def issue_label(findings: list[dict]) -> str:
+    return "drift" if any(f["kind"] == "quote-missing" for f in findings) else "stale"
+
+
+def fingerprint(findings: list[dict]) -> str:
+    canonical = json.dumps(sorted((f["kind"], f.get("source", 0), f["detail"]) for f in findings))
+    return hashlib.sha256(canonical.encode()).hexdigest()[:16]
+
+
+FINGERPRINT_RE = re.compile(r"<!-- findings:([0-9a-f]{16}) -->")
+
+
+def issue_body(item_id: str, path: str, findings: list[dict], date: str, run_url: str | None) -> str:
+    lines = [MARKER.format(id=item_id), f"<!-- findings:{fingerprint(findings)} -->", f"Item: `{path}`", ""]
+    lines.append(f"Findings from the freshness scan on {date}" + (f" ([run]({run_url}))" if run_url else "") + ":")
+    lines.append("")
+    for f in findings:
+        where = f" (source {f['source']})" if "source" in f else ""
+        lines.append(f"- **{f['kind']}**{where}: {f['detail']}")
+    lines += [
+        "",
+        "Next step: open the sources, re-verify the item, and update `verified_at` only after opening them (ADR 0001, principle 1). "
+        "If a source cannot be fetched, check it by hand; never work around the refusal (ADR 0003).",
+        "",
+        "The scan updates this issue and closes it when the findings are gone.",
+    ]
+    return "\n".join(lines)
+
+
+def plan_sync(report: dict, open_issues: list[dict], run_url: str | None, max_new: int = MAX_NEW_ISSUES) -> list[dict]:
+    """Pure planning step: decide which issues to create, update, or close."""
+    by_item: dict[str, dict] = {}
+    for issue in open_issues:
+        match = MARKER_RE.search(issue.get("body") or "")
+        if match:
+            by_item.setdefault(match.group(1), issue)
+    actions: list[dict] = []
+    created = 0
+    for item_id, data in sorted(report["items"].items()):
+        findings = issue_findings(data["findings"])
+        issue = by_item.get(item_id)
+        if findings:
+            label = issue_label(findings)
+            body = issue_body(item_id, data["path"], findings, report["date"], run_url)
+            if issue is None:
+                if created < max_new:
+                    actions.append({"action": "create", "item": item_id, "title": f"Freshness: {item_id}", "label": label, "body": body})
+                    created += 1
+                continue
+            labels = set(issue.get("labels", []))
+            old = FINGERPRINT_RE.search(issue.get("body") or "")
+            if old is None or old.group(1) != fingerprint(findings) or label not in labels:
+                actions.append({"action": "update", "item": item_id, "number": issue["number"], "label": label,
+                                "body": body, "remove_label": sorted(({"stale", "drift"} - {label}) & labels)})
+        elif issue is not None:
+            actions.append({"action": "close", "item": item_id, "number": issue["number"]})
+    return actions
+
+
+def _gh(args: list[str], stdin: str | None = None) -> str:
+    return subprocess.run(["gh", *args], input=stdin, capture_output=True, text=True, check=True).stdout
+
+
+def list_open_issues(repo: str) -> list[dict]:
+    issues: dict[int, dict] = {}
+    for label in ("stale", "drift"):
+        out = _gh(["api", "--paginate", f"repos/{repo}/issues?state=open&labels={label}&per_page=100",
+                   "--jq", ".[] | select(has(\"pull_request\") | not) | {number, body, labels: [.labels[].name]}"])
+        for line in out.splitlines():
+            if line.strip():
+                issue = json.loads(line)
+                issues[issue["number"]] = issue
+    return list(issues.values())
+
+
+def apply_actions(repo: str, actions: list[dict]) -> None:
+    for a in actions:
+        if a["action"] == "create":
+            _gh(["issue", "create", "-R", repo, "--title", a["title"], "--label", a["label"], "--body-file", "-"], a["body"])
+        elif a["action"] == "update":
+            args = ["issue", "edit", str(a["number"]), "-R", repo, "--body-file", "-", "--add-label", a["label"]]
+            for label in a["remove_label"]:
+                args += ["--remove-label", label]
+            _gh(args, a["body"])
+        elif a["action"] == "close":
+            _gh(["issue", "close", str(a["number"]), "-R", repo, "--comment", "The freshness scan found nothing left to do for this item."])
+
+
+# ---------------------------------------------------------------------------
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    p_scan = sub.add_parser("scan")
+    p_scan.add_argument("--report", type=Path, required=True)
+    p_scan.add_argument("--state", type=Path)
+    p_scan.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today())
+    p_sync = sub.add_parser("sync")
+    p_sync.add_argument("--report", type=Path, required=True)
+    p_sync.add_argument("--repo", required=True)
+    p_sync.add_argument("--run-url")
+    p_sync.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.command == "scan":
+        state = json.loads(args.state.read_text()) if args.state and args.state.exists() else {}
+        report, new_state = scan(ROOT, args.today, Fetcher(), state, os.environ.get("GH_TOKEN"))
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(json.dumps(report, indent=2) + "\n")
+        if args.state:
+            args.state.parent.mkdir(parents=True, exist_ok=True)
+            args.state.write_text(json.dumps(new_state, indent=2) + "\n")
+        flagged = [i for i, d in report["items"].items() if issue_findings(d["findings"])]
+        print(f"scanned {len(report['items'])} items; {len(flagged)} need an issue: {', '.join(flagged) or 'none'}")
+        return 0
+
+    report = json.loads(args.report.read_text())
+    actions = plan_sync(report, list_open_issues(args.repo), args.run_url)
+    for a in actions:
+        print(f"{a['action']}: {a['item']}" + (f" (#{a['number']})" if "number" in a else ""))
+    if not args.dry_run:
+        apply_actions(args.repo, actions)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
