@@ -1,0 +1,27 @@
+# Sources watched for new entries (P4, issue #43). The daily watch (`.github/workflows/watch.yml`) queues
+# new entries; the weekly agent run triages them and opens at most three `candidate` issues.
+# format: atom | rss | go-releases. labels: keep only RSS entries with one of these changelog labels.
+# Read with scripts/fetcher.py only (ADR 0003). Changes go through pull requests.
+sources:
+  - id: go-blog
+    domain: go
+    url: https://go.dev/blog/feed.atom
+    format: atom
+    publisher: The Go Authors
+    tier: 2
+    license: CC-BY-4.0
+  - id: go-releases
+    domain: go
+    url: https://go.dev/dl/?mode=json
+    format: go-releases
+    publisher: The Go Authors
+    tier: 2
+    license: CC-BY-4.0
+  - id: github-changelog-actions
+    domain: github-actions
+    url: https://github.blog/changelog/feed/
+    format: rss
+    labels: [Actions]
+    publisher: GitHub
+    tier: 2
+    license: unknown
