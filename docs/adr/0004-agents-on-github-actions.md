@@ -1,6 +1,6 @@
 # ADR 0004: Agents run on GitHub Actions within a fixed budget
 
-- Status: Accepted
+- Status: Accepted; the "Budget" section is superseded by ADR 0005
 - Date: 2026-12-05
 
 ## Context
@@ -17,22 +17,19 @@ Collection, verification, and translation are done by AI agents. They must run w
 
 ### Budget
 
-- The limit is USD 50 per month.
-- Hard stop: the Anthropic Console workspace spend limit.
-- Early warning: each run records its cost. When the monthly total passes 80% of the limit, scheduled jobs stop and an issue is opened.
-- Light models do triage. Strong models are used only for writing and re-verifying items.
+Superseded by ADR 0005: runs use the owner's Claude subscription, and its usage limits are the cost limit.
 
 ### Security
 
 - Agents that read web content are read-only and return structured JSON. A separate job with write permissions creates issues and pull requests from that output (the "safe outputs" pattern).
 - No `pull_request_target`. Since 2026-12-02, GitHub blocks it by default in public repositories. Code from a pull request never runs in a job that holds secrets.
 - Secrets live in an Environment and are passed to the single step that needs them.
-- Actions are pinned by commit SHA. The default `permissions` is `contents: read`. actionlint and zizmor run in CI.
+- Actions are locked to commits (`.github/workflows/actions.lock`; see AGENTS.md). The default `permissions` is `contents: read`. actionlint and zizmor run in CI.
 - The agent action is kept at a version with known vulnerabilities fixed. Configuration from pull requests, such as `.mcp.json`, is not loaded.
 - Each run has limits on issues, pull requests, tokens, and cost.
 - Model names are set in one place, not in each workflow.
 
 ## Consequences
 
-- The owner sets the Console spend limit and the Environment secret by hand.
+- The owner sets the Environment secret by hand (ADR 0005).
 - Agent jobs cannot browse. They work only on what the fetch job gives them (see ADR 0003).

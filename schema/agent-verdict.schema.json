@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Verifier output (agents/verifier.md)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "claims", "problems"],
+  "properties": {
+    "verdict": { "enum": ["pass", "fail"] },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "supported", "note"],
+        "properties": {
+          "text": { "type": "string", "maxLength": 400 },
+          "source": { "type": ["integer", "null"] },
+          "supported": { "type": "boolean" },
+          "note": { "type": "string", "maxLength": 300 }
+        }
+      }
+    },
+    "problems": { "type": "array", "items": { "type": "string", "maxLength": 300 } }
+  }
+}

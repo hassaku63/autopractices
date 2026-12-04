@@ -26,7 +26,7 @@ Full rules: `docs/adr/0003-respect-for-sources.md`.
 ## Issue flow
 
 - Labels: `observation` -> `proposal` (add `needs-decision` when the owner must decide) -> `ready`. Kinds: `candidate`, `drift`, `stale`, `harness`, `rights`. [review]
-- Pick work by rule, not by judgment: `ready` issues, `priority:high` first, then the oldest. Skip issues with an open `Blocked by #N`. [review]
+- Pick work by rule, not by judgment (the weekly agent run, ADR 0005, applies the same rule to `stale` and `drift`): `ready` issues, `priority:high` first, then the oldest. Skip issues with an open `Blocked by #N`. [review]
 - Do not start new work while 3 of your pull requests are open. [review]
 - One pull request per issue. Link it with `Closes #N`. [review]
 - An issue about an existing item carries `<!-- autopractices:item=<id> -->` in its body. Search for the marker before opening a new issue, so one item never has two open issues. [review; automation from P2]

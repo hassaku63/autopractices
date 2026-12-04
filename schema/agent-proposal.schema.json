@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Writer output (agents/writer.md)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["outcome", "item_markdown", "summary_en", "summary_ja"],
+  "properties": {
+    "outcome": { "enum": ["update", "unchanged", "needs-owner"] },
+    "item_markdown": { "type": "string", "maxLength": 20000 },
+    "summary_en": { "type": "string", "minLength": 1, "maxLength": 1500 },
+    "summary_ja": { "type": "string", "minLength": 1, "maxLength": 1500 }
+  }
+}
