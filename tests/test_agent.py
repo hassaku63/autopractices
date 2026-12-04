@@ -175,6 +175,17 @@ class NewItemTest(unittest.TestCase):
         meta, _ = agent.validate.split_frontmatter(new)
         self.assertEqual((meta["verified_at"], meta["edited_at"], meta["sources"][0]["retrieved_at"]), ("2026-12-07",) * 3)
 
+    def test_unverified_new_item_becomes_draft(self) -> None:
+        new = agent.finalize(None, item_text(old_meta()), manifest(), "2026-12-07", verified=False)
+        meta, _ = agent.validate.split_frontmatter(new)
+        self.assertEqual((meta["status"], meta["verified_at"]), ("draft", "2026-12-07"))
+        reasons = agent.merge_gate(None, new, manifest(), {"verdict": "fail", "claims": [], "problems": ["x"]}, FOUND)
+        self.assertTrue(any("draft" in r for r in reasons), reasons)
+
+    def test_verified_new_item_stays_active(self) -> None:
+        new = agent.finalize(None, item_text(old_meta()), manifest(), "2026-12-07", verified=True)
+        self.assertEqual(agent.validate.split_frontmatter(new)[0]["status"], "active")
+
     def test_prepare_new_fetches_issue_urls(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = make_root(Path(tmp))
