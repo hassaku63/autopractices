@@ -18,7 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
-- **ctr-add-remote-checksum** [version-dependent; dockerfile-frontend >=1.6] Download remote files in a Dockerfile with ADD --checksum, not curl or wget in RUN (verified 2026-12-06)
+- **ctr-add-remote-checksum** [version-dependent; dockerfile-frontend >=1.6] Download remote files in a Dockerfile with ADD --checksum, not tools such as wget in RUN (verified 2026-12-06)
 - **ctr-apt-get-update-same-run** [anti-pattern] Run apt-get update and apt-get install in the same RUN instruction (verified 2026-12-06)
 - **ctr-compose-depends-on-healthy** [anti-pattern] Wait for a Compose dependency to be ready with condition service_healthy, not a plain depends_on list (verified 2026-12-06)
 - **ctr-compose-no-version-key** [anti-pattern] Leave the obsolete top-level version key out of Compose files (verified 2026-12-05)
