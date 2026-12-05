@@ -61,16 +61,16 @@ class FetcherTest(unittest.TestCase):
                     "https://github.blog/changelog/2026-01-01-x/", "https://docs.docker.com/reference/dockerfile/",
                     "https://docs.npmjs.com/cli/v11/configuring-npm/package-json",
                     "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html",
-                    "https://aws.amazon.com/blogs/security/feed/"):
+                    "https://aws.amazon.com/blogs/security/feed/", "https://docs.docker.com/reference/dockerfile.md",
+                    "https://docs.docker.com/llms-full.txt",
+                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.md",
+                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/llms.txt"):
             result = f.fetch(url)
             self.assertEqual(result.outcome, "not-fetchable", url)
             self.assertTrue(result.reason.startswith(fetcher_mod.SITE_POLICY), url)
         self.assertEqual(opener.requests, [])
         for url in ("https://docs.github.com/api/article/body?pathname=/en/actions", "https://docs.github.com/llms.txt",
-                    "https://blog.github.com/changelog/feed/", "https://docs.docker.com/reference/dockerfile.md",
-                    "https://docs.docker.com/llms-full.txt", "https://go.dev/doc/go1.25",
-                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.md",
-                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/llms.txt"):
+                    "https://blog.github.com/changelog/feed/", "https://go.dev/doc/go1.25"):
             self.assertIsNone(fetcher_mod.site_refusal(url), url)
 
     def test_robots_txt_redirect_is_followed(self) -> None:
