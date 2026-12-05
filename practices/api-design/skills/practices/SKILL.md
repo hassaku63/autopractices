@@ -19,7 +19,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 ## Index
 
 - **api-cache-control-private-responses** [anti-pattern] Mark per-user API responses Cache-Control private or no-store; only Authorization requests are protected by default (verified 2026-12-06)
-- **api-cap-page-and-batch-size** [anti-pattern] Cap every quantity a client controls on the server, and limit costly operations per client, not only call rate (verified 2026-12-06)
+- **api-cap-page-and-batch-size** [anti-pattern] Cap every quantity a client controls on the server, and limit single operations per client, not only call rate (verified 2026-12-06)
 - **api-deprecation-sunset-headers** [version-dependent; http-deprecation-header RFC 9745, http-structured-fields RFC 9651] Announce HTTP API deprecation with the RFC 9745 Deprecation header as an @-date; use Sunset only for the shutdown time (verified 2026-12-06)
 - **api-if-match-lost-updates** [anti-pattern] Guard PUT, PATCH, and DELETE with If-Match on a strong ETag; answer a mismatch with 412 (verified 2026-12-06)
 - **api-problem-details-rfc9457** [version-dependent; problem-details RFC 9457] Return HTTP API errors as RFC 9457 problem details with the real status code; RFC 7807 is obsolete (verified 2026-12-06)
