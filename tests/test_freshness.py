@@ -151,8 +151,18 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(findings, [])
 
     def test_overdue(self) -> None:
-        findings, _ = self.scan({"https://example.com/doc": FakeResponse(200, PAGE)}, today=TODAY + dt.timedelta(days=91))
+        findings, _ = self.scan({"https://example.com/doc": FakeResponse(200, PAGE)}, today=TODAY + dt.timedelta(days=91 + 21))
         self.assertEqual(self.kinds(findings), ["overdue"])
+        findings, _ = self.scan({"https://example.com/doc": FakeResponse(200, PAGE)}, today=TODAY + dt.timedelta(days=90))
+        self.assertEqual(findings, [])
+
+    def test_due_dates_spread_over_weeks(self) -> None:
+        verified = dt.date(2026, 12, 5)
+        dues = {freshness.due_date(f"go-item-{i}", verified, 90) for i in range(40)}
+        base = verified + dt.timedelta(days=90)
+        self.assertTrue(all(base <= d < base + dt.timedelta(weeks=freshness.SPREAD_WEEKS) for d in dues))
+        self.assertEqual(len({d.toordinal() // 7 for d in dues}), freshness.SPREAD_WEEKS)
+        self.assertEqual(freshness.due_date("go-item-1", verified, 90), freshness.due_date("go-item-1", verified, 90))
 
     def test_quote_missing_is_drift(self) -> None:
         findings, _ = self.scan({"https://example.com/doc": FakeResponse(200, "<p>Something else entirely.</p>")})

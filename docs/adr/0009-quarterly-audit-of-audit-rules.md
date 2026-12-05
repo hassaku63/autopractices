@@ -9,7 +9,7 @@
 
 ## Decision
 
-- **Workflow.** `.github/workflows/audit.yml` runs at 11:00 JST on the 3rd of January, April, July, and October, and on demand. Model: Sonnet (`AUDIT_MODEL`).
+- **Workflow.** `.github/workflows/audit.yml` runs on the 3rd of January, April, July, and October in the night window (ADR 0010), and on demand. Model: Sonnet (`AUDIT_MODEL`).
 - **Collect without an LLM.** `scripts/audit.py prepare` lists the merged pull requests of the last 92 days that changed a `verified_at` or `retrieved_at` line in an item, with their bodies and changed lines. It also lists the documents (all Markdown except the items), the workflows, and the `github-actions` items.
 - **Audit.** The auditor (`agents/auditor.md`) has read-only file tools, no shell, and no network tools. It returns findings as JSON (`schema/agent-audit.schema.json`) under four rules:
   - `verified-without-fetch`: a changed date whose source the pull request body does not list as opened;

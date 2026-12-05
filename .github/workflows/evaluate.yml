@@ -4,25 +4,18 @@ name: evaluate
 # audit/verifier-cases.yaml and record the result in an issue. The agent run auto-merges only
 # after a passing evaluation of the current verifier.
 # plan (no LLM) -> run (fetch, verifier; read-only) -> record (no LLM; opens the issue).
-# A push only dispatches the workflow, when the verifier fingerprint has no evaluation yet.
+# Nightly in the night window (ADR 0010): plans runs only when the current verifier has no evaluation or
+# its latest is 90 days old, so most nights end in the plan job. Runs one session at a time.
 
 on:
   schedule:
-    - cron: "0 0 1 1,4,7,10 *" # quarterly, 09:00 JST on the 1st
+    - cron: "7 19 * * *" # 04:07 JST nightly; usually plans nothing
   workflow_dispatch:
     inputs:
       items:
-        description: Item IDs to check once each, unchanged (not an evaluation; lists problems in an issue)
+        description: Item IDs or domain names to check once each, unchanged (not an evaluation; lists problems in an issue)
         required: false
         default: ""
-  push:
-    branches: [main]
-    paths:
-      - agents/verifier.md
-      - schema/agent-verdict.schema.json
-      - audit/verifier-cases.yaml
-      - .github/workflows/agent.yml
-      - .github/workflows/evaluate.yml
 
 permissions: {}
 
@@ -42,7 +35,6 @@ jobs:
     permissions:
       contents: read
       issues: read # find the latest evaluation
-      actions: write # after a push, dispatch this workflow (claude-code-action does not run on push events)
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
@@ -68,7 +60,7 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1 # one session at a time (ADR 0010)
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:

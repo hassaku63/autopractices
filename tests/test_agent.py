@@ -286,3 +286,16 @@ class SchemaTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OverdueOnlyTest(unittest.TestCase):
+    def test_skips_writer_only_for_plain_overdue(self) -> None:
+        ok = {"mode": "reverify", "sources": [{"outcome": "ok", "moved": False}]}
+        stale = {"labels": ["stale", "ready"], "body": "- **overdue**: verified 2026-01-01, due 2026-04-01"}
+        self.assertTrue(agent.overdue_only(stale, ok))
+        self.assertFalse(agent.overdue_only({**stale, "body": stale["body"] + "\n- **pinned-changed** (source 1): x"}, ok))
+        self.assertFalse(agent.overdue_only({**stale, "labels": ["drift", "ready"]}, ok))
+        self.assertFalse(agent.overdue_only(stale, {"mode": "reverify", "sources": [{"outcome": "ok", "moved": True}]}))
+        self.assertFalse(agent.overdue_only(stale, {"mode": "reverify", "sources": [{"outcome": "not-fetchable", "moved": False}]}))
+        self.assertFalse(agent.overdue_only(stale, {"mode": "new", "sources": []}))
+        self.assertEqual(agent.OVERDUE_ONLY["outcome"], "unchanged")

@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MARKER = "<!-- autopractices:item={id} -->"
 MARKER_RE = re.compile(r"<!-- autopractices:item=([a-z0-9-]+) -->")
 MAX_NEW_ISSUES = 10
+SPREAD_WEEKS = 4  # due dates fall in one of 4 weekly slots per item (ADR 0010)
 SCANNED_STATUSES = {"draft", "active", "deprecated"}
 ISSUE_KINDS = {"overdue", "broken", "moved", "quote-missing"}
 
@@ -91,8 +92,16 @@ def quote_key(quote: str) -> str:
 # Scan
 
 
+def due_date(item_id: str, verified: dt.date, interval_days: int) -> dt.date:
+    """verified + interval, moved up to SPREAD_WEEKS - 1 weeks later into the item's weekly slot, so items
+    verified on one day fall due in different weeks and re-verification is spread over time (ADR 0010)."""
+    base = verified + dt.timedelta(days=interval_days)
+    slot = int(hashlib.sha256(item_id.encode()).hexdigest()[:8], 16) % SPREAD_WEEKS
+    return base + dt.timedelta(weeks=(slot - base.toordinal() // 7) % SPREAD_WEEKS)
+
+
 def overdue(meta: dict, today: dt.date) -> str | None:
-    due = dt.date.fromisoformat(meta["verified_at"]) + dt.timedelta(days=meta["review_interval_days"])
+    due = due_date(meta["id"], dt.date.fromisoformat(meta["verified_at"]), meta["review_interval_days"])
     if today > due:
         return f"verified {meta['verified_at']}, interval {meta['review_interval_days']} days, due {due.isoformat()}"
     return None

@@ -5,7 +5,7 @@ name: audit
 
 on:
   schedule:
-    - cron: "0 2 3 1,4,7,10 *" # 11:00 JST on the 3rd of each quarter
+    - cron: "7 18 2 1,4,7,10 *" # 03:07 JST on the 3rd of each quarter (ADR 0010)
   workflow_dispatch:
 
 permissions: {}
@@ -26,6 +26,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: read # merged pull requests that changed verification dates
+    outputs:
+      run: ${{ steps.prepare.outputs.run }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -37,8 +39,10 @@ jobs:
           echo "schema=$(jq -c 'del(."$schema")' schema/agent-audit.schema.json)" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
       - id: audit
         name: Audit (read-only tools, no network tools)
+        if: steps.prepare.outputs.run == 'true'
         uses: anthropics/claude-code-action@v1.0.290
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -52,11 +56,13 @@ jobs:
             --max-turns 80
             --json-schema '${{ steps.prepare.outputs.schema }}'
       - name: Check and save the findings
+        if: steps.prepare.outputs.run == 'true'
         run: make audit-save
         env:
           FINDINGS: ${{ steps.audit.outputs.structured_output }}
           EXEC_AUDITOR: ${{ steps.audit.outputs.execution_file }}
-      - uses: actions/upload-artifact@v7.0.2
+      - if: steps.prepare.outputs.run == 'true'
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: audit
           path: .cache/audit-out/
@@ -66,6 +72,7 @@ jobs:
   publish:
     name: open finding issues
     needs: audit
+    if: needs.audit.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
