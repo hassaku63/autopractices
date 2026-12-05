@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Designing network APIs between services and clients: HTTP semantics and status codes, error formats, idempotency and retries, pagination, versioning and deprecation, caching, rate limiting, API descriptions such as OpenAPI, and gRPC and GraphQL API design. Who may call an API belongs to authorization and oauth-oidc; implementing an API in one language belongs to that language's domain. Use when designing or reviewing an HTTP, gRPC, or GraphQL API, its errors, pagination, versioning, or OpenAPI description. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: api-problem-details-rfc9457."
+description: "Designing network APIs between services and clients: HTTP semantics and status codes, error formats, idempotency and retries, pagination, versioning and deprecation, caching, rate limiting, API descriptions such as OpenAPI, and gRPC and GraphQL API design. Who may call an API belongs to authorization and oauth-oidc; implementing an API in one language belongs to that language's domain. Use when designing or reviewing an HTTP, gRPC, or GraphQL API, its errors, pagination, versioning, or OpenAPI description. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: api-deprecation-sunset-headers, api-problem-details-rfc9457."
 ---
 
 # api-design practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **api-deprecation-sunset-headers** [version-dependent; http-deprecation-header RFC 9745, http-structured-fields RFC 9651] Announce HTTP API deprecation with the RFC 9745 Deprecation header as an @-date; use Sunset only for the shutdown time (verified 2026-12-06)
 - **api-problem-details-rfc9457** [version-dependent; problem-details RFC 9457] Return HTTP API errors as RFC 9457 problem details with the real status code; RFC 7807 is obsolete (verified 2026-12-06)
 
 ## Feedback
