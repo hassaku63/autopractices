@@ -150,9 +150,16 @@ jobs:
       - name: Collect outputs (no page text)
         run: |
           mkdir -p .cache/agent-out
-          for f in issue.json manifest.json proposal.json verdict.json quotes.json; do
+          make health-usage
+          for f in issue.json manifest.json proposal.json verdict.json quotes.json usage.json; do
             if [ -f ".cache/agent/$f" ]; then cp ".cache/agent/$f" .cache/agent-out/; fi
           done
+        env:
+          # Usage numbers only, for the monthly health report (ADR 0008).
+          USAGE_OUT: .cache/agent/usage.json
+          EXEC_WRITER: ${{ steps.writer.outputs.execution_file }}
+          EXEC_WRITER_RETRY: ${{ steps.writer_retry.outputs.execution_file }}
+          EXEC_VERIFIER: ${{ steps.verifier.outputs.execution_file }}
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: agent-${{ matrix.issue }}
@@ -209,6 +216,12 @@ jobs:
           make watch-triage-finish
         env:
           DECISIONS: ${{ steps.triage.outputs.structured_output }}
+      - name: Record usage numbers (ADR 0008)
+        if: steps.prepare.outputs.count != '0'
+        run: make health-usage
+        env:
+          USAGE_OUT: .cache/triage-out/usage.json
+          EXEC_TRIAGE: ${{ steps.triage.outputs.execution_file }}
       - if: steps.prepare.outputs.count != '0'
         uses: actions/upload-artifact@v7.0.2
         with:

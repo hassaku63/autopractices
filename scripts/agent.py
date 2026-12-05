@@ -41,10 +41,11 @@ URL_RE = re.compile(r"https://[^\s)<>\]`'\"]+")
 OWN_REPO_PREFIX = "https://github.com/hassaku63/autopractices"
 MAX_CANDIDATE_SOURCES = 3
 ITEM_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+GATE_CODE_RE = re.compile(r"(?:^|\s)\[([a-z]+(?:-[a-z]+)*)\]")
 # Items are dated in the owner's time zone; runners use UTC.
 DATE_ZONE = ZoneInfo("Asia/Tokyo")
 # Files that leave the work job in the artifact. None of them holds page text (ADR 0003).
-ARTIFACT_FILES = ("issue.json", "manifest.json", "proposal.json", "verdict.json", "quotes.json")
+ARTIFACT_FILES = ("issue.json", "manifest.json", "proposal.json", "verdict.json", "quotes.json", "usage.json")
 
 
 # ---------------------------------------------------------------------------
@@ -238,37 +239,38 @@ def _strip_dates(meta: dict) -> dict:
 
 
 def merge_gate(old_text: str | None, new_text: str, manifest: dict, verdict: dict | None, quotes: list[dict]) -> list[str]:
-    """Reasons why the pull request needs owner review. Empty means auto-merge (decision 6)."""
+    """Reasons why the pull request needs owner review. Empty means auto-merge (decision 6).
+    Each reason starts with a code in brackets: gate:<code> in audit/checks.yaml."""
     reasons = []
     if old_text is None:
-        reasons.append("new items always need owner review (#43)")
+        reasons.append("[new-item] new items always need owner review (#43)")
         if not verdict or verdict.get("verdict") != "pass":
-            reasons.append("proposed as `status: draft` because the verifier did not pass it; fix the problems and set `active`")
+            reasons.append("[unverified-draft] proposed as `status: draft` because the verifier did not pass it; fix the problems and set `active`")
     if not verdict or verdict.get("verdict") != "pass":
-        reasons.append("the verifier did not pass the item")
+        reasons.append("[verifier-not-pass] the verifier did not pass the item")
     if any(q["status"] != "found" for q in quotes):
-        reasons.append("a quote was not found in its fetched source")
+        reasons.append("[quote-not-found] a quote was not found in its fetched source")
     if old_text is None:
         return reasons
     old_meta, old_body = validate.split_frontmatter(old_text)
     new_meta, new_body = validate.split_frontmatter(new_text)
     if old_body.strip() != new_body.strip():
-        reasons.append("the text changed")
+        reasons.append("[text-changed] the text changed")
     old_s, new_s = _strip_dates(old_meta), _strip_dates(new_meta)
     old_sources, new_sources = old_s.pop("sources", []), new_s.pop("sources", [])
     if old_s != new_s:
-        reasons.append("frontmatter other than dates changed")
+        reasons.append("[frontmatter-changed] frontmatter other than dates changed")
     if len(old_sources) != len(new_sources):
-        reasons.append("sources were added or removed")
+        reasons.append("[sources-count] sources were added or removed")
     else:
         fetched = {s["url"]: s for s in manifest["sources"]}
         for old, new in zip(old_sources, new_sources):
             moved_to = fetched.get(old["url"], {})
             if new.get("url") != old["url"]:
                 if not (moved_to.get("moved") and moved_to.get("final_url") == new.get("url")):
-                    reasons.append(f"source URL changed to something other than its permanent redirect: {new.get('url')}")
+                    reasons.append(f"[source-url] source URL changed to something other than its permanent redirect: {new.get('url')}")
             if {k: v for k, v in new.items() if k != "url"} != {k: v for k, v in old.items() if k != "url"}:
-                reasons.append(f"source fields other than url and retrieved_at changed: {old['url']}")
+                reasons.append(f"[source-fields] source fields other than url and retrieved_at changed: {old['url']}")
     return reasons
 
 
@@ -454,6 +456,8 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     if not reasons:
         import evaluate  # imports this module, so not at the top
         reasons = evaluate.gate_reasons(repo, root, os.environ.get("VERIFIER_MODEL", ""))
+    # The monthly health report counts these codes from the run log (audit/checks.yaml).
+    print(f"#{number}: gate {sorted(set(GATE_CODE_RE.findall(' '.join(reasons))))}")
     if new_text == old_text:
         if reasons:
             problems = "\n".join(f"- {p}" for p in (verdict or {}).get("problems", [])) or "- none listed"

@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record doctor
+.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -72,6 +72,13 @@ evaluate-save: tools
 
 evaluate-record: tools
 	$(UV) python scripts/evaluate.py record --repo "$$GITHUB_REPOSITORY" --items "$$ITEMS" --results .cache/eval-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
+
+health-usage: tools
+	$(UV) python scripts/health.py usage --out "$$USAGE_OUT"
+
+## health-report: monthly health report and check ledger counts (GitHub API; ADR 0008).
+health-report: tools
+	$(UV) python scripts/health.py report --repo "$$GITHUB_REPOSITORY" --month "$$MONTH" --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
 doctor: tools
 	@uname -sm

@@ -39,7 +39,7 @@ jobs:
         with:
           name: freshness-report
           path: .cache/freshness/report.json
-          retention-days: 30
+          retention-days: 90 # the health report reads the last three (ADR 0008)
 
   sync:
     name: sync issues

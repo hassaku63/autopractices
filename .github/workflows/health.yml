@@ -1,0 +1,39 @@
+name: health
+
+# Monthly health report and check ledger counts (ADR 0008, #51). No LLM, no secrets.
+# Reads CI, agent, freshness, and evaluate runs of the previous month and the issue flow;
+# comments on the tracking issue and keeps one harness issue per finding.
+
+on:
+  schedule:
+    - cron: "0 1 2 * *" # 10:00 JST on the 2nd, for the previous month
+  workflow_dispatch:
+    inputs:
+      month:
+        description: Month to report, YYYY-MM (default the previous month)
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: health report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read # run logs and artifacts
+      issues: write # comment on the tracking issue; open and close finding issues
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: make health-report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ inputs.month }}

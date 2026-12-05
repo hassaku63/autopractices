@@ -134,7 +134,7 @@ class MergeGateTest(unittest.TestCase):
 
     def test_text_change_blocks(self) -> None:
         old = item_text(old_meta())
-        self.assertIn("the text changed", agent.merge_gate(old, old.replace("costly", "expensive"), manifest(), PASS, FOUND))
+        self.assertIn("[text-changed] the text changed", agent.merge_gate(old, old.replace("costly", "expensive"), manifest(), PASS, FOUND))
 
     def test_quote_change_blocks(self) -> None:
         meta = old_meta()
@@ -157,7 +157,7 @@ class MergeGateTest(unittest.TestCase):
     def test_strength_change_blocks(self) -> None:
         meta = old_meta()
         meta["strength"] = "consensus"
-        self.assertIn("frontmatter other than dates changed", agent.merge_gate(item_text(old_meta()), item_text(meta), manifest(), PASS, FOUND))
+        self.assertIn("[frontmatter-changed] frontmatter other than dates changed", agent.merge_gate(item_text(old_meta()), item_text(meta), manifest(), PASS, FOUND))
 
 
 class NewItemTest(unittest.TestCase):
@@ -168,7 +168,7 @@ class NewItemTest(unittest.TestCase):
 
     def test_new_item_never_auto_merges(self) -> None:
         new = agent.finalize(None, item_text(old_meta()), manifest(), "2026-12-07", verified=True)
-        self.assertIn("new items always need owner review (#43)", agent.merge_gate(None, new, manifest(), PASS, FOUND))
+        self.assertIn("[new-item] new items always need owner review (#43)", agent.merge_gate(None, new, manifest(), PASS, FOUND))
 
     def test_new_item_gets_todays_dates(self) -> None:
         new = agent.finalize(None, item_text(old_meta()), manifest(), "2026-12-07", verified=True)
