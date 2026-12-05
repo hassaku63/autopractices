@@ -6,18 +6,27 @@
 - Conditional requests (ETag / Last-Modified) when the caller passes previous validators.
 - Never retries 429/503 within a run, and never works around 401/403.
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
+- Reads AWS documentation only through the official AWS Documentation MCP server (vendor channel, ADR 0003, #252);
+  robots.txt and validators do not apply there, because the server makes the request.
 - Applies the owner's site rules (ADR 0003) on every hop: GitHub only through the GitHub Docs API and
   github.blog feeds; Docker documentation only through the Markdown URLs its llms.txt lists; npm not at all; the hosts in PAUSED not at all while their terms are re-audited (#241).
 """
 
 from __future__ import annotations
 
+import json
+import os
+import queue
+import re
+import subprocess
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
 from dataclasses import dataclass, field
+from pathlib import Path
 
 USER_AGENT = "autopractices-fetcher/0.1 (+https://github.com/hassaku63/autopractices)"
 ROBOTS_NAME = "autopractices-fetcher"
@@ -34,7 +43,7 @@ GITHUB_SUFFIXES = (".github.io", ".githubusercontent.com")
 NPM_HOSTS = ("docs.npmjs.com", "npmjs.com", "www.npmjs.com")
 # Hosts paused while the owner re-audits their terms (#241). A host matches itself and its subdomains.
 PAUSED = {
-    "aws.amazon.com": "the AWS Site Terms restrict automated access",
+    "aws.amazon.com": "the AWS Site Terms restrict automated access; AWS documentation is read through the AWS Documentation MCP server",
     "anthropic.com": "Anthropic's terms restrict automated access",
     "claude.com": "Anthropic's terms restrict automated access",
     "claude.ai": "Anthropic's terms restrict automated access",
@@ -45,6 +54,12 @@ PAUSED = {
     "arxiv.org": "arXiv forbids indiscriminate automated downloads and names other channels",
     "trivy.dev": "the terms the site links restrict copying; whether they apply is unclear",
 }
+# AWS documentation is read through AWS's own tool, the AWS Documentation MCP server (owner decision, #252).
+AWS_DOCS_HOST = "docs.aws.amazon.com"
+ROOT = Path(__file__).resolve().parent.parent
+AWS_DOCS_COMMAND = [str(ROOT / ".tools" / "bin" / "uv"), "run", "--locked", "--quiet", "--group", "aws-docs",
+                    "python", "-I", "-m", "awslabs.aws_documentation_mcp_server.server"]
+MCP_TIMEOUT_SECONDS = 90
 # Feeds stay readable on these paused hosts (ADR 0003: feeds are published for machine reading).
 PAUSED_EXCEPT_FEEDS = {"devblogs.microsoft.com": "Microsoft's terms restrict reproduction"}
 
@@ -94,14 +109,106 @@ def _canonical(url: str) -> str:
     return urllib.parse.urlunsplit((parts.scheme, parts.netloc.lower(), parts.path.rstrip("/") or "/", parts.query, ""))
 
 
+class ChannelError(Exception):
+    pass
+
+
+class McpStdioClient:
+    """A minimal MCP client over stdio: JSON-RPC 2.0, one message per line. Starts the server on first use."""
+
+    def __init__(self, command: list[str], env: dict[str, str] | None = None, timeout: float = MCP_TIMEOUT_SECONDS):
+        self._command, self._env, self._timeout = command, env, timeout
+        self._proc: subprocess.Popen | None = None
+        self._lines: queue.Queue = queue.Queue()
+        self._next_id = 0
+
+    def _start(self) -> None:
+        try:
+            self._proc = subprocess.Popen(self._command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                          stderr=subprocess.DEVNULL, text=True, cwd=ROOT,
+                                          env={**os.environ, **(self._env or {})})
+        except OSError as err:
+            raise ChannelError(f"could not start the MCP server: {err}") from err
+        threading.Thread(target=self._read, daemon=True).start()
+        self._request("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                     "clientInfo": {"name": ROBOTS_NAME, "version": "0.1"}})
+        self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+
+    def _read(self) -> None:
+        assert self._proc and self._proc.stdout
+        for line in self._proc.stdout:
+            self._lines.put(line)
+        self._lines.put(None)
+
+    def _send(self, message: dict) -> None:
+        assert self._proc and self._proc.stdin
+        try:
+            self._proc.stdin.write(json.dumps(message) + "\n")
+            self._proc.stdin.flush()
+        except OSError as err:
+            raise ChannelError(f"the MCP server closed its input: {err}") from err
+
+    def _request(self, method: str, params: dict) -> dict:
+        self._next_id += 1
+        wanted = self._next_id
+        self._send({"jsonrpc": "2.0", "id": wanted, "method": method, "params": params})
+        while True:
+            try:
+                line = self._lines.get(timeout=self._timeout)
+            except queue.Empty:
+                raise ChannelError(f"the MCP server did not answer {method} within {self._timeout:.0f} s") from None
+            if line is None:
+                raise ChannelError("the MCP server exited")
+            try:
+                message = json.loads(line)
+            except ValueError:
+                continue
+            if message.get("id") != wanted:
+                continue  # notifications and log messages
+            if "error" in message:
+                raise ChannelError(str(message["error"].get("message", message["error"]))[:300])
+            return message.get("result", {})
+
+    def call_tool(self, name: str, arguments: dict) -> str:
+        if self._proc is None:
+            self._start()
+        result = self._request("tools/call", {"name": name, "arguments": arguments})
+        text = "".join(part.get("text", "") for part in result.get("content", []) if part.get("type") == "text")
+        if result.get("isError"):
+            raise ChannelError(text[:300] or "the tool reported an error")
+        return text
+
+    def close(self) -> None:
+        if self._proc is not None:
+            self._proc.kill()
+            self._proc.wait()
+            for stream in (self._proc.stdin, self._proc.stdout):
+                if stream:
+                    stream.close()
+            self._proc = None
+
+
+def aws_docs_client() -> McpStdioClient:
+    # The server would otherwise send a browser User-Agent; ADR 0003 requires the fetcher to identify itself.
+    return McpStdioClient(AWS_DOCS_COMMAND, {"MCP_USER_AGENT": USER_AGENT, "FASTMCP_LOG_LEVEL": "ERROR"})
+
+
+_AWS_SUBSTITUTED = re.compile(r"Requested (\S+); served (\S+?)\.(?:\s|<|$)")
+_AWS_NOTE = re.compile(r"\A<e>[^\n]*</e>\n\n")
+_AWS_HEADER = re.compile(r"\AAWS Documentation from \S+:\n\n")
+_AWS_TRUNCATED = re.compile(r"\n\n<e>Content truncated\..*</e>\Z", re.S)
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D102
         return None
 
 
 class Fetcher:
-    def __init__(self, opener: urllib.request.OpenerDirector | None = None, sleep=time.sleep, clock=time.monotonic):
+    def __init__(self, opener: urllib.request.OpenerDirector | None = None, sleep=time.sleep, clock=time.monotonic,
+                 aws_docs: McpStdioClient | None = None):
         self._opener = opener or urllib.request.build_opener(_NoRedirect())
+        self._aws_docs = aws_docs
         self._sleep = sleep
         self._clock = clock
         self._last_request: dict[str, float] = {}
@@ -167,7 +274,38 @@ class Fetcher:
 
     # -- public ------------------------------------------------------------
 
+    def _fetch_aws_docs(self, url: str) -> FetchResult:
+        """Read a docs.aws.amazon.com page through the AWS Documentation MCP server, as Markdown."""
+        if self._aws_docs is None:
+            self._aws_docs = aws_docs_client()
+        self._wait_for_host(AWS_DOCS_HOST)
+        try:
+            text = self._aws_docs.call_tool("read_documentation", {"url": url, "max_length": 999_999})
+        except ChannelError as err:
+            status = re.search(r"status code (\d{3})", str(err))
+            if status and status.group(1) in ("404", "410"):
+                return FetchResult(url, url, int(status.group(1)), "broken", f"HTTP {status.group(1)} (AWS Documentation MCP server)")
+            if substituted := _AWS_SUBSTITUTED.search(str(err)):
+                # A missing page is answered by another page, often the guide's index, which then cannot be read.
+                return FetchResult(url, substituted.group(2), None, "broken",
+                                   f"AWS Documentation MCP server served {substituted.group(2)} instead")
+            return FetchResult(url, url, None, "error", f"AWS Documentation MCP server: {err}")
+        if _AWS_TRUNCATED.search(text):
+            return FetchResult(url, url, None, "error", "AWS Documentation MCP server: page longer than one read")
+        final, redirects = url, []
+        if (substituted := _AWS_SUBSTITUTED.match(text[3:])) and text.startswith("<e>"):
+            final = substituted.group(2)
+            redirects = [(301, final)]  # the server does not say which redirect; report it as a move
+        text = _AWS_HEADER.sub("", _AWS_NOTE.sub("", text))
+        return FetchResult(url, final, 200, "ok", text=text, redirects=redirects)
+
+    def close(self) -> None:
+        if self._aws_docs is not None:
+            self._aws_docs.close()
+
     def fetch(self, url: str, etag: str | None = None, last_modified: str | None = None) -> FetchResult:
+        if (urllib.parse.urlsplit(url).hostname or "").lower() == AWS_DOCS_HOST:
+            return self._fetch_aws_docs(url)
         current = url
         redirects: list[tuple[int, str]] = []
         for _ in range(MAX_REDIRECTS + 1):

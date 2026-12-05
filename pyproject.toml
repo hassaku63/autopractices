@@ -10,3 +10,10 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+# The official AWS Documentation MCP server, the only way AWS documentation is read (ADR 0003, #252).
+# Not installed by default; scripts/fetcher.py starts it with `uv run --group aws-docs`.
+aws-docs = [
+  "awslabs.aws-documentation-mcp-server==1.2.8",
+]

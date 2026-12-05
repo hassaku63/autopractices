@@ -53,6 +53,100 @@ def make_fetcher(routes: dict[str, FakeResponse]) -> tuple[fetcher_mod.Fetcher, 
 PAGE = "<html><body><p>Always do the <b>safe</b> thing.</p><script>var x='ignored';</script></body></html>"
 
 
+class FakeMcp:
+    """Stands in for the AWS Documentation MCP server: returns a canned answer or raises."""
+
+    def __init__(self, answer: str | Exception):
+        self.answer, self.calls = answer, []
+
+    def call_tool(self, name: str, arguments: dict) -> str:
+        self.calls.append((name, arguments))
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return self.answer
+
+
+AWS_URL = "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.md"
+
+
+class AwsDocsChannelTest(unittest.TestCase):
+    def fetch(self, answer):
+        opener = FakeOpener({})
+        mcp = FakeMcp(answer)
+        result = fetcher_mod.Fetcher(opener=opener, sleep=lambda s: None, aws_docs=mcp).fetch(AWS_URL)
+        self.assertEqual(opener.requests, [], "AWS documentation must not be fetched directly, robots.txt included")
+        return result, mcp
+
+    def test_page_is_read_through_the_mcp_server(self) -> None:
+        result, mcp = self.fetch(f"AWS Documentation from {AWS_URL}:\n\n# Drift\n\nUsers can change resources.")
+        self.assertEqual(result.outcome, "ok")
+        self.assertEqual(result.text, "# Drift\n\nUsers can change resources.")
+        self.assertFalse(result.permanently_moved)
+        self.assertEqual(mcp.calls[0][0], "read_documentation")
+        self.assertEqual(mcp.calls[0][1]["url"], AWS_URL)
+
+    def test_substituted_page_is_reported_as_moved(self) -> None:
+        served = "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/detect-drift.md"
+        result, _ = self.fetch(f"<e>Requested {AWS_URL}; served {served}.</e>\n\nAWS Documentation from {served}:\n\nText")
+        self.assertEqual((result.outcome, result.final_url, result.text), ("ok", served, "Text"))
+        self.assertTrue(result.permanently_moved)
+
+    def test_missing_page_is_broken(self) -> None:
+        index = "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/"
+        result, _ = self.fetch(fetcher_mod.ChannelError(
+            f"Error executing tool read_documentation: Requested {AWS_URL}; served {index}. {index} could not be read"))
+        self.assertEqual((result.outcome, result.final_url), ("broken", index))
+        result, _ = self.fetch(fetcher_mod.ChannelError(f"Failed to fetch {AWS_URL} - status code 404."))
+        self.assertEqual((result.outcome, result.status), ("broken", 404))
+
+    def test_other_failures_are_errors(self) -> None:
+        result, _ = self.fetch(fetcher_mod.ChannelError("the MCP server exited"))
+        self.assertEqual(result.outcome, "error")
+        result, _ = self.fetch(f"AWS Documentation from {AWS_URL}:\n\nText\n\n<e>Content truncated. Call again.</e>")
+        self.assertEqual(result.outcome, "error")
+
+    def test_stdio_client_speaks_json_rpc(self) -> None:
+        server = """
+import json, sys
+for line in sys.stdin:
+    msg = json.loads(line)
+    if "id" not in msg:
+        continue
+    if msg["method"] == "initialize":
+        result = {"protocolVersion": msg["params"]["protocolVersion"], "capabilities": {}, "serverInfo": {"name": "fake"}}
+    elif msg["params"]["arguments"].get("fail"):
+        result = {"isError": True, "content": [{"type": "text", "text": "boom"}]}
+    else:
+        print(json.dumps({"jsonrpc": "2.0", "method": "notifications/message", "params": {}}), flush=True)
+        result = {"content": [{"type": "text", "text": "hello " + msg["params"]["name"]}]}
+    print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": result}), flush=True)
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "server.py"
+            script.write_text(server)
+            client = fetcher_mod.McpStdioClient([sys.executable, "-I", str(script)], timeout=10)
+            try:
+                self.assertEqual(client.call_tool("read_documentation", {}), "hello read_documentation")
+                with self.assertRaises(fetcher_mod.ChannelError):
+                    client.call_tool("read_documentation", {"fail": True})
+            finally:
+                client.close()
+        missing = fetcher_mod.McpStdioClient([str(Path(tmp) / "no-such-server")], timeout=1)
+        with self.assertRaises(fetcher_mod.ChannelError):
+            missing.call_tool("x", {})
+
+    def test_server_identifies_the_fetcher(self) -> None:
+        client = fetcher_mod.aws_docs_client()
+        self.assertEqual(client._env["MCP_USER_AGENT"], fetcher_mod.USER_AGENT)
+        self.assertIn("--locked", client._command)
+
+    def test_session_config_matches_the_fetcher(self) -> None:
+        import json
+        server = json.loads((fetcher_mod.ROOT / ".mcp.json").read_text())["mcpServers"]["aws-docs"]
+        self.assertEqual(server["args"], fetcher_mod.AWS_DOCS_COMMAND[1:])
+        self.assertEqual(server["env"]["MCP_USER_AGENT"], fetcher_mod.USER_AGENT)
+
+
 class FetcherTest(unittest.TestCase):
     def test_site_rules_refuse_before_any_request(self) -> None:
         f, opener = make_fetcher({})
@@ -60,10 +154,7 @@ class FetcherTest(unittest.TestCase):
                     "https://rhysd.github.io/actionlint/", "https://docs.github.com/en/actions",
                     "https://github.blog/changelog/2026-01-01-x/", "https://docs.docker.com/reference/dockerfile/",
                     "https://docs.npmjs.com/cli/v11/configuring-npm/package-json",
-                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html",
                     "https://aws.amazon.com/blogs/security/feed/", "https://www.docker.com/legal/",
-                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.md",
-                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/llms.txt",
                     "https://code.claude.com/docs/en/memory.md", "https://www.anthropic.com/engineering/x",
                     "https://learn.chatgpt.com/docs/x.md", "https://openai.com/index/x/",
                     "https://learn.microsoft.com/en-us/x", "https://www.typescriptlang.org/tsconfig/",
@@ -78,6 +169,8 @@ class FetcherTest(unittest.TestCase):
                     "https://devblogs.microsoft.com/typescript/feed/", "https://notanthropic.com/x",
                     "https://docs.docker.com/reference/dockerfile.md", "https://docs.docker.com/llms-full.txt"):
             self.assertIsNone(fetcher_mod.site_refusal(url), url)
+        # docs.aws.amazon.com is never fetched directly, only through the AWS Documentation MCP server.
+        self.assertIsNotNone(fetcher_mod.site_refusal("https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/llms.txt"))
 
     def test_robots_txt_redirect_is_followed(self) -> None:
         routes = {"https://example.com/robots.txt": FakeResponse(301, "", {"Location": "https://www.example.com/robots.txt"}),
