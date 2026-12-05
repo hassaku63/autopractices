@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "7 18 1,15 * *" # 03:07 JST on the 2nd and 16th, in the night window for the claude-code job (ADR 0010)
   workflow_dispatch:
+    inputs:
+      claude_code:
+        description: "Run the claude-code job (one short LLM session). Off: the Anthropic sources are reported as not checked."
+        type: boolean
+        default: true
 
 permissions: {}
 
@@ -49,6 +54,7 @@ jobs:
   claude-code:
     name: read Anthropic sources through Claude Code
     needs: scan
+    if: github.event_name != 'workflow_dispatch' || inputs.claude_code
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: agent
