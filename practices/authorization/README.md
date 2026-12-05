@@ -8,5 +8,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`authz-object-level-check`](authz-object-level-check.md) | Check the caller's right to each record a request key selects, not just the session or role | anti-pattern | official | active | 2026-12-05 |
+| [`authz-opa-rego-v1-syntax`](authz-opa-rego-v1-syntax.md) | Write Rego v1 syntax for OPA 1.0 (if on rule bodies, contains on multi-value rules) and migrate old policies | version-dependent | official | active | 2026-12-05 |
 | [`authz-openfga-check-permissions`](authz-openfga-check-permissions.md) | In OpenFGA, check permission relations like can_view, not role relations like owner | anti-pattern | official | active | 2026-12-05 |
 <!-- index:end -->
