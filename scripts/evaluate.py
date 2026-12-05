@@ -226,7 +226,8 @@ def parse_items(root: Path, raw: str) -> list[str]:
     return list(dict.fromkeys(items))
 
 
-def item_report(results: list[dict], run_url: str | None) -> tuple[str, bool]:
+def item_report(results: list[dict], run_url: str | None, requested: list[str] | None = None) -> tuple[str, bool]:
+    """Issue body for an items check, and whether every requested item has a passing verdict."""
     lines = ["Verifier check of current items (`evaluate.yml` with `items`; not an evaluation, ADR 0007).", "",
              "| Item | Verdict |", "|---|---|"]
     details, clean = [], True
@@ -240,6 +241,12 @@ def item_report(results: list[dict], run_url: str | None) -> tuple[str, bool]:
             unfetched = [str(s["index"]) for s in result.get("sources", []) if s.get("outcome") != "ok"]
             extra = f" Sources not fetched: {', '.join(unfetched)}." if unfetched else ""
             details.append(f"- `{item}`: {verdict.get('verdict') or 'no verdict'}.{extra}\n{problems}")
+    seen = {r["case"][len(ITEM_PREFIX):] for r in results}
+    for item in (i for i in requested or [] if i not in seen):
+        # A verifier job that never ran (for example, rejected by an environment rule) leaves no result file.
+        clean = False
+        lines.append(f"| `{item}` | no result |")
+        details.append(f"- `{item}`: no result; the verifier job did not save a verdict.")
     if details:
         lines += ["", "## Problems", "", *details]
     lines += ["", f"Run: {run_url or 'local'}", ""]
@@ -329,7 +336,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "record" and args.items:
-        body, clean = item_report(load_results(args.results), args.run_url)
+        body, clean = item_report(load_results(args.results), args.run_url, parse_items(ROOT, args.items))
         title = f"Verifier check of items {args.today}: " + ("all pass" if clean else "problems found")
         url = agent._gh(["issue", "create", "-R", args.repo, "--title", title, "--label", "harness", "--body-file", "-"], body).strip()
         if clean:
