@@ -52,7 +52,7 @@ This synthesis answers both questions for the cited items in `react` and `vue`, 
 
 ## Principles
 
-### A value that crosses the server-browser line changes trust: toward the server it is client input, toward the browser it is public
+### A value that crosses the server-browser line changes trust: toward the server it is client input, toward the browser it is visible to whoever receives it
 
 - Label: inferred
 - Items: `react-server-functions-untrusted-input`, `vue-untrusted-content-as-template`, `fe-vite-env-not-secret`
@@ -71,7 +71,7 @@ In each case the code does not look like a crossing:
 - `vue-untrusted-content-as-template` says Vue cannot know where template content came from, so keeping user input out of templates is the application's job.
 - `fe-vite-env-not-secret` says that a secret given the prefix only so client code can read it is the sign it will leak.
 
-Taken together: before using a value in component code, find which side produced it and which side will receive it. Values arriving at the server are treated as client input, and values sent to the browser are treated as readable by anyone.
+Taken together: before using a value in component code, find which side produced it and which side will receive it. Values arriving at the server are treated as client input. Values sent to the browser are treated as visible to whoever receives them: anyone who loads the site for a `VITE_` variable, the caller for a Server Function's return value.
 
 ### Adding server rendering breaks assumptions that browser-only code could rely on
 
@@ -85,7 +85,7 @@ Each item names something that holds while code runs only in the browser and sto
 
 So when server rendering is added to an app, or a component written for the browser is reused in a server-rendered one, these items each give something to recheck: module-level state, components that cannot render on the server, and templates built from data. `vue-ssr-per-request-state` also notes that a test with one user does not reveal the leak, because it needs requests from different users on the same server instance.
 
-### On a server, what must differ per user or per response is created per request, not once at startup
+### On a server, a value created when a module loads is shared by every request, so per-user and per-response values are created inside the request
 
 - Label: inferred
 - Items: `vue-ssr-per-request-state`, `fe-strict-csp`
@@ -94,7 +94,7 @@ Both items name a value a server must create anew for each request:
 - `vue-ssr-per-request-state`: build a fresh app, router, and stores inside a function called for each request, and pass shared state down with app-level `provide`.
 - `fe-strict-csp`: a CSP nonce must be fresh and unguessable for each response. The item asks whether the nonce is a constant or derived from something predictable, and says to generate a new random one per response; a page that uses nonces therefore cannot be static HTML.
 
-In both, creating the value once when the module loads and reusing it is the mistake the item warns against. The two items differ in what goes wrong: `vue-ssr-per-request-state` describes data leaking between users, and `fe-strict-csp` describes a nonce that no longer meets the policy's requirement.
+In both, the mistaken form is ordinary code: an exported store at a module's top level, or a nonce written as a constant. Creating the value once when the module loads and reusing it is the mistake each item warns against. The two items differ in what goes wrong: `vue-ssr-per-request-state` describes data leaking between users, and `fe-strict-csp` describes a nonce that no longer meets the policy's requirement.
 
 ### Each value the UI shows has one tracked source; a second copy drifts from it
 
@@ -138,8 +138,8 @@ Code or advice moved between the frameworks needs to be checked against the targ
 
 ## Applying it
 
-- Does this value come from the browser and get used on the server, such as a Server Function argument or user content placed in a template or a server-rendered region Vue mounts onto? Then validate it, authorize the caller where it changes data, and keep it out of anything compiled as a template.
-- Does this value go to the browser, such as a `VITE_` variable or a Server Function's return value? Then anyone who loads the site can read it; secrets stay in server code.
+- Does this value come from a user and reach the server or a template, such as a Server Function argument, user content placed in a template, or user input inside server-rendered HTML that Vue mounts onto? Then validate it and authorize the caller where it reaches a Server Function, and keep it out of anything Vue compiles as a template.
+- Does this value go to the browser? A `VITE_` variable can be read by anyone who loads the site, so secrets stay in server code. A Server Function's return value reaches the caller, so it must not hold data the caller should not see.
 - Is server rendering being added, or is a browser-only component reused in a server-rendered app? Check for module-level state, components that cannot render on the server (and the `<Suspense>` boundary `use(browser())` needs on React DOM 19.3 and later), and templates built from data.
 - Is anything that must differ per user or per response, such as a store or a CSP nonce, created when a module loads? Move its creation into the per-request path.
 - Is the UI reading a value from the place the framework tracks it, or from a copy: state synced by an Effect, `ref.current` in render, a primitive taken out of `reactive()`, a destructured prop handed to another function, a `defineModel()` default the parent never received?
@@ -149,7 +149,7 @@ Code or advice moved between the frameworks needs to be checked against the targ
 
 - No cited item states these principles in general terms. Each is a pattern across the items listed under it, and holds only as far as those items show.
 - The cited items do not explain why plain copies behave differently in React and Vue, for example how often each framework runs component code. This synthesis does not claim a reason.
-- No cited `react` item covers module-level state on a server shared across requests, and no cited item covers data passed from a React Server Component to a Client Component. The per-request principle and the server-to-browser direction rest on the Vue, Vite, and CSP items named under them.
+- No cited `react` item covers module-level state on a server shared across requests, and no cited item covers data passed from a React Server Component to a Client Component. The per-request principle rests on `vue-ssr-per-request-state` and `fe-strict-csp`; the server-to-browser direction rests on `fe-vite-env-not-secret` and `react-server-functions-untrusted-input` (return values only).
 - Frameworks built on these libraries, such as Next.js and Nuxt, were not checked.
 - The principles were checked against the active items in `react`, `vue`, and `frontend` only. Other `frontend` items (`fe-aria-role-is-a-promise`, `fe-invoker-commands`, `fe-vite8-rolldown-config`, `fe-wcag22-review-lens`) and the remaining `react` and `vue` items were read and are not cited, because they do not bear on these questions.
 - The items do not say how often these mistakes occur. This synthesis makes no claim about frequency.
