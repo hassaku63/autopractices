@@ -30,7 +30,7 @@ related: [harness-instructions-map-not-manual]
 
 ## Claim
 
-After a Claude skill is invoked, its SKILL.md text remains in the conversation for the turns that follow, so its length is paid again on each one. Hold the body under 500 lines as an overview, and move detail to separate files that SKILL.md links by itself, each link saying what the file holds and when to read it. Claude may only preview a file reached through another reference file, for instance with `head -100`, and miss the rest.
+In Claude Code, an invoked skill's SKILL.md text remains in the conversation for the turns that follow, so its length is paid again on each one. Hold the body under 500 lines as an overview, and move detail to separate files that SKILL.md links by itself, each link saying what the file holds and when to read it. Claude may only preview a file reached through another reference file, for instance with `head -100`, and miss the rest.
 
 ## Decision questions
 
@@ -43,7 +43,7 @@ After a Claude skill is invoked, its SKILL.md text remains in the conversation f
 
 ## Misuse and limits
 
-- A split file Claude ends up opening on most runs may belong back in SKILL.md; the guide suggests weighing that when the same file is read again and again.
+- If Claude keeps going back to the same split file, the guide suggests weighing whether that content belongs in SKILL.md instead.
 - A bundled file that Claude never opens is either not needed or not signaled well enough from SKILL.md. Find out which before deleting it or rewording its link.
 - Files a skill bundles cost no context until Claude reads them, so moving detail out of SKILL.md does not add a per-turn cost.
 - In Claude Code, auto-compaction brings back each skill's latest invocation cut to its opening 5,000 tokens, within 25,000 tokens shared by all skills. A long body can be cut there, and older skills can be dropped when many were invoked in one session.
