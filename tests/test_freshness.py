@@ -61,8 +61,7 @@ class FetcherTest(unittest.TestCase):
                     "https://github.blog/changelog/2026-01-01-x/", "https://docs.docker.com/reference/dockerfile/",
                     "https://docs.npmjs.com/cli/v11/configuring-npm/package-json",
                     "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html",
-                    "https://aws.amazon.com/blogs/security/feed/", "https://docs.docker.com/reference/dockerfile.md",
-                    "https://docs.docker.com/llms-full.txt",
+                    "https://aws.amazon.com/blogs/security/feed/", "https://www.docker.com/legal/",
                     "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.md",
                     "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/llms.txt",
                     "https://code.claude.com/docs/en/memory.md", "https://www.anthropic.com/engineering/x",
@@ -76,7 +75,8 @@ class FetcherTest(unittest.TestCase):
         self.assertEqual(opener.requests, [])
         for url in ("https://docs.github.com/api/article/body?pathname=/en/actions", "https://docs.github.com/llms.txt",
                     "https://blog.github.com/changelog/feed/", "https://go.dev/doc/go1.25",
-                    "https://devblogs.microsoft.com/typescript/feed/", "https://notanthropic.com/x"):
+                    "https://devblogs.microsoft.com/typescript/feed/", "https://notanthropic.com/x",
+                    "https://docs.docker.com/reference/dockerfile.md", "https://docs.docker.com/llms-full.txt"):
             self.assertIsNone(fetcher_mod.site_refusal(url), url)
 
     def test_robots_txt_redirect_is_followed(self) -> None:
