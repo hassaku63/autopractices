@@ -77,7 +77,7 @@ sites:
     reason: Anthropic's terms restrict automated access
     decided: "#256"
 
-  # Owner verdicts after the terms re-audit (#241, 2026-12-06). trivy.dev is still paused.
+  # Owner verdicts after the terms re-audit (#241, 2026-12-06).
   - host: openai.com
     verdict: refused
     reason: OpenAI's terms prohibit automatically or programmatically extracting data; the owner checks these sources by hand (#241)
@@ -113,7 +113,7 @@ sites:
     decided: "#241"
   - host: trivy.dev
     verdict: refused
-    reason: the terms the site links restrict copying; whether they apply is unclear; paused until the owner decides (#241)
+    reason: the site links Aqua's terms, which restrict copying; the owner refused it (#241)
     decided: "#241"
 
   # npm offers no path for AI readers (no llms.txt).
@@ -248,5 +248,16 @@ sites:
   - host: sre.google
     verdict: allowed
     reason: Google's terms tie automated access to robots.txt, which the fetcher follows (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: go.googlesource.com
+    verdict: allowed
+    reason: Google's terms tie automated access to robots.txt, which the fetcher follows (#241)
+    decided: "#241"
+
+  # New publishers (#241, 2026-12-06).
+  - host: wiki.postgresql.org
+    verdict: allowed
+    reason: PostgreSQL License; no restriction on automated access found; a community-edited wiki, so its sources are tier 3 (#241)
     checked_at: "2026-12-05"
     decided: "#241"
