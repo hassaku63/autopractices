@@ -257,5 +257,65 @@ class SyncPlanTest(unittest.TestCase):
         self.assertEqual(len(actions), 10)
 
 
+    def test_synthesis_issue_uses_its_own_marker(self) -> None:
+        report = {"date": "2026-12-05", "items": {},
+                  "syntheses": {"synth-a": {"path": "syntheses/synth-a.md", "findings": [{"kind": "cited-changed", "detail": "d"}]}}}
+        actions = freshness.plan_sync(report, [], None)
+        self.assertEqual([a["action"] for a in actions], ["create"])
+        self.assertIn("<!-- autopractices:synthesis=synth-a -->", actions[0]["body"])
+        self.assertNotIn("autopractices:item=", actions[0]["body"])
+        self.assertEqual(actions[0]["label"], "stale")
+        open_issue = {"number": 8, "body": actions[0]["body"], "labels": ["stale"]}
+        self.assertEqual(freshness.plan_sync(report, [open_issue], None), [])
+        report["syntheses"]["synth-a"]["findings"] = []
+        self.assertEqual(freshness.plan_sync(report, [open_issue], None), [{"action": "close", "item": "synth-a", "number": 8}])
+
+    def test_item_and_synthesis_with_one_id_do_not_share_an_issue(self) -> None:
+        item_body = freshness.issue_body("x", "p", [{"kind": "overdue", "detail": "d"}], "2026-12-01", None)
+        report = {"date": "2026-12-05", "items": {"x": {"path": "p", "findings": [{"kind": "overdue", "detail": "d"}]}},
+                  "syntheses": {"x": {"path": "s", "findings": [{"kind": "overdue", "detail": "d"}]}}}
+        actions = freshness.plan_sync(report, [{"number": 7, "body": item_body, "labels": ["stale"]}], None)
+        self.assertEqual([a["action"] for a in actions], ["create"])
+        self.assertIn("autopractices:synthesis=x", actions[0]["body"])
+
+
+class SynthesisScanTest(unittest.TestCase):
+    """ADR 0012: a synthesis goes stale when a cited item changes or stops being active. No network is needed."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_root(Path(self._tmp.name))
+        write_item(self.root, dict(VALID_META, id="ex-a"))
+        write_item(self.root, dict(VALID_META, id="ex-b"))
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def findings(self, today=TODAY, **meta):
+        from tests.test_validate import SYNTH_META, write_synthesis
+        write_synthesis(self.root, dict(SYNTH_META, **meta))
+        items = freshness.validate.load_items(self.root, freshness.validate.Report())
+        return sorted(f["kind"] for f in freshness.scan_syntheses(self.root, today, items)["synth-sample"]["findings"])
+
+    def test_fresh(self) -> None:
+        self.assertEqual(self.findings(), [])
+
+    def test_cited_item_edited_later(self) -> None:
+        write_item(self.root, dict(VALID_META, id="ex-b", edited_at="2026-12-06"))
+        self.assertEqual(self.findings(), ["cited-changed"])
+
+    def test_cited_item_not_active_or_missing(self) -> None:
+        write_item(self.root, dict(VALID_META, id="ex-b", status="retired"))
+        self.assertEqual(self.findings(cites=["ex-a", "ex-b", "ex-gone"]), ["cited-inactive", "cited-inactive"])
+
+    def test_overdue(self) -> None:
+        self.assertEqual(self.findings(today=TODAY + dt.timedelta(days=180 + 28)), ["overdue"])
+
+    def test_retired_synthesis_is_not_scanned(self) -> None:
+        from tests.test_validate import SYNTH_META, write_synthesis
+        write_synthesis(self.root, dict(SYNTH_META, status="retired"))
+        self.assertEqual(freshness.scan_syntheses(self.root, TODAY, []), {})
+
+
 if __name__ == "__main__":
     unittest.main()

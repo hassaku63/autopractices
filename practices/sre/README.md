@@ -8,4 +8,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`sre-alertmanager-grouping-inhibition`](sre-alertmanager-grouping-inhibition.md) | Contain alert storms with Alertmanager grouping and inhibition, and scope inhibit rules with equal | anti-pattern | official | active | 2026-12-05 |
+| [`sre-multiwindow-burn-rate-alerts`](sre-multiwindow-burn-rate-alerts.md) | Page on SLO error-budget burn rate over a long and a short window, not on a raw error-rate threshold | anti-pattern | school | active | 2026-12-05 |
 <!-- index:end -->
