@@ -29,6 +29,11 @@ class ChooseTest(unittest.TestCase):
         picked = self.pick([issue(1, ["stale"]), issue(2, ["ready", "observation"]), issue(3, ["ready", "drift"])])
         self.assertEqual([p["issue"] for p in picked], [3])
 
+    def test_synthesis_issues_are_not_picked(self) -> None:
+        # ADR 0012: stale synthesis issues are worked by hand, so the weekly run must skip them.
+        body = "<!-- autopractices:synthesis=synth-go-x -->\nSynthesis: `syntheses/synth-go-x.md`"
+        self.assertEqual(self.pick([issue(6, ["ready", "stale"], body=body)]), [])
+
     def test_ready_candidate_uses_proposed_id(self) -> None:
         body = "### Proposed item ID\n\n`go-new-thing`\n\n### Sources\n\n- https://go.dev/doc/x"
         picked = self.pick([issue(4, ["ready", "candidate"], body=body)])

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hassaku63/autopractices/schema/synthesis.schema.json",
+  "title": "Synthesis frontmatter (ADR 0012)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "status", "cites", "verified_at", "edited_at", "review_interval_days"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^synth-[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Never changes once merged. The synth- prefix keeps synthesis IDs apart from item IDs."
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "status": { "enum": ["draft", "active", "retired"] },
+    "cites": {
+      "type": "array",
+      "description": "Item IDs the principles rest on. Syntheses cite items only, never the web.",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+      "uniqueItems": true
+    },
+    "verified_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Date the principles were last checked against the cited items."
+    },
+    "edited_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Date the text was last edited." },
+    "review_interval_days": { "type": "integer", "minimum": 7, "maximum": 730 }
+  }
+}
