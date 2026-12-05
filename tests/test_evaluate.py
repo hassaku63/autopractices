@@ -152,6 +152,15 @@ class ItemCheckTest(unittest.TestCase):
         self.assertIsNone(evaluate.latest_evaluation([{"number": 1, "body": body}]))
         self.assertIn("  - p", body)
 
+    def test_item_report_counts_missing_results(self) -> None:
+        res = [{"case": "item--a", "run": 1, "verdict": {"verdict": "pass", "claims": [], "problems": []}}]
+        body, clean = evaluate.item_report(res, None, ["a", "b"])
+        self.assertFalse(clean)
+        self.assertIn("| `b` | no result |", body)
+        body, clean = evaluate.item_report([], None, ["a"])
+        self.assertFalse(clean)
+        self.assertTrue(evaluate.item_report(res, None, ["a"])[1])
+
 
 class WorkflowParityTest(unittest.TestCase):
     """evaluate.yml must measure the verifier that agent.yml runs (ADR 0007)."""
