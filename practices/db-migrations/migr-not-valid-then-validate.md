@@ -4,7 +4,7 @@ title: Add PostgreSQL foreign key, CHECK, and not-null constraints as NOT VALID,
 domain: db-migrations
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://www.postgresql.org/docs/current/sql-altertable.html
     title: "PostgreSQL Documentation: ALTER TABLE"
@@ -37,4 +37,4 @@ In PostgreSQL, adding a foreign key, CHECK, or not-null constraint normally scan
 - The first step is short but not lock-free: most forms of adding a constraint still take an ACCESS EXCLUSIVE lock, and adding a foreign key takes a SHARE ROW EXCLUSIVE lock.
 - `NOT VALID` does not apply to UNIQUE or PRIMARY KEY constraints. For those, the same page describes building the index with `CREATE UNIQUE INDEX CONCURRENTLY` and then adding the constraint `USING INDEX`.
 - `VALIDATE CONSTRAINT` raises an error on a constraint set to `NOT ENFORCED`.
-- On a table with descendants, a constraint on the parent cannot be marked valid unless it is also valid on the descendants.
+- With table inheritance, PostgreSQL refuses to treat the parent's constraint as valid while the same constraint on any descendant table is not yet valid.
