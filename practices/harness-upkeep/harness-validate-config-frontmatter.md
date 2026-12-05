@@ -53,13 +53,13 @@ Several Claude Code configuration mistakes keep a file in place but disable part
 - Do the skills and agents directories pass `claude plugin validate`? It reports files whose frontmatter does not parse; for skills it needs Claude Code v2.1.233 or later.
 - A skill works when typed as `/skill-name` but Claude never picks it on its own: has a run with `--debug` been checked for a frontmatter parse error?
 - Does a rule meant for some paths load at launch instead? Parse errors in rule frontmatter are shown by `claude --debug`.
-- Does each subagent field name match the reference table exactly, with camelCase for multi-word names? From v2.1.296, the debug log of a loaded subagent lists up to five unknown top-level fields, with a likely intended name when one is close; search it for the string `does not recognize or apply`.
+- Does each subagent field name match the reference table exactly, with camelCase for multi-word names? From v2.1.296, a loaded subagent's debug log names at most five top-level fields Claude Code does not know and suggests the supported field that is nearest, if there is one; search it for the string `does not recognize or apply`.
 - Does every matcher meant for all tools of one MCP server end in `.*`? For a server bundled in a plugin, does it use the scoped `mcp__plugin_<plugin-name>_<server-name>__` prefix? Matching on the bare server key catches none of those tools.
 
 ## Misuse and limits
 
 - A clean `claude plugin validate` run does not prove every subagent loads: it checks only the named directory, and it does not flag a file that parses but has no `name`. In `agents` directories at the project, user, or managed level, Claude Code treats such a file as documentation.
 - The same mistake fails differently by location. In those `agents` directories, YAML that does not parse makes Claude Code skip the subagent file and log the error. A plugin subagent with such frontmatter still loads, under its filename.
-- Frontmatter is read only if the file's first line is its opening `---`. Otherwise a skill takes the whole file, markers included, as its content, and a subagent file is treated as documentation.
+- Frontmatter is read only if the file's first line is its opening `---`. Otherwise Claude Code reads a skill's entire file, `---` lines too, as skill content; in those `agents` directories, it treats a subagent file as documentation.
 - A rule reads no frontmatter field except `paths`; Claude Code drops any other one without an error. Skill fields are also ignored without an error when their name does not match the table, hyphens included.
 - A `matcher` on a hook event without matcher support is ignored silently.
