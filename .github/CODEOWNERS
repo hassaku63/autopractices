@@ -1,0 +1,4 @@
+# Every pull request requests the owner's review, so pull requests opened by the workflows
+# (which also wait for the owner's "Approve and run workflows" click) reach the owner as review requests.
+# No ruleset requires code owner review (docs/repository-settings.md).
+* @hassaku63

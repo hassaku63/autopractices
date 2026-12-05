@@ -282,7 +282,8 @@ def list_open_issues(repo: str) -> list[dict]:
 def apply_actions(repo: str, actions: list[dict]) -> None:
     for a in actions:
         if a["action"] == "create":
-            _gh(["issue", "create", "-R", repo, "--title", a["title"], "--label", a["label"], "--body-file", "-"], a["body"])
+            _gh(["issue", "create", "-R", repo, "--title", a["title"], "--label", a["label"], "--assignee", repo.split("/")[0],
+                 "--body-file", "-"], a["body"])
         elif a["action"] == "update":
             args = ["issue", "edit", str(a["number"]), "-R", repo, "--body-file", "-", "--add-label", a["label"]]
             for label in a["remove_label"]:

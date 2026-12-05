@@ -307,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
         candidates = json.loads(files[0].read_text(encoding="utf-8"))["candidates"]
         chosen, rest = plan_candidates(candidates, existing_source_keys(args.repo))
         for candidate in chosen:
-            url = _gh(["issue", "create", "-R", args.repo, "--label", "candidate",
+            url = _gh(["issue", "create", "-R", args.repo, "--label", "candidate", "--assignee", args.repo.split("/")[0],
                        "--title", f"Candidate: {candidate['title']}", "--body-file", "-"], candidate_body(candidate, args.run_url)).strip()
             _gh(["issue", "comment", url, "-R", args.repo, "--body-file", "-"], f"## 日本語の要約\n\n{candidate['summary_ja']}\n")
             print(f"created {url}")

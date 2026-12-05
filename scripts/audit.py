@@ -173,7 +173,7 @@ def publish(repo: str, result: dict, run_url: str | None) -> str:
     links |= {finding_key(f): f"not opened (cap of {MAX_NEW_FINDINGS} new issues per run)" for f in over}
     for f in new:
         title = f"Audit: {f['title']}"
-        links[finding_key(f)] = _gh(["issue", "create", "-R", repo, "--title", title, "--label", "harness",
+        links[finding_key(f)] = _gh(["issue", "create", "-R", repo, "--title", title, "--label", "harness", "--assignee", repo.split("/")[0],
                                      "--body-file", "-"], issue_body(f, run_url)).strip()
     return summary(result, links)
 

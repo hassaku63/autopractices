@@ -334,6 +334,8 @@ def main(argv: list[str] | None = None) -> int:
         url = agent._gh(["issue", "create", "-R", args.repo, "--title", title, "--label", "harness", "--body-file", "-"], body).strip()
         if clean:
             agent._gh(["issue", "close", url, "-R", args.repo, "--reason", "completed"])
+        else:
+            agent._gh(["issue", "edit", url, "-R", args.repo, "--add-assignee", args.repo.split("/")[0]])
         print(f"{url}: {'all pass' if clean else 'problems found'}")
         return 0
 
@@ -348,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
         if scored["passed"]:
             agent._gh(["issue", "close", url, "-R", args.repo, "--reason", "completed"])
         else:
-            agent._gh(["issue", "edit", url, "-R", args.repo, "--add-label", "needs-decision"])
+            agent._gh(["issue", "edit", url, "-R", args.repo, "--add-label", "needs-decision", "--add-assignee", args.repo.split("/")[0]])
             agent._gh(["issue", "comment", url, "-R", args.repo, "--body-file", "-"],
                       "## 日本語の要約\n\n確かめる役の評価が合格の基準（ADR 0007）を下回りました。"
                       "上の表で「not met」の行と、想定と違った判定の一覧を見てください。"

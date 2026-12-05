@@ -10,7 +10,7 @@ Applies to the default branch. Enforcement: active. No bypass actors; to work ar
 |---|---|
 | Deletion | blocked |
 | Non-fast-forward (force push) | blocked |
-| Pull request | required; 0 approvals; merge method: squash only |
+| Pull request | required; 0 approvals; code owner review not required (`.github/CODEOWNERS` only requests the owner's review); merge method: squash only |
 | Required status checks | `check` from GitHub Actions (the job in `.github/workflows/ci.yml`); branches need not be up to date |
 
 ## Repository

@@ -434,7 +434,8 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
         _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"],
             f"The weekly agent run could not resolve this without an owner decision.\n\n{proposal['summary_en']}\n\n"
             f"## 日本語の要約\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
-        _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "ready"])
+        _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "ready",
+             "--add-assignee", repo.split("/")[0]])
         return f"#{number}: needs owner decision"
 
     if new:
@@ -485,7 +486,8 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
                 + "\n".join(f"- {r}" for r in reasons)
                 + f"\n\n## Verifier problems\n\n{problems}\n\n## Writer summary\n\n{proposal['summary_en']}"
                 + f"\n\n## 日本語の要約（書く役）\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
-            _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "ready"])
+            _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "ready",
+                 "--add-assignee", repo.split("/")[0]])
             return f"#{number}: no change, needs owner decision"
         _gh(["issue", "close", str(number), "-R", repo, "--reason", "completed", "--comment",
              f"Re-verified on {today}: the verifier passed and every quote was found; the item is already up to date, so no pull request is needed.\n\n"
