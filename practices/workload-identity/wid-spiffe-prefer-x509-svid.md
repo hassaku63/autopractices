@@ -4,7 +4,7 @@ title: Prefer X.509-SVIDs; when a JWT-SVID is unavoidable, scope it to one audie
 domain: workload-identity
 kind: review-lens
 strength: official
-status: draft
+status: active
 sources:
   - url: https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/
     title: SPIFFE Concepts
@@ -36,7 +36,7 @@ A JWT-SVID is a bearer token: anyone who captures it can present it again as the
 - Can the two workloads complete an mTLS handshake with each other directly? If yes, is there a concrete reason to use a JWT-SVID instead of an X.509-SVID?
 - If a proxy or load balancer terminates TLS in between, is every hop (workload to proxy, proxy to workload) still encrypted, so the token is never sent in clear text?
 - Does the token request name exactly one audience, and is that audience a specific service (for example `spiffe://example.org/reports`) rather than a whole environment or trust domain?
-- Does the receiving service configure its own expected audience up front and reject tokens that do not contain it, or does the library silently skip the `aud` check?
+- Does the receiving service configure at least one acceptable audience in advance and reject tokens that do not contain it?
 - Is the expiry as short as the call pattern allows, given that the specification sets no upper bound?
 
 ## Misuse and limits
@@ -44,5 +44,5 @@ A JWT-SVID is a bearer token: anyone who captures it can present it again as the
 - A token minted for several audiences lets any one recipient forward it to the others and act as the caller. Asking for many audiences "to save a round trip" widens the blast radius of a single compromised service.
 - Broad audience values such as an environment name or the bare trust domain defeat the purpose of the check, even with one value.
 - Audience and expiry checks reduce replay risk but do not remove it. The specification does not require validators to track `jti`, so do not assume a token can be used only once.
-- Off-the-shelf JWT libraries do not enforce the JWT-SVID restrictions by default; the implementer must ensure the algorithm, `aud`, and `exp` checks actually run.
+- With an off-the-shelf JWT library, the specification makes the implementer responsible for ensuring the JWT-SVID validation steps run: an allowed `alg`, an `aud` that matches a value configured in advance, and an `exp` that is set and not in the past.
 - This lens does not apply to local, non-network links with strong isolation, such as a Unix domain socket between processes on one host, where the specification relaxes the transport-confidentiality expectation.
