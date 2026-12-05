@@ -410,3 +410,9 @@ sites:
     terms: https://www.ibm.com/legal/terms
     checked_at: "2026-12-06"
     decided: "#394"
+  - host: hashicorp.com
+    verdict: refused
+    reason: the terms page answered 429 to a first request, likely bot protection, so the terms could not be read; owner decision not to fetch (#369)
+    terms: https://www.hashicorp.com/terms-of-service
+    checked_at: "2026-12-06"
+    decided: "#369"
