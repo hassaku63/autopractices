@@ -1,9 +1,12 @@
 """Freshness scan and issue sync (issue #24; ADR 0001, ADR 0003, and ADR 0012).
 
     python scripts/freshness.py scan --report report.json [--state state.json] [--today YYYY-MM-DD]
-    python scripts/freshness.py sync --report report.json --repo OWNER/REPO [--run-url URL] [--dry-run]
+    python scripts/freshness.py claude-code-plan --report report.json --out work.json [--event EVENT]
+    python scripts/freshness.py sync --report report.json --repo OWNER/REPO [--claude-code result.json] [--run-url URL] [--dry-run]
 
-`scan` is the only part that reaches sources on the network. It writes findings, never page text.
+`scan` is the only part that reaches sources on the network with the repository's fetcher. It writes findings, never page text.
+Anthropic sources are read only through Claude Code's own WebFetch (ADR 0003, #256): `scan` lists them, `claude-code-plan`
+writes the work for that job, and `sync` folds the job's result into the findings before it plans issues.
 `sync` reads the report and opens, updates, or closes one issue per item, and one per synthesis, through the GitHub CLI.
 A synthesis is stale when it is overdue or when a cited item changed or is no longer active; that part needs no network.
 """
@@ -28,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate  # noqa: E402
+import window  # noqa: E402
 from fetcher import Fetcher, FetchResult  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,6 +45,20 @@ MAX_NEW_ISSUES = 10
 SPREAD_WEEKS = 4  # due dates fall in one of 4 weekly slots per item (ADR 0010)
 SCANNED_STATUSES = {"draft", "active", "deprecated"}
 ISSUE_KINDS = {"overdue", "broken", "moved", "quote-missing", "cited-changed", "cited-inactive"}
+# Anthropic sources are read through Claude Code's WebFetch, never by the fetcher (owner decision, #252 and #256).
+CLAUDE_CODE_DOMAINS = ("anthropic.com", "claude.com")
+LOCATOR_WORDS = 4
+CLAUDE_CODE_SCHEMA = ROOT / "schema" / "agent-claude-code-check.schema.json"
+
+
+def claude_code_source(url: str) -> bool:
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    return any(host == d or host.endswith("." + d) for d in CLAUDE_CODE_DOMAINS)
+
+
+def locator(quote: str) -> str:
+    """The first words of a quote. The channel job sees only these, so it cannot echo the whole quote back."""
+    return " ".join(normalize(quote).split()[:LOCATOR_WORDS])
 
 # ---------------------------------------------------------------------------
 # Text normalization
@@ -173,7 +191,7 @@ def pinned_change(source: dict, token: str | None) -> str | None:
 
 
 def scan(root: Path, today: dt.date, fetcher: Fetcher, state: dict, token: str | None, check_pins: bool = True) -> tuple[dict, dict]:
-    report: dict = {"date": today.isoformat(), "items": {}}
+    report: dict = {"date": today.isoformat(), "items": {}, "claude_code": []}
     new_state: dict = {}
     loader = validate.Report()
     items = validate.load_items(root, loader)
@@ -186,6 +204,10 @@ def scan(root: Path, today: dt.date, fetcher: Fetcher, state: dict, token: str |
         if late:
             findings.append({"kind": "overdue", "detail": late})
         for index, source in enumerate(meta.get("sources", []), start=1):
+            if claude_code_source(source["url"]):
+                report["claude_code"].append({"item": meta["id"], "source": index, "url": source["url"],
+                                              "quote": source.get("quote")})
+                continue
             source_findings, entry = check_source(fetcher, source, state)
             new_state[source["url"]] = entry
             for kind, detail in source_findings:
@@ -220,6 +242,60 @@ def scan_syntheses(root: Path, today: dt.date, items: list) -> dict:
                                  "detail": f"`{cited}` edited {item.meta['edited_at']}, after the synthesis was verified {meta['verified_at']}"})
         out[meta["id"]] = {"path": synth.rel, "findings": findings}
     return out
+
+
+# ---------------------------------------------------------------------------
+# Claude Code channel (#256)
+
+
+def claude_code_plan(report: dict) -> list[dict]:
+    """One entry per page: the URL and the locators of the quotes the job must find on it."""
+    pages: dict[str, list[str]] = {}
+    for entry in report.get("claude_code", []):
+        locators = pages.setdefault(entry["url"], [])
+        if entry.get("quote") and locator(entry["quote"]) not in locators:
+            locators.append(locator(entry["quote"]))
+    return [{"url": url, "locators": locators} for url, locators in pages.items()]
+
+
+def allowed_tools(plan: list[dict]) -> str:
+    hosts = sorted({(urllib.parse.urlsplit(p["url"]).hostname or "").lower() for p in plan})
+    return ",".join(["Read", *(f"WebFetch(domain:{h})" for h in hosts)])
+
+
+def merge_claude_code(report: dict, result: dict | None) -> dict:
+    """Add the channel job's findings to the report. Quotes are compared here, not by the job.
+
+    result is the job's structured output, or None when the job did not run. Pages that were not
+    listed in the report are ignored, so the job cannot add findings for anything else."""
+    pages = {}
+    for page in (result or {}).get("pages", []):
+        if isinstance(page, dict) and isinstance(page.get("url"), str):
+            pages[page["url"]] = page
+    for entry in report.get("claude_code", []):
+        findings = report["items"].setdefault(entry["item"], {"path": "", "findings": []})["findings"]
+        page = pages.get(entry["url"])
+        where = {"source": entry["source"]}
+        if page is None:
+            reason = "the Claude Code channel did not run" if result is None else "the Claude Code channel did not report it"
+            findings.append({"kind": "not-fetchable", **where, "detail": f"{entry['url']}: not checked: {reason}"})
+            continue
+        outcome = page.get("outcome")
+        detail = str(page.get("detail", ""))[:300]
+        if outcome == "broken":
+            findings.append({"kind": "broken", **where, "detail": f"{entry['url']}: {detail or 'not found'} (Claude Code WebFetch)"})
+            continue
+        if outcome != "ok":
+            findings.append({"kind": "not-fetchable", **where, "detail": f"{entry['url']}: {detail or 'unreadable'} (Claude Code WebFetch)"})
+            continue
+        if entry.get("quote"):
+            wanted = locator(entry["quote"])
+            passages = [str(p.get("passage", "")) for p in page.get("passages", [])
+                        if isinstance(p, dict) and p.get("locator") == wanted]
+            if not any(compact(entry["quote"]) in compact(p) for p in passages):
+                findings.append({"kind": "quote-missing", **where,
+                                 "detail": f"the quote was not found in the passage Claude Code WebFetch returned from {entry['url']}"})
+    return report
 
 
 # ---------------------------------------------------------------------------
@@ -346,8 +422,13 @@ def main(argv: list[str] | None = None) -> int:
     p_scan.add_argument("--report", type=Path, required=True)
     p_scan.add_argument("--state", type=Path)
     p_scan.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today())
+    p_plan = sub.add_parser("claude-code-plan")
+    p_plan.add_argument("--report", type=Path, required=True)
+    p_plan.add_argument("--out", type=Path, required=True)
+    p_plan.add_argument("--event", default="")
     p_sync = sub.add_parser("sync")
     p_sync.add_argument("--report", type=Path, required=True)
+    p_sync.add_argument("--claude-code", type=Path, help="the Claude Code channel's result; missing means it did not run")
     p_sync.add_argument("--repo", required=True)
     p_sync.add_argument("--run-url")
     p_sync.add_argument("--dry-run", action="store_true")
@@ -367,7 +448,31 @@ def main(argv: list[str] | None = None) -> int:
               f"{len(flagged)} need an issue: {', '.join(flagged) or 'none'}")
         return 0
 
+    if args.command == "claude-code-plan":
+        plan = claude_code_plan(json.loads(args.report.read_text()))
+        if plan and not window.is_open(args.event):
+            print(window.NOTE)
+            plan = []
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(plan, indent=2) + "\n")
+        print(f"{len(plan)} Anthropic pages for the Claude Code channel")
+        output = os.environ.get("GITHUB_OUTPUT")
+        if output:
+            schema = json.loads(CLAUDE_CODE_SCHEMA.read_text())
+            schema.pop("$schema", None)
+            with open(output, "a") as fh:
+                fh.write(f"count={len(plan)}\ntools={allowed_tools(plan)}\nschema={json.dumps(schema, separators=(',', ':'))}\n")
+        return 0
+
     report = json.loads(args.report.read_text())
+    if args.claude_code is not None:
+        result = None
+        if args.claude_code.exists():
+            try:
+                result = json.loads(args.claude_code.read_text())
+            except ValueError:
+                print(f"::warning::{args.claude_code} is not JSON; treating the Claude Code channel as not run")
+        report = merge_claude_code(report, result)
     actions = plan_sync(report, list_open_issues(args.repo), args.run_url)
     for a in actions:
         print(f"{a['action']}: {a['item']}" + (f" (#{a['number']})" if "number" in a else ""))

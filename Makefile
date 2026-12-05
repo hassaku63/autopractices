@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report audit-prepare audit-save audit-publish translate-plan translate-save translate-publish doctor
+.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report audit-prepare audit-save audit-publish translate-plan translate-save translate-publish doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -30,9 +30,13 @@ index: tools
 freshness-scan: tools
 	$(UV) python scripts/freshness.py scan --report .cache/freshness/report.json --state .cache/freshness/state.json
 
-## freshness-sync: open, update, or close one issue per item from the report (GitHub API).
+## freshness-claude-code-plan: list the Anthropic pages for the Claude Code channel (no network; night window).
+freshness-claude-code-plan: tools
+	$(UV) python scripts/freshness.py claude-code-plan --report .cache/freshness/report.json --out .cache/claude-code/plan.json --event "$$EVENT"
+
+## freshness-sync: fold in the Claude Code channel's result, then open, update, or close one issue per item (GitHub API).
 freshness-sync: tools
-	$(UV) python scripts/freshness.py sync --report .cache/freshness/report.json --repo "$$GITHUB_REPOSITORY" --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
+	$(UV) python scripts/freshness.py sync --report .cache/freshness/report.json --claude-code .cache/claude-code/result.json --repo "$$GITHUB_REPOSITORY" --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
 agent-pick: tools
 	$(UV) python scripts/agent.py pick --repo "$$GITHUB_REPOSITORY" --event "$$EVENT" --issues "$$ISSUES"

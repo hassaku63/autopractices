@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hassaku63/autopractices/schema/agent-claude-code-check.schema.json",
+  "title": "Claude Code channel result (#256)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pages"],
+  "properties": {
+    "pages": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "outcome", "detail", "passages"],
+        "properties": {
+          "url": { "type": "string", "maxLength": 500, "description": "Exactly as listed in the work file." },
+          "outcome": { "enum": ["ok", "broken", "unreadable"], "description": "broken: not found or gone. unreadable: any other failure." },
+          "detail": { "type": "string", "maxLength": 300, "description": "Empty when ok; otherwise what WebFetch reported." },
+          "passages": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["locator", "passage"],
+              "properties": {
+                "locator": { "type": "string", "maxLength": 200, "description": "Exactly as listed in the work file." },
+                "passage": { "type": "string", "maxLength": 2000, "description": "The text WebFetch returned for this locator, unchanged; empty when it was not found." }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

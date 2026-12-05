@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import email.message
+import json
 import sys
 import tempfile
 import unittest
@@ -319,6 +320,89 @@ class ScanTest(unittest.TestCase):
         findings, _ = self.scan({"https://example.com/doc": FakeResponse(403)})
         self.assertEqual(self.kinds(findings), ["not-fetchable"])
         self.assertEqual(freshness.issue_findings(findings), [])
+
+
+CC_URL = "https://code.claude.com/docs/en/memory.md"
+CC_QUOTE = "Keep each instruction concrete enough to check."
+
+
+class ClaudeCodeChannelTest(unittest.TestCase):
+    """Anthropic sources are read only through Claude Code's WebFetch (#256)."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_root(Path(self._tmp.name))
+        source = dict(VALID_META["sources"][0], url=CC_URL, quote=CC_QUOTE, publisher="Anthropic")
+        write_item(self.root, dict(VALID_META, sources=[dict(VALID_META["sources"][0]), source]))
+        f, self.opener = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE)})
+        self.report, self.state = freshness.scan(self.root, TODAY, f, {}, None, check_pins=False)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def merged(self, result):
+        import copy
+        return freshness.merge_claude_code(copy.deepcopy(self.report), result)["items"]["ex-sample-item"]["findings"]
+
+    def ok_page(self, passage):
+        return {"pages": [{"url": CC_URL, "outcome": "ok", "detail": "",
+                           "passages": [{"locator": freshness.locator(CC_QUOTE), "passage": passage}]}]}
+
+    def test_scan_lists_anthropic_sources_without_fetching_them(self) -> None:
+        self.assertNotIn(CC_URL, [url for url, _ in self.opener.requests])
+        self.assertNotIn(CC_URL, self.state)
+        self.assertEqual(self.report["claude_code"], [{"item": "ex-sample-item", "source": 2, "url": CC_URL, "quote": CC_QUOTE}])
+        self.assertEqual(self.report["items"]["ex-sample-item"]["findings"], [])
+        self.assertTrue(freshness.claude_code_source("https://www.anthropic.com/engineering/x"))
+        self.assertFalse(freshness.claude_code_source("https://notanthropic.com/x"))
+
+    def test_plan_gives_locators_not_quotes(self) -> None:
+        plan = freshness.claude_code_plan(self.report)
+        self.assertEqual(plan, [{"url": CC_URL, "locators": ["keep each instruction concrete"]}])
+        self.assertNotIn("check", json_dumps(plan))
+        self.assertEqual(freshness.allowed_tools(plan), "Read,WebFetch(domain:code.claude.com)")
+
+    def test_quote_found_in_passage(self) -> None:
+        self.assertEqual(self.merged(self.ok_page("Tip: Keep each instruction concrete enough to check. More.")), [])
+
+    def test_reworded_passage_is_drift(self) -> None:
+        findings = self.merged(self.ok_page("Keep every instruction concrete so you can check it."))
+        self.assertEqual([(f["kind"], f["source"]) for f in findings], [("quote-missing", 2)])
+        self.assertEqual(freshness.issue_label(findings), "drift")
+
+    def test_broken_and_unreadable(self) -> None:
+        page = {"url": CC_URL, "outcome": "broken", "detail": "HTTP 404", "passages": []}
+        self.assertEqual([f["kind"] for f in self.merged({"pages": [page]})], ["broken"])
+        page = dict(page, outcome="unreadable", detail="redirected to another host")
+        self.assertEqual([f["kind"] for f in self.merged({"pages": [page]})], ["not-fetchable"])
+
+    def test_channel_that_did_not_run_or_skipped_a_page(self) -> None:
+        for result in (None, {"pages": []}):
+            findings = self.merged(result)
+            self.assertEqual([f["kind"] for f in findings], ["not-fetchable"])
+            self.assertEqual(freshness.issue_findings(findings), [], "not checked alone opens no issue")
+
+    def test_unlisted_pages_are_ignored(self) -> None:
+        result = self.ok_page(CC_QUOTE)
+        result["pages"].append({"url": "https://www.anthropic.com/x", "outcome": "broken", "detail": "", "passages": []})
+        self.assertEqual(self.merged(result), [])
+        self.assertNotIn("https://www.anthropic.com/x", json_dumps(freshness.merge_claude_code(self.report, result)))
+
+    def test_plan_command_respects_the_night_window(self) -> None:
+        report_path = Path(self._tmp.name) / "report.json"
+        out = Path(self._tmp.name) / "plan.json"
+        report_path.write_text(json_dumps(self.report))
+        freshness.main(["claude-code-plan", "--report", str(report_path), "--out", str(out), "--event", "workflow_dispatch"])
+        self.assertEqual(len(json.loads(out.read_text())), 1)
+
+    def test_schema_matches_the_merge(self) -> None:
+        import jsonschema
+        schema = json.loads(freshness.CLAUDE_CODE_SCHEMA.read_text())
+        jsonschema.validate(self.ok_page(CC_QUOTE), schema)
+
+
+def json_dumps(value) -> str:
+    return json.dumps(value)
 
 
 class SyncPlanTest(unittest.TestCase):

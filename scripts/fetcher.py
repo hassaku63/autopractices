@@ -44,8 +44,9 @@ NPM_HOSTS = ("docs.npmjs.com", "npmjs.com", "www.npmjs.com")
 # Hosts paused while the owner re-audits their terms (#241). A host matches itself and its subdomains.
 PAUSED = {
     "aws.amazon.com": "the AWS Site Terms restrict automated access; AWS documentation is read through the AWS Documentation MCP server",
-    "anthropic.com": "Anthropic's terms restrict automated access",
-    "claude.com": "Anthropic's terms restrict automated access",
+    # Anthropic is read only through Claude Code's own WebFetch (#256), never by this fetcher.
+    "anthropic.com": "Anthropic's terms restrict automated access; Anthropic sources are read through Claude Code (#256)",
+    "claude.com": "Anthropic's terms restrict automated access; Anthropic sources are read through Claude Code (#256)",
     "claude.ai": "Anthropic's terms restrict automated access",
     "openai.com": "OpenAI's terms restrict automated extraction",
     "chatgpt.com": "OpenAI's terms restrict automated extraction",
