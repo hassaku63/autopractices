@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Choosing, configuring, and migrating cryptographic algorithms and keys in software and infrastructure: TLS and SSH key exchange and signature settings, key types, sizes, and lifetimes, the move to post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA, and hybrids), deprecation schedules, and the ability to change algorithms. Passwords, passkeys, and sessions belong to authentication; token flows belong to oauth-oidc; artifact signing and provenance tooling belong to supply-chain; the API of one language's crypto library belongs to that language's domain. Use when choosing or reviewing cryptographic algorithms, key types or sizes, TLS or SSH cryptographic settings, certificate or signing-key lifetimes, or a post-quantum migration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know."
+description: "Choosing, configuring, and migrating cryptographic algorithms and keys in software and infrastructure: TLS and SSH key exchange and signature settings, key types, sizes, and lifetimes, the move to post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA, and hybrids), deprecation schedules, and the ability to change algorithms. Passwords, passkeys, and sessions belong to authentication; token flows belong to oauth-oidc; artifact signing and provenance tooling belong to supply-chain; the API of one language's crypto library belongs to that language's domain. Use when choosing or reviewing cryptographic algorithms, key types or sizes, TLS or SSH cryptographic settings, certificate or signing-key lifetimes, or a post-quantum migration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: crypto-symmetric-keep-not-migrate."
 ---
 
 # cryptography practices
@@ -18,7 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
-No active items yet.
+- **crypto-symmetric-keep-not-migrate** [anti-pattern] Do not double AES key sizes for quantum resistance; migrate public-key key exchange and signatures instead (verified 2026-12-06)
 
 ## Feedback
 
