@@ -49,7 +49,7 @@ On Go 1.24+, the default shape of a benchmark is setup, then `for b.Loop() { ...
 - Does the module's `go` line allow 1.24? Is the benchmark sensitive to inlining, so that 1.26+ is needed for representative numbers?
 - Is there expensive setup before the loop that the old style reran (and then hid with `b.ResetTimer`)? That is the strongest reason to convert.
 - Does the existing benchmark use a global sink or `runtime.KeepAlive` only to defeat dead-code elimination? With `b.Loop` it can usually go.
-- Does any code inside the loop still read `b.N`? It must not be mixed with `b.Loop`.
+- Does the benchmark still contain a loop to `b.N`? Use either `b.Loop` or a `b.N` loop, never both. Reading `b.N` after `b.Loop` returns false, to report averages, is allowed.
 
 ## Misuse and limits
 

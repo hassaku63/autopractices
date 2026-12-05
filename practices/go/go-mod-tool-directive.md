@@ -33,7 +33,7 @@ related: [go-mod-go-line-is-minimum]
 
 ## Claim
 
-When the module is on Go 1.24 or later, pin code generators and linters written in Go with `go get -tool <pkg>` and invoke them as `go tool <name>`, including from `//go:generate` lines. The older habit of a build-tagged `tools.go` with blank imports plus `go run <full path>` or `go install` into a shared GOBIN is the pre-1.24 workaround and should not be reproduced in new code.
+When the module is on Go 1.24 or later, pin code generators and linters written in Go with `go get -tool <pkg>` and invoke them as `go tool <name>`, including from `//go:generate` lines. The older habit of a build-tagged `tools.go` with blank imports plus `go run <full path>` is the pre-1.24 workaround and should not be reproduced in new code.
 
 ## Decision questions
 

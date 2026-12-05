@@ -49,11 +49,9 @@ From Go 1.23, a function of type `iter.Seq[V]` or `iter.Seq2[K, V]` can be the o
 - Does the module's `go` line allow 1.23 features (1.22 for `for i := range n`)?
 - Does the caller need all elements at once (return a slice) or only to walk them, possibly stopping early (return an iterator)?
 - Is map iteration order visible in output or tests? If so, is it passed through `slices.Sorted(maps.Keys(m))`?
-- Would a channel-based generator here leak a goroutine when the consumer breaks out early? An iterator avoids that.
 - Is a hand-written `for i := 0; i < n; i++` loop that never uses anything but `i` better written as `for i := range n`?
 
 ## Misuse and limits
 
 - An iterator body must stop calling `yield` once it returns false; ignoring that result causes a runtime panic.
-- Do not convert hot inner loops over plain slices to iterators for style alone; a direct `range` over the slice is simplest.
 - Single-use sequences (for example ones that read from a stream) cannot be ranged twice; document it when an iterator is not reusable.

@@ -42,5 +42,5 @@ Contested: agent vendors encourage context files and ship commands that generate
 ## Misuse and limits
 
 - The study does not show context files are useless: it reports that agents follow their instructions and that they help for non-standard practices. Do not delete those parts.
-- Counter-position: vendor guidance recommends context files, and at least one vendor reports value from AGENTS.md used as a short index into deeper docs (see harness-instructions-map-not-manual); the study measured issue-resolution tasks, not every workflow.
-- Results are model- and agent-dependent; re-check after model upgrades rather than treating one measurement as permanent.
+- Counter-position: vendor guidance recommends context files, and the study measured issue-resolution tasks, not every workflow.
+- The study saw the same pattern across several models and agents, but models keep changing; re-check after model upgrades rather than treating one measurement as permanent.

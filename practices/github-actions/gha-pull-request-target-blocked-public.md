@@ -43,11 +43,11 @@ Keep `pull_request_target` only for jobs that genuinely need secrets or a write 
 - Is the repository public on github.com (Free, Team or Enterprise Cloud)? Private, internal and GitHub Enterprise Server repositories are outside this default block.
 - Does the job truly need repository secrets or a write-scoped token, or would `pull_request` with read access do?
 - If it does need them, can the privileged part (labeling, commenting) run without checking out or executing pull request code?
-- Has an organization or repository admin created an event policy that targets this specific workflow file? Without it, the YAML change alone will not run.
+- Has an administrator created an Actions event policy that allows `pull_request_target` here, optionally narrowed to specific workflow files? Without one, no YAML change makes the workflow run.
 
 ## Misuse and limits
 
 - Do not "fix" a blocked run by editing triggers in YAML; allowing the event is an admin policy decision, ideally scoped by workflow file targeting.
 - Do not swap in `workflow_run` or `issue_comment` as a blanket workaround. GitHub's pull_request_target guide says those events become pwn requests too when they fetch and execute fork code.
-- The secure-use reference still calls `workflow_run` better for privilege separation. That holds only when the privileged workflow treats artifacts from the untrusted run as data and never executes them.
+- A `workflow_run` workflow must treat artifacts uploaded by the triggering run as untrusted data, since a fork can control their contents.
 - Existing workflows on private repositories keep working; do not migrate them on the strength of this change alone.

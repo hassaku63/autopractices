@@ -47,4 +47,3 @@ In a module whose go.mod says `go 1.22` or higher, every pass of a `for` loop ge
 - Do not remove copies in a module still declaring `go 1.21` or older: the old shared-variable semantics still apply there even when building with a new toolchain.
 - Code copied between modules can change meaning if the two modules declare different `go` lines.
 - The change covers variables declared by the `for` statement (including 3-clause loops); it does not make a variable declared outside the loop per-iteration.
-- Per-iteration variables can cost an allocation when the address escapes; this is rarely relevant, but do not reintroduce copies as a "performance fix" without a benchmark.
