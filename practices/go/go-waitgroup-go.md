@@ -33,18 +33,17 @@ related: [go-loopvar-per-iteration]
 
 ## Claim
 
-With a `go` line of 1.25 or later, launch each counted task as `wg.Go(func() { ... })`. The method does the increment before the goroutine starts and the decrement when the function returns, so the classic bugs of calling `Add` inside the goroutine or forgetting `Done` on an early return disappear. Combined with per-iteration loop variables, a fan-out loop needs neither `Add`, `defer Done`, nor an argument just to capture the loop value.
+With a `go` line of 1.25 or later, launch each counted task as `wg.Go(func() { ... })`. `Go` runs the function in a new goroutine and adds that task to the WaitGroup; the task is removed when the function returns. That replaces the `wg.Add(1)` plus `go func() { defer wg.Done() ... }()` pattern, which the package documentation describes as common in code written before `Go` existed.
 
 ## Decision questions
 
-- Does the module's `go` line allow 1.25? Older modules must keep `Add`/`Done`.
-- Does the task need to return an error or cancel siblings on failure? Then a group type with error propagation fits better than a bare WaitGroup.
-- Can the task panic? A panic inside the function is not recovered by the WaitGroup and crashes the program.
-- Is `Go` called before `Wait` for the initial set of tasks, as the method's contract requires?
+- Does the module's `go` line allow 1.25? `Go` was added in Go 1.25; older modules keep `Add`/`Done`.
+- Can the task panic? The function passed to `Go` must not panic, so recover inside the task if it might.
+- Is `Go` called before `Wait` for the first tasks? While the WaitGroup is empty, `Go` must happen before `Wait`; once it holds tasks, a running task may itself call `Go`.
 
 ## Misuse and limits
 
-- Do not mix styles for the same task: calling `wg.Add(1)` and then `wg.Go(...)` double-counts and `Wait` never returns.
-- `Go` takes `func()`; results must be written to captured variables or channels with proper synchronization.
-- It does not bound concurrency; a loop over a large input still starts one goroutine per element unless you add a limit.
-- When reusing one WaitGroup for successive batches, start a new batch only after the previous `Wait` has returned.
+- Do not also call `wg.Add(1)` for a task started with `Go`; `Go` already adds it.
+- `Go` takes a `func()` with no result. Values the task writes are safe to read after the `Wait` it unblocks returns, because the return from the function synchronizes before that `Wait` returns.
+- Each call starts a new goroutine, so a loop over a large input starts one goroutine per element unless you add a limit.
+- When one WaitGroup waits for several independent sets of tasks, start a new set only after every previous `Wait` has returned.

@@ -43,7 +43,7 @@ related: [gha-checkout-unsafe-pr-optout]
 
 ## Claim
 
-Once `.github/workflows/actions.lock` exists, the generated lockfile, not the `uses:` line, decides which action commit runs. Keep readable tags in workflow files, change dependencies, then rerun `gh actions-lock` and commit both files; never edit the lockfile by hand.
+For a workflow onboarded to `.github/workflows/actions.lock`, the locked commit, not the `uses:` line, is what runs; workflows can be onboarded one at a time or all at once. Keep readable tags in workflow files, change dependencies, then rerun `gh actions-lock` and commit both files; never edit the lockfile by hand.
 Reusable-workflow calls are outside its scope and still need a full SHA. Repositories without a lockfile keep classic SHA pinning.
 
 ## Decision questions
@@ -57,5 +57,4 @@ Reusable-workflow calls are outside its scope and still need a full SHA. Reposit
 
 - Do not run a bulk "pin everything to SHAs" rewrite over a lockfile-managed repository; it adds noise and can drift from the lockfile entries.
 - A lockfile freezes whatever you locked. It is not a safety review: still read the action before locking or bumping it.
-- zizmor's `unpinned-uses` stays silent on workflows covered by a lockfile, so a clean scan there says nothing about un-onboarded workflows or reusable-workflow calls.
 - Lockfiles reached general availability on 2026-10-28 for github.com plans (Free, Team, Enterprise Cloud). Older guidance and training data treat per-line SHA pinning as the only answer.
