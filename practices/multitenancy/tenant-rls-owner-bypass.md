@@ -4,7 +4,7 @@ title: Do not serve tenant traffic as a role that owns the tables or bypasses ro
 domain: multitenancy
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
     title: "5.10. Row Security Policies"
@@ -34,6 +34,6 @@ PostgreSQL row security policies never apply to superusers or roles with `BYPASS
 
 - `FORCE ROW LEVEL SECURITY` does not help against superusers or `BYPASSRLS` roles; they always bypass row security.
 - Enabling row security with no policy denies all rows by default, but only to roles that are subject to row security; the owner is typically not.
-- Operations that apply to the whole table, such as `TRUNCATE` and `REFERENCES`, are not subject to row security, so grant those privileges to the application role with care.
-- Referential integrity checks (unique and primary key constraints, foreign key references) always bypass row security; design schemas and policies so these checks do not leak information through covert channels.
-- Disabling row security on a table keeps its policies but ignores them, and all rows become visible and modifiable under the ordinary SQL privileges.
+- Row security filters rows, so it places no limit on `TRUNCATE` or `REFERENCES`, which act on a table as a whole. A tenant policy will not restrain an application role that holds either privilege; grant them with care.
+- To keep data consistent, PostgreSQL evaluates unique, primary key, and foreign key constraints against every row, including rows the policies hide. The documentation warns that this can leak information about hidden rows as a covert channel, so take it into account when designing schemas and policies.
+- Turning row security off with `ALTER TABLE` leaves the policies defined but stops enforcing them. From then on only `GRANT` privileges decide access, and a role with those privileges can read and change every tenant's rows.
