@@ -8,4 +8,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`wid-federation-tenant-claims`](wid-federation-tenant-claims.md) | When trusting a multi-tenant OIDC issuer, check tenant and workload claims on stable IDs, not just the issuer | anti-pattern | official | active | 2026-12-05 |
+| [`wid-spiffe-prefer-x509-svid`](wid-spiffe-prefer-x509-svid.md) | Prefer X.509-SVIDs; when a JWT-SVID is unavoidable, scope it to one audience and reject the rest | review-lens | official | active | 2026-12-05 |
 <!-- index:end -->
