@@ -8,12 +8,13 @@
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
 - Reads AWS documentation only through the official AWS Documentation MCP server (vendor channel, ADR 0003, #252);
   robots.txt and validators do not apply there, because the server makes the request.
-- Applies the owner's site rules (ADR 0003) on every hop: GitHub only through the GitHub Docs API and
-  github.blog feeds; Docker documentation only through the Markdown URLs its llms.txt lists; npm not at all; the hosts in PAUSED not at all while their terms are re-audited (#241).
+- Applies the owner's site ledger, `sources/sites.yaml` (ADR 0003, #241), on every hop.
+- Refuses a host whose llms.txt presents terms the ledger has not recorded, until the owner checks them (#241).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import queue
@@ -28,6 +29,8 @@ import urllib.robotparser
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import yaml
+
 USER_AGENT = "autopractices-fetcher/0.1 (+https://github.com/hassaku63/autopractices)"
 ROBOTS_NAME = "autopractices-fetcher"
 HOST_DELAY_SECONDS = 2.0
@@ -38,53 +41,51 @@ MAX_BYTES = 5_000_000
 
 ROBOTS_REDIRECTS = 5
 SITE_POLICY = "site policy (ADR 0003)"
-GITHUB_HOSTS = ("github.com", "www.github.com", "gist.github.com", "api.github.com", "raw.githubusercontent.com")
-GITHUB_SUFFIXES = (".github.io", ".githubusercontent.com")
-NPM_HOSTS = ("docs.npmjs.com", "npmjs.com", "www.npmjs.com")
-# Hosts paused while the owner re-audits their terms (#241). A host matches itself and its subdomains.
-PAUSED = {
-    "aws.amazon.com": "the AWS Site Terms restrict automated access; AWS documentation is read through the AWS Documentation MCP server",
-    # Anthropic is read only through Claude Code's own WebFetch (#256), never by this fetcher.
-    "anthropic.com": "Anthropic's terms restrict automated access; Anthropic sources are read through Claude Code (#256)",
-    "claude.com": "Anthropic's terms restrict automated access; Anthropic sources are read through Claude Code (#256)",
-    "claude.ai": "Anthropic's terms restrict automated access",
-    "openai.com": "OpenAI's terms restrict automated extraction",
-    "chatgpt.com": "OpenAI's terms restrict automated extraction",
-    "learn.microsoft.com": "Microsoft's terms restrict reproduction",
-    "typescriptlang.org": "Microsoft's terms restrict reproduction",
-    "arxiv.org": "arXiv forbids indiscriminate automated downloads and names other channels",
-    "trivy.dev": "the terms the site links restrict copying; whether they apply is unclear",
-}
 # AWS documentation is read through AWS's own tool, the AWS Documentation MCP server (owner decision, #252).
 AWS_DOCS_HOST = "docs.aws.amazon.com"
 ROOT = Path(__file__).resolve().parent.parent
 AWS_DOCS_COMMAND = [str(ROOT / ".tools" / "bin" / "uv"), "run", "--locked", "--quiet", "--group", "aws-docs",
                     "python", "-I", "-m", "awslabs.aws_documentation_mcp_server.server"]
 MCP_TIMEOUT_SECONDS = 90
-# Feeds stay readable on these paused hosts (ADR 0003: feeds are published for machine reading).
-PAUSED_EXCEPT_FEEDS = {"devblogs.microsoft.com": "Microsoft's terms restrict reproduction"}
+SITES_FILE = ROOT / "sources" / "sites.yaml"
+TERMS_CHANGED = "terms presented in llms.txt changed; owner check needed (#241)"
+# A preamble line that speaks about terms, licenses, or usage conditions (#241).
+_TERMS_LINE = re.compile(r"\b(terms|licen[cs]es?|licensing|copyright|permitted|permission|prohibit\w*|restrict\w*"
+                         r"|usage polic\w*|conditions|legal|attribution|tos)\b", re.IGNORECASE)
+
+
+def load_sites(path: Path = SITES_FILE) -> list[dict]:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))["sites"]
+
+
+SITES = load_sites()
+
+
+def site_entry(host: str, sites: list[dict] | None = None) -> dict | None:
+    """The ledger entry for a host: the longest entry host that is the host or one of its parent domains."""
+    matches = [s for s in (SITES if sites is None else sites) if host == s["host"] or host.endswith("." + s["host"])]
+    return max(matches, key=lambda s: len(s["host"])) if matches else None
+
+
+def llms_terms(text: str) -> str:
+    """`none`, or the sha256 of the statements about terms in a llms.txt preamble (the text before the first H2)."""
+    lines = []
+    for line in text.splitlines():
+        if line.startswith("## "):
+            break
+        if _TERMS_LINE.search(line):
+            lines.append(" ".join(line.split()))
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest() if lines else "none"
 
 
 def site_refusal(url: str) -> str | None:
-    """Why the owner's site rules (ADR 0003) refuse this URL, or None."""
+    """Why the owner's site ledger (ADR 0003) refuses this URL, or None."""
     parts = urllib.parse.urlsplit(url)
-    host, path = (parts.hostname or "").lower(), parts.path
-    if host in GITHUB_HOSTS or host.endswith(GITHUB_SUFFIXES):
-        return f"{SITE_POLICY}: GitHub is read only through the GitHub Docs API and github.blog feeds"
-    if host == "docs.github.com" and not (path.startswith("/api/") or path == "/llms.txt"):
-        return f"{SITE_POLICY}: docs.github.com is read only through its Docs API (/api/...)"
-    if host in ("github.blog", "blog.github.com") and not path.rstrip("/").endswith("/feed"):
-        return f"{SITE_POLICY}: github.blog is read only through its feeds; take the text from the feed"
-    if (host == "docker.com" or host.endswith(".docker.com")) and not (
-            host == "docs.docker.com" and (path.endswith(".md") or path in ("/llms.txt", "/llms-full.txt"))):
-        return f"{SITE_POLICY}: Docker documentation is read only through the Markdown URLs its llms.txt lists"
-    for paused, why in PAUSED.items():
-        if host == paused or host.endswith("." + paused):
-            return f"{SITE_POLICY}: {why}; paused until the owner decides (#241)"
-    if host in PAUSED_EXCEPT_FEEDS and not path.rstrip("/").endswith("/feed"):
-        return f"{SITE_POLICY}: {PAUSED_EXCEPT_FEEDS[host]}; only feeds are read until the owner decides (#241)"
-    if host in NPM_HOSTS and path != "/llms.txt":
-        return f"{SITE_POLICY}: npm offers no path for AI readers; not fetched"
+    entry = site_entry((parts.hostname or "").lower())
+    if entry is None:
+        return None
+    if entry["verdict"] == "refused" or not any(re.search(p, parts.path) for p in entry.get("paths", [".*"])):
+        return f"{SITE_POLICY}: {entry['reason']}"
     return None
 
 
@@ -215,6 +216,8 @@ class Fetcher:
         self._clock = clock
         self._last_request: dict[str, float] = {}
         self._robots: dict[str, urllib.robotparser.RobotFileParser | str] = {}
+        self._terms_checked: set[str] = set()
+        self._terms_refused: set[str] = set()
 
     # -- low level -------------------------------------------------------
 
@@ -311,7 +314,7 @@ class Fetcher:
         current = url
         redirects: list[tuple[int, str]] = []
         for _ in range(MAX_REDIRECTS + 1):
-            refusal = site_refusal(current)
+            refusal = site_refusal(current) or self._terms_refusal(current)
             if refusal:
                 return FetchResult(url, current, None, "not-fetchable", refusal, redirects=redirects)
             ok, why = self.allowed(current)
@@ -334,8 +337,32 @@ class Fetcher:
                 current = urllib.parse.urljoin(current, location)
                 redirects.append((status, current))
                 continue
-            return self._finish(url, current, status, response, redirects)
+            return self._check_terms(self._finish(url, current, status, response, redirects))
         return FetchResult(url, current, None, "error", "too many redirects", redirects=redirects)
+
+    def _terms_refusal(self, url: str) -> str | None:
+        """Refuse a host whose llms.txt presents unrecorded terms. A host whose ledger entry records its llms.txt
+        terms gets that llms.txt read once per run, before its first other page."""
+        parts = urllib.parse.urlsplit(url)
+        host = (parts.hostname or "").lower()
+        entry = site_entry(host)
+        if entry and "llms_txt_terms" in entry and host not in self._terms_checked and parts.path != "/llms.txt":
+            self._terms_checked.add(host)
+            self.fetch(f"{parts.scheme}://{parts.netloc}/llms.txt")
+        return f"{SITE_POLICY}: {TERMS_CHANGED}" if host in self._terms_refused else None
+
+    def _check_terms(self, result: FetchResult) -> FetchResult:
+        parts = urllib.parse.urlsplit(result.final_url)
+        if result.outcome != "ok" or parts.path != "/llms.txt":
+            return result
+        host = (parts.hostname or "").lower()
+        self._terms_checked.add(host)
+        entry = site_entry(host) or {}
+        if llms_terms(result.text or "") == entry.get("llms_txt_terms", "none"):
+            return result
+        self._terms_refused.add(host)
+        return FetchResult(result.url, result.final_url, result.status, "not-fetchable", f"{SITE_POLICY}: {TERMS_CHANGED}",
+                           redirects=result.redirects)
 
     def _finish(self, url, current, status, response, redirects) -> FetchResult:
         if status == 304:

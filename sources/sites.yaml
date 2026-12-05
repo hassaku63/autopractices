@@ -1,0 +1,133 @@
+# Site ledger (ADR 0003, #241): the owner's verdict for each host whose terms were judged.
+# `scripts/fetcher.py` applies it on every hop. Schema: `schema/sites.schema.json`.
+#
+# - An entry matches its host and every subdomain; the longest matching host wins.
+# - `verdict: refused`: never fetched. `verdict: allowed` with `paths`: only URL paths that match one of the
+#   regular expressions are fetched. A host without an entry is fetched under robots.txt and the rest of ADR 0003.
+# - `llms_txt_terms`: what the host's llms.txt preamble says about terms, licenses, or usage conditions, as
+#   `none` or the sha256 of the statements `scripts/fetcher.py` extracts. When the fetcher reads that llms.txt
+#   and finds different statements, it refuses the host until the owner checks them. A host with this field
+#   gets its llms.txt read once per run, before its first other page.
+# - `reason` is the refusal message; `decided` names the issue where the owner decided.
+
+sites:
+  # GitHub: only the Docs API and the github.blog feeds (#77).
+  - host: github.com
+    verdict: refused
+    reason: GitHub is read only through the GitHub Docs API and github.blog feeds
+    decided: "#77"
+  - host: githubusercontent.com
+    verdict: refused
+    reason: GitHub is read only through the GitHub Docs API and github.blog feeds
+    decided: "#77"
+  - host: github.io
+    verdict: refused
+    reason: GitHub is read only through the GitHub Docs API and github.blog feeds
+    decided: "#77"
+  - host: docs.github.com
+    verdict: allowed
+    paths: ['^/api/', '^/llms\.txt$']
+    reason: docs.github.com is read only through its Docs API (/api/...)
+    llms_txt_terms: none
+    checked_at: "2026-12-06"
+    decided: "#77"
+  - host: github.blog
+    verdict: allowed
+    paths: ['/feed/?$']
+    reason: github.blog is read only through its feeds; take the text from the feed
+    decided: "#77"
+  - host: blog.github.com
+    verdict: allowed
+    paths: ['/feed/?$']
+    reason: github.blog is read only through its feeds; take the text from the feed
+    decided: "#77"
+
+  # Docker: only the Markdown URLs that docs.docker.com/llms.txt lists, a site-specific permission (#241).
+  - host: docker.com
+    verdict: refused
+    reason: Docker documentation is read only through the Markdown URLs its llms.txt lists
+    decided: "#241"
+  - host: docs.docker.com
+    verdict: allowed
+    paths: ['\.md$', '^/llms\.txt$', '^/llms-full\.txt$']
+    reason: Docker documentation is read only through the Markdown URLs its llms.txt lists
+    llms_txt_terms: none
+    checked_at: "2026-12-06"
+    decided: "#241"
+
+  # AWS: docs.aws.amazon.com only through the AWS Documentation MCP server, which the fetcher routes to
+  # before these rules apply; never by HTTP (#252).
+  - host: aws.amazon.com
+    verdict: refused
+    reason: the AWS Site Terms restrict automated access; AWS documentation is read through the AWS Documentation MCP server
+    terms: https://aws.amazon.com/terms/
+    decided: "#252"
+
+  # Anthropic: only through Claude Code's own WebFetch, never by the fetcher (#256).
+  - host: anthropic.com
+    verdict: refused
+    reason: Anthropic's terms restrict automated access; Anthropic sources are read through Claude Code (#256)
+    decided: "#256"
+  - host: claude.com
+    verdict: refused
+    reason: Anthropic's terms restrict automated access; Anthropic sources are read through Claude Code (#256)
+    decided: "#256"
+  - host: claude.ai
+    verdict: refused
+    reason: Anthropic's terms restrict automated access
+    decided: "#256"
+
+  # Paused while the owner re-audits their terms (#241).
+  - host: openai.com
+    verdict: refused
+    reason: OpenAI's terms restrict automated extraction; paused until the owner decides (#241)
+    terms: https://openai.com/policies/row-terms-of-use/
+    decided: "#241"
+  - host: chatgpt.com
+    verdict: refused
+    reason: OpenAI's terms restrict automated extraction; paused until the owner decides (#241)
+    terms: https://openai.com/policies/row-terms-of-use/
+    decided: "#241"
+  - host: learn.microsoft.com
+    verdict: refused
+    reason: Microsoft's terms restrict reproduction; paused until the owner decides (#241)
+    terms: https://learn.microsoft.com/en-us/legal/termsofuse
+    decided: "#241"
+  - host: typescriptlang.org
+    verdict: refused
+    reason: Microsoft's terms restrict reproduction; paused until the owner decides (#241)
+    decided: "#241"
+  - host: devblogs.microsoft.com
+    verdict: allowed
+    paths: ['/feed/?$']
+    reason: Microsoft's terms restrict reproduction; only feeds are read until the owner decides (#241)
+    decided: "#241"
+  - host: arxiv.org
+    verdict: refused
+    reason: arXiv forbids indiscriminate automated downloads and names other channels; paused until the owner decides (#241)
+    decided: "#241"
+  - host: trivy.dev
+    verdict: refused
+    reason: the terms the site links restrict copying; whether they apply is unclear; paused until the owner decides (#241)
+    decided: "#241"
+
+  # npm offers no path for AI readers (no llms.txt).
+  - host: npmjs.com
+    verdict: allowed
+    paths: ['^/llms\.txt$']
+    reason: npm offers no path for AI readers; not fetched
+    decided: "#77"
+
+  # Publishers the owner adopted for the react and vue domains (#206), whose llms.txt was read (#241).
+  - host: react.dev
+    verdict: allowed
+    llms_txt_terms: none
+    checked_at: "2026-12-06"
+    reason: adopted as a source (#206)
+    decided: "#206"
+  - host: vuejs.org
+    verdict: allowed
+    llms_txt_terms: none
+    checked_at: "2026-12-06"
+    reason: adopted as a source (#206)
+    decided: "#206"
