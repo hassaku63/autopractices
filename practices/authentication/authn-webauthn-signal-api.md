@@ -23,7 +23,7 @@ sources:
     tier: 2
     retrieved_at: 2026-12-05
     quote: "This feature is not Baseline because it does not work in some of the most widely-used browsers."
-    license: unknown
+    license: CC-BY-SA-2.5
 verified_at: 2026-12-05
 edited_at: 2026-12-05
 review_interval_days: 90

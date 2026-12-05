@@ -21,7 +21,7 @@ sources:
     tier: 2
     retrieved_at: 2026-12-05
     quote: "To validate the token, the cloud provider checks if the OIDC token's subject and other claims are a match for the conditions that were preconfigured on the cloud role's OIDC trust definition."
-    license: unknown
+    license: CC-BY-4.0
 verified_at: 2026-12-05
 edited_at: 2026-12-05
 review_interval_days: 90
