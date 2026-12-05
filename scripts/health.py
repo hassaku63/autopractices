@@ -284,7 +284,7 @@ def download(repo: str, run_id: int, pattern: str, into: Path) -> Path:
 
 def gather_usage(repo: str, start: dt.date, end: dt.date, tmp: Path) -> list[dict]:
     records = []
-    for workflow, pattern in (("agent.yml", "*"), ("evaluate.yml", "eval-*"), ("audit.yml", "audit")):
+    for workflow, pattern in (("agent.yml", "*"), ("evaluate.yml", "eval-*"), ("audit.yml", "audit"), ("translate.yml", "translate")):
         for run in runs(repo, workflow, start, end):
             folder = download(repo, run["id"], pattern, tmp / workflow)
             for path in folder.rglob("usage.json"):
