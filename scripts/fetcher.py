@@ -7,7 +7,7 @@
 - Never retries 429/503 within a run, and never works around 401/403.
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
 - Applies the owner's site rules (ADR 0003) on every hop: GitHub only through the GitHub Docs API and
-  github.blog feeds; Docker and AWS documentation only through the Markdown URLs their llms.txt files list; npm not at all.
+  github.blog feeds; Docker and AWS documentation not at all while their terms are re-audited (#241); npm not at all.
 """
 
 from __future__ import annotations
@@ -45,11 +45,10 @@ def site_refusal(url: str) -> str | None:
         return f"{SITE_POLICY}: docs.github.com is read only through its Docs API (/api/...)"
     if host in ("github.blog", "blog.github.com") and not path.rstrip("/").endswith("/feed"):
         return f"{SITE_POLICY}: github.blog is read only through its feeds; take the text from the feed"
-    if host in DOCKER_HOSTS and not (host == "docs.docker.com" and (path.endswith(".md") or path in ("/llms.txt", "/llms-full.txt"))):
-        return f"{SITE_POLICY}: Docker documentation is read only through the Markdown URLs its llms.txt lists"
-    if (host == "aws.amazon.com" or host.endswith(".aws.amazon.com")) and not (
-            host == "docs.aws.amazon.com" and (path.endswith(".md") or path.endswith("/llms.txt"))):
-        return f"{SITE_POLICY}: AWS documentation is read only through the Markdown URLs its llms.txt files list"
+    if host in DOCKER_HOSTS:
+        return f"{SITE_POLICY}: Docker's terms restrict automated access; paused until the owner decides (#241)"
+    if host == "aws.amazon.com" or host.endswith(".aws.amazon.com"):
+        return f"{SITE_POLICY}: the AWS Site Terms restrict automated access; paused until the owner decides (#241)"
     if host in NPM_HOSTS and path != "/llms.txt":
         return f"{SITE_POLICY}: npm offers no path for AI readers; not fetched"
     return None

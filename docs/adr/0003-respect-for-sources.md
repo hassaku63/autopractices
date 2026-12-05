@@ -20,11 +20,10 @@ Legal judgment is made by the owner. Agents do not make it.
 - Keep the load low: one connection per host, a delay between requests, and conditional requests (ETag, Last-Modified). On 429 or 503, follow `Retry-After`. After repeated failures, skip the source until the next run.
 - Never work around a refusal. Record 401, 403, logins, paywalls, and bot challenges as "not fetchable". Do not fake the User-Agent or use a headless browser to get past them. If the source is needed, the owner checks it by hand.
 - Do not fetch automatically from sites whose terms of service forbid it.
-- A site's `llms.txt` is an entry point meant for AI readers. Fetching through it, including the Markdown URLs it or the full index it points to lists, is allowed, even where the site's terms otherwise restrict automated access (owner decision, #77).
-- Site rules (owner decision, #77), enforced by `scripts/fetcher.py` on every hop:
+- A site's `llms.txt` is an entry point meant for AI readers and is the preferred channel, but it does not override the site's terms. Where the terms restrict automated access, do not fetch the site automatically, through `llms.txt` or otherwise (owner decision, #241).
+- Site rules (owner decisions, #77 and #241), enforced by `scripts/fetcher.py` on every hop:
   - GitHub: only the GitHub Docs API (`docs.github.com/api/...`, which docs.github.com/llms.txt names as the way for LLMs and automated tools) and the feeds of github.blog. No GitHub HTML, release feeds, raw files, REST API content, or GitHub Pages sites (`*.github.io`). The `pinned` check may read commit metadata (not file content) of a pinned GitHub repository through the REST API. When an entry's page is on github.blog, its text is taken from the feed.
-  - Docker: only the Markdown URLs that docs.docker.com/llms.txt and llms-full.txt list. The Docker Terms of Use forbid other automated access.
-  - AWS: only the Markdown URLs that docs.aws.amazon.com/llms.txt and the per-guide llms.txt files list. The AWS Site Terms forbid data mining, robots, and similar data gathering tools.
+  - Docker and AWS: not fetched while the owner re-audits their terms (#241). The Docker Terms of Use forbid automated access other than the paths Docker names; the AWS Site Terms forbid data mining, robots, and similar data gathering tools. The owner checks their sources by hand meanwhile.
   - npm (docs.npmjs.com, npmjs.com): not fetched, because npm offers no path for AI readers (no `llms.txt`). Items and candidates that need it wait until it does.
   - Feeds (RSS, Atom) are published for regular machine reading, so reading them is allowed where robots.txt allows it.
 
