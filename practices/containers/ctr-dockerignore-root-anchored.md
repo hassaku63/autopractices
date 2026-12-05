@@ -29,7 +29,7 @@ review_interval_days: 90
 
 ## Claim
 
-Docker matches each `.dockerignore` pattern against paths counted from the build context root. A plain `*.md` or `node_modules` therefore drops only top-level entries, and copies inside subdirectories still go to the builder. Git behaves differently: a `.gitignore` pattern with no leading or inner slash also hits nested directories. Write `**/node_modules` to exclude every depth. With `!` exceptions the final matching line decides, so put each exception below the lines it overrides.
+Docker matches each `.dockerignore` pattern against paths counted from the build context root. Docker's example shows `*.md` removing only top-level Markdown files while those in subdirectories stay in the context; a slash-free name like `node_modules` follows the same rule. Git behaves differently: a `.gitignore` pattern with no leading or inner slash also hits nested directories. Write `**/node_modules` to exclude every depth. With `!` exceptions the final matching line decides, so put each exception below the lines it overrides.
 
 ## Decision questions
 
@@ -41,7 +41,6 @@ Docker matches each `.dockerignore` pattern against paths counted from the build
 
 ## Misuse and limits
 
-- Docker states the purpose as keeping unwanted files away from the builder, which speeds up builds, most of all with a remote builder.
-- Listing `Dockerfile` or `.dockerignore` in the file does not stop them from being sent, since the build needs them; it only prevents `ADD`, `COPY`, and bind mounts from using them.
+- Naming `Dockerfile` or `.dockerignore` as a pattern hides them from `ADD`, `COPY`, and bind mounts only; the builder still receives both, because it needs them to run the build.
 - Docker's matching uses Go's `filepath.Match` rules plus `**`, not git's rules. For the exact logic Docker points to the source code in the moby/patternmatcher repository.
 - A line is a comment only when `#` is in its first column, and a pattern consisting of `.` is ignored.
