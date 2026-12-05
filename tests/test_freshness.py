@@ -58,7 +58,8 @@ class FetcherTest(unittest.TestCase):
         f, opener = make_fetcher({})
         for url in ("https://github.com/actions/checkout", "https://raw.githubusercontent.com/a/b/main/README.md",
                     "https://rhysd.github.io/actionlint/", "https://docs.github.com/en/actions",
-                    "https://github.blog/changelog/2026-01-01-x/", "https://docs.docker.com/reference/dockerfile/"):
+                    "https://github.blog/changelog/2026-01-01-x/", "https://docs.docker.com/reference/dockerfile/",
+                    "https://docs.npmjs.com/cli/v11/configuring-npm/package-json"):
             result = f.fetch(url)
             self.assertEqual(result.outcome, "not-fetchable", url)
             self.assertTrue(result.reason.startswith(fetcher_mod.SITE_POLICY), url)
