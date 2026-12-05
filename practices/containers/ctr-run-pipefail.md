@@ -35,11 +35,11 @@ On Linux, a shell-form `RUN` runs under `/bin/sh -c`, and only the last command 
 
 - Does any `RUN` feed one command's output into another with `|`? Without `pipefail`, an error in an earlier command of that pipe does not stop the step from succeeding.
 - Which shell runs the step? Shell form uses the default shell, `["/bin/sh", "-c"]` on Linux, unless an earlier `SHELL` instruction replaced it. Docker names `dash` on Debian-based images as a shell where `-o pipefail` may be missing.
-- Should the shell change for one step or for the rest of the Dockerfile? The exec form, as in the Claim, picks it for that step alone. A `SHELL` instruction such as `SHELL ["/bin/bash", "-c"]` applies to every later shell-form `RUN`, `CMD`, and `ENTRYPOINT` until the next `SHELL`; each piped step still needs `set -o pipefail &&`.
+- Should the shell change for one step or for the rest of the Dockerfile? The exec form, as in the Claim, picks it for that step alone. A `SHELL` instruction such as `SHELL ["/bin/bash", "-c"]` applies to every later shell-form `RUN`, `CMD`, and `ENTRYPOINT` until the next `SHELL`. Even with bash as the shell, keep `set -o pipefail &&` on each piped step: Docker's bash exec-form example still starts with it.
 - Does the exec-form command use variables such as `$HOME`? The builder does not expand them in exec form; they are expanded only because the string is handed to a shell with `-c`.
 
 ## Misuse and limits
 
-- Write the exec form as a JSON array with double quotes around every element. Single quotes, or unescaped backslashes, make it invalid JSON, and Docker then reads the line as shell form, which can fail in unexpected ways.
+- Write the exec form as a JSON array with double quotes around every element. A line that is not valid JSON, for example because of single quotes or a lone backslash, is not run as exec form: Docker falls back to shell form, and the step may break in ways that are hard to predict.
 - A `SHELL` instruction also changes how later shell-form `CMD` and `ENTRYPOINT` run, not only `RUN`.
 - This item is about Linux images. On Windows the default shell is `["cmd", "/S", "/C"]`, and Docker's best-practices page does not discuss pipes there.
