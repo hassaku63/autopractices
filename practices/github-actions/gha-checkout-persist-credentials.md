@@ -8,14 +8,6 @@ applies_to:
   actions/checkout: ">=6"
 status: active
 sources:
-  - url: https://github.com/actions/checkout
-    title: actions/checkout README
-    publisher: GitHub
-    kind: official-doc
-    tier: 2
-    retrieved_at: 2026-12-05
-    quote: "Improved credential security: persist-credentials now stores credentials in a separate file under $RUNNER_TEMP instead of directly in .git/config"
-    license: MIT
   - url: https://docs.zizmor.sh/audits/
     title: Audit Rules - zizmor
     publisher: zizmor project

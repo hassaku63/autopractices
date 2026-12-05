@@ -8,15 +8,7 @@ applies_to:
   github.com-public-repositories: ">=2026-12-02"
 status: active
 sources:
-  - url: https://blog.github.com/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/
-    title: pull_request_target blocked by default December 2
-    publisher: GitHub
-    kind: official-doc
-    tier: 2
-    retrieved_at: 2026-12-05
-    quote: "Starting December 2, 2026, GitHub Actions will block pull_request_target events by default in all public repositories, unless an applicable Actions event policy explicitly allows them."
-    license: unknown
-  - url: https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
+  - url: https://docs.github.com/api/article/body?pathname=/en/actions/reference/security/securely-using-pull_request_target
     title: Securely using pull_request_target
     publisher: GitHub
     kind: official-doc
@@ -40,14 +32,14 @@ Keep `pull_request_target` only for jobs that genuinely need secrets or a write 
 
 ## Decision questions
 
-- Is the repository public on github.com (Free, Team or Enterprise Cloud)? Private, internal and GitHub Enterprise Server repositories are outside this default block.
+- Is the repository public? Private and internal repositories are outside this default block.
 - Does the job truly need repository secrets or a write-scoped token, or would `pull_request` with read access do?
 - If it does need them, can the privileged part (labeling, commenting) run without checking out or executing pull request code?
-- Has an administrator created an Actions event policy that allows `pull_request_target` here, optionally narrowed to specific workflow files? Without one, no YAML change makes the workflow run.
+- Has an administrator created an Actions event policy that allows `pull_request_target` here? Without one, no YAML change makes the workflow run.
 
 ## Misuse and limits
 
-- Do not "fix" a blocked run by editing triggers in YAML; allowing the event is an admin policy decision, ideally scoped by workflow file targeting.
+- Do not "fix" a blocked run by editing triggers in YAML; allowing the event is an admin policy decision.
 - Do not swap in `workflow_run` or `issue_comment` as a blanket workaround. GitHub's pull_request_target guide says those events become pwn requests too when they fetch and execute fork code.
 - A `workflow_run` workflow must treat artifacts uploaded by the triggering run as untrusted data, since a fork can control their contents.
 - Existing workflows on private repositories keep working; do not migrate them on the strength of this change alone.

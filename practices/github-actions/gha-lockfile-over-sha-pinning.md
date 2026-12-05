@@ -8,7 +8,7 @@ applies_to:
   github.com: ">=2026-10-28"
 status: active
 sources:
-  - url: https://docs.github.com/en/actions/reference/security/secure-use
+  - url: https://docs.github.com/api/article/body?pathname=/en/actions/reference/security/secure-use
     title: Secure use reference
     publisher: GitHub
     kind: official-doc
@@ -17,7 +17,7 @@ sources:
     quote: "This is the strongest protection available, and supersedes SHA pinning for repositories that adopt it."
     license: CC-BY-4.0
     pinned: github/docs@ecafe7144a016cab7a88e3e77437f38ce1a4ee73:content/actions/reference/security/secure-use.md
-  - url: https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles
+  - url: https://docs.github.com/api/article/body?pathname=/en/actions/concepts/security/workflow-dependency-lockfiles
     title: Workflow dependency lockfiles
     publisher: GitHub
     kind: official-doc
@@ -26,14 +26,6 @@ sources:
     quote: "It doesn't pin calls to reusable workflows (jobs.<job_id>.uses). To pin a reusable workflow, reference it by its full commit SHA."
     license: CC-BY-4.0
     pinned: github/docs@8e7396e5e2e02bac9caba10c8d944f938bcd9b52:content/actions/concepts/security/workflow-dependency-lockfiles.md
-  - url: https://blog.github.com/changelog/2026-10-28-github-actions-workflow-lockfiles-are-generally-available/
-    title: GitHub Actions workflow lockfiles are generally available
-    publisher: GitHub
-    kind: official-doc
-    tier: 2
-    retrieved_at: 2026-12-05
-    quote: "Lockfiles help protect against unexpected dependency changes, but they don’t determine whether a dependency is safe."
-    license: unknown
 verified_at: 2026-12-05
 edited_at: 2026-12-05
 review_interval_days: 90
@@ -57,4 +49,4 @@ Reusable-workflow calls are outside its scope and still need a full SHA. Reposit
 
 - Do not run a bulk "pin everything to SHAs" rewrite over a lockfile-managed repository; it adds noise and can drift from the lockfile entries.
 - A lockfile freezes whatever you locked. It is not a safety review: still read the action before locking or bumping it.
-- Lockfiles reached general availability on 2026-10-28 for github.com plans (Free, Team, Enterprise Cloud). Before lockfiles, GitHub's advice was to pin third-party actions by commit SHA in each `uses:` line.
+- Before lockfiles, GitHub's advice was to pin third-party actions by commit SHA in each `uses:` line.
