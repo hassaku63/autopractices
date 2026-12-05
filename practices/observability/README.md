@@ -1,6 +1,6 @@
 # observability
 
-Instrumenting software and handling its telemetry: metric design (types, naming, labels and cardinality), structured logging, distributed tracing and context propagation, OpenTelemetry, and sampling. Alerting, SLOs, on-call, and incidents belong to sre; security logging and detection belong to secops. Scope and cap: `practices/domains.yaml`.
+Instrumenting software and handling its telemetry: metric design (types, naming, labels and cardinality), logging (structure, what and when to log, data that must not be logged, redaction, log injection, and retention and disposal), distributed tracing and context propagation, OpenTelemetry, and sampling. Alerting, SLOs, on-call, and incidents belong to sre; which security events to record and how detection uses them belong to secops; logging APIs of one language belong to that language's domain. Scope and cap: `practices/domains.yaml`.
 
 Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 

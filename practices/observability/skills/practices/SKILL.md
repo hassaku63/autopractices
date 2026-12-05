@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Instrumenting software and handling its telemetry: metric design (types, naming, labels and cardinality), structured logging, distributed tracing and context propagation, OpenTelemetry, and sampling. Alerting, SLOs, on-call, and incidents belong to sre; security logging and detection belong to secops. Use when adding or reviewing metrics, logs, traces, or OpenTelemetry instrumentation. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know."
+description: "Instrumenting software and handling its telemetry: metric design (types, naming, labels and cardinality), logging (structure, what and when to log, data that must not be logged, redaction, log injection, and retention and disposal), distributed tracing and context propagation, OpenTelemetry, and sampling. Alerting, SLOs, on-call, and incidents belong to sre; which security events to record and how detection uses them belong to secops; logging APIs of one language belong to that language's domain. Use when adding or reviewing logging, metrics, traces, or OpenTelemetry instrumentation, including what a log line may contain and how long logs are kept. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know."
 ---
 
 # observability practices
