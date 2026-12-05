@@ -29,19 +29,19 @@ review_interval_days: 180
 
 ## Claim
 
-A response whose content depends on the caller needs an explicit `Cache-Control`. Without one, a 200 or 404 response to GET is heuristically cacheable, and the rule that stops shared caches from reusing a response covers only requests with an `Authorization` header. A response to a request authenticated by a cookie or an API-key header can be stored by a CDN or proxy and served to another user. Send `private`, or `no-store` when nothing may store it.
+A response whose content depends on the caller needs an explicit `Cache-Control`. Without one, a 200 or 404 response to GET is heuristically cacheable, and the only request header that stops a shared cache, such as a CDN, from storing it is `Authorization`. Credentials sent in any other header do not, and a shared cache stores responses for reuse by more than one user. Send `private`, or `no-store` when nothing may store it.
 
 ## Decision questions
 
-- Does the response carry one user's data, and did the request authenticate with a cookie or with an API key in a header other than `Authorization`? Then the shared-cache rule for authenticated requests does not apply; set `Cache-Control: private` or `no-store` on the response yourself.
+- Does the response carry one user's data, and did the request carry its credentials in a header other than `Authorization`? Then RFC 9111's `Authorization` condition on shared caches does not apply; set `Cache-Control: private` or `no-store` on the response yourself.
 - May the user's own cache keep a copy? `private` forbids shared caches from storing the response and lets a private cache store it. `no-store` applies to private and shared caches alike and forbids storing any part of the request or the response.
 - Does the request carry `Authorization`? RFC 9111 names `public`, `s-maxage`, and `must-revalidate` as the directives that let a shared cache reuse the response. Add them only to a response that may be served to other users.
-- Is storage acceptable as long as every reuse is checked with the origin? `no-cache` allows that: a cache may store the response, but must not use it for another request without a successful validation first.
+- Is storage acceptable as long as every reuse is checked with the origin? Unqualified `no-cache` allows that: a cache may store the response, but must not use it for another request without a successful validation first.
 
 ## Misuse and limits
 
 - `no-cache` does not mean "do not store". To keep a response out of storage, send `no-store` (every cache) or `private` (shared caches).
-- Do not send `Pragma: no-cache` instead of `Cache-Control`: RFC 9111 deprecates `Pragma`, and the meaning of `Pragma: no-cache` in responses was never specified.
+- Do not send `Pragma: no-cache` instead of `Cache-Control`: RFC 9111 deprecates `Pragma` and notes that no specification ever defined what `Pragma: no-cache` means in a response.
 - A `Set-Cookie` header does not keep a response out of caches. RFC 9111 says a cacheable response with `Set-Cookie` can be reused for later requests, and encourages servers to send `Cache-Control` for such responses.
 - `private` with a list of field names keeps only those header fields out of shared caches; a shared cache may store the rest of the response. Use the unqualified form for per-user content.
-- The directives control caches that obey them; they do not guarantee privacy. RFC 9111 says `private` cannot ensure the privacy of the content, malicious or compromised caches might not obey `no-store`, and the network might be open to eavesdropping.
+- The directives control caches that obey them; they do not guarantee privacy. RFC 9111 says `private` cannot ensure the privacy of the content, a cache that is malicious or compromised may ignore `no-store`, and traffic on the network might still be eavesdropped on.
