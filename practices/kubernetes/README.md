@@ -12,4 +12,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`k8s-native-sidecar-containers`](k8s-native-sidecar-containers.md) | Define sidecars as initContainers with restartPolicy Always, not as extra entries in containers | version-dependent | official | active | 2026-12-05 |
 | [`k8s-no-ingress-nginx`](k8s-no-ingress-nginx.md) | Do not target the retired Ingress NGINX controller in new manifests; prefer Gateway API | anti-pattern | official | active | 2026-12-05 |
 | [`k8s-rbac-hidden-escalation`](k8s-rbac-hidden-escalation.md) | Review Kubernetes RBAC grants for what they imply, not only what they name | review-lens | official | active | 2026-12-06 |
+| [`k8s-secret-manifests-not-in-git`](k8s-secret-manifests-not-in-git.md) | Do not commit or share Kubernetes Secret manifests that contain the secret data | anti-pattern | official | active | 2026-12-06 |
 <!-- index:end -->
