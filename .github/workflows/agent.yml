@@ -107,6 +107,8 @@ jobs:
       - id: proposal
         name: Save the proposal and check its quotes
         run: |
+          # Every claude-code-action step writes the same execution file, so keep a copy per step.
+          if [ -n "$EXEC" ]; then cp "$EXEC" .cache/agent/exec-writer.json; fi
           if [ "$SKIP_WRITER" != "true" ]; then
             test -n "$PROPOSAL" || { echo "::error::the writer returned no structured output"; exit 1; }
             printf '%s' "$PROPOSAL" > .cache/agent/proposal.json
@@ -116,6 +118,7 @@ jobs:
         env:
           PROPOSAL: ${{ steps.writer.outputs.structured_output }}
           SKIP_WRITER: ${{ steps.prepare.outputs.skip_writer }}
+          EXEC: ${{ steps.writer.outputs.execution_file }}
       - id: writer_retry
         name: Writer, second attempt (only when the first proposal fails the repository's checks)
         if: steps.proposal.outputs.valid == 'false'
@@ -138,12 +141,14 @@ jobs:
         name: Save the second proposal and check it
         if: steps.proposal.outputs.valid == 'false'
         run: |
+          if [ -n "$EXEC" ]; then cp "$EXEC" .cache/agent/exec-writer_retry.json; fi
           test -n "$PROPOSAL" || { echo "::error::the writer returned no structured output"; exit 1; }
           printf '%s' "$PROPOSAL" > .cache/agent/proposal.json
           echo "outcome=$(jq -r .outcome .cache/agent/proposal.json)" >> "$GITHUB_OUTPUT"
           make agent-check-quotes agent-check-proposal
         env:
           PROPOSAL: ${{ steps.writer_retry.outputs.structured_output }}
+          EXEC: ${{ steps.writer_retry.outputs.execution_file }}
       - id: verifier
         name: Verifier (new session; sees only the proposed item and the sources)
         if: (steps.proposal_retry.outputs.outcome || steps.proposal.outputs.outcome) != 'needs-owner'
@@ -176,8 +181,9 @@ jobs:
         env:
           # Usage numbers only, for the monthly health report (ADR 0008).
           USAGE_OUT: .cache/agent/usage.json
-          EXEC_WRITER: ${{ steps.writer.outputs.execution_file }}
-          EXEC_WRITER_RETRY: ${{ steps.writer_retry.outputs.execution_file }}
+          # Copies made right after each writer step; the verifier ran last, so its file is its own.
+          EXEC_WRITER: .cache/agent/exec-writer.json
+          EXEC_WRITER_RETRY: .cache/agent/exec-writer_retry.json
           EXEC_VERIFIER: ${{ steps.verifier.outputs.execution_file }}
       - uses: actions/upload-artifact@v7.0.2
         with:
