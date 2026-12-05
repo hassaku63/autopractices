@@ -1,8 +1,9 @@
 """Polite fetching of public sources (ADR 0003).
 
 - Identifies itself with USER_AGENT.
-- Follows robots.txt on every hop, including redirects, with its own RFC 9309 matcher: `*` and `$` patterns,
-  the longest match wins, and the query is part of the matched path (#433).
+- Follows robots.txt (RFC 9309) on every hop, including redirects, through `robots.py`: a URL is fetched only when
+  every reading of the robots.txt, and a second parser, allow it (#433, #436). A robots.txt that answers 401, 403,
+  407, or 429, is larger than the parsing limit, or cannot be read refuses the whole origin; a copy is kept 24 hours.
 - One request at a time, with a delay between requests to the same host.
 - Conditional requests (ETag / Last-Modified) when the caller passes previous validators.
 - Never retries 429/503 within a run, and never works around 401/403.
@@ -36,6 +37,8 @@ from pathlib import Path
 
 import yaml
 
+from robots import Robots
+
 # The fetcher exists only to give text to this repository's AI agents; the User-Agent says so (#413).
 USER_AGENT = "autopractices-fetcher/0.1 (AI input only; +https://github.com/hassaku63/autopractices)"
 ROBOTS_NAME = "autopractices-fetcher"
@@ -46,6 +49,12 @@ MAX_BYTES = 5_000_000
 
 
 ROBOTS_REDIRECTS = 5
+# RFC 9309 2.5: the parsing limit must be at least 500 KiB. A larger robots.txt refuses the origin rather than being cut.
+ROBOTS_MAX_BYTES = MAX_BYTES
+# RFC 9309 2.4: a cached robots.txt should not be used for more than 24 hours.
+ROBOTS_CACHE_SECONDS = 24 * 60 * 60
+# 4xx answers that do not mean "no robots.txt": authentication, refusal, and rate limiting refuse the origin (#436).
+ROBOTS_REFUSING_STATUSES = frozenset({401, 403, 407, 429})
 SITE_POLICY = "site policy (ADR 0003)"
 # AWS documentation is read through AWS's own tool, the AWS Documentation MCP server (owner decision, #252).
 AWS_DOCS_HOST = "docs.aws.amazon.com"
@@ -221,7 +230,7 @@ class Fetcher:
         self._sleep = sleep
         self._clock = clock
         self._last_request: dict[str, float] = {}
-        self._robots: dict[str, Robots | str] = {}
+        self._robots: dict[str, tuple[float, Robots | str]] = {}
         self._terms_checked: set[str] = set()
         self._terms_refused: set[str] = set()
 
@@ -247,8 +256,9 @@ class Fetcher:
     def _robots_for(self, url: str):
         parts = urllib.parse.urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc.lower()}"
-        if origin in self._robots:
-            return self._robots[origin]
+        cached = self._robots.get(origin)
+        if cached is not None and self._clock() - cached[0] < ROBOTS_CACHE_SECONDS:
+            return cached[1]
         try:
             target = origin + "/robots.txt"
             # RFC 9309 2.3.1.2: follow at least five consecutive redirects.
@@ -260,16 +270,23 @@ class Fetcher:
                     break
                 target = urllib.parse.urljoin(target, location)
             if 200 <= status < 300:
-                result = Robots.parse(response.read(MAX_BYTES).decode("utf-8", "replace").splitlines())
+                body = response.read(ROBOTS_MAX_BYTES + 1)
+                if len(body) > ROBOTS_MAX_BYTES:
+                    result = f"robots.txt is larger than {ROBOTS_MAX_BYTES} bytes"
+                else:
+                    result = Robots.parse(body, ROBOTS_NAME)
+            elif status in ROBOTS_REFUSING_STATUSES:
+                result = f"robots.txt returned {status}"
             elif 400 <= status < 500:
                 # RFC 9309 2.3.1.3: an unavailable robots.txt allows crawling.
-                result = Robots([], {})
+                result = Robots.allow_all()
             else:
-                # RFC 9309 2.3.1.4: an unreachable robots.txt means complete disallow.
+                # RFC 9309 2.3.1.4: an unreachable robots.txt means complete disallow; so does a redirect chain longer
+                # than ROBOTS_REDIRECTS or a redirect without a Location (2.3.1.2).
                 result = f"robots.txt returned {status}"
-        except (urllib.error.URLError, TimeoutError, OSError) as err:
+        except Exception as err:  # noqa: BLE001 - any failure to read robots.txt refuses the origin (2.3.1.4)
             result = f"robots.txt unreachable: {err}"
-        self._robots[origin] = result
+        self._robots[origin] = (self._clock(), result)
         return result
 
     def allowed(self, url: str) -> tuple[bool, str]:
@@ -414,109 +431,9 @@ def pdf_text(body: bytes) -> str | None:
     return text or None
 
 
-# RFC 3986 unreserved characters: a percent-encoded one is decoded before matching (RFC 9309 2.2.2).
-_UNRESERVED = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
-_PRINTABLE_ASCII = "".join(chr(c) for c in range(0x21, 0x7F))
-_PERCENT = re.compile(r"%([0-9A-Fa-f]{2})")
-_PRODUCT_TOKEN = re.compile(r"[A-Za-z_-]+")
-
-
-def _robots_octets(text: str, literal: str = "") -> str:
-    """Text in the form RFC 9309 2.2.2 compares: octets outside printable ASCII percent-encoded, percent-encoded
-    unreserved characters decoded, other escapes in upper case. Characters in `literal` are percent-encoded too, so
-    that a `*` or `$` in a URL matches only an encoded pattern (RFC 9309 2.2.3)."""
-    text = urllib.parse.quote(text, safe="".join(c for c in _PRINTABLE_ASCII if c not in literal))
-
-    def decode(match: re.Match[str]) -> str:
-        char = chr(int(match[1], 16))
-        return char if char in _UNRESERVED else "%" + match[1].upper()
-
-    return _PERCENT.sub(decode, text)
-
-
-def _robots_match(pattern: str, target: str) -> bool:
-    """Whether a robots.txt path pattern matches from the start of `target`: `*` is any sequence, a final `$` ends the
-    match (RFC 9309 2.2.3). Each literal part is found leftmost in turn, without regular expressions, so a hostile
-    pattern cannot make matching slow."""
-    anchored = pattern.endswith("$")
-    first, *rest = (pattern[:-1] if anchored else pattern).split("*")
-    if not target.startswith(first):
-        return False
-    if not rest:
-        return not anchored or len(target) == len(first)
-    pos = len(first)
-    for part in rest[:-1]:
-        found = target.find(part, pos)
-        if found < 0:
-            return False
-        pos = found + len(part)
-    last = rest[-1]
-    return target.endswith(last) and len(target) - len(last) >= pos if anchored else target.find(last, pos) >= 0
-
-
-@dataclass
-class Robots:
-    """The robots.txt rules and Content-Signal values that apply to the fetcher (RFC 9309, #433)."""
-
-    rules: list[tuple[int, bool, str]]  # (octets in the path pattern, allow, normalized pattern)
-    signals: dict[str, str]
-
-    @classmethod
-    def parse(cls, lines: list[str]) -> Robots:
-        """Groups follow RFC 9309 2.2.1: consecutive User-agent lines open a group, and rules outside a group are
-        ignored. The groups naming the fetcher's product token are combined; without one, the `*` groups apply. A
-        record the protocol does not define (Sitemap) does not end a group's User-agent lines (2.2.4). Content-Signal
-        (draft-romm-aipref-contentsignals) belongs to its group; a later value overrides an earlier one."""
-        groups: list[tuple[list[str], list[tuple[bool, str]], dict[str, str]]] = []
-        in_agents = False
-        for raw in lines:
-            line = raw.split("#", 1)[0].strip()
-            if ":" not in line:
-                continue
-            key, value = (part.strip() for part in line.split(":", 1))
-            key = key.lower()
-            if key == "user-agent":
-                if not in_agents:
-                    groups.append(([], [], {}))
-                token = _PRODUCT_TOKEN.match(value)
-                groups[-1][0].append(token[0].lower() if token else value.lower())
-                in_agents = True
-            elif key in ("allow", "disallow", "content-signal"):
-                in_agents = False
-                if not groups:
-                    continue
-                if key == "content-signal":
-                    for pair in value.split(","):
-                        name, _, setting = pair.partition("=")
-                        if setting.strip():
-                            groups[-1][2][name.strip().lower()] = setting.strip().lower()
-                elif value:  # an empty path matches nothing
-                    groups[-1][1].append((key == "allow", value))
-        chosen = [g for g in groups if ROBOTS_NAME in g[0]] or [g for g in groups if "*" in g[0]]
-        rules: list[tuple[int, bool, str]] = []
-        signals: dict[str, str] = {}
-        for _, group_rules, group_signals in chosen:
-            for allow, path in group_rules:
-                octets = _robots_octets(path)
-                rules.append((len(octets), allow, octets))
-            signals.update(group_signals)
-        return cls(rules, signals)
-
-    def allows(self, url: str) -> bool:
-        """RFC 9309 2.2.2: the most specific match (most octets) wins, `allow` on a tie; no match allows. The matched
-        path includes the query, and /robots.txt is always allowed."""
-        parts = urllib.parse.urlsplit(url)
-        if parts.path == "/robots.txt":
-            return True
-        target = _robots_octets((parts.path or "/") + ("?" + parts.query if parts.query else ""), literal="*$")
-        best = max(((octets, allow) for octets, allow, pattern in self.rules if _robots_match(pattern, target)),
-                   default=None)
-        return best is None or best[1]
-
-
 def content_signals(lines: list[str]) -> dict[str, str]:
-    """The Content-Signal values of the robots.txt group that applies to the fetcher (see Robots.parse)."""
-    return Robots.parse(lines).signals
+    """The Content-Signal values of the robots.txt group that applies to the fetcher (see robots.Robots.signals)."""
+    return Robots.parse("\n".join(lines), ROBOTS_NAME).signals
 
 
 def _meta_tdm_reserved(html: str) -> bool:

@@ -5,6 +5,8 @@ description = "Scripts that check and maintain the practice items."
 requires-python = ">=3.12"
 dependencies = [
   "jsonschema>=4.23",
+  # A second robots.txt parser, Scrapy's default; the fetcher refuses unless both parsers allow (#436).
+  "protego>=0.7",
   # Text of PDF sources (#421).
   "pypdf>=5",
   "pyyaml>=6.0.2",
