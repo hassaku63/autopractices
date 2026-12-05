@@ -4,7 +4,7 @@ title: Triage posture findings by attack paths to critical resources, not by cou
 domain: cspm
 kind: review-lens
 strength: official
-status: draft
+status: active
 sources:
   - url: https://docs.cloud.google.com/security-command-center/docs/attack-exposure-learn
     title: "Overview of attack exposure scores and attack paths"
@@ -34,7 +34,7 @@ Do not work through a posture backlog by how many times a rule fires or by each 
 
 ## Decision questions
 
-- Have you said which resources are critical? Path-based ranking needs that input. Google's documentation warns that scores do not reflect your priorities until you define a high-value resource set, and that the default set is built from naming and tagging heuristics. Mark the resources that store or process sensitive data or run business-critical workloads. Do not mark the stepping stones next to them, such as a jump server: the path model already counts those, and marking them makes the scores less reliable.
+- Have you said which resources are critical? Path-based ranking needs that input. Google's documentation warns that scores do not reflect your priorities until you define a high-value resource set. Until then, the default set covers every supported resource type across the organization; heuristics on tags, labels, and resource names only set the order of scoring, with non-production resources scored later. Mark the resources that store or process sensitive data or run business-critical workloads. Do not mark the stepping stones next to them, such as a jump server: the path model already counts those, and marking them makes the scores less reliable.
 - Does your tool model paths, or only list findings? Graph-based features such as Security Command Center Risk Engine and Defender CSPM attack path analysis combine exposure, network reachability, identities and permissions, and vulnerabilities. If you have no such feature, ask the same questions by hand: can this resource be reached from the internet, and what can its identity reach next?
 - Is the finding on any path at all? In Google's model, any finding with a score above zero exposes a high-value resource and comes before findings that score zero.
 - Does one fix break many paths? Prefer chokepoints and toxic combinations, where several weaknesses together form a complete route. At roughly equal scores, Google advises fixing the toxic combination or chokepoint first.
