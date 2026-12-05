@@ -14,7 +14,7 @@ sources:
     retrieved_at: 2026-12-05
     quote: "every component in a harness encodes an assumption about what the model can't do on its own, and those assumptions are worth stress testing"
     license: unknown
-  - url: https://code.claude.com/docs/en/best-practices
+  - url: https://code.claude.com/docs/en/best-practices.md
     title: Best practices for Claude Code
     publisher: Anthropic
     kind: official-doc

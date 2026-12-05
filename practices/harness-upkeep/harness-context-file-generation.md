@@ -14,7 +14,7 @@ sources:
     retrieved_at: 2026-12-05
     quote: "providing context files does not generally improve task success rates, while increasing inference cost by over 20% on average"
     license: CC-BY-4.0
-  - url: https://code.claude.com/docs/en/best-practices
+  - url: https://code.claude.com/docs/en/best-practices.md
     title: Best practices for Claude Code
     publisher: Anthropic
     kind: official-doc
