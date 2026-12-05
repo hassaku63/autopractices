@@ -57,4 +57,4 @@ Reusable-workflow calls are outside its scope and still need a full SHA. Reposit
 
 - Do not run a bulk "pin everything to SHAs" rewrite over a lockfile-managed repository; it adds noise and can drift from the lockfile entries.
 - A lockfile freezes whatever you locked. It is not a safety review: still read the action before locking or bumping it.
-- Lockfiles reached general availability on 2026-10-28 for github.com plans (Free, Team, Enterprise Cloud). Older guidance and training data treat per-line SHA pinning as the only answer.
+- Lockfiles reached general availability on 2026-10-28 for github.com plans (Free, Team, Enterprise Cloud). Before lockfiles, GitHub's advice was to pin third-party actions by commit SHA in each `uses:` line.
