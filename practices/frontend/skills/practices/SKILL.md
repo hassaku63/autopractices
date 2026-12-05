@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice. Use when writing or reviewing HTML, CSS, browser Web API code, accessibility, or front-end build configuration."
+description: "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice. Use when writing or reviewing HTML, CSS, browser Web API code, accessibility, or front-end build configuration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: fe-invoker-commands, fe-vite8-rolldown-config, fe-wcag22-review-lens."
 ---
 
 # frontend practices

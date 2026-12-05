@@ -17,9 +17,10 @@ ADR 0001 puts Claude Code plugins generated from items, without per-target selec
 
 ### What the skill holds
 
-- Description, always loaded: the domain's `scope` and `use_when` from `practices/domains.yaml`. `use_when` names the tasks that need the domain. [check]
+- Description, always loaded: the domain's `scope` and `use_when` from `practices/domains.yaml`, a fixed sentence telling the agent to check the index before relying on memory, and the IDs of the active items. `use_when` names the tasks that need the domain; the IDs work as topic keywords. In a trial in another repository, the skill was invoked on a matching task only once the sentence and the IDs were present (#266). The description must stay within the 1,536 characters Claude Code keeps in its skill listing. [check]
 - Body, loaded on invocation: rules for applying items, an index row per `active` item (ID, kind, version bound, title, `verified_at`), `deprecated` items under a "do not apply" heading, the feedback rule, and a licenses note. `draft` and `retired` items are left out.
 - Leaves: the item files themselves, read through `${CLAUDE_PLUGIN_ROOT}/<id>.md`.
+- Reading a leaf needs permission, because the installed copy is outside the consumer's project. The consumer allows it once with a `Read` rule for the marketplace's cache directory (`README.md`). The skill does not use `allowed-tools`: with it, an agent's own invocation of the skill needs approval, which defeats automatic invocation (#266).
 - Syntheses are not in the plugins: they live outside the domain directories.
 
 ### Generation

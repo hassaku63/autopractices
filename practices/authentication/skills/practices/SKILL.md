@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Verifying who a user is: passwords, passkeys and WebAuthn, multi-factor authentication, sessions, and account recovery. Delegated login through OAuth, OIDC, or SAML belongs to oauth-oidc. Use when building or reviewing login, passwords, passkeys, multi-factor authentication, sessions, or account recovery."
+description: "Verifying who a user is: passwords, passkeys and WebAuthn, multi-factor authentication, sessions, and account recovery. Delegated login through OAuth, OIDC, or SAML belongs to oauth-oidc. Use when building or reviewing login, passwords, passkeys, multi-factor authentication, sessions, or account recovery. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: authn-passkey-form-autofill, authn-session-cookie-attributes, authn-webauthn-signal-api."
 ---
 
 # authentication practices

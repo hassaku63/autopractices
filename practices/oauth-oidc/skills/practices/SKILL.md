@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "OAuth 2.x, OpenID Connect, and identity federation including SAML: flows, tokens, and integrating with identity providers, from the client and the provider side. Identity for workloads belongs to workload-identity. Use when implementing or reviewing OAuth, OpenID Connect, or SAML login, tokens, or identity provider integration."
+description: "OAuth 2.x, OpenID Connect, and identity federation including SAML: flows, tokens, and integrating with identity providers, from the client and the provider side. Identity for workloads belongs to workload-identity. Use when implementing or reviewing OAuth, OpenID Connect, or SAML login, tokens, or identity provider integration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: oauth-id-token-not-access-token, oauth-no-implicit-or-password-grant, oauth-pkce-every-client."
 ---
 
 # oauth-oidc practices

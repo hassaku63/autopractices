@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Managing cloud cost: cost visibility and allocation (tagging, showback and chargeback), cost data formats such as FOCUS, rate optimization (commitments, spot), usage optimization (rightsizing, idle resources), budgets and anomaly alerts, and cost-aware architecture. Practice that holds across providers; a provider's own service is cited only as an example. Use when tagging, allocating, budgeting, or reducing cloud cost, or choosing a cost-aware architecture."
+description: "Managing cloud cost: cost visibility and allocation (tagging, showback and chargeback), cost data formats such as FOCUS, rate optimization (commitments, spot), usage optimization (rightsizing, idle resources), budgets and anomaly alerts, and cost-aware architecture. Practice that holds across providers; a provider's own service is cited only as an example. Use when tagging, allocating, budgeting, or reducing cloud cost, or choosing a cost-aware architecture. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: finops-allocation-shift-left, finops-budget-alerts-not-anomaly, finops-focus-effective-vs-billed."
 ---
 
 # finops practices

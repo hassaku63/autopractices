@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling."
+description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: go-benchmark-b-loop, go-json-omitzero, go-loopvar-per-iteration, go-mod-go-line-is-minimum, go-mod-tool-directive, go-range-over-func-iterators, go-testing-synctest, go-vet-stdversion, go-waitgroup-go."
 ---
 
 # go practices

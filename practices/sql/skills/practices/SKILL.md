@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Writing SQL and designing relational schemas: queries, indexes, constraints, transactions and isolation levels, and parameter binding, for PostgreSQL, MySQL, SQLite, and similar engines. Changing a live schema belongs to db-migrations. Use when writing or reviewing SQL queries, relational schemas, indexes, constraints, or transactions."
+description: "Writing SQL and designing relational schemas: queries, indexes, constraints, transactions and isolation levels, and parameter binding, for PostgreSQL, MySQL, SQLite, and similar engines. Changing a live schema belongs to db-migrations. Use when writing or reviewing SQL queries, relational schemas, indexes, constraints, or transactions. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: sql-not-in-null, sql-serialization-retry, sql-sqlite-foreign-keys-pragma."
 ---
 
 # sql practices

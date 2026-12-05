@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Running AI coding agents in development: parallel sessions isolated with git worktrees, sandboxes and permission modes, handing tasks to agents, and reviewing and merging their output. Git practice unrelated to agents is out of scope; the content of instructions, skills, hooks, and checks belongs to harness-upkeep. Use when setting up or running AI coding agents: parallel sessions, worktrees, sandboxes, permission modes, or reviewing agent output."
+description: "Running AI coding agents in development: parallel sessions isolated with git worktrees, sandboxes and permission modes, handing tasks to agents, and reviewing and merging their output. Git practice unrelated to agents is out of scope; the content of instructions, skills, hooks, and checks belongs to harness-upkeep. Use when setting up or running AI coding agents: parallel sessions, worktrees, sandboxes, permission modes, or reviewing agent output. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: agent-separate-evaluator, agent-worktree-base-branch, agent-worktree-branch-and-cleanup, agent-worktree-setup-ignored-files."
 ---
 
 # agent-workflow practices
