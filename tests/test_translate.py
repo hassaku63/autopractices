@@ -34,6 +34,17 @@ class SourceTextTest(unittest.TestCase):
             if source.get("quote"):
                 self.assertNotIn(source["quote"], text)
 
+    def test_synthesis_drops_frontmatter_and_evidence(self) -> None:
+        path = "syntheses/synth-go-declared-version-governs.md"
+        raw = (ROOT / path).read_text(encoding="utf-8")
+        meta, _ = validate.split_frontmatter(raw)
+        text = translate.source_text(path, raw)
+        self.assertTrue(text.startswith(f"# {meta['title']}\n\n"))
+        self.assertNotIn("verified_at", text)
+        self.assertNotIn(validate.EVIDENCE_BEGIN, text)
+        self.assertIn(translate.EVIDENCE_NOTE, text)
+        self.assertIn("## Principles", text)
+
     def test_readme_drops_generated_index(self) -> None:
         path = "practices/go/README.md"
         text = translate.source_text(path, (ROOT / path).read_text(encoding="utf-8"))

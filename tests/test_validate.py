@@ -299,5 +299,141 @@ class TextUnitsTest(unittest.TestCase):
         self.assertEqual(validate.text_units("安全安全"), 1)
 
 
+
+SYNTH_META = {
+    "id": "synth-sample",
+    "title": "Sample synthesis used by the tests",
+    "status": "active",
+    "cites": ["ex-a", "ex-b"],
+    "verified_at": "2026-12-05",
+    "edited_at": "2026-12-05",
+    "review_interval_days": 180,
+}
+
+SYNTH_BODY = f"""
+## Question and scope
+
+What do the sample items share?
+
+## Evidence
+
+{validate.EVIDENCE_BEGIN}
+{validate.EVIDENCE_END}
+
+## Principles
+
+### Both items say the same thing
+
+- Label: stated
+- Items: `ex-a`, `ex-b`
+
+Each item says it.
+
+### A pattern across the items
+
+- Label: inferred
+- Items: `ex-a`, `ex-b`
+
+Neither item says it alone.
+
+## Applying it
+
+- Does the pattern hold here?
+
+## What cannot be said
+
+- Anything outside the two items.
+"""
+
+
+def write_synthesis(root: Path, meta: dict, body: str = SYNTH_BODY) -> Path:
+    folder = root / "syntheses"
+    folder.mkdir(exist_ok=True)
+    path = folder / f"{meta['id']}.md"
+    path.write_text("---\n" + yaml.safe_dump(meta, sort_keys=False) + "---\n" + body, encoding="utf-8")
+    return path
+
+
+class SynthesisTest(unittest.TestCase):
+    """ADR 0012. Each check has a seeded case that must fail."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_root(Path(self._tmp.name))
+        for item_id in ("ex-a", "ex-b"):
+            write_item(self.root, dict(copy.deepcopy(VALID_META), id=item_id))
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def assert_fails(self, expected: str, meta: dict | None = None, body: str = SYNTH_BODY) -> None:
+        write_synthesis(self.root, meta or dict(SYNTH_META), body)
+        errors = run(self.root)
+        self.assertTrue(any(expected in e for e in errors), f"expected {expected!r} in {errors}")
+
+    def test_valid_synthesis_passes_and_evidence_is_generated(self) -> None:
+        path = write_synthesis(self.root, dict(SYNTH_META))
+        self.assertEqual(run(self.root), [])
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("| [`ex-a`](../practices/example/ex-a.md) | anti-pattern | official | 0 | 1 | 0 |", text)
+        self.assertIn("| 2 items | | | 0 | 2 | 0 |", text)
+
+    def test_evidence_written_by_hand_fails(self) -> None:
+        path = write_synthesis(self.root, dict(SYNTH_META))
+        run(self.root)
+        path.write_text(path.read_text(encoding="utf-8").replace("| 2 items |", "| 3 items |"), encoding="utf-8")
+        errors = run(self.root, write_index=False)
+        self.assertTrue(any("[synthesis-evidence]" in e for e in errors), errors)
+
+    def test_evidence_markers_required(self) -> None:
+        body = SYNTH_BODY.replace(validate.EVIDENCE_BEGIN + "\n" + validate.EVIDENCE_END, "| hand | table |")
+        self.assert_fails("[synthesis-evidence]", body=body)
+
+    def test_id_needs_synth_prefix(self) -> None:
+        self.assert_fails("schema: id", dict(SYNTH_META, id="sample"))
+
+    def test_cites_missing_item(self) -> None:
+        body = SYNTH_BODY.replace("`ex-a`, `ex-b`", "`ex-a`, `ex-b`, `ex-gone`")
+        self.assert_fails("cites 'ex-gone', which is not an item", dict(SYNTH_META, cites=["ex-a", "ex-b", "ex-gone"]), body)
+
+    def test_cites_inactive_item(self) -> None:
+        write_item(self.root, dict(copy.deepcopy(VALID_META), id="ex-b", status="deprecated"))
+        self.assert_fails("cites 'ex-b', whose status is 'deprecated'")
+
+    def test_label_required(self) -> None:
+        self.assert_fails("needs exactly one line '- Label", body=SYNTH_BODY.replace("- Label: stated\n", ""))
+
+    def test_label_value(self) -> None:
+        self.assert_fails("needs exactly one line '- Label", body=SYNTH_BODY.replace("- Label: stated", "- Label: obvious"))
+
+    def test_inferred_needs_two_items(self) -> None:
+        body = SYNTH_BODY.replace("- Label: inferred\n- Items: `ex-a`, `ex-b`", "- Label: inferred\n- Items: `ex-a`")
+        self.assert_fails("is inferred and needs at least two items", body=body)
+
+    def test_principle_items_must_be_cited(self) -> None:
+        self.assert_fails("rests on 'ex-b', which is not in cites", dict(SYNTH_META, cites=["ex-a"]))
+
+    def test_every_cite_is_used(self) -> None:
+        body = SYNTH_BODY.replace("`ex-a`, `ex-b`", "`ex-a`, `ex-c`")
+        write_item(self.root, dict(copy.deepcopy(VALID_META), id="ex-c"))
+        self.assert_fails("cites 'ex-b', but no principle rests on it", dict(SYNTH_META, cites=["ex-a", "ex-b", "ex-c"]), body)
+
+    def test_needs_a_principle(self) -> None:
+        start, end = SYNTH_BODY.index("### Both"), SYNTH_BODY.index("## Applying it")
+        self.assert_fails("needs at least one '### ' principle", body=SYNTH_BODY[:start] + SYNTH_BODY[end:])
+
+    def test_missing_section(self) -> None:
+        self.assert_fails("missing section '## What cannot be said'", body=SYNTH_BODY.replace("## What cannot be said", "## Limits"))
+
+    def test_optional_disagreements_in_place(self) -> None:
+        body = SYNTH_BODY.replace("## What cannot be said", "## Disagreements\n\n- None seen.\n\n## What cannot be said")
+        write_synthesis(self.root, dict(SYNTH_META), body)
+        self.assertEqual(run(self.root), [])
+
+    def test_disagreements_out_of_order(self) -> None:
+        body = SYNTH_BODY.replace("## Applying it", "## Disagreements\n\n- None.\n\n## Applying it")
+        self.assert_fails("sections must appear in this order", body=body)
+
+
 if __name__ == "__main__":
     unittest.main()
