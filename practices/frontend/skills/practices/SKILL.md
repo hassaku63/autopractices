@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice. Use when writing or reviewing HTML, CSS, browser Web API code, accessibility, or front-end build configuration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: fe-invoker-commands, fe-vite-env-not-secret, fe-vite8-rolldown-config, fe-wcag22-review-lens."
+description: "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice. Use when writing or reviewing HTML, CSS, browser Web API code, accessibility, or front-end build configuration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: fe-aria-role-is-a-promise, fe-invoker-commands, fe-vite-env-not-secret, fe-vite8-rolldown-config, fe-wcag22-review-lens."
 ---
 
 # frontend practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **fe-aria-role-is-a-promise** [anti-pattern] An ARIA role promises a widget's behavior; do not add one without building that behavior (verified 2026-12-06)
 - **fe-invoker-commands** [version-dependent; web-baseline from 2025-12] Open and close dialogs and popovers with commandfor and command button attributes instead of click handlers (verified 2026-12-05)
 - **fe-vite-env-not-secret** [anti-pattern] Never put API keys or other secrets in Vite's client-exposed VITE_ environment variables (verified 2026-12-06)
 - **fe-vite8-rolldown-config** [version-dependent; vite >=8.0] In Vite 8+, configure build.rolldownOptions and oxc instead of rollupOptions and esbuild options (verified 2026-12-05)
