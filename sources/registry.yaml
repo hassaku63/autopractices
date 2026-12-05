@@ -25,3 +25,68 @@ sources:
     publisher: GitHub
     tier: 2
     license: unknown
+  # typescript-node. Microsoft's terms of use have no clause on automated access. The OpenJS Foundation terms
+  # page is not fetchable (robots.txt), so it was not checked; nodejs.org's robots.txt allows the feed.
+  - id: typescript-blog
+    domain: typescript-node
+    url: https://devblogs.microsoft.com/typescript/feed/
+    format: rss
+    publisher: Microsoft (TypeScript team)
+    tier: 2
+    license: unknown
+  - id: nodejs-blog
+    domain: typescript-node
+    url: https://nodejs.org/en/feed/blog.xml
+    format: rss
+    publisher: OpenJS Foundation and Node.js contributors
+    tier: 2
+    license: unknown
+  # frontend. Google's terms forbid only abuse and bypassing protections.
+  - id: web-dev-blog
+    domain: frontend
+    url: https://web.dev/static/blog/feed.xml
+    format: rss
+    publisher: Google (Chrome team)
+    tier: 2
+    license: CC-BY-4.0
+  - id: vite-blog
+    domain: frontend
+    url: https://vite.dev/blog.rss
+    format: rss
+    publisher: VoidZero Inc. and Vite contributors
+    tier: 2
+    license: unknown
+  # react, vue, kubernetes. LF Projects terms of use have no clause against automated access.
+  - id: react-blog
+    domain: react
+    url: https://react.dev/rss.xml
+    format: rss
+    publisher: The React Team (LF Projects)
+    tier: 2
+    license: CC-BY-4.0
+  - id: vue-blog
+    domain: vue
+    url: https://blog.vuejs.org/feed.rss
+    format: rss
+    publisher: Vue core team
+    tier: 2
+    license: unknown
+  - id: kubernetes-blog
+    domain: kubernetes
+    url: https://kubernetes.io/feed.xml
+    format: rss
+    publisher: The Kubernetes Authors (LF Projects)
+    tier: 2
+    license: CC-BY-4.0
+  - id: helm-blog
+    domain: kubernetes
+    url: https://helm.sh/blog/rss.xml
+    format: rss
+    publisher: Helm Authors (CNCF)
+    tier: 2
+    license: CC-BY-4.0
+  # Not watched:
+  # - Docker (docker.com, docs.docker.com): the Docker Terms of Use forbid automated access (ADR 0003).
+  # - GitHub releases feeds (react, vue core, vue router, moby/buildkit, docker/compose, helm): waiting for the
+  #   owner's decision on GitHub's information usage restrictions (#77).
+  # - containers and testing have no other primary feed yet; their candidates are opened by hand.
