@@ -4,7 +4,7 @@ title: When trusting a multi-tenant OIDC issuer, check tenant and workload claim
 domain: workload-identity
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://docs.cloud.google.com/iam/docs/best-practices-for-using-workload-identity-federation
     title: Best practices for using Workload Identity Federation
@@ -35,13 +35,13 @@ Some OIDC issuers, such as GitHub Actions and Terraform Cloud, use one issuer UR
 
 - Does the issuer serve many customers under one URL? If so, which claim in the token names your tenant (for GitHub, the repository owner or its ID; for Terraform Cloud, the organization)?
 - Does the trust condition or role binding pin both the tenant and the specific workload (for example repository plus environment or branch in the subject), or only the issuer and audience?
-- Are the attributes you match on immutable and never reassigned? A repository, organization, or user name can be renamed, deleted, and later claimed by someone else; a numeric ID cannot. GitHub states that repositories created after July 15, 2026 get a default subject format that includes owner and repository IDs; older repositories may still use the name-based format.
+- Are the attributes you match on immutable and never reused? Google warns that attributes a user can modify let one identity pose as another, and that a binding outlives a deleted user, so a reused attribute such as an email address can hand it to a new user; it recommends unique IDs instead. GitHub states that repositories created after July 15, 2026 get a default subject format that includes owner and repository IDs; older repositories may still use the name-based format.
 - If you match a name pattern with wildcards, can a different tenant or a new repository satisfy it?
 - Who may change the attribute mapping or condition? Changing it can silently change who receives the credentials.
 
 ## Misuse and limits
 
-- Checking the audience does not replace a tenant check. Google recommends the provider URL as the audience to block tokens minted for another API, but any tenant of the platform can request a token with that audience.
+- Checking the audience does not replace a tenant check. Google recommends the provider URL as the audience so that tokens issued for some other API cannot be replayed (a confused deputy attack), and separately recommends an attribute condition for multi-tenant providers, because their issuer URL does not identify your organization.
 - Do not grant access to every identity in a federation pool and rely on the issuer alone; grant the role to specific subjects or attribute sets.
 - A single-tenant issuer (your own identity provider, or a per-cluster Kubernetes issuer) is identified by its issuer URL, so the tenant risk here does not apply. You still need to check the workload claims and use stable attributes.
 - Custom claims such as GitHub repository custom properties are set by organization admins. They are useful for attribute-based conditions, but count them as only as trustworthy as the people who can edit those properties.
