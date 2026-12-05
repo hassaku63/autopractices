@@ -4,7 +4,7 @@ title: Suppress a posture or IaC finding with a stated reason and an expiry date
 domain: cspm
 kind: anti-pattern
 strength: consensus
-status: draft
+status: active
 sources:
   - url: https://trivy.dev/docs/latest/configuration/filtering/
     title: Filtering
@@ -36,7 +36,7 @@ Do not make a posture or IaC scan pass by disabling the check or muting its find
 - Is the exception about one resource or about the rule? Scope the suppression to the finding ID plus the path or resource it applies to (Trivy's `.trivyignore.yaml` entries take `paths`; a mute rule takes a filter). If the rule is wrong for the whole organization, that is a policy change to propose and review, not a suppression.
 - Why is it acceptable, and who decided? Write the reason next to the entry (the `statement` field in `.trivyignore.yaml`, a comment in plain `.trivyignore`), so a later reader can judge whether it still holds.
 - When should someone look again? Pick a date tied to a real event, such as a planned fix or a vendor patch, and set it as the expiry (`expired_at` in `.trivyignore.yaml`, `exp:` in plain `.trivyignore`, an expiration time on a dynamic mute rule).
-- What happens when it expires? With Trivy the finding fails the scan again; with a dynamic mute rule Security Command Center unmutes the finding. Make sure that signal reaches someone who can act on it.
+- What happens when it expires? With Trivy the ignore entry stops applying and the finding is reported again; with a dynamic mute rule Security Command Center unmutes the finding. Make sure that signal reaches someone who can act on it.
 - Which mute type is already in use? Google recommends using one type exclusively and preferring dynamic rules, because a static rule overrides a dynamic one on the same finding and the expiry then has no effect.
 
 ## Misuse and limits
