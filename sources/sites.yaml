@@ -77,34 +77,39 @@ sites:
     reason: Anthropic's terms restrict automated access
     decided: "#256"
 
-  # Paused while the owner re-audits their terms (#241).
+  # Owner verdicts after the terms re-audit (#241, 2026-12-06). trivy.dev is still paused.
   - host: openai.com
     verdict: refused
-    reason: OpenAI's terms restrict automated extraction; paused until the owner decides (#241)
+    reason: OpenAI's terms prohibit automatically or programmatically extracting data; the owner checks these sources by hand (#241)
     terms: https://openai.com/policies/row-terms-of-use/
     decided: "#241"
   - host: chatgpt.com
     verdict: refused
-    reason: OpenAI's terms restrict automated extraction; paused until the owner decides (#241)
+    reason: OpenAI's terms prohibit automatically or programmatically extracting data; the owner checks these sources by hand (#241)
     terms: https://openai.com/policies/row-terms-of-use/
     decided: "#241"
   - host: learn.microsoft.com
     verdict: refused
-    reason: Microsoft's terms restrict reproduction; paused until the owner decides (#241)
+    reason: Microsoft's terms limit use to personal, non-commercial use and forbid copying (#241)
     terms: https://learn.microsoft.com/en-us/legal/termsofuse
     decided: "#241"
   - host: typescriptlang.org
     verdict: refused
-    reason: Microsoft's terms restrict reproduction; paused until the owner decides (#241)
+    reason: Microsoft's terms limit use to personal, non-commercial use and forbid copying (#241)
     decided: "#241"
   - host: devblogs.microsoft.com
     verdict: allowed
     paths: ['/feed/?$']
-    reason: Microsoft's terms restrict reproduction; only feeds are read until the owner decides (#241)
+    reason: Microsoft's terms forbid copying; only its feeds, published for machine reading, are read (#241)
     decided: "#241"
   - host: arxiv.org
     verdict: refused
-    reason: arXiv forbids indiscriminate automated downloads and names other channels; paused until the owner decides (#241)
+    reason: arXiv forbids indiscriminate automated downloads from its site; machines use export.arxiv.org (#241)
+    decided: "#241"
+  - host: export.arxiv.org
+    verdict: allowed
+    paths: ['^/api/']
+    reason: arXiv names export.arxiv.org and its API for machine access; it serves metadata and abstracts only (#241)
     decided: "#241"
   - host: trivy.dev
     verdict: refused
@@ -131,3 +136,117 @@ sites:
     checked_at: "2026-12-06"
     reason: adopted as a source (#206)
     decided: "#206"
+
+  # No restriction on automated access found in the re-audit; recorded as allowed by the owner (#241, 2026-12-06).
+  - host: kubernetes.io
+    verdict: allowed
+    reason: Linux Foundation project site under CC BY; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: helm.sh
+    verdict: allowed
+    reason: Linux Foundation project site under CC BY; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: prometheus.io
+    verdict: allowed
+    reason: Linux Foundation project site under CC BY; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: spiffe.io
+    verdict: allowed
+    reason: Linux Foundation project site under CC BY; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: openfga.dev
+    verdict: allowed
+    reason: Linux Foundation project site under CC BY; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: finops.org
+    verdict: allowed
+    reason: Linux Foundation project site under CC BY; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: openpolicyagent.org
+    verdict: allowed
+    reason: content under Apache-2.0; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: vite.dev
+    verdict: allowed
+    reason: no terms page found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: developer.mozilla.org
+    verdict: allowed
+    reason: content under CC BY-SA; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: www.postgresql.org
+    verdict: allowed
+    reason: PostgreSQL License; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: sqlite.org
+    verdict: allowed
+    reason: public domain; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: csrc.nist.gov
+    verdict: allowed
+    reason: no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: cwe.mitre.org
+    verdict: allowed
+    reason: no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: mirrors.edge.kernel.org
+    verdict: allowed
+    reason: content under CC BY-SA; no restriction on automated access found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: martinfowler.com
+    verdict: allowed
+    reason: no terms found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: docs.zizmor.sh
+    verdict: allowed
+    reason: no terms found (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+
+  # Google's terms forbid automated access that violates robots.txt; the fetcher follows robots.txt (#241, 2026-12-06).
+  - host: go.dev
+    verdict: allowed
+    reason: Google's terms tie automated access to robots.txt, which the fetcher follows (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: pkg.go.dev
+    verdict: allowed
+    reason: Google's terms tie automated access to robots.txt, which the fetcher follows (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: web.dev
+    verdict: allowed
+    reason: Google's terms tie automated access to robots.txt, which the fetcher follows (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: developer.chrome.com
+    verdict: allowed
+    reason: Google's terms tie automated access to robots.txt, which the fetcher follows (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: docs.cloud.google.com
+    verdict: allowed
+    reason: Google's terms tie automated access to robots.txt, which the fetcher follows (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: sre.google
+    verdict: allowed
+    reason: Google's terms tie automated access to robots.txt, which the fetcher follows (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
