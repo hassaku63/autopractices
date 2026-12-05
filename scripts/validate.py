@@ -48,8 +48,9 @@ class Item:
 class Report:
     errors: list[tuple[str, str]] = field(default_factory=list)
 
-    def error(self, rel: str, message: str) -> None:
-        self.errors.append((rel, message))
+    def error(self, rel: str, code: str, message: str) -> None:
+        """code names the check in audit/checks.yaml (as validate:<code>); the health report counts it."""
+        self.errors.append((rel, f"[{code}] {message}"))
 
     def print(self) -> None:
         for rel, message in self.errors:
@@ -116,17 +117,17 @@ def load_domains(root: Path, report: Report) -> dict[str, dict]:
     path = root / "practices" / "domains.yaml"
     rel = "practices/domains.yaml"
     if not path.exists():
-        report.error(rel, "missing practices/domains.yaml")
+        report.error(rel, "domains", "missing practices/domains.yaml")
         return {}
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     domains = {}
     for entry in data.get("domains", []):
         name = entry.get("name")
         if not name or not entry.get("prefix") or not isinstance(entry.get("cap"), int):
-            report.error(rel, f"domain entry needs name, prefix, and integer cap: {entry!r}")
+            report.error(rel, "domains", f"domain entry needs name, prefix, and integer cap: {entry!r}")
             continue
         if name in domains:
-            report.error(rel, f"duplicate domain: {name}")
+            report.error(rel, "domains", f"duplicate domain: {name}")
         domains[name] = entry
     return domains
 
@@ -143,7 +144,7 @@ def load_items(root: Path, report: Report) -> list[Item]:
         try:
             meta, body = split_frontmatter(path.read_text(encoding="utf-8"))
         except (ValueError, yaml.YAMLError) as exc:
-            report.error(rel, str(exc).replace("\n", " "))
+            report.error(rel, "frontmatter", str(exc).replace("\n", " "))
             continue
         items.append(Item(path, rel, meta, body))
     return items
@@ -154,65 +155,65 @@ def check_item(item: Item, schema_validator, domains: dict[str, dict], today: dt
     schema_errors = sorted(schema_validator.iter_errors(meta), key=lambda e: list(e.path))
     for err in schema_errors:
         where = "/".join(str(p) for p in err.path) or "(root)"
-        report.error(rel, f"schema: {where}: {err.message}")
+        report.error(rel, "schema", f"schema: {where}: {err.message}")
     if schema_errors:
         return
 
     domain_dir = item.path.parent.name
     if meta["domain"] != domain_dir:
-        report.error(rel, f"domain '{meta['domain']}' does not match directory '{domain_dir}'")
+        report.error(rel, "location", f"domain '{meta['domain']}' does not match directory '{domain_dir}'")
     if meta["id"] != item.path.stem:
-        report.error(rel, f"id '{meta['id']}' does not match file name '{item.path.stem}.md'")
+        report.error(rel, "location", f"id '{meta['id']}' does not match file name '{item.path.stem}.md'")
     domain = domains.get(meta["domain"])
     if domain is None:
-        report.error(rel, f"domain '{meta['domain']}' is not listed in practices/domains.yaml")
+        report.error(rel, "location", f"domain '{meta['domain']}' is not listed in practices/domains.yaml")
     elif not meta["id"].startswith(domain["prefix"] + "-"):
-        report.error(rel, f"id must start with the domain prefix '{domain['prefix']}-'")
+        report.error(rel, "id-prefix", f"id must start with the domain prefix '{domain['prefix']}-'")
 
     for key in ("verified_at", "edited_at"):
         if dt.date.fromisoformat(meta[key]) > today:
-            report.error(rel, f"{key} is in the future")
+            report.error(rel, "future-date", f"{key} is in the future")
     retrieved = [dt.date.fromisoformat(s["retrieved_at"]) for s in meta["sources"]]
     if any(d > today for d in retrieved):
-        report.error(rel, "a source retrieved_at is in the future")
+        report.error(rel, "future-date", "a source retrieved_at is in the future")
     if dt.date.fromisoformat(meta["verified_at"]) > max(retrieved):
-        report.error(rel, "verified_at is later than every retrieved_at: open a source before updating it (ADR 0001, principle 1)")
+        report.error(rel, "verified-without-fetch", "verified_at is later than every retrieved_at: open a source before updating it (ADR 0001, principle 1)")
 
     tiers = [s["tier"] for s in meta["sources"]]
     if meta["strength"] in ("official", "consensus") and min(tiers) > 2:
-        report.error(rel, f"strength '{meta['strength']}' needs a tier 1 or tier 2 source")
+        report.error(rel, "strength-source", f"strength '{meta['strength']}' needs a tier 1 or tier 2 source")
     if meta["strength"] == "official" and not any(s["kind"] in ("standard", "official-doc") for s in meta["sources"]):
-        report.error(rel, "strength 'official' needs a source of kind 'standard' or 'official-doc'")
+        report.error(rel, "strength-source", "strength 'official' needs a source of kind 'standard' or 'official-doc'")
     if meta["kind"] == "version-dependent" and "applies_to" not in meta:
-        report.error(rel, "kind 'version-dependent' needs applies_to")
+        report.error(rel, "applies-to", "kind 'version-dependent' needs applies_to")
 
     positions = []
     for heading in SECTIONS:
         if heading not in item.body.splitlines():
-            report.error(rel, f"missing section '{heading}'")
+            report.error(rel, "sections", f"missing section '{heading}'")
         else:
             positions.append(item.body.splitlines().index(heading))
     if positions != sorted(positions):
-        report.error(rel, "sections must appear in this order: " + ", ".join(SECTIONS))
+        report.error(rel, "sections", "sections must appear in this order: " + ", ".join(SECTIONS))
     claim = section_text(item.body, "## Claim")
     if claim is not None:
         if not claim:
-            report.error(rel, "section '## Claim' is empty")
+            report.error(rel, "sections", "section '## Claim' is empty")
         elif text_units(claim) > CLAIM_MAX_WORDS:
-            report.error(rel, f"claim is longer than {CLAIM_MAX_WORDS} words")
+            report.error(rel, "claim-length", f"claim is longer than {CLAIM_MAX_WORDS} words")
 
     quotes = [s.get("quote") for s in meta["sources"]]
     if meta["status"] == "active" and not all(quotes):
-        report.error(rel, "every source of an active item needs a quote")
+        report.error(rel, "quote-missing", "every source of an active item needs a quote")
     for i, quote in enumerate(quotes):
         if quote:
             problem = quote_limit_error(quote)
             if problem:
-                report.error(rel, f"sources/{i}: {problem}")
+                report.error(rel, "quote-limit", f"sources/{i}: {problem}")
     quoted = sum(text_units(q) for q in quotes if q)
     own = text_units(meta["title"]) + text_units(item.body)
     if quoted and quoted >= own:
-        report.error(rel, f"quotes ({quoted:.0f} words) must be shorter than our own text ({own:.0f} words) (ADR 0003)")
+        report.error(rel, "quote-share", f"quotes ({quoted:.0f} words) must be shorter than our own text ({own:.0f} words) (ADR 0003)")
 
 
 def check_collection(items: list[Item], domains: dict[str, dict], report: Report) -> None:
@@ -222,16 +223,16 @@ def check_collection(items: list[Item], domains: dict[str, dict], report: Report
         if not isinstance(item_id, str):
             continue
         if item_id in seen:
-            report.error(item.rel, f"duplicate id '{item_id}' (also in {seen[item_id]})")
+            report.error(item.rel, "duplicate-id", f"duplicate id '{item_id}' (also in {seen[item_id]})")
         seen[item_id] = item.rel
     for item in items:
         for related in item.meta.get("related", []) or []:
             if related not in seen:
-                report.error(item.rel, f"related id '{related}' does not exist")
+                report.error(item.rel, "related", f"related id '{related}' does not exist")
     for name, domain in domains.items():
         live = [i for i in items if i.meta.get("domain") == name and i.meta.get("status") != "retired"]
         if len(live) > domain["cap"]:
-            report.error("practices/domains.yaml", f"domain '{name}' has {len(live)} items; the cap is {domain['cap']}: merge or drop items")
+            report.error("practices/domains.yaml", "domain-cap", f"domain '{name}' has {len(live)} items; the cap is {domain['cap']}: merge or drop items")
 
 
 def removed_ids(base_ids: set[str], head_ids: set[str]) -> set[str]:
@@ -277,12 +278,12 @@ def check_indexes(root: Path, items: list[Item], domains: dict[str, dict], write
         readme = root / "practices" / name / "README.md"
         rel = readme.relative_to(root).as_posix()
         if not readme.exists():
-            report.error(rel, f"missing README for domain '{name}' (scope and generated index)")
+            report.error(rel, "index", f"missing README for domain '{name}' (scope and generated index)")
             continue
         text = readme.read_text(encoding="utf-8")
         start, end = text.find(INDEX_BEGIN), text.find(INDEX_END)
         if start == -1 or end == -1 or end < start:
-            report.error(rel, "missing index markers; add them and run `make index`")
+            report.error(rel, "index", "missing index markers; add them and run `make index`")
             continue
         current = text[start : end + len(INDEX_END)]
         expected = render_index(name, items)
@@ -290,7 +291,7 @@ def check_indexes(root: Path, items: list[Item], domains: dict[str, dict], write
             if write:
                 readme.write_text(text.replace(current, expected), encoding="utf-8")
             else:
-                report.error(rel, "index is out of date; run `make index`")
+                report.error(rel, "index", "index is out of date; run `make index`")
 
 
 def check_domain_dirs(root: Path, domains: dict[str, dict], report: Report) -> None:
@@ -299,7 +300,7 @@ def check_domain_dirs(root: Path, domains: dict[str, dict], report: Report) -> N
         return
     for path in sorted(p for p in practices.iterdir() if p.is_dir()):
         if path.name not in domains:
-            report.error(f"practices/{path.name}", f"directory '{path.name}' is not a domain in practices/domains.yaml")
+            report.error(f"practices/{path.name}", "domains", f"directory '{path.name}' is not a domain in practices/domains.yaml")
 
 
 def run(root: Path, base: str | None, write_index: bool, today: dt.date) -> Report:
@@ -321,7 +322,7 @@ def run(root: Path, base: str | None, write_index: bool, today: dt.date) -> Repo
         else:
             head_ids = {i.meta.get("id") for i in items}
             for item_id in sorted(removed_ids(base_ids, head_ids)):
-                report.error("practices", f"id '{item_id}' exists on {base} but was removed or renamed; set status: retired instead")
+                report.error("practices", "id-removed", f"id '{item_id}' exists on {base} but was removed or renamed; set status: retired instead")
     return report
 
 

@@ -1,0 +1,53 @@
+# Check ledger (ADR 0001 principle 8; ADR 0008). Every check, what it prevents, and where the monthly
+# health report counts what it caught. `counted`: ci (failed CI logs), agent (agent run logs),
+# freshness (freshness reports), or none. tests/test_health.py keeps this list in step with the code.
+checks:
+  # make check, run by CI on every pull request
+  - {id: actionlint, counted: ci, prevents: "Workflow syntax, expression, and run-script errors reaching main."}
+  - {id: zizmor, counted: ci, prevents: "Workflow security problems: unpinned actions, template injection, broad token permissions, dangerous triggers."}
+  - {id: line-budgets, counted: ci, prevents: "Always-loaded instruction files growing past their budget."}
+  - {id: unit-tests, counted: ci, prevents: "Regressions in the scripts."}
+  # scripts/validate.py (make check, and the agent run before the verifier and before publishing)
+  - {id: "validate:domains", counted: ci, prevents: "A broken or inconsistent practices/domains.yaml, or an unlisted domain directory."}
+  - {id: "validate:frontmatter", counted: ci, prevents: "An item whose frontmatter does not parse."}
+  - {id: "validate:schema", counted: ci, prevents: "Frontmatter that breaks schema/item.schema.json."}
+  - {id: "validate:location", counted: ci, prevents: "An item filed under the wrong domain or file name."}
+  - {id: "validate:id-prefix", counted: ci, prevents: "An id without its domain prefix."}
+  - {id: "validate:future-date", counted: ci, prevents: "Dates later than today."}
+  - {id: "validate:verified-without-fetch", counted: ci, prevents: "A verification date newer than every retrieval (ADR 0001 principle 1)."}
+  - {id: "validate:strength-source", counted: ci, prevents: "A strength the sources cannot carry (decision 7)."}
+  - {id: "validate:applies-to", counted: ci, prevents: "A version-dependent item without applies_to."}
+  - {id: "validate:sections", counted: ci, prevents: "Missing, empty, or reordered body sections."}
+  - {id: "validate:claim-length", counted: ci, prevents: "Claims too long to act on."}
+  - {id: "validate:quote-missing", counted: ci, prevents: "An active item with a source that has no quote."}
+  - {id: "validate:quote-limit", counted: ci, prevents: "Quotes over the ADR 0003 limits."}
+  - {id: "validate:quote-share", counted: ci, prevents: "Items that are mostly quotation (ADR 0003)."}
+  - {id: "validate:duplicate-id", counted: ci, prevents: "Two items with one id."}
+  - {id: "validate:related", counted: ci, prevents: "Links to items that do not exist."}
+  - {id: "validate:domain-cap", counted: ci, prevents: "A domain over its item cap (ADR 0001 principle 3)."}
+  - {id: "validate:index", counted: ci, prevents: "A domain README without its index, or with a stale one."}
+  - {id: "validate:id-removed", counted: ci, prevents: "Removing or renaming an id instead of retiring it."}
+  # scripts/freshness.py findings
+  - {id: "freshness:overdue", counted: freshness, prevents: "Items past their review interval going unnoticed."}
+  - {id: "freshness:broken", counted: freshness, prevents: "Dead source links going unnoticed."}
+  - {id: "freshness:not-fetchable", counted: freshness, prevents: "Sources that refuse fetching being treated as checked."}
+  - {id: "freshness:moved", counted: freshness, prevents: "Sources that moved permanently keeping their old URL."}
+  - {id: "freshness:quote-missing", counted: freshness, prevents: "Quotes that no longer appear in their source."}
+  - {id: "freshness:pinned-changed", counted: freshness, prevents: "Pinned files changing after the pinned commit unnoticed."}
+  # the agent run (scripts/agent.py, scripts/evaluate.py)
+  - {id: "agent:quote-check", counted: agent, prevents: "A proposed quote that is not in its fetched source."}
+  - {id: "gate:new-item", counted: agent, prevents: "New items merging without owner review (#43)."}
+  - {id: "gate:unverified-draft", counted: agent, prevents: "A new item the verifier failed entering as active."}
+  - {id: "gate:verifier-not-pass", counted: agent, prevents: "Auto-merging an item the verifier did not pass."}
+  - {id: "gate:quote-not-found", counted: agent, prevents: "Auto-merging an item whose quote was not found."}
+  - {id: "gate:text-changed", counted: agent, prevents: "Auto-merging a change to an item's text (decision 6)."}
+  - {id: "gate:frontmatter-changed", counted: agent, prevents: "Auto-merging frontmatter changes other than dates (decision 6)."}
+  - {id: "gate:sources-count", counted: agent, prevents: "Auto-merging added or removed sources (decision 6)."}
+  - {id: "gate:source-url", counted: agent, prevents: "Auto-merging a URL change that is not a permanent redirect (decision 6)."}
+  - {id: "gate:source-fields", counted: agent, prevents: "Auto-merging source changes other than url and retrieved_at (decision 6)."}
+  - {id: "gate:evaluation-missing", counted: agent, prevents: "Auto-merging before any verifier evaluation (ADR 0007)."}
+  - {id: "gate:evaluation-failed", counted: agent, prevents: "Auto-merging while the verifier is below the pass criteria (ADR 0007)."}
+  - {id: "gate:verifier-changed", counted: agent, prevents: "Auto-merging with a verifier changed since its evaluation (ADR 0007)."}
+  # not counted by the health report
+  - {id: verifier-evaluation, counted: none, prevents: "A verifier that misses defects or fails correct items (ADR 0007); each evaluation is its own issue."}
+  - {id: ruleset, counted: none, prevents: "Changes reaching main without a pull request and a passing check (docs/repository-settings.md)."}

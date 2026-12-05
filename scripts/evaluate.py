@@ -27,6 +27,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent  # noqa: E402
+import health  # noqa: E402
 from fetcher import Fetcher  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,12 +86,12 @@ def latest_evaluation(issues: list[dict]) -> tuple[int, str, str] | None:
 def evaluation_reasons(issues: list[dict], current: str) -> list[str]:
     latest = latest_evaluation(issues)
     if latest is None:
-        return ["no verifier evaluation is recorded yet (ADR 0007)"]
+        return ["[evaluation-missing] no verifier evaluation is recorded yet (ADR 0007)"]
     number, result, fp = latest
     if result != "pass":
-        return [f"the latest verifier evaluation (#{number}) is below the pass criteria (ADR 0007)"]
+        return [f"[evaluation-failed] the latest verifier evaluation (#{number}) is below the pass criteria (ADR 0007)"]
     if fp != current:
-        return [f"the verifier changed after the latest evaluation (#{number}); run evaluate.yml (ADR 0007)"]
+        return [f"[verifier-changed] the verifier changed after the latest evaluation (#{number}); run evaluate.yml (ADR 0007)"]
     return []
 
 
@@ -101,7 +102,7 @@ def _evaluation_issues(repo: str) -> list[dict]:
 
 def gate_reasons(repo: str, root: Path, model: str) -> list[str]:
     if not model:
-        return ["VERIFIER_MODEL is not set, so the verifier evaluation cannot be checked (ADR 0007)"]
+        return ["[evaluation-missing] VERIFIER_MODEL is not set, so the verifier evaluation cannot be checked (ADR 0007)"]
     return evaluation_reasons(_evaluation_issues(repo), fingerprint(root, model))
 
 
@@ -291,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         manifest = json.loads(manifest_file.read_text(encoding="utf-8")) if manifest_file.exists() else {"sources": []}
         result = {
             "case": args.case, "run": args.run, "verdict": json.loads(raw) if raw else None,
+            "usage": health.extract_usage(os.environ.get("EXECUTION_FILE", "")),
             "sources": [{"index": s["index"], "url": s["url"], "outcome": s["outcome"]} for s in manifest["sources"]],
         }
         OUT.mkdir(parents=True, exist_ok=True)
