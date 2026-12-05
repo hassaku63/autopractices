@@ -65,8 +65,9 @@ Each item names a value whose side of the line is easy to misread, and says what
 | `react-server-functions-untrusted-input` | A Server Function's return value | Server to browser | It ends up in the client, so it must not hold data the caller should not see |
 | `fe-vite-env-not-secret` | A `VITE_`-prefixed environment variable | Build to browser | Its value is written into the bundle, so anyone who loads the site can read it |
 
-- `react-server-functions-untrusted-input` says that calling a Server Function like a local function is a convenience, and that each call is a request to an endpoint any client code can reach.
-- `fe-vite-env-not-secret` says that a secret given the prefix only so client code can read it is the sign it will leak.
+The two items also say:
+- `react-server-functions-untrusted-input`: calling a Server Function like a local function is a convenience, and each call is a request to an endpoint any client code can reach.
+- `fe-vite-env-not-secret`: a secret given the prefix only so client code can read it is the sign it will leak.
 
 Taken together: before using a value in component code, find which side produced it and which side will receive it. Values arriving at the server are treated as client input. Values sent to the browser are treated as visible to whoever receives them: anyone who loads the site for a `VITE_` variable, the caller for a Server Function's return value.
 
