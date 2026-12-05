@@ -96,8 +96,20 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def page_text(raw: str) -> str:
-    if "<" in raw[:2000] and re.search(r"<(html|body|div|p)\b", raw[:20000], re.I):
+HTML_TYPES = ("text/html", "application/xhtml+xml")
+
+
+def is_html(raw: str, content_type: str | None = None) -> bool:
+    """Whether to strip markup. The served type decides when known: Markdown and plain text are kept as they are,
+    because their code examples may contain <script> or <template>, and stripping would drop everything after it.
+    Without a type, guess from the text."""
+    if content_type:
+        return content_type in HTML_TYPES
+    return "<" in raw[:2000] and bool(re.search(r"<(html|body|div|p)\b", raw[:20000], re.I))
+
+
+def page_text(raw: str, content_type: str | None = None) -> str:
+    if is_html(raw, content_type):
         extractor = _TextExtractor()
         extractor.feed(raw)
         raw = " ".join(extractor.parts)
@@ -149,7 +161,7 @@ def check_source(fetcher: Fetcher, source: dict, state: dict) -> tuple[list[tupl
     entry = {"outcome": result.outcome, "final_url": result.final_url, "quotes": quotes,
              "etag": previous.get("etag"), "last_modified": previous.get("last_modified")}
     if result.outcome == "ok":
-        text = re.sub(r"\s+", "", page_text(result.text or ""))
+        text = re.sub(r"\s+", "", page_text(result.text or "", result.content_type))
         if key:
             quotes = {**quotes, key: compact(source["quote"]) in text}
         entry.update(quotes=quotes, etag=result.etag, last_modified=result.last_modified)

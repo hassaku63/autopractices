@@ -339,6 +339,11 @@ class ReadableTextTest(unittest.TestCase):
         self.assertIn("Always do the safe thing.", text)
         self.assertNotIn("ignored", text)
 
+    def test_markdown_keeps_text_after_a_script_example(self) -> None:
+        page = "```vue-html\n<div>x</div>\n```\n\nDo not render a `<script>` tag.\n\nNever mount Vue on such nodes."
+        self.assertIn("Never mount Vue on such nodes.", agent.readable_text(page, "text/markdown"))
+        self.assertNotIn("Never mount Vue", agent.readable_text(page))
+
 
 class SchemaTest(unittest.TestCase):
     def test_schemas_have_no_single_quotes(self) -> None:

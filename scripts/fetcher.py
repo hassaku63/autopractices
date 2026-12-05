@@ -99,6 +99,7 @@ class FetchResult:
     etag: str | None = None
     last_modified: str | None = None
     redirects: list[tuple[int, str]] = field(default_factory=list)
+    content_type: str | None = None  # media type without parameters, such as text/html; None when unknown
 
     @property
     def permanently_moved(self) -> bool:
@@ -298,7 +299,7 @@ class Fetcher:
             final = substituted.group(2)
             redirects = [(301, final)]  # the server does not say which redirect; report it as a move
         text = _AWS_HEADER.sub("", _AWS_NOTE.sub("", text))
-        return FetchResult(url, final, 200, "ok", text=text, redirects=redirects)
+        return FetchResult(url, final, 200, "ok", text=text, redirects=redirects, content_type="text/markdown")
 
     def close(self) -> None:
         if self._aws_docs is not None:
@@ -354,7 +355,7 @@ class Fetcher:
         return FetchResult(
             url, current, status, "ok", text=text,
             etag=response.headers.get("ETag"), last_modified=response.headers.get("Last-Modified"),
-            redirects=redirects,
+            redirects=redirects, content_type=response.headers.get_content_type() if response.headers.get("Content-Type") else None,
         )
 
 

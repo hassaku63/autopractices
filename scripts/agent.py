@@ -148,9 +148,9 @@ def overdue_only(issue: dict, manifest: dict) -> bool:
             and all(s["outcome"] == "ok" and not s["moved"] for s in manifest["sources"]))
 
 
-def readable_text(raw: str) -> str:
-    """Page text for the agents to read: markup removed, original case and wording kept."""
-    if re.search(r"<(html|body|div|p)\b", raw[:20000], re.I):
+def readable_text(raw: str, content_type: str | None = None) -> str:
+    """Page text for the agents to read: markup removed from HTML, original case and wording kept."""
+    if (content_type and content_type in freshness.HTML_TYPES) or (not content_type and re.search(r"<(html|body|div|p)\b", raw[:20000], re.I)):
         extractor = freshness._TextExtractor()
         extractor.feed(raw)
         raw = " ".join(extractor.parts)
@@ -198,7 +198,7 @@ def prepare(root: Path, item_id: str, issue: dict, fetcher: Fetcher, work: Path,
         }
         if result.outcome == "ok" and result.text:
             text_file = work / "sources" / f"{index}.txt"
-            text_file.write_text(readable_text(result.text), encoding="utf-8")
+            text_file.write_text(readable_text(result.text, result.content_type), encoding="utf-8")
             entry["text_file"] = str(text_file.relative_to(root))
         manifest["sources"].append(entry)
     (work / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
