@@ -9,4 +9,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 |---|---|---|---|---|---|
 | [`iac-cdk-stable-construct-ids`](iac-cdk-stable-construct-ids.md) | Keep AWS CDK construct IDs and placement stable for stateful resources, since a changed logical ID replaces the resource | anti-pattern | official | active | 2026-12-06 |
 | [`iac-refactor-with-moved-blocks`](iac-refactor-with-moved-blocks.md) | Record Terraform and OpenTofu address changes in moved blocks instead of accepting a destroy and re-create | anti-pattern | official | active | 2026-12-06 |
+| [`iac-s3-native-state-locking`](iac-s3-native-state-locking.md) | Move Terraform S3 state locking from DynamoDB to use_lockfile through a dual-lock period; OpenTofu supports both | version-dependent | official | active | 2026-12-06 |
 <!-- index:end -->

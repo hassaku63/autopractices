@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Defining infrastructure as code: Terraform and OpenTofu (state, modules, providers, refactoring with moved and import blocks), CloudFormation and the AWS CDK, and similar tools, and planning and applying changes safely. The tools are in scope; the right settings for one provider's resources are cited only as examples. Policy-as-code checks of infrastructure definitions belong to cspm; Kubernetes manifests and Helm charts belong to kubernetes. Use when writing, reviewing, or refactoring Terraform, OpenTofu, CloudFormation, or CDK code, or planning and applying infrastructure changes. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: iac-cdk-stable-construct-ids, iac-refactor-with-moved-blocks."
+description: "Defining infrastructure as code: Terraform and OpenTofu (state, modules, providers, refactoring with moved and import blocks), CloudFormation and the AWS CDK, and similar tools, and planning and applying changes safely. The tools are in scope; the right settings for one provider's resources are cited only as examples. Policy-as-code checks of infrastructure definitions belong to cspm; Kubernetes manifests and Helm charts belong to kubernetes. Use when writing, reviewing, or refactoring Terraform, OpenTofu, CloudFormation, or CDK code, or planning and applying infrastructure changes. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: iac-cdk-stable-construct-ids, iac-refactor-with-moved-blocks, iac-s3-native-state-locking."
 ---
 
 # iac practices
@@ -20,6 +20,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 - **iac-cdk-stable-construct-ids** [anti-pattern] Keep AWS CDK construct IDs and placement stable for stateful resources, since a changed logical ID replaces the resource (verified 2026-12-06)
 - **iac-refactor-with-moved-blocks** [anti-pattern] Record Terraform and OpenTofu address changes in moved blocks instead of accepting a destroy and re-create (verified 2026-12-06)
+- **iac-s3-native-state-locking** [version-dependent; terraform >=1.11, opentofu >=1.10] Move Terraform S3 state locking from DynamoDB to use_lockfile through a dual-lock period; OpenTofu supports both (verified 2026-12-06)
 
 ## Feedback
 
