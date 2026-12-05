@@ -19,12 +19,12 @@ This repository is **upstream**. It does:
 2. Write practice items, each claim pinned to its sources.
 3. Re-verify items on a schedule and propose updates.
 4. Write syntheses across items (meta-analysis).
-5. Publish versioned exports for consumers.
+5. Publish versioned exports for consumers, including Claude Code plugins generated from items without per-target selection.
 6. Check and improve its own mechanisms.
 
 It does not:
 
-- Adopt practices into target repositories (selection, mapping tables, plugins, checks in target repositories). This is downstream work, done by consumers of the exports.
+- Adopt practices into target repositories (selecting items for a target, mapping tables, checks in target repositories). This is downstream work, done by consumers of the exports. Choosing which exports or plugins to install is the consumer's selection.
 - Record general knowledge that models already follow without being told.
 - Record facts specific to a particular repository or organization.
 - Collect non-public information. Sources are public only.
@@ -44,5 +44,5 @@ Each principle must be enforced by a machine check or covered by a scheduled aud
 
 ## Consequences
 
-- Downstream consumers depend on versioned exports, not on files in this repository.
+- Downstream consumers depend on versioned exports, such as plugins, not on the repository layout.
 - New domains are added only after the pilot domains complete a full loop.
