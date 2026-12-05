@@ -31,12 +31,12 @@ review_interval_days: 90
 
 ## Claim
 
-Since OpenSSH 10.1, ssh prints a warning whenever the negotiated key agreement is not post-quantum. OpenSSH explains it as the server offering neither of its two hybrid post-quantum algorithms. Fix the cause on the server: upgrade it, or correct a `KexAlgorithms` setting that excludes both. Turn the warning off with `WarnWeakCrypto` only inside a `Match host` block for a host whose risk you accept, never for all hosts.
+Since OpenSSH 10.1, ssh prints a warning whenever the negotiated key agreement is not post-quantum. OpenSSH explains it as the server offering neither of its two hybrid post-quantum algorithms. Fix the cause on the server: upgrade it, or correct a `KexAlgorithms` setting that excludes both. Turn the warning off with `WarnWeakCrypto` only scoped to named hosts whose risk you accept, for example with `Match host`, never for all hosts.
 
 ## Decision questions
 
 - Which SSH implementation and version does the server run? OpenSSH supports `sntrup761x25519-sha512` from 9.0 and `mlkem768x25519-sha256` from 9.9; a server with neither needs an update.
-- Is the server already on one of those versions? Then read its `KexAlgorithms` value: OpenSSH names it as the next place to look. A list that names neither hybrid removes the post-quantum protection and brings the warning back.
+- Is the server already on one of those versions? Then read its `KexAlgorithms` value: OpenSSH names it as the next place to look. A list that names neither hybrid removes the post-quantum protection and triggers the warning.
 - Is the server outside your control, or is the risk accepted on purpose? OpenSSH's own example scopes the opt-out to one host in ssh_config: `Match host unsafe.example.com` followed by `WarnWeakCrypto no-pq-kex`.
 - Does the server run OpenSSH 10.6 or later? `sshd_config` then accepts `WarnWeakCrypto` as well, on by default, and sshd records a log entry for each client whose key agreement lacks post-quantum safety.
 
