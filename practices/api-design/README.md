@@ -8,5 +8,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`api-deprecation-sunset-headers`](api-deprecation-sunset-headers.md) | Announce HTTP API deprecation with the RFC 9745 Deprecation header as an @-date; use Sunset only for the shutdown time | version-dependent | official | active | 2026-12-06 |
+| [`api-if-match-lost-updates`](api-if-match-lost-updates.md) | Guard PUT, PATCH, and DELETE with If-Match on a strong ETag; answer a mismatch with 412 | anti-pattern | official | active | 2026-12-06 |
 | [`api-problem-details-rfc9457`](api-problem-details-rfc9457.md) | Return HTTP API errors as RFC 9457 problem details with the real status code; RFC 7807 is obsolete | version-dependent | official | active | 2026-12-06 |
 <!-- index:end -->
