@@ -51,6 +51,6 @@ Rewriting the script to `${{ env.TITLE }}` changes nothing: it is still template
 
 ## Misuse and limits
 
-- The env indirection stops injection into the script text only; if the script then passes the value to `eval`, `sh -c`, or a command that interprets it, the risk returns.
+- The indirection protects script generation: the value stays in memory as a variable instead of becoming part of the script text. Keep it a variable inside the script as well.
 - Windows runners default to PowerShell, whose variable syntax differs; set `shell: bash` or use PowerShell syntax deliberately.
-- Expressions in non-code fields (for example `if:` conditions or `with:` inputs of actions that treat them as data) are not the target of this rule.
+- Passing the value to an action as a `with:` input, instead of building an inline script from it, is the other approach the reference recommends.

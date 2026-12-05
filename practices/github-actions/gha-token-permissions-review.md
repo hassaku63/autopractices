@@ -54,5 +54,4 @@ Any `write` scope should sit on the one job that uses it, ideally with a comment
 ## Misuse and limits
 
 - `permissions: {}` at workflow level breaks jobs that omit their own grants; review the whole file, not only the top block.
-- actionlint's `permissions` check validates scope names and values, not least privilege; do not cite it as evidence that scopes are minimal.
 - Token permissions do not limit secrets passed to the job; a minimal token does not make an untrusted-code job safe.
