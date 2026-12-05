@@ -29,7 +29,7 @@ review_interval_days: 90
 
 ## Claim
 
-Do not write new manifests or charts that depend on the community Ingress NGINX controller. The project was retired in March 2026 and will ship no fixes, including security fixes. Kubernetes now points users to Gateway API; the Ingress API remains stable but frozen. Write Gateway and HTTPRoute resources, or, where Ingress is required, target a maintained controller and use only the annotations it documents.
+Do not write new manifests or charts that depend on the community Ingress NGINX controller. The project was retired in March 2026 and will ship no fixes, including security fixes. Kubernetes now points users to Gateway API; the Ingress API remains stable but frozen. Use Gateway API for new routing, as the Kubernetes project recommends, or, where Ingress is required, target a maintained controller and use only the annotations it documents.
 
 ## Decision questions
 
