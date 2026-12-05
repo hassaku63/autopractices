@@ -4,7 +4,7 @@ title: Contain alert storms with Alertmanager grouping and inhibition, and scope
 domain: sre
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://prometheus.io/docs/alerting/latest/alertmanager/
     title: Alertmanager
@@ -34,7 +34,7 @@ In a large outage hundreds of alerts can fire at once. Group them into one notif
 ## Decision questions
 
 - Which labels describe one problem that deserves one page? The Alertmanager docs group by `cluster` and `alertname`, so hundreds of per-instance alerts from one cluster arrive as one compact notification that still shows which instances were affected.
-- Is there a real reason for `group_by: ['...']`? The configuration docs say it passes every alert through as-is, which fits only a very low alert volume or an upstream notification system that does its own grouping.
+- Is there a real reason for `group_by: ['...']`? The configuration docs say this setting stops aggregation, so each alert is forwarded on its own; they call it rarely wanted, except where alerts are very few or the receiving notification system groups them itself.
 - Does a child route need different grouping? A route inherits `group_by` from its parent unless it sets its own; the documented example has a sub-route that groups by `product` and `environment` instead.
 - Which labels must the muting alert and the muted alerts share? Put them in `equal` so a "cluster unreachable" alert mutes only alerts about that same cluster.
 - Can one alert match both the source and the target matchers of a rule? The docs recommend choosing matchers so that no alert matches both sides, because that case is harder to reason about.
@@ -43,7 +43,7 @@ In a large outage hundreds of alerts can fire at once. Group them into one notif
 ## Misuse and limits
 
 - An `equal` list whose labels are absent from both alerts does not narrow the rule: a missing label counts as an empty value, so the values compare as equal. A source alert from one cluster can then mute matching target alerts from every cluster.
-- An alert that matches both sides of an inhibit rule cannot be muted by alerts for which the same is true, including itself.
+- If an alert fits both the source and the target matchers of one rule, no alert in that same position can mute it, itself included; this exception exists so an alert never inhibits itself.
 - Route `labels` do not change grouping; only `group_by` does.
 - On routes, `match` and `match_re` are deprecated in favor of `matchers`; in inhibit rules, `source_match_re` and `target_match_re` are deprecated along with `source_match` and `target_match`.
 - The `--alerts.per-alertname-limit` flag is a different control: once the limit for an alertname is reached, new alerts are dropped, not grouped into a notification.
