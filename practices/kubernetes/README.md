@@ -1,6 +1,6 @@
 # kubernetes
 
-Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Scope and cap: `practices/domains.yaml`.
+Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity. Scope and cap: `practices/domains.yaml`.
 
 Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 

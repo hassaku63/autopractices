@@ -59,15 +59,27 @@ class FetcherTest(unittest.TestCase):
         for url in ("https://github.com/actions/checkout", "https://raw.githubusercontent.com/a/b/main/README.md",
                     "https://rhysd.github.io/actionlint/", "https://docs.github.com/en/actions",
                     "https://github.blog/changelog/2026-01-01-x/", "https://docs.docker.com/reference/dockerfile/",
-                    "https://docs.npmjs.com/cli/v11/configuring-npm/package-json"):
+                    "https://docs.npmjs.com/cli/v11/configuring-npm/package-json",
+                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html",
+                    "https://aws.amazon.com/blogs/security/feed/"):
             result = f.fetch(url)
             self.assertEqual(result.outcome, "not-fetchable", url)
             self.assertTrue(result.reason.startswith(fetcher_mod.SITE_POLICY), url)
         self.assertEqual(opener.requests, [])
         for url in ("https://docs.github.com/api/article/body?pathname=/en/actions", "https://docs.github.com/llms.txt",
                     "https://blog.github.com/changelog/feed/", "https://docs.docker.com/reference/dockerfile.md",
-                    "https://docs.docker.com/llms-full.txt", "https://go.dev/doc/go1.25"):
+                    "https://docs.docker.com/llms-full.txt", "https://go.dev/doc/go1.25",
+                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.md",
+                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/llms.txt"):
             self.assertIsNone(fetcher_mod.site_refusal(url), url)
+
+    def test_robots_txt_redirect_is_followed(self) -> None:
+        routes = {"https://example.com/robots.txt": FakeResponse(301, "", {"Location": "https://www.example.com/robots.txt"}),
+                  "https://www.example.com/robots.txt": FakeResponse(200, "User-agent: *\nDisallow: /private\n", {"Content-Type": "text/plain"}),
+                  "https://example.com/doc": FakeResponse(200, PAGE)}
+        f, _ = make_fetcher(routes)
+        self.assertEqual(f.fetch("https://example.com/doc").outcome, "ok")
+        self.assertEqual(f.fetch("https://example.com/private/x").outcome, "not-fetchable")
 
     def test_site_rules_apply_after_a_redirect(self) -> None:
         f, _ = make_fetcher({"https://example.com/moved": FakeResponse(301, "", {"Location": "https://github.com/a/b"})})
