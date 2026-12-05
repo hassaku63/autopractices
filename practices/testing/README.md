@@ -8,5 +8,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`test-no-bare-sleeps`](test-no-bare-sleeps.md) | Wait on a signal or poll with a timeout instead of fixed sleeps in tests | anti-pattern | consensus | active | 2026-12-05 |
-| [`test-prefer-real-and-fakes-over-mocks`](test-prefer-real-and-fakes-over-mocks.md) | Prefer real dependencies, then fakes, over mock stubs, and assert on state rather than on calls | contested | school | draft | 2026-12-05 |
+| [`test-prefer-real-and-fakes-over-mocks`](test-prefer-real-and-fakes-over-mocks.md) | Prefer real dependencies, then fakes, over mock stubs, and assert on state rather than on calls | contested | school | active | 2026-12-05 |
 <!-- index:end -->

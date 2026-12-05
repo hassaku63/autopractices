@@ -4,7 +4,7 @@ title: Prefer real dependencies, then fakes, over mock stubs, and assert on stat
 domain: testing
 kind: contested
 strength: school
-status: draft
+status: active
 sources:
   - url: https://abseil.io/resources/swe-book/html/ch13.html
     title: "Software Engineering at Google, Chapter 13: Test Doubles"
@@ -42,7 +42,7 @@ Practitioners split between classical testing, which uses real collaborators whe
 ## Misuse and limits
 
 - This is one school. Mockist practitioners value outside-in design and failures that point to one class; teams that work that way may reasonably choose otherwise.
-- Using real dependencies does not mean using slow or flaky ones in unit tests: networked services, wall clocks, and randomness still need a fake or a controlled substitute.
+- Using real dependencies does not mean using slow or flaky ones in unit tests: networked services and the system clock still need a fake or a controlled substitute.
 - A fake without its own tests drifts from the real implementation and gives false confidence; test it against the same contract as the real one.
-- Interaction testing is a fallback, not forbidden: use it when neither a real implementation nor a fake can be used, or when the number or order of calls is the behavior. Verify only state-changing calls, and avoid overspecifying arguments and call order.
+- Interaction testing is a fallback, not forbidden: use it when neither a real implementation nor a fake can be used, or when the number or order of calls is the behavior. Verify only state-changing calls, and avoid overspecifying which functions and arguments are checked.
 - Value objects (money, dates, collections) should never be doubled.
