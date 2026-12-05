@@ -13,7 +13,7 @@ sources:
     tier: 2
     retrieved_at: 2026-12-06
     quote: "Go interfaces generally belong in the package that uses values of the interface type, not the package that implements those values."
-    license: unknown
+    license: CC-BY-4.0
 verified_at: 2026-12-06
 edited_at: 2026-12-06
 review_interval_days: 180
