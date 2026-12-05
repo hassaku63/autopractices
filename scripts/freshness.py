@@ -48,6 +48,9 @@ ISSUE_KINDS = {"overdue", "broken", "moved", "quote-missing", "cited-changed", "
 # Anthropic sources are read through Claude Code's WebFetch, never by the fetcher (owner decision, #252 and #256).
 CLAUDE_CODE_DOMAINS = ("anthropic.com", "claude.com")
 LOCATOR_WORDS = 4
+# WebFetch may decline to copy a long sentence in full and return only its start. Such a passage counts when
+# it is the start of the quote and covers this share of it; the rest of the quote is then not checked.
+MIN_PARTIAL_SHARE = 0.6
 CLAUDE_CODE_SCHEMA = ROOT / "schema" / "agent-claude-code-check.schema.json"
 
 
@@ -248,6 +251,15 @@ def scan_syntheses(root: Path, today: dt.date, items: list) -> dict:
 # Claude Code channel (#256)
 
 
+def passage_matches(quote: str, passage: str) -> bool:
+    """Does a passage WebFetch returned show the quote? The whole quote, or a long enough start of it."""
+    wanted, got = compact(quote), compact(passage)
+    if wanted in got:
+        return True
+    start = got.rstrip(".,;:…")
+    return bool(start) and wanted.startswith(start) and len(start) >= MIN_PARTIAL_SHARE * len(wanted)
+
+
 def claude_code_plan(report: dict) -> list[dict]:
     """One entry per page: the URL and the locators of the quotes the job must find on it."""
     pages: dict[str, list[str]] = {}
@@ -292,7 +304,7 @@ def merge_claude_code(report: dict, result: dict | None) -> dict:
             wanted = locator(entry["quote"])
             passages = [str(p.get("passage", "")) for p in page.get("passages", [])
                         if isinstance(p, dict) and p.get("locator") == wanted]
-            if not any(compact(entry["quote"]) in compact(p) for p in passages):
+            if not any(passage_matches(entry["quote"], p) for p in passages):
                 findings.append({"kind": "quote-missing", **where,
                                  "detail": f"the quote was not found in the passage Claude Code WebFetch returned from {entry['url']}"})
     return report
