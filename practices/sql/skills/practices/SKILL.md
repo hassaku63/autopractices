@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Writing SQL and designing relational schemas: queries, indexes, constraints, transactions and isolation levels, and parameter binding, for PostgreSQL, MySQL, SQLite, and similar engines. Changing a live schema belongs to db-migrations. Use when writing or reviewing SQL queries, relational schemas, indexes, constraints, or transactions. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: sql-not-in-null, sql-serialization-retry, sql-single-quoted-string-literals, sql-sqlite-foreign-keys-pragma, sql-sqlite-strict-tables."
+description: "Writing SQL and designing relational schemas: queries, indexes, constraints, transactions and isolation levels, and parameter binding, for PostgreSQL, MySQL, SQLite, and similar engines. Changing a live schema belongs to db-migrations. Use when writing or reviewing SQL queries, relational schemas, indexes, constraints, or transactions. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: sql-not-in-null, sql-serialization-retry, sql-single-quoted-string-literals, sql-sqlite-autoincrement-not-needed, sql-sqlite-foreign-keys-pragma, sql-sqlite-strict-tables."
 ---
 
 # sql practices
@@ -21,6 +21,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **sql-not-in-null** [anti-pattern] Do not use NOT IN (subquery) when the subquery can return NULL; use NOT EXISTS (verified 2026-12-05)
 - **sql-serialization-retry** [anti-pattern] Retry the whole transaction on serialization failures under PostgreSQL Repeatable Read or Serializable (verified 2026-12-05)
 - **sql-single-quoted-string-literals** [anti-pattern] Put SQL string values in single quotes; SQLite turns unknown double-quoted names into strings (verified 2026-12-06)
+- **sql-sqlite-autoincrement-not-needed** [anti-pattern] In SQLite, INTEGER PRIMARY KEY already assigns IDs; add AUTOINCREMENT only if IDs must never repeat or go backwards (verified 2026-12-06)
 - **sql-sqlite-foreign-keys-pragma** [anti-pattern] Turn on PRAGMA foreign_keys on every SQLite connection; foreign key constraints are off by default (verified 2026-12-05)
 - **sql-sqlite-strict-tables** [anti-pattern] Do not assume SQLite enforces column types or non-NULL keys; use STRICT tables or explicit NOT NULL (verified 2026-12-06)
 

@@ -10,6 +10,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`sql-not-in-null`](sql-not-in-null.md) | Do not use NOT IN (subquery) when the subquery can return NULL; use NOT EXISTS | anti-pattern | official | active | 2026-12-05 |
 | [`sql-serialization-retry`](sql-serialization-retry.md) | Retry the whole transaction on serialization failures under PostgreSQL Repeatable Read or Serializable | anti-pattern | official | active | 2026-12-05 |
 | [`sql-single-quoted-string-literals`](sql-single-quoted-string-literals.md) | Put SQL string values in single quotes; SQLite turns unknown double-quoted names into strings | anti-pattern | official | active | 2026-12-06 |
+| [`sql-sqlite-autoincrement-not-needed`](sql-sqlite-autoincrement-not-needed.md) | In SQLite, INTEGER PRIMARY KEY already assigns IDs; add AUTOINCREMENT only if IDs must never repeat or go backwards | anti-pattern | official | active | 2026-12-06 |
 | [`sql-sqlite-foreign-keys-pragma`](sql-sqlite-foreign-keys-pragma.md) | Turn on PRAGMA foreign_keys on every SQLite connection; foreign key constraints are off by default | anti-pattern | official | active | 2026-12-05 |
 | [`sql-sqlite-strict-tables`](sql-sqlite-strict-tables.md) | Do not assume SQLite enforces column types or non-NULL keys; use STRICT tables or explicit NOT NULL | anti-pattern | official | active | 2026-12-06 |
 <!-- index:end -->
