@@ -3,6 +3,8 @@
 # Usage: bash tools/publish-app-key.sh [path/to/<app-slug>.<date>.private-key.pem]
 # Without an argument, the newest *.private-key.pem in ~/Downloads or ~/Desktop is used.
 set -euo pipefail
+# Print gh output directly instead of opening a pager.
+export GH_PAGER=cat PAGER=cat
 
 REPO="hassaku63/autopractices"
 ENV_NAME="publish"
