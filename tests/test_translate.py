@@ -45,6 +45,19 @@ class SourceTextTest(unittest.TestCase):
         self.assertIn(translate.EVIDENCE_NOTE, text)
         self.assertIn("## Principles", text)
 
+    def test_item_sources_section_has_no_quotes_or_dates(self) -> None:
+        path = "practices/go/go-json-omitzero.md"
+        raw = (ROOT / path).read_text(encoding="utf-8")
+        meta, _ = validate.split_frontmatter(raw)
+        section = translate.sources_section(path, raw)
+        self.assertTrue(section.startswith("## Sources\n\n"))
+        for source in meta["sources"]:
+            self.assertIn(f"({source['url']}) ({source['publisher']})", section)
+            if source.get("quote"):
+                self.assertNotIn(source["quote"], section)
+        self.assertNotIn(str(meta["sources"][0]["retrieved_at"]), section)
+        self.assertEqual(translate.sources_section("practices/go/README.md", "# Go\n"), "")
+
     def test_readme_drops_generated_index(self) -> None:
         path = "practices/go/README.md"
         text = translate.source_text(path, (ROOT / path).read_text(encoding="utf-8"))
@@ -64,6 +77,20 @@ class PlanTest(unittest.TestCase):
     def test_first_document_is_taken_even_if_large(self) -> None:
         picked, _ = translate.plan({"README.md": "r" * 500, "docs/x.md": "x"}, {}, max_chars=100)
         self.assertEqual([d["path"] for d in picked], ["README.md"])
+
+    def test_appendix_is_hashed_but_not_counted(self) -> None:
+        text, appendix = "body", "## Sources\n\n- [T](https://example.com) (P)"
+        done = translate.ja_file("practices/go/go-a.md", translate.text_hash(text), "c", "訳")
+        picked, _ = translate.plan({"practices/go/go-a.md": text}, {"ja/practices/go/go-a.md": done},
+                                   appendices={"practices/go/go-a.md": appendix})
+        self.assertEqual(len(picked), 1)
+        self.assertEqual((picked[0]["chars"], picked[0]["appendix"]), (len(text), appendix))
+        self.assertEqual(picked[0]["hash"], translate.text_hash(text + appendix))
+        updated = translate.ja_file("practices/go/go-a.md", picked[0]["hash"], "c", "訳\n", appendix)
+        self.assertTrue(updated.endswith(f"訳\n\n{appendix}\n"))
+        picked, _ = translate.plan({"practices/go/go-a.md": text}, {"ja/practices/go/go-a.md": updated},
+                                   appendices={"practices/go/go-a.md": appendix})
+        self.assertEqual(picked, [])
 
     def test_ja_file_header_round_trips(self) -> None:
         text = translate.ja_file("README.md", "0123456789abcdef", "abc", "本文\n")

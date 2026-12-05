@@ -7,7 +7,8 @@ publish  commit the ja/ files (and remove ja/ files whose source is gone) on a t
          open a pull request, and enable auto-merge: it changes only ja/ (ADR 0002).
 
 Items are translated without their frontmatter, so quotes (which live in the frontmatter) are never
-translated (ADR 0003). The generated index of each domain README is left out, so date-only updates do
+translated (ADR 0003). Their sources are listed after the translated body, built from the frontmatter
+without an LLM and without quotes. The generated index of each domain README is left out, so date-only updates do
 not cause a new translation.
 """
 
@@ -81,6 +82,19 @@ def source_text(path: str, text: str) -> str:
     return text
 
 
+def sources_section(path: str, text: str) -> str:
+    """An item's sources as written in its frontmatter: title, URL, publisher. No quotes (ADR 0003) and no dates, so a
+    re-verification that only moves a date does not cause a new translation. Empty for other documents."""
+    if not is_item(path):
+        return ""
+    meta, _ = validate.split_frontmatter(text)
+    lines = []
+    for source in meta.get("sources") or []:
+        title = str(source["title"]).replace("[", "\\[").replace("]", "\\]")
+        lines.append(f"- [{title}]({source['url']}) ({source['publisher']})")
+    return "## Sources\n\n" + "\n".join(lines) if lines else ""
+
+
 def text_hash(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
@@ -90,15 +104,22 @@ def rank(path: str) -> tuple[int, str]:
     return order, path
 
 
-def plan(sources: dict[str, str], translations: dict[str, str], max_chars: int = MAX_CHARS) -> tuple[list[dict], list[str]]:
-    """sources: path -> translatable text. translations: ja path -> ja file text.
+def plan(sources: dict[str, str], translations: dict[str, str], max_chars: int = MAX_CHARS,
+         appendices: dict[str, str] | None = None) -> tuple[list[dict], list[str]]:
+    """sources: path -> translatable text. translations: ja path -> ja file text. appendices: path -> text added after
+    the translation without an LLM (an item's sources); the hash covers it, the character count does not.
     Returns (documents to translate tonight, ja files whose source is gone)."""
+    appendices = appendices or {}
     recorded = {}
     for ja_path, text in translations.items():
         m = HEADER_RE.match(text)
         recorded[ja_path] = m.group(2) if m else ""
-    todo = [{"path": p, "hash": text_hash(t), "chars": len(t)} for p, t in sorted(sources.items(), key=lambda kv: rank(kv[0]))
-            if recorded.get(f"{JA}/{p}") != text_hash(t)]
+    todo = []
+    for p, t in sorted(sources.items(), key=lambda kv: rank(kv[0])):
+        appendix = appendices.get(p, "")
+        digest = text_hash(t + appendix)
+        if recorded.get(f"{JA}/{p}") != digest:
+            todo.append({"path": p, "hash": digest, "chars": len(t), "appendix": appendix})
     picked, total = [], 0
     for doc in todo:
         if picked and total + doc["chars"] > max_chars:
@@ -109,8 +130,9 @@ def plan(sources: dict[str, str], translations: dict[str, str], max_chars: int =
     return picked, gone
 
 
-def ja_file(path: str, digest: str, commit: str, markdown: str) -> str:
-    return f"{HEADER.format(path=path, hash=digest, commit=commit)}\n{NOTICE}\n\n{markdown.strip()}\n"
+def ja_file(path: str, digest: str, commit: str, markdown: str, appendix: str = "") -> str:
+    body = markdown.strip() + (f"\n\n{appendix.strip()}" if appendix.strip() else "")
+    return f"{HEADER.format(path=path, hash=digest, commit=commit)}\n{NOTICE}\n\n{body}\n"
 
 
 def check_result(result: dict, planned: list[dict]) -> list[str]:
@@ -129,11 +151,13 @@ def tracked(root: Path) -> list[str]:
     return [p for p in out.splitlines() if p]
 
 
-def gather(root: Path) -> tuple[dict[str, str], dict[str, str]]:
+def gather(root: Path) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
     files = tracked(root)
-    sources = {p: source_text(p, (root / p).read_text(encoding="utf-8")) for p in files if in_scope(p)}
+    raw = {p: (root / p).read_text(encoding="utf-8") for p in files if in_scope(p)}
+    sources = {p: source_text(p, t) for p, t in raw.items()}
+    appendices = {p: a for p, t in raw.items() if (a := sources_section(p, t))}
     translations = {p: (root / p).read_text(encoding="utf-8") for p in files if p.startswith(JA + "/")}
-    return sources, translations
+    return sources, translations, appendices
 
 
 def open_translation_prs(repo: str) -> list[int]:
@@ -171,8 +195,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"translation pull request still open: {pending}; nothing new tonight")
             write_output(count=0)
             return 0
-        sources, translations = gather(ROOT)
-        picked, gone = plan(sources, translations)
+        sources, translations, appendices = gather(ROOT)
+        picked, gone = plan(sources, translations, appendices=appendices)
         work = ROOT / WORK
         (work / "src").mkdir(parents=True, exist_ok=True)
         for doc in picked:
@@ -198,9 +222,11 @@ def main(argv: list[str] | None = None) -> int:
             if errors:
                 raise SystemExit("; ".join(errors))
             digests = {d["path"]: d["hash"] for d in planned["documents"]}
+            appendices = {d["path"]: d.get("appendix", "") for d in planned["documents"]}
             commit = os.environ.get("GITHUB_SHA", "local")
             for f in result["files"]:
-                files.append({"path": f"{JA}/{f['path']}", "content": ja_file(f["path"], digests[f["path"]], commit, f["markdown"])})
+                files.append({"path": f"{JA}/{f['path']}", "content": ja_file(f["path"], digests[f["path"]], commit, f["markdown"],
+                                                                       appendices[f["path"]])})
             missing = sorted(set(digests) - {f["path"] for f in result["files"]})
             if missing:
                 print(f"not returned, left for a later night: {missing}")
