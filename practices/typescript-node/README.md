@@ -8,4 +8,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`ts-node-native-type-stripping`](ts-node-native-type-stripping.md) | Run TypeScript with Node's built-in type stripping, writing only erasable syntax, instead of adding a loader | version-dependent | official | active | 2026-12-05 |
+| [`ts-tsconfig-ts7-removed-options`](ts-tsconfig-ts7-removed-options.md) | Remove baseUrl, node10 or classic resolution, target es5, and AMD/UMD module from tsconfig before TypeScript 7 | version-dependent | official | active | 2026-12-05 |
 <!-- index:end -->
