@@ -64,13 +64,19 @@ class FetcherTest(unittest.TestCase):
                     "https://aws.amazon.com/blogs/security/feed/", "https://docs.docker.com/reference/dockerfile.md",
                     "https://docs.docker.com/llms-full.txt",
                     "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.md",
-                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/llms.txt"):
+                    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/llms.txt",
+                    "https://code.claude.com/docs/en/memory.md", "https://www.anthropic.com/engineering/x",
+                    "https://learn.chatgpt.com/docs/x.md", "https://openai.com/index/x/",
+                    "https://learn.microsoft.com/en-us/x", "https://www.typescriptlang.org/tsconfig/",
+                    "https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/",
+                    "https://arxiv.org/abs/2501.00001", "https://trivy.dev/docs/latest/"):
             result = f.fetch(url)
             self.assertEqual(result.outcome, "not-fetchable", url)
             self.assertTrue(result.reason.startswith(fetcher_mod.SITE_POLICY), url)
         self.assertEqual(opener.requests, [])
         for url in ("https://docs.github.com/api/article/body?pathname=/en/actions", "https://docs.github.com/llms.txt",
-                    "https://blog.github.com/changelog/feed/", "https://go.dev/doc/go1.25"):
+                    "https://blog.github.com/changelog/feed/", "https://go.dev/doc/go1.25",
+                    "https://devblogs.microsoft.com/typescript/feed/", "https://notanthropic.com/x"):
             self.assertIsNone(fetcher_mod.site_refusal(url), url)
 
     def test_robots_txt_redirect_is_followed(self) -> None:

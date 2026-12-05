@@ -7,7 +7,7 @@
 - Never retries 429/503 within a run, and never works around 401/403.
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
 - Applies the owner's site rules (ADR 0003) on every hop: GitHub only through the GitHub Docs API and
-  github.blog feeds; Docker and AWS documentation not at all while their terms are re-audited (#241); npm not at all.
+  github.blog feeds; npm not at all; the hosts in PAUSED not at all while their terms are re-audited (#241).
 """
 
 from __future__ import annotations
@@ -31,8 +31,23 @@ ROBOTS_REDIRECTS = 5
 SITE_POLICY = "site policy (ADR 0003)"
 GITHUB_HOSTS = ("github.com", "www.github.com", "gist.github.com", "api.github.com", "raw.githubusercontent.com")
 GITHUB_SUFFIXES = (".github.io", ".githubusercontent.com")
-DOCKER_HOSTS = ("docs.docker.com", "docker.com", "www.docker.com")
 NPM_HOSTS = ("docs.npmjs.com", "npmjs.com", "www.npmjs.com")
+# Hosts paused while the owner re-audits their terms (#241). A host matches itself and its subdomains.
+PAUSED = {
+    "docker.com": "Docker's terms restrict automated access",
+    "aws.amazon.com": "the AWS Site Terms restrict automated access",
+    "anthropic.com": "Anthropic's terms restrict automated access",
+    "claude.com": "Anthropic's terms restrict automated access",
+    "claude.ai": "Anthropic's terms restrict automated access",
+    "openai.com": "OpenAI's terms restrict automated extraction",
+    "chatgpt.com": "OpenAI's terms restrict automated extraction",
+    "learn.microsoft.com": "Microsoft's terms restrict reproduction",
+    "typescriptlang.org": "Microsoft's terms restrict reproduction",
+    "arxiv.org": "arXiv forbids indiscriminate automated downloads and names other channels",
+    "trivy.dev": "the terms the site links restrict copying; whether they apply is unclear",
+}
+# Feeds stay readable on these paused hosts (ADR 0003: feeds are published for machine reading).
+PAUSED_EXCEPT_FEEDS = {"devblogs.microsoft.com": "Microsoft's terms restrict reproduction"}
 
 
 def site_refusal(url: str) -> str | None:
@@ -45,10 +60,11 @@ def site_refusal(url: str) -> str | None:
         return f"{SITE_POLICY}: docs.github.com is read only through its Docs API (/api/...)"
     if host in ("github.blog", "blog.github.com") and not path.rstrip("/").endswith("/feed"):
         return f"{SITE_POLICY}: github.blog is read only through its feeds; take the text from the feed"
-    if host in DOCKER_HOSTS:
-        return f"{SITE_POLICY}: Docker's terms restrict automated access; paused until the owner decides (#241)"
-    if host == "aws.amazon.com" or host.endswith(".aws.amazon.com"):
-        return f"{SITE_POLICY}: the AWS Site Terms restrict automated access; paused until the owner decides (#241)"
+    for paused, why in PAUSED.items():
+        if host == paused or host.endswith("." + paused):
+            return f"{SITE_POLICY}: {why}; paused until the owner decides (#241)"
+    if host in PAUSED_EXCEPT_FEEDS and not path.rstrip("/").endswith("/feed"):
+        return f"{SITE_POLICY}: {PAUSED_EXCEPT_FEEDS[host]}; only feeds are read until the owner decides (#241)"
     if host in NPM_HOSTS and path != "/llms.txt":
         return f"{SITE_POLICY}: npm offers no path for AI readers; not fetched"
     return None
