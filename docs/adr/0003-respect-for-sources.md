@@ -49,5 +49,5 @@ Code, our own text, and quoted material are licensed as `README.md` (Licenses) s
 
 ## Consequences
 
-- Some sources stay "not fetchable" and need manual checks. The source registry records why.
+- Some sources stay "not fetchable" and need manual checks. Each freshness report records the fetcher's reason, and the monthly health report raises a source not fetchable in 3 runs in a row (ADR 0008). Sites refused by rule are listed under Fetching.
 - The validate check needs the fetched source text, so it reads it from the Actions cache, not from the repository.
