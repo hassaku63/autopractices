@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Designing systems that serve many tenants: tenant isolation in data, compute, and identity (including row-level security used for isolation), tenant context propagation, and noisy-neighbor limits. Not practice specific to one cloud provider. Use when designing or reviewing how a system isolates and serves multiple tenants. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: tenant-context-set-local, tenant-rls-owner-bypass, tenant-rls-views-security-invoker."
+description: "Designing systems that serve many tenants: tenant isolation in data, compute, and identity (including row-level security used for isolation), tenant context propagation, and noisy-neighbor limits. Not practice specific to one cloud provider. Use when designing or reviewing how a system isolates and serves multiple tenants. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: tenant-context-set-local, tenant-rls-owner-bypass, tenant-rls-restrictive-policy, tenant-rls-views-security-invoker."
 ---
 
 # multitenancy practices
@@ -20,6 +20,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 - **tenant-context-set-local** [anti-pattern] Set per-request PostgreSQL settings such as the tenant with SET LOCAL inside a transaction, not session-level SET (verified 2026-12-05)
 - **tenant-rls-owner-bypass** [anti-pattern] Do not serve tenant traffic as a role that owns the tables or bypasses row security (verified 2026-12-05)
+- **tenant-rls-restrictive-policy** [anti-pattern] Put the tenant filter in a RESTRICTIVE row-level security policy, since permissive policies are ORed together (verified 2026-12-06)
 - **tenant-rls-views-security-invoker** [anti-pattern] Set security_invoker on PostgreSQL views over row-level-security tables so the caller's tenant policies apply (verified 2026-12-05)
 
 ## Feedback
