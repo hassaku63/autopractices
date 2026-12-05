@@ -1,91 +1,114 @@
 # Domains of practice items. Each item lives in practices/<name>/<id>.md and its ID starts with "<prefix>-".
 # cap: the most items (not counting retired ones) the domain may hold. Over the cap, merge or drop (ADR 0001).
+# scope and use_when: the description of the domain's plugin skill, always loaded by consumers (ADR 0013).
 domains:
   - name: github-actions
     prefix: gha
     cap: 40
     scope: Writing and securing GitHub Actions workflows and custom actions.
+    use_when: "Use when writing, reviewing, or securing GitHub Actions workflow files or custom actions."
   - name: harness-upkeep
     prefix: harness
     cap: 30
     scope: "Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow."
+    use_when: "Use when writing, reviewing, or changing agent instructions (CLAUDE.md, AGENTS.md), skills, hooks, or checks for coding agents."
   - name: go
     prefix: go
     cap: 40
     scope: The Go language, standard library, and toolchain.
+    use_when: "Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling."
   - name: typescript-node
     prefix: ts
     cap: 30
     scope: "The TypeScript language and tsconfig, the Node.js runtime, and package management (npm and similar). Not browser-side code."
+    use_when: "Use when writing or reviewing TypeScript, tsconfig, Node.js code, package.json, or npm dependencies."
   - name: frontend
     prefix: fe
     cap: 30
     scope: "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice."
+    use_when: "Use when writing or reviewing HTML, CSS, browser Web API code, accessibility, or front-end build configuration."
   - name: react
     prefix: react
     cap: 30
     scope: "React and its official companions (React DOM, Server Components). Not Next.js."
+    use_when: "Use when writing or reviewing React components, hooks, or Server Components."
   - name: vue
     prefix: vue
     cap: 30
     scope: "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt."
+    use_when: "Use when writing or reviewing Vue 3 components, Vue Router routes, or Pinia stores."
   - name: containers
     prefix: ctr
     cap: 30
     scope: "Dockerfiles, building container images, and Compose. Not Kubernetes."
+    use_when: "Use when writing or reviewing Dockerfiles, container image builds, or Compose files."
   - name: kubernetes
     prefix: k8s
     cap: 30
     scope: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity."
+    use_when: "Use when writing or reviewing Kubernetes manifests or Helm charts."
   - name: testing
     prefix: test
     cap: 30
     scope: "Testing practice independent of language. A tool tied to one language belongs to that language's domain."
+    use_when: "Use when writing, reviewing, or structuring tests in any language."
   - name: authentication
     prefix: authn
     cap: 30
     scope: "Verifying who a user is: passwords, passkeys and WebAuthn, multi-factor authentication, sessions, and account recovery. Delegated login through OAuth, OIDC, or SAML belongs to oauth-oidc."
+    use_when: "Use when building or reviewing login, passwords, passkeys, multi-factor authentication, sessions, or account recovery."
   - name: authorization
     prefix: authz
     cap: 30
     scope: "Deciding what an authenticated principal may do: access-control models (RBAC, ABAC, ReBAC), policy engines, and object-level checks in applications and APIs. Not configuration specific to one cloud provider's IAM."
+    use_when: "Use when designing or reviewing access control, permission checks, or policy engines in applications and APIs."
   - name: oauth-oidc
     prefix: oauth
     cap: 30
     scope: "OAuth 2.x, OpenID Connect, and identity federation including SAML: flows, tokens, and integrating with identity providers, from the client and the provider side. Identity for workloads belongs to workload-identity."
+    use_when: "Use when implementing or reviewing OAuth, OpenID Connect, or SAML login, tokens, or identity provider integration."
   - name: workload-identity
     prefix: wid
     cap: 30
     scope: "Identity for software rather than people: SPIFFE and SPIRE, service-account tokens, and exchanging workload or CI tokens for short-lived cloud credentials instead of long-lived keys. Practice tied to one CI system belongs to that system's domain (for example github-actions)."
+    use_when: "Use when giving software or CI jobs access to cloud or other services, or replacing long-lived keys with short-lived credentials."
   - name: multitenancy
     prefix: tenant
     cap: 30
     scope: "Designing systems that serve many tenants: tenant isolation in data, compute, and identity (including row-level security used for isolation), tenant context propagation, and noisy-neighbor limits. Not practice specific to one cloud provider."
+    use_when: "Use when designing or reviewing how a system isolates and serves multiple tenants."
   - name: sql
     prefix: sql
     cap: 30
     scope: "Writing SQL and designing relational schemas: queries, indexes, constraints, transactions and isolation levels, and parameter binding, for PostgreSQL, MySQL, SQLite, and similar engines. Changing a live schema belongs to db-migrations."
+    use_when: "Use when writing or reviewing SQL queries, relational schemas, indexes, constraints, or transactions."
   - name: db-migrations
     prefix: migr
     cap: 30
     scope: "Changing a live database schema and its data safely: migration tools, expand and contract, online DDL, backfills, and rollback."
+    use_when: "Use when writing or reviewing a database migration, a backfill, or another change to a live schema."
   - name: cspm
     prefix: cspm
     cap: 30
     scope: "Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Detection of attacks and security incident response belong to secops. Practice that holds across providers; a provider's own service is cited only as an example."
+    use_when: "Use when checking or fixing cloud configuration for security, writing policy-as-code for infrastructure, or triaging posture findings."
   - name: sre
     prefix: sre
     cap: 30
     scope: "Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems. Security-specific detection and response belong to secops."
+    use_when: "Use when designing alerts, SLOs, on-call, incident response, or postmortems."
   - name: finops
     prefix: finops
     cap: 30
     scope: "Managing cloud cost: cost visibility and allocation (tagging, showback and chargeback), cost data formats such as FOCUS, rate optimization (commitments, spot), usage optimization (rightsizing, idle resources), budgets and anomaly alerts, and cost-aware architecture. Practice that holds across providers; a provider's own service is cited only as an example."
+    use_when: "Use when tagging, allocating, budgeting, or reducing cloud cost, or choosing a cost-aware architecture."
   - name: secops
     prefix: secops
     cap: 30
     scope: "Security operations: detection engineering and security logging, alert triage, vulnerability management and patch prioritization, and security incident response (containment, credential rotation, evidence). Misconfiguration posture belongs to cspm; the general incident process and on-call belong to sre."
+    use_when: "Use when working on security detection, security logging, vulnerability triage and patching, or security incident response."
   - name: agent-workflow
     prefix: agent
     cap: 30
     scope: "Running AI coding agents in development: parallel sessions isolated with git worktrees, sandboxes and permission modes, handing tasks to agents, and reviewing and merging their output. Git practice unrelated to agents is out of scope; the content of instructions, skills, hooks, and checks belongs to harness-upkeep."
+    use_when: "Use when setting up or running AI coding agents: parallel sessions, worktrees, sandboxes, permission modes, or reviewing agent output."

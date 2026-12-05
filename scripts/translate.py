@@ -51,7 +51,14 @@ EXCLUDED = ("CLAUDE.md",)
 
 
 def in_scope(path: str) -> bool:
-    return (path.endswith(".md") and not path.startswith((JA + "/", ".github/")) and path not in EXCLUDED)
+    return (path.endswith(".md") and not path.startswith((JA + "/", ".github/")) and path not in EXCLUDED
+            and not is_plugin_skill(path))
+
+
+def is_plugin_skill(path: str) -> bool:
+    """A generated plugin skill (ADR 0013): practices/<domain>/skills/... Consumers' agents read it in English."""
+    parts = path.split("/")
+    return len(parts) > 3 and parts[0] == "practices" and parts[2] == "skills"
 
 
 def is_item(path: str) -> bool:

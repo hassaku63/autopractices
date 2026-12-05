@@ -2,6 +2,13 @@ name: Observation
 description: Something you noticed. Not yet a proposal.
 labels: [observation]
 body:
+  - type: input
+    id: item
+    attributes:
+      label: Item
+      description: "The item ID, when the observation is about one item (for example from a plugin skill, ADR 0013)."
+    validations:
+      required: false
   - type: textarea
     id: what
     attributes:

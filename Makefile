@@ -22,7 +22,7 @@ test: tools
 validate: tools
 	$(UV) python scripts/validate.py
 
-## index: regenerate the item index in each domain README and the evidence table in each synthesis.
+## index: regenerate the item index in each domain README, the plugin skills and marketplace (ADR 0013), and the evidence table in each synthesis.
 index: tools
 	$(UV) python scripts/validate.py --write-index --base ''
 

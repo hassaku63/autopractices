@@ -27,6 +27,7 @@ checks:
   - {id: "validate:related", counted: ci, prevents: "Links to items that do not exist."}
   - {id: "validate:domain-cap", counted: ci, prevents: "A domain over its item cap (ADR 0001 principle 3)."}
   - {id: "validate:index", counted: ci, prevents: "A domain README without its index, or with a stale one."}
+  - {id: "validate:plugin", counted: ci, prevents: "A plugin skill or the marketplace written by hand, missing, or out of date (ADR 0013)."}
   - {id: "validate:id-removed", counted: ci, prevents: "Removing or renaming an id instead of retiring it."}
   - {id: "validate:synthesis-cites", counted: ci, prevents: "A synthesis citing an item that does not exist or is not active (ADR 0012)."}
   - {id: "validate:synthesis-principles", counted: ci, prevents: "A principle without exactly one stated/inferred label, an inferred principle on fewer than two items, or items outside cites (ADR 0012)."}

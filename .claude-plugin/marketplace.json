@@ -1,0 +1,119 @@
+{
+  "name": "autopractices",
+  "owner": {
+    "name": "hassaku63"
+  },
+  "description": "Practice items for AI coding harnesses, pinned to public sources and re-verified on a schedule. One plugin per domain.",
+  "plugins": [
+    {
+      "name": "github-actions",
+      "source": "./practices/github-actions",
+      "description": "Writing and securing GitHub Actions workflows and custom actions."
+    },
+    {
+      "name": "harness-upkeep",
+      "source": "./practices/harness-upkeep",
+      "description": "Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow."
+    },
+    {
+      "name": "go",
+      "source": "./practices/go",
+      "description": "The Go language, standard library, and toolchain."
+    },
+    {
+      "name": "typescript-node",
+      "source": "./practices/typescript-node",
+      "description": "The TypeScript language and tsconfig, the Node.js runtime, and package management (npm and similar). Not browser-side code."
+    },
+    {
+      "name": "frontend",
+      "source": "./practices/frontend",
+      "description": "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice."
+    },
+    {
+      "name": "react",
+      "source": "./practices/react",
+      "description": "React and its official companions (React DOM, Server Components). Not Next.js."
+    },
+    {
+      "name": "vue",
+      "source": "./practices/vue",
+      "description": "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt."
+    },
+    {
+      "name": "containers",
+      "source": "./practices/containers",
+      "description": "Dockerfiles, building container images, and Compose. Not Kubernetes."
+    },
+    {
+      "name": "kubernetes",
+      "source": "./practices/kubernetes",
+      "description": "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity."
+    },
+    {
+      "name": "testing",
+      "source": "./practices/testing",
+      "description": "Testing practice independent of language. A tool tied to one language belongs to that language's domain."
+    },
+    {
+      "name": "authentication",
+      "source": "./practices/authentication",
+      "description": "Verifying who a user is: passwords, passkeys and WebAuthn, multi-factor authentication, sessions, and account recovery. Delegated login through OAuth, OIDC, or SAML belongs to oauth-oidc."
+    },
+    {
+      "name": "authorization",
+      "source": "./practices/authorization",
+      "description": "Deciding what an authenticated principal may do: access-control models (RBAC, ABAC, ReBAC), policy engines, and object-level checks in applications and APIs. Not configuration specific to one cloud provider's IAM."
+    },
+    {
+      "name": "oauth-oidc",
+      "source": "./practices/oauth-oidc",
+      "description": "OAuth 2.x, OpenID Connect, and identity federation including SAML: flows, tokens, and integrating with identity providers, from the client and the provider side. Identity for workloads belongs to workload-identity."
+    },
+    {
+      "name": "workload-identity",
+      "source": "./practices/workload-identity",
+      "description": "Identity for software rather than people: SPIFFE and SPIRE, service-account tokens, and exchanging workload or CI tokens for short-lived cloud credentials instead of long-lived keys. Practice tied to one CI system belongs to that system's domain (for example github-actions)."
+    },
+    {
+      "name": "multitenancy",
+      "source": "./practices/multitenancy",
+      "description": "Designing systems that serve many tenants: tenant isolation in data, compute, and identity (including row-level security used for isolation), tenant context propagation, and noisy-neighbor limits. Not practice specific to one cloud provider."
+    },
+    {
+      "name": "sql",
+      "source": "./practices/sql",
+      "description": "Writing SQL and designing relational schemas: queries, indexes, constraints, transactions and isolation levels, and parameter binding, for PostgreSQL, MySQL, SQLite, and similar engines. Changing a live schema belongs to db-migrations."
+    },
+    {
+      "name": "db-migrations",
+      "source": "./practices/db-migrations",
+      "description": "Changing a live database schema and its data safely: migration tools, expand and contract, online DDL, backfills, and rollback."
+    },
+    {
+      "name": "cspm",
+      "source": "./practices/cspm",
+      "description": "Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Detection of attacks and security incident response belong to secops. Practice that holds across providers; a provider's own service is cited only as an example."
+    },
+    {
+      "name": "sre",
+      "source": "./practices/sre",
+      "description": "Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems. Security-specific detection and response belong to secops."
+    },
+    {
+      "name": "finops",
+      "source": "./practices/finops",
+      "description": "Managing cloud cost: cost visibility and allocation (tagging, showback and chargeback), cost data formats such as FOCUS, rate optimization (commitments, spot), usage optimization (rightsizing, idle resources), budgets and anomaly alerts, and cost-aware architecture. Practice that holds across providers; a provider's own service is cited only as an example."
+    },
+    {
+      "name": "secops",
+      "source": "./practices/secops",
+      "description": "Security operations: detection engineering and security logging, alert triage, vulnerability management and patch prioritization, and security incident response (containment, credential rotation, evidence). Misconfiguration posture belongs to cspm; the general incident process and on-call belong to sre."
+    },
+    {
+      "name": "agent-workflow",
+      "source": "./practices/agent-workflow",
+      "description": "Running AI coding agents in development: parallel sessions isolated with git worktrees, sandboxes and permission modes, handing tasks to agents, and reviewing and merging their output. Git practice unrelated to agents is out of scope; the content of instructions, skills, hooks, and checks belongs to harness-upkeep."
+    }
+  ]
+}
