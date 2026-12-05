@@ -6,6 +6,8 @@
 - Conditional requests (ETag / Last-Modified) when the caller passes previous validators.
 - Never retries 429/503 within a run, and never works around 401/403.
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
+- Applies the owner's site rules (ADR 0003) on every hop: GitHub only through the GitHub Docs API and
+  github.blog feeds; Docker documentation only through the Markdown URLs its llms.txt lists.
 """
 
 from __future__ import annotations
@@ -23,6 +25,27 @@ HOST_DELAY_SECONDS = 2.0
 TIMEOUT_SECONDS = 20
 MAX_REDIRECTS = 5
 MAX_BYTES = 5_000_000
+
+
+SITE_POLICY = "site policy (ADR 0003)"
+GITHUB_HOSTS = ("github.com", "www.github.com", "gist.github.com", "api.github.com", "raw.githubusercontent.com")
+GITHUB_SUFFIXES = (".github.io", ".githubusercontent.com")
+DOCKER_HOSTS = ("docs.docker.com", "docker.com", "www.docker.com")
+
+
+def site_refusal(url: str) -> str | None:
+    """Why the owner's site rules (ADR 0003) refuse this URL, or None."""
+    parts = urllib.parse.urlsplit(url)
+    host, path = (parts.hostname or "").lower(), parts.path
+    if host in GITHUB_HOSTS or host.endswith(GITHUB_SUFFIXES):
+        return f"{SITE_POLICY}: GitHub is read only through the GitHub Docs API and github.blog feeds"
+    if host == "docs.github.com" and not (path.startswith("/api/") or path == "/llms.txt"):
+        return f"{SITE_POLICY}: docs.github.com is read only through its Docs API (/api/...)"
+    if host in ("github.blog", "blog.github.com") and not path.rstrip("/").endswith("/feed"):
+        return f"{SITE_POLICY}: github.blog is read only through its feeds; take the text from the feed"
+    if host in DOCKER_HOSTS and not (host == "docs.docker.com" and (path.endswith(".md") or path in ("/llms.txt", "/llms-full.txt"))):
+        return f"{SITE_POLICY}: Docker documentation is read only through the Markdown URLs its llms.txt lists"
+    return None
 
 
 @dataclass
@@ -117,6 +140,9 @@ class Fetcher:
         current = url
         redirects: list[tuple[int, str]] = []
         for _ in range(MAX_REDIRECTS + 1):
+            refusal = site_refusal(current)
+            if refusal:
+                return FetchResult(url, current, None, "not-fetchable", refusal, redirects=redirects)
             ok, why = self.allowed(current)
             if not ok:
                 return FetchResult(url, current, None, "not-fetchable", why, redirects=redirects)

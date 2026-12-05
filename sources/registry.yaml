@@ -19,7 +19,7 @@ sources:
     license: CC-BY-4.0
   - id: github-changelog-actions
     domain: github-actions
-    url: https://github.blog/changelog/feed/
+    url: https://blog.github.com/changelog/feed/
     format: rss
     labels: [Actions]
     publisher: GitHub

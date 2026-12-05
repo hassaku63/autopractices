@@ -54,6 +54,25 @@ PAGE = "<html><body><p>Always do the <b>safe</b> thing.</p><script>var x='ignore
 
 
 class FetcherTest(unittest.TestCase):
+    def test_site_rules_refuse_before_any_request(self) -> None:
+        f, opener = make_fetcher({})
+        for url in ("https://github.com/actions/checkout", "https://raw.githubusercontent.com/a/b/main/README.md",
+                    "https://rhysd.github.io/actionlint/", "https://docs.github.com/en/actions",
+                    "https://github.blog/changelog/2026-01-01-x/", "https://docs.docker.com/reference/dockerfile/"):
+            result = f.fetch(url)
+            self.assertEqual(result.outcome, "not-fetchable", url)
+            self.assertTrue(result.reason.startswith(fetcher_mod.SITE_POLICY), url)
+        self.assertEqual(opener.requests, [])
+        for url in ("https://docs.github.com/api/article/body?pathname=/en/actions", "https://docs.github.com/llms.txt",
+                    "https://blog.github.com/changelog/feed/", "https://docs.docker.com/reference/dockerfile.md",
+                    "https://docs.docker.com/llms-full.txt", "https://go.dev/doc/go1.25"):
+            self.assertIsNone(fetcher_mod.site_refusal(url), url)
+
+    def test_site_rules_apply_after_a_redirect(self) -> None:
+        f, _ = make_fetcher({"https://example.com/moved": FakeResponse(301, "", {"Location": "https://github.com/a/b"})})
+        result = f.fetch("https://example.com/moved")
+        self.assertEqual((result.outcome, result.final_url), ("not-fetchable", "https://github.com/a/b"))
+
     def test_identifies_itself(self) -> None:
         f, opener = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE)})
         f.fetch("https://example.com/doc")
