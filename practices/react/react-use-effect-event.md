@@ -6,7 +6,7 @@ kind: version-dependent
 strength: official
 applies_to:
   react: ">=19.2"
-status: draft
+status: active
 sources:
   - url: https://react.dev/reference/react/useEffectEvent.md
     title: useEffectEvent
@@ -31,11 +31,11 @@ review_interval_days: 180
 
 ## Claim
 
-React 19.2 ships `useEffectEvent`. When code run by an Effect must read the latest props or state but should not make the Effect re-synchronize (for example, a notification shown after connecting), wrap that code in an Effect Event and keep the dependency array complete. Do not turn off `react-hooks/exhaustive-deps` or keep values in a ref by hand instead. Effect Events never belong in a dependency array and are not a tool for hiding dependencies.
+React 19.2 ships `useEffectEvent`. When code run by an Effect must read the latest props or state but should not make the Effect re-synchronize (for example, a notification shown after connecting), wrap that code in an Effect Event and keep the dependency array complete. Do not turn off `react-hooks/exhaustive-deps` instead. Effect Events never belong in a dependency array and are not a tool for hiding dependencies.
 
 ## Decision questions
 
-- Is the project on React 19.2 or later? The hook is part of the 19.2 release; older material calls it experimental.
+- Is the project on React 19.2 or later? The hook is part of the 19.2 release.
 - Should a change to this value re-run the Effect? If yes, it stays a dependency, and an Effect Event is the wrong tool.
 - Is the logic really an "event" that the Effect fires, such as a timer tick, a listener callback, or a "connected" notification, rather than part of what the Effect synchronizes?
 - Is the linter plugin up to date? The release post says to upgrade `eslint-plugin-react-hooks` so it stops proposing Effect Events as dependencies; the linter also enforces where they may be called.
