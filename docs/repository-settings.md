@@ -35,7 +35,7 @@ Applies to the default branch. Enforcement: active. No bypass actors; to work ar
 
 | Environment | Deployment branches | Secrets | Used by |
 |---|---|---|---|
-| `agent` | `main` only | `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`, owner's subscription; ADR 0005) | `agent.yml` jobs `work` and `triage`; `evaluate.yml` job `run` |
+| `agent` | `main` only | `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`, owner's subscription; ADR 0005) | `agent.yml` jobs `work` and `triage`; `evaluate.yml` job `run`; `audit.yml` job `audit` |
 
 ## How to read the live values
 

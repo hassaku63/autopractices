@@ -45,6 +45,7 @@ ZIZMOR_RE = re.compile(r"\berror\[[a-z0-9-]+\]")
 ACTIONLINT_RE = re.compile(r"\.ya?ml:\d+:\d+: .+ \[[a-z0-9-]+\]")
 GATE_LINE_RE = re.compile(r"#\d+: gate \[([^\]]*)\]")
 QUOTE_MISSING_RE = re.compile(r'"status": "missing"')
+AUDIT_RE = re.compile(r"<!-- autopractices:audit=([a-z]+(?:-[a-z]+)*):")
 
 
 def load_ledger(root: Path) -> list[dict]:
@@ -109,6 +110,16 @@ def count_freshness(reports: list[dict]) -> Counter:
         for item in report.get("items", {}).values():
             for kind in {f["kind"] for f in item.get("findings", [])}:
                 counts[f"freshness:{kind}"] += 1
+    return counts
+
+
+def count_audit(issues: list[dict], start: dt.date, end: dt.date) -> Counter:
+    """Audit findings (scripts/audit.py) opened as issues in the window, by rule."""
+    counts: Counter = Counter()
+    for issue in issues:
+        m = AUDIT_RE.search(issue.get("body") or "")
+        if m and start <= _date(issue["created_at"]) <= end:
+            counts[f"audit:{m.group(1)}"] += 1
     return counts
 
 
@@ -220,7 +231,7 @@ def render(month: str, ledger: list[dict], counts: Counter, months: list[dict], 
         lines.append("No check caught anything this month.")
     lines += ["", f"<details><summary>{len(quiet)} checks caught nothing this month</summary>", "",
               ", ".join(f"`{q}`" for q in quiet) or "none", "", "</details>", "",
-              "Counted: failed CI runs, agent run logs, freshness reports. Local `make check` runs are not counted.", "",
+              "Counted: failed CI runs, agent run logs, freshness reports, audit issues. Local `make check` runs are not counted.", "",
               "### Issues", "", "| Label | Opened | Closed | Median days to close | Open now |", "|---|---|---|---|---|"]
     for label, s in stats.items():
         median = "-" if s["median_days"] is None else f"{s['median_days']:g}"
@@ -273,7 +284,7 @@ def download(repo: str, run_id: int, pattern: str, into: Path) -> Path:
 
 def gather_usage(repo: str, start: dt.date, end: dt.date, tmp: Path) -> list[dict]:
     records = []
-    for workflow, pattern in (("agent.yml", "*"), ("evaluate.yml", "eval-*")):
+    for workflow, pattern in (("agent.yml", "*"), ("evaluate.yml", "eval-*"), ("audit.yml", "audit")):
         for run in runs(repo, workflow, start, end):
             folder = download(repo, run["id"], pattern, tmp / workflow)
             for path in folder.rglob("usage.json"):
@@ -315,6 +326,7 @@ def gather(repo: str, root: Path, start: dt.date, end: dt.date, today: dt.date) 
                          ".[] | select(has(\"pull_request\") | not) | {number, title, state, created_at, closed_at, labels: [.labels[].name], body}"]))
     issues += _lines(_gh(["api", "--paginate", f"repos/{repo}/issues?state=closed&since={start}T00:00:00Z&per_page=100", "--jq",
                           ".[] | select(has(\"pull_request\") | not) | {number, title, state, created_at, closed_at, labels: [.labels[].name], body}"]))
+    counts.update(count_audit(issues, start, end))
     stats, old = issue_stats(issues, start, end, today)
     return {"ledger": ledger, "counts": counts, "dead": unfetchable(latest), "stats": stats, "old": old,
             "usage": usage, "issues": issues}

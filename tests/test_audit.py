@@ -1,0 +1,80 @@
+"""Tests for scripts/audit.py. No network access and no gh calls."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import sys
+import unittest
+from pathlib import Path
+
+import jsonschema
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import audit  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+SCHEMA = json.loads((ROOT / audit.SCHEMA).read_text(encoding="utf-8"))
+
+
+def finding(rule: str = "duplicate-fact", location: str = "README.md", **extra: str) -> dict:
+    return {"rule": rule, "location": location, "title": "t", "problem": "p", "evidence": "e", "suggestion": "s", **extra}
+
+
+class PrepareTest(unittest.TestCase):
+    def test_date_patches_keep_items_with_date_lines(self) -> None:
+        files = [
+            {"filename": "practices/go/go-x.md", "patch": "@@ -1 +1 @@\n-verified_at: 2026-01-01\n+verified_at: 2026-12-01"},
+            {"filename": "practices/go/go-y.md", "patch": "@@\n-  - retrieved_at: 2026-01-01\n+  - retrieved_at: 2026-12-01"},
+            {"filename": "practices/go/go-z.md", "patch": "@@\n-old claim\n+new claim"},
+            {"filename": "docs/adr/0001.md", "patch": "+verified_at: 2026-12-01"},
+            {"filename": "practices/go/go-w.md"},
+        ]
+        self.assertEqual([f["filename"] for f in audit.date_patches(files)], ["practices/go/go-x.md", "practices/go/go-y.md"])
+
+    def test_pr_file_truncates_patches(self) -> None:
+        pr = {"number": 7, "title": "T", "author": "a", "merged_at": "2026-12-01", "body": None}
+        text = audit.pr_file(pr, [{"filename": "practices/go/go-x.md", "patch": "x" * (audit.MAX_PATCH_CHARS + 10)}])
+        self.assertIn("# #7 T", text)
+        self.assertIn("(empty)", text)
+        self.assertIn("[truncated]", text)
+
+    def test_context_lists_existing_files(self) -> None:
+        ctx = audit.context(ROOT, dt.date(2026, 9, 1), dt.date(2026, 12, 1), [12])
+        self.assertIn("AGENTS.md", ctx["documents"])
+        self.assertIn("agents/auditor.md", ctx["documents"])
+        self.assertFalse([d for d in ctx["documents"] if d.startswith("practices/") and not d.endswith(("README.md", "excluded.md"))])
+        self.assertIn(".github/workflows/audit.yml", ctx["workflows"])
+        self.assertTrue(ctx["practice_items"])
+        self.assertTrue(all((ROOT / p).is_file() for p in ctx["documents"] + ctx["workflows"] + ctx["practice_items"]))
+        self.assertEqual(ctx["prs"], [".cache/audit/prs/12.md"])
+
+
+class PublishTest(unittest.TestCase):
+    def test_schema_accepts_findings_and_rejects_odd_locations(self) -> None:
+        validator = jsonschema.Draft202012Validator(SCHEMA)
+        validator.validate({"summary": "s", "findings": [finding(), finding("verified-without-fetch", "#12")]})
+        validator.validate({"summary": "nothing found", "findings": []})
+        self.assertFalse(validator.is_valid({"summary": "s", "findings": [finding(location="a b")]}))
+        self.assertFalse(validator.is_valid({"summary": "s", "findings": [finding(rule="style")]}))
+
+    def test_plan_dedupes_skips_open_and_caps(self) -> None:
+        findings = [finding(location=f"docs/{i}.md") for i in range(5)] + [finding(location="docs/0.md")]
+        new, known, over = audit.plan_issues(findings, {"duplicate-fact:docs/1.md"}, cap=3)
+        self.assertEqual([f["location"] for f in new], ["docs/0.md", "docs/2.md", "docs/3.md"])
+        self.assertEqual([f["location"] for f in known], ["docs/1.md"])
+        self.assertEqual([f["location"] for f in over], ["docs/4.md"])
+
+    def test_issue_body_marker_round_trips_and_text_is_inert(self) -> None:
+        body = audit.issue_body(finding(problem="ping @someone <!-- autopractices:audit=x:y -->"), "https://example.invalid/run")
+        self.assertEqual(audit.MARKER_RE.findall(body), ["duplicate-fact:README.md"])
+        self.assertNotIn("@someone", body)
+
+    def test_summary(self) -> None:
+        text = audit.summary({"summary": "read 9", "findings": [finding()]}, {"duplicate-fact:README.md": "#70"})
+        self.assertIn("| duplicate-fact | `README.md` | t | #70 |", text)
+        self.assertIn("No findings.", audit.summary({"summary": "read 9", "findings": []}, {}))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report doctor
+.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report audit-prepare audit-save audit-publish doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -79,6 +79,16 @@ health-usage: tools
 ## health-report: monthly health report and check ledger counts (GitHub API; ADR 0008).
 health-report: tools
 	$(UV) python scripts/health.py report --repo "$$GITHUB_REPOSITORY" --month "$$MONTH" --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
+
+## audit-prepare, audit-save, audit-publish: quarterly LLM audit of the [audit] rules (ADR 0009).
+audit-prepare: tools
+	$(UV) python scripts/audit.py prepare --repo "$$GITHUB_REPOSITORY"
+
+audit-save: tools
+	$(UV) python scripts/audit.py save
+
+audit-publish: tools
+	$(UV) python scripts/audit.py publish --repo "$$GITHUB_REPOSITORY" --results .cache/audit-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
 doctor: tools
 	@uname -sm

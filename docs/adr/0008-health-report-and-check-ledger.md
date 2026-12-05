@@ -11,7 +11,7 @@ ADR 0001 principle 8 says the mechanisms themselves go stale. A check that never
 
 - **Ledger.** `audit/checks.yaml` lists every check, what it prevents, and where its detections are counted. Validation errors and merge-gate reasons carry stable codes in brackets (`[claim-length]`), so logs can be counted. `tests/test_health.py` fails when the code and the ledger disagree.
 - **Report.** `.github/workflows/health.yml` runs on the 2nd of each month for the previous month, with read access to runs and write access to issues only. It counts:
-  - checks that fired, per run: failed CI runs, agent run logs, freshness reports;
+  - checks that fired, per run: failed CI runs, agent run logs, freshness reports; and audit finding issues opened (ADR 0009);
   - issues opened and closed by label, median days to close, open now;
   - sources not fetchable in the last 3 freshness runs;
   - LLM usage per workflow step: calls, turns, minutes, and the API-equivalent cost the CLI reports. The agent and evaluate workflows keep these numbers in their artifacts. They keep no model text.
