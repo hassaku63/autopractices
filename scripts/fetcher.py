@@ -8,6 +8,7 @@
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
 - Honors a robots.txt `Content-Signal` of `ai-input=no` for its group (draft-romm-aipref-contentsignals, #413).
 - Returns the text of a PDF (served as application/pdf), not its bytes (#421).
+- Run as a command (`make fetch`), it saves the text of each URL outside the repository (#423).
 - Reads AWS documentation only through the official AWS Documentation MCP server (vendor channel, ADR 0003, #252);
   robots.txt and validators do not apply there, because the server makes the request.
 - Applies the owner's site ledger, `sources/sites.yaml` (ADR 0003, #241), on every hop.
@@ -22,6 +23,8 @@ import os
 import queue
 import re
 import subprocess
+import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -460,3 +463,40 @@ def _meta_tdm_reserved(html: str) -> bool:
         return False
     tag_end = head.find(">", index)
     return 'content="1"' in head[index:tag_end]
+
+
+def main(argv: list[str] | None = None, fetcher: Fetcher | None = None) -> int:
+    """Fetch URLs for a session or an agent and save their text outside the repository (#423).
+
+    Prints one tab-separated line per URL: outcome, status, final URL, content type, text length, saved path, reason.
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Open sources as ADR 0003 requires; text is saved outside the repository.")
+    parser.add_argument("urls", nargs="+", metavar="URL")
+    parser.add_argument("--out", help="directory for the text files (default: a new temporary directory)")
+    args = parser.parse_args(argv)
+    out = Path(args.out).resolve() if args.out else Path(tempfile.mkdtemp(prefix="autopractices-fetch-"))
+    if out == ROOT or ROOT in out.parents:
+        # Fetched text is never committed (ADR 0003).
+        print(f"refusing to write fetched text inside the repository: {out}", file=sys.stderr)
+        return 2
+    out.mkdir(parents=True, exist_ok=True)
+    fetcher = fetcher or Fetcher()
+    try:
+        for url in args.urls:
+            result = fetcher.fetch(url)
+            saved = ""
+            if result.text is not None:
+                path = out / (hashlib.sha256(url.encode()).hexdigest()[:16] + ".txt")
+                path.write_text(result.text, encoding="utf-8")
+                saved = str(path)
+            print("\t".join([result.outcome, str(result.status or ""), result.final_url, result.content_type or "",
+                             str(len(result.text or "")), saved, result.reason]))
+    finally:
+        fetcher.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
