@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt. Use when writing or reviewing Vue 3 components, Vue Router routes, or Pinia stores. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: vue-no-v-if-with-v-for, vue-reactive-props-destructure, vue-router-builtin-file-routing, vue-use-template-ref."
+description: "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt. Use when writing or reviewing Vue 3 components, Vue Router routes, or Pinia stores. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: vue-no-v-if-with-v-for, vue-reactive-props-destructure, vue-router-builtin-file-routing, vue-ssr-per-request-state, vue-use-template-ref."
 ---
 
 # vue practices
@@ -21,6 +21,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **vue-no-v-if-with-v-for** [anti-pattern] Do not combine v-if and v-for on one element; filter with a computed list or move the condition (verified 2026-12-06)
 - **vue-reactive-props-destructure** [version-dependent; vue >=3.5] On Vue 3.5+, destructure defineProps with JS defaults instead of withDefaults; pass destructured props as getters (verified 2026-12-05)
 - **vue-router-builtin-file-routing** [version-dependent; vue-router >=5] On Vue Router 5, use the built-in file-based routing from vue-router/vite instead of unplugin-vue-router (verified 2026-12-05)
+- **vue-ssr-per-request-state** [anti-pattern] In Vue SSR, create the app and its stores per request instead of sharing module-level state (verified 2026-12-06)
 - **vue-use-template-ref** [version-dependent; vue >=3.5] On Vue 3.5+, get template refs with useTemplateRef('key'), not a ref() named after the ref attribute (verified 2026-12-05)
 
 ## Feedback
