@@ -33,7 +33,7 @@ related: [go-loopvar-per-iteration]
 
 ## Claim
 
-With a `go` line of 1.25 or later, launch each counted task as `wg.Go(func() { ... })`. `Go` runs the function in a new goroutine and adds that task to the WaitGroup; the task is removed when the function returns. That replaces the `wg.Add(1)` plus `go func() { defer wg.Done() ... }()` pattern, which the package documentation describes as common in code written before `Go` existed.
+With a `go` line of 1.25 or later, launch each counted task as `wg.Go(func() { ... })`. Each call starts the function on its own goroutine and counts it in the group until the function returns. That replaces the `wg.Add(1)` plus `go func() { defer wg.Done() ... }()` pattern, which the package documentation describes as common in code written before `Go` existed.
 
 ## Decision questions
 
