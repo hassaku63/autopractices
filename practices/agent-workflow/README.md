@@ -8,5 +8,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`agent-worktree-base-branch`](agent-worktree-base-branch.md) | Check which commit a new agent worktree starts from before asking the agent to build on local work | version-dependent | official | active | 2026-12-05 |
+| [`agent-worktree-branch-and-cleanup`](agent-worktree-branch-and-cleanup.md) | Do not force an agent worktree's branch into another checkout; hand off, and clean up with git worktree remove | anti-pattern | official | active | 2026-12-05 |
 | [`agent-worktree-setup-ignored-files`](agent-worktree-setup-ignored-files.md) | Set up each agent worktree: it is a fresh checkout without .env, installed dependencies, or other gitignored files | anti-pattern | official | active | 2026-12-05 |
 <!-- index:end -->
