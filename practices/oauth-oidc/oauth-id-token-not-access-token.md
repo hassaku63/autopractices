@@ -4,7 +4,7 @@ title: Do not accept OIDC ID tokens as API access tokens; check typ and aud on t
 domain: oauth-oidc
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://openid.net/specs/openid-connect-core-1_0.html
     title: OpenID Connect Core 1.0 incorporating errata set 2
@@ -37,7 +37,7 @@ An ID token is addressed to the client: OIDC requires its `aud` to include the c
 - Does the API check only the signature? If so, any token signed by the same issuer for any client or audience will pass.
 - Does the API compare `aud` with its own resource identifier, and `iss` exactly with the issuer it expects (usually the one found through discovery)?
 - Does the authorization server issue access tokens that follow RFC 9068 (header `typ` set to `at+jwt`)? If it does not, how does the API tell its access tokens apart from ID tokens without relying on `typ`?
-- Does the API reject `alg` `none` and accept only the algorithms it expects from that issuer?
+- Does the API validate the signature with the keys the authorization server provides, and reject any token whose `alg` is `none`?
 
 ## Misuse and limits
 
