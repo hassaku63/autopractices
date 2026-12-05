@@ -261,3 +261,25 @@ sites:
     reason: PostgreSQL License; no restriction on automated access found; a community-edited wiki, so its sources are tier 3 (#241)
     checked_at: "2026-12-05"
     decided: "#241"
+
+  # Hosts whose conditions bear on reuse, not on access (#241, 2026-12-06).
+  - host: cheatsheetseries.owasp.org
+    verdict: allowed
+    reason: CC BY-SA 4.0; no restriction on automated access found; quotes carry license CC-BY-SA-4.0 with attribution (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: www.w3.org
+    verdict: allowed
+    reason: no restriction on automated access found; quotes must be unmodified and kept in context, as W3C's document license requires (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: www.first.org
+    verdict: allowed
+    reason: no restriction on automated access found; the terms limit use to cybersecurity purposes, so only short quotes are carried (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
+  - host: openid.net
+    verdict: allowed
+    reason: no restriction on automated access found; the specification license limits use to developing and implementing the specifications, so only short quotes are carried (#241)
+    checked_at: "2026-12-05"
+    decided: "#241"
