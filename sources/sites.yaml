@@ -283,3 +283,16 @@ sites:
     reason: no restriction on automated access found; the specification license limits use to developing and implementing the specifications, so only short quotes are carried (#241)
     checked_at: "2026-12-05"
     decided: "#241"
+
+  # Owner checks of group 4 (#241, 2026-12-06).
+  - host: cisa.gov
+    verdict: refused
+    reason: www.cisa.gov refused an automated read (403), which the owner takes as no permission (#241)
+    decided: "#241"
+  - host: www.rfc-editor.org
+    verdict: allowed
+    paths: ['^/rfc/rfc[0-9]+\.txt$']
+    reason: RFCs are read as their plain-text editions; IETF TLP 5.0 allows unmodified portions attributed to IETF and the RFC (#241)
+    terms: https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/
+    checked_at: "2026-12-06"
+    decided: "#241"
