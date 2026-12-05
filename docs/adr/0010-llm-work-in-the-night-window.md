@@ -15,6 +15,7 @@ A window opened at 03:00 lasts until 08:00, so no start inside the range closes 
   - `agent.yml` (re-verification, new items, triage): Monday 03:07.
   - `evaluate.yml`: nightly at 04:07. It evaluates only when the current verifier has no evaluation or its latest is 90 days old, so most nights end in the plan job without an LLM. A change to the verifier is evaluated the next night; until then the merge gate (ADR 0007) keeps agent pull requests from auto-merging. Its sessions run one at a time.
   - `audit.yml`: 03:07 on the 3rd of each quarter.
+  - `freshness.yml`: 03:07 on the 2nd and 16th. Only its `claude-code` job uses an LLM: one short session that reads the Anthropic sources (ADR 0003).
 - **Lighter re-verification.** When a `stale` issue's only finding is `overdue` and every source was fetched and none moved, the writer is not run. The verifier checks the unchanged item against the freshly fetched sources, so each source is still opened before the date changes (ADR 0001 principle 1).
 - **Due dates spread by week.** An item falls due at `verified_at` plus its interval, moved up to 3 weeks later into one of 4 weekly slots fixed by its ID. Items verified on the same day fall due in different weeks.
 - **One topic at a time.** Dispatching `evaluate.yml` with `items` accepts domain names as well as item IDs, so one domain can be re-checked without checking everything.

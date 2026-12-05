@@ -22,6 +22,7 @@ Superseded by ADR 0005: runs use the owner's Claude subscription, and its usage 
 ### Security
 
 - Agents that read web content are read-only and return structured JSON. A separate job with write permissions creates issues and pull requests from that output (the "safe outputs" pattern).
+- Agents have no network tools, with one exception: a vendor channel, where a vendor's own tool reads that vendor's documentation (ADR 0003). The Claude Code channel (#256) may use WebFetch only on the Anthropic hosts listed for that run. It has no shell and no write tools, and it returns JSON that a deterministic step checks.
 - No `pull_request_target`. Since 2026-12-02, GitHub blocks it by default in public repositories. Code from a pull request never runs in a job that holds secrets.
 - Secrets live in an Environment and are passed to the single step that needs them.
 - Actions are locked to commits (`.github/workflows/actions.lock`; see AGENTS.md). The default `permissions` is `contents: read`. actionlint and zizmor run in CI.
@@ -32,4 +33,4 @@ Superseded by ADR 0005: runs use the owner's Claude subscription, and its usage 
 ## Consequences
 
 - The owner sets the Environment secret by hand (ADR 0005).
-- Agent jobs cannot browse. They work only on what the fetch job gives them (see ADR 0003).
+- Agent jobs cannot browse. They work only on what the fetch job gives them (see ADR 0003). The vendor channel above is the only exception.

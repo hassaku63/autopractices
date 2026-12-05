@@ -1,11 +1,13 @@
 name: freshness
 
 # Finds items that need attention and keeps one issue per item (issue #24).
-# scan is the only job that reaches sources (ADR 0003); sync only talks to the GitHub API.
+# scan reaches sources with the repository's fetcher (ADR 0003). claude-code reads Anthropic sources with
+# Claude Code's own WebFetch, the only way they are read (#256); it runs in the night window (ADR 0010).
+# sync only talks to the GitHub API.
 
 on:
   schedule:
-    - cron: "17 0 1,15 * *"
+    - cron: "7 18 1,15 * *" # 03:07 JST on the 2nd and 16th, in the night window for the claude-code job (ADR 0010)
   workflow_dispatch:
 
 permissions: {}
@@ -13,6 +15,9 @@ permissions: {}
 concurrency:
   group: freshness
   cancel-in-progress: false
+
+env:
+  CHANNEL_MODEL: claude-sonnet-5-5
 
 jobs:
   scan:
@@ -41,9 +46,62 @@ jobs:
           path: .cache/freshness/report.json
           retention-days: 90 # the health report reads the last three (ADR 0008)
 
+  claude-code:
+    name: read Anthropic sources through Claude Code
+    needs: scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: agent
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: freshness-report
+          path: .cache/freshness
+      - id: plan
+        name: List the pages and quote locators (no LLM; nothing outside the night window, ADR 0010)
+        run: make freshness-claude-code-plan
+        env:
+          EVENT: ${{ github.event_name }}
+      - id: channel
+        name: Read the pages with WebFetch (only the listed Anthropic hosts; no write tools, no shell)
+        if: steps.plan.outputs.count != '0'
+        uses: anthropics/claude-code-action@v1.0.290
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Follow the instructions in agents/claude-code-channel.md.
+          claude_args: >-
+            --model ${{ env.CHANNEL_MODEL }}
+            --permission-mode default
+            --allowedTools '${{ steps.plan.outputs.tools }}'
+            --disallowedTools Bash,Edit,Write,NotebookEdit,WebSearch,Task,Grep,Glob
+            --max-turns 30
+            --json-schema '${{ steps.plan.outputs.schema }}'
+      - name: Save the result (passages only, for the quote comparison in sync)
+        if: steps.plan.outputs.count != '0'
+        run: |
+          test -n "$RESULT" || { echo "::error::the Claude Code channel returned no structured output"; exit 1; }
+          printf '%s' "$RESULT" > .cache/claude-code/result.json
+        env:
+          RESULT: ${{ steps.channel.outputs.structured_output }}
+      - if: steps.plan.outputs.count != '0'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: claude-code-result
+          path: .cache/claude-code/result.json
+          retention-days: 30
+          if-no-files-found: error
+
   sync:
     name: sync issues
-    needs: scan
+    needs: [scan, claude-code]
+    # Runs when the channel failed or was skipped too; its sources are then reported as not checked.
+    if: ${{ !cancelled() && needs.scan.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -57,6 +115,12 @@ jobs:
         with:
           name: freshness-report
           path: .cache/freshness
+      - uses: actions/download-artifact@v8.0.2
+        if: needs.claude-code.result == 'success'
+        continue-on-error: true # no artifact when the night window kept the channel from running
+        with:
+          name: claude-code-result
+          path: .cache/claude-code
       - name: Sync issues
         run: make freshness-sync
         env:
