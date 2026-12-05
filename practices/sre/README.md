@@ -1,6 +1,6 @@
 # sre
 
-Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems. Security-specific detection and response belong to secops. Scope and cap: `practices/domains.yaml`.
+Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems. Instrumentation and telemetry design belong to observability; security-specific detection and response belong to secops. Scope and cap: `practices/domains.yaml`.
 
 Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 

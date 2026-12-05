@@ -90,12 +90,12 @@ domains:
   - name: cspm
     prefix: cspm
     cap: 30
-    scope: "Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Detection of attacks and security incident response belong to secops. Practice that holds across providers; a provider's own service is cited only as an example."
+    scope: "Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Writing infrastructure code belongs to iac; detection of attacks and security incident response belong to secops. Practice that holds across providers; a provider's own service is cited only as an example."
     use_when: "Use when checking or fixing cloud configuration for security, writing policy-as-code for infrastructure, or triaging posture findings."
   - name: sre
     prefix: sre
     cap: 30
-    scope: "Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems. Security-specific detection and response belong to secops."
+    scope: "Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems. Instrumentation and telemetry design belong to observability; security-specific detection and response belong to secops."
     use_when: "Use when designing alerts, SLOs, on-call, incident response, or postmortems."
   - name: finops
     prefix: finops
@@ -112,3 +112,23 @@ domains:
     cap: 30
     scope: "Running AI coding agents in development: parallel sessions isolated with git worktrees, sandboxes and permission modes, handing tasks to agents, and reviewing and merging their output. Git practice unrelated to agents is out of scope; the content of instructions, skills, hooks, and checks belongs to harness-upkeep."
     use_when: "Use when setting up or running AI coding agents: parallel sessions, worktrees, sandboxes, permission modes, or reviewing agent output."
+  - name: iac
+    prefix: iac
+    cap: 30
+    scope: "Defining infrastructure as code: Terraform and OpenTofu (state, modules, providers, refactoring with moved and import blocks), CloudFormation and the AWS CDK, and similar tools, and planning and applying changes safely. The tools are in scope; the right settings for one provider's resources are cited only as examples. Policy-as-code checks of infrastructure definitions belong to cspm; Kubernetes manifests and Helm charts belong to kubernetes."
+    use_when: "Use when writing, reviewing, or refactoring Terraform, OpenTofu, CloudFormation, or CDK code, or planning and applying infrastructure changes."
+  - name: supply-chain
+    prefix: supply
+    cap: 30
+    scope: "Software supply chain security that holds across ecosystems: admitting and updating dependencies, lockfiles and pinning, install-time scripts, artifact signing and provenance (Sigstore, SLSA), SBOMs, and publishing packages safely. Practice tied to one ecosystem or tool belongs to that domain (for example github-actions for pinning actions, containers for base images, typescript-node for npm)."
+    use_when: "Use when adding or updating dependencies, automating dependency updates, signing or attesting build artifacts, producing SBOMs, or publishing packages."
+  - name: api-design
+    prefix: api
+    cap: 30
+    scope: "Designing network APIs between services and clients: HTTP semantics and status codes, error formats, idempotency and retries, pagination, versioning and deprecation, caching, rate limiting, API descriptions such as OpenAPI, and gRPC and GraphQL API design. Who may call an API belongs to authorization and oauth-oidc; implementing an API in one language belongs to that language's domain."
+    use_when: "Use when designing or reviewing an HTTP, gRPC, or GraphQL API, its errors, pagination, versioning, or OpenAPI description."
+  - name: observability
+    prefix: obs
+    cap: 30
+    scope: "Instrumenting software and handling its telemetry: metric design (types, naming, labels and cardinality), structured logging, distributed tracing and context propagation, OpenTelemetry, and sampling. Alerting, SLOs, on-call, and incidents belong to sre; security logging and detection belong to secops."
+    use_when: "Use when adding or reviewing metrics, logs, traces, or OpenTelemetry instrumentation."

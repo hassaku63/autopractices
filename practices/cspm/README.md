@@ -1,6 +1,6 @@
 # cspm
 
-Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Detection of attacks and security incident response belong to secops. Practice that holds across providers; a provider's own service is cited only as an example. Scope and cap: `practices/domains.yaml`.
+Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Writing infrastructure code belongs to iac; detection of attacks and security incident response belong to secops. Practice that holds across providers; a provider's own service is cited only as an example. Scope and cap: `practices/domains.yaml`.
 
 Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 
