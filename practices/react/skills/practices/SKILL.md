@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "React and its official companions (React DOM, Server Components). Not Next.js. Use when writing or reviewing React components, hooks, or Server Components. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: react-browser-only-rendering, react-compiler-manual-memoization, react-derive-instead-of-effect, react-effect-cleanup-not-ref-guard, react-use-effect-event."
+description: "React and its official companions (React DOM, Server Components). Not Next.js. Use when writing or reviewing React components, hooks, or Server Components. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: react-browser-only-rendering, react-compiler-manual-memoization, react-derive-instead-of-effect, react-effect-cleanup-not-ref-guard, react-no-nested-component-definitions, react-use-effect-event."
 ---
 
 # react practices
@@ -22,6 +22,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **react-compiler-manual-memoization** [version-dependent; babel-plugin-react-compiler >=1.0.0] With React Compiler on, skip new useMemo/useCallback/memo, keep existing ones, and pin the compiler version (verified 2026-12-05)
 - **react-derive-instead-of-effect** [anti-pattern] Compute derived values during render instead of syncing state in an Effect (verified 2026-12-06)
 - **react-effect-cleanup-not-ref-guard** [anti-pattern] Undo an Effect's setup in its cleanup; do not stop the double run with a ref guard (verified 2026-12-06)
+- **react-no-nested-component-definitions** [anti-pattern] Define components at module level, never inside another component or during render (verified 2026-12-06)
 - **react-use-effect-event** [version-dependent; react >=19.2] On React 19.2+, move event-like logic out of Effects with useEffectEvent instead of disabling exhaustive-deps (verified 2026-12-05)
 
 ## Feedback
