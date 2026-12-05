@@ -6,7 +6,7 @@ kind: version-dependent
 strength: official
 applies_to:
   helm: ">=4.0.0"
-status: draft
+status: active
 sources:
   - url: https://helm.sh/docs/overview/
     title: Helm 4 Overview
@@ -39,12 +39,12 @@ In Helm 4 scripts, write `--rollback-on-failure` where Helm 3 used `--atomic`, a
 - Does a CI script or Makefile pass `--atomic` or `--force`? Rename them so logs stay free of deprecation warnings and the scripts survive a later removal.
 - Does any `helm install`, `upgrade`, or `template` call pass a script path to `--post-renderer`? It must be wrapped as a post-renderer plugin and referenced by name.
 - Was the release first installed by Helm 3? Then it keeps client-side apply after the binary upgrade; decide on purpose whether to switch it with `--server-side`.
-- Do operators or other controllers also write fields on the chart's resources? Server-side apply tracks field ownership, so test for conflicts before relying on it.
+- Do operators or other controllers also manage the chart's resources? The Helm docs present server-side apply as handling conflicts between such tools better, and advise testing it where they run.
 - Does `helm registry login` receive a full URL? Helm 4 accepts only the registry domain.
 
 ## Misuse and limits
 
 - Do not assume every release on a cluster now uses server-side apply: the method latches per release, so Helm 3 era releases stay on client-side apply until changed explicitly.
 - Do not rewrite charts for this change; it concerns the CLI and apply behavior, and the Helm maintainers state that Helm 3 charts are expected to deploy with Helm 4.
-- `--force-replace` is a rename, not a new safety feature; it keeps the destructive replace behavior of the old flag.
+- `--force-replace` is a rename of `--force`; the Helm docs give clearer naming as the reason for the rename.
 - The end-of-support date comes from a project blog post and has been extended once already; recheck it before quoting it in a plan.
