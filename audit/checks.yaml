@@ -37,15 +37,12 @@ checks:
   - {id: "freshness:pinned-changed", counted: freshness, prevents: "Pinned files changing after the pinned commit unnoticed."}
   # the agent run (scripts/agent.py, scripts/evaluate.py)
   - {id: "agent:quote-check", counted: agent, prevents: "A proposed quote that is not in its fetched source."}
-  - {id: "gate:new-item", counted: agent, prevents: "New items merging without owner review (#43)."}
   - {id: "gate:unverified-draft", counted: agent, prevents: "A new item the verifier failed entering as active."}
   - {id: "gate:verifier-not-pass", counted: agent, prevents: "Auto-merging an item the verifier did not pass."}
   - {id: "gate:quote-not-found", counted: agent, prevents: "Auto-merging an item whose quote was not found."}
-  - {id: "gate:text-changed", counted: agent, prevents: "Auto-merging a change to an item's text (decision 6)."}
-  - {id: "gate:frontmatter-changed", counted: agent, prevents: "Auto-merging frontmatter changes other than dates (decision 6)."}
-  - {id: "gate:sources-count", counted: agent, prevents: "Auto-merging added or removed sources (decision 6)."}
-  - {id: "gate:source-url", counted: agent, prevents: "Auto-merging a URL change that is not a permanent redirect (decision 6)."}
-  - {id: "gate:source-fields", counted: agent, prevents: "Auto-merging source changes other than url and retrieved_at (decision 6)."}
+  - {id: "gate:retired", counted: agent, prevents: "Deprecating or retiring an item without owner review."}
+  - {id: "gate:strength-raised", counted: agent, prevents: "Raising an item's strength without owner review."}
+  - {id: "gate:identity-changed", counted: agent, prevents: "Renaming an item or moving it to another domain without owner review."}
   - {id: "gate:evaluation-missing", counted: agent, prevents: "Auto-merging before any verifier evaluation (ADR 0007)."}
   - {id: "gate:evaluation-failed", counted: agent, prevents: "Auto-merging while the verifier is below the pass criteria (ADR 0007)."}
   - {id: "gate:verifier-changed", counted: agent, prevents: "Auto-merging with a verifier changed since its evaluation (ADR 0007)."}

@@ -70,9 +70,9 @@ class CountTest(unittest.TestCase):
     def test_agent_log(self) -> None:
         log = ("[claim-length] claim is longer than 80 words\n"
                '[{"source": 1, "status": "missing"}]\n'
-               "#45: gate ['new-item', 'unverified-draft']\n")
+               "#45: gate ['retired', 'unverified-draft']\n")
         self.assertEqual(health.count_agent_log(log, VALIDATE, GATE),
-                         {"validate:claim-length", "agent:quote-check", "gate:new-item", "gate:unverified-draft"})
+                         {"validate:claim-length", "agent:quote-check", "gate:retired", "gate:unverified-draft"})
         self.assertEqual(health.count_agent_log("#45: gate []", VALIDATE, GATE), set())
 
     def test_freshness(self) -> None:
@@ -156,3 +156,16 @@ class UsageTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AutoMergedTest(unittest.TestCase):
+    def test_lists_only_auto_merged_agent_prs_in_the_month(self) -> None:
+        prs = [{"number": 3, "title": "Add a", "merged_at": "2026-11-10T00:00:00Z", "head": "agent/a-1", "body": "x\nAuto-merge: yes (...)"},
+               {"number": 4, "title": "Add b", "merged_at": "2026-11-11T00:00:00Z", "head": "agent/b-2", "body": "Auto-merge: no. Needs owner review"},
+               {"number": 5, "title": "Translate", "merged_at": "2026-11-12T00:00:00Z", "head": "translate/2026-11-12", "body": "Auto-merge: yes"},
+               {"number": 6, "title": "Add c", "merged_at": "2026-12-01T00:00:00Z", "head": "agent/c-3", "body": "Auto-merge: yes"},
+               {"number": 7, "title": "Add d", "merged_at": None, "head": "agent/d-4", "body": "Auto-merge: yes"}]
+        got = health.auto_merged(prs, dt.date(2026, 11, 1), dt.date(2026, 11, 30))
+        self.assertEqual([p["number"] for p in got], [3])
+        body = health.render("2026-11", LEDGER, health.Counter(), [], {}, {}, [], {}, None, got)
+        self.assertIn("- #3 Add a", body)

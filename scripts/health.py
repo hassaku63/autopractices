@@ -162,6 +162,13 @@ def issue_stats(issues: list[dict], start: dt.date, end: dt.date, today: dt.date
     return stats, sorted(old, key=lambda i: i["number"])
 
 
+def auto_merged(prs: list[dict], start: dt.date, end: dt.date) -> list[dict]:
+    """Agent pull requests that auto-merged in the window, for the owner's review after the fact (ADR 0005)."""
+    return sorted((p for p in prs if (p.get("head") or "").startswith("agent/") and _date(p.get("merged_at"))
+                   and start <= _date(p["merged_at"]) <= end and "Auto-merge: yes" in (p.get("body") or "")),
+                  key=lambda p: p["number"])
+
+
 def summarize_usage(records: list[dict]) -> list[dict]:
     rows: dict[tuple[str, str], dict] = {}
     for r in records:
@@ -218,7 +225,7 @@ def findings(idle: list[dict], dead: dict[str, list[str]], old: list[dict]) -> d
 
 
 def render(month: str, ledger: list[dict], counts: Counter, months: list[dict], stats: dict, dead: dict, usage: list[dict],
-           finding_links: dict[str, str], run_url: str | None) -> str:
+           finding_links: dict[str, str], run_url: str | None, merged: list[dict] | None = None) -> str:
     counted = [c for c in ledger if c["counted"] != "none"]
     six = months[:IDLE_MONTHS]
     fired = [c for c in counted if counts.get(c["id"])]
@@ -244,6 +251,8 @@ def render(month: str, ledger: list[dict], counts: Counter, months: list[dict], 
         lines += [f"| {u['workflow']} | {u['step']} | {u['calls']} | {u['turns']} | {u['minutes']:.1f} | {u['usd']:.2f} |" for u in usage]
     else:
         lines.append("No usage records.")
+    lines += ["", "### Auto-merged agent pull requests (owner review after the fact, ADR 0005)", ""]
+    lines += [f"- #{p['number']} {p['title']}" for p in merged or []] or ["None."]
     lines += ["", "### Findings", ""]
     lines += [f"- `{key}`: {link}" for key, link in sorted(finding_links.items())] or ["None."]
     data = {"month": month, "counts": dict(sorted(counts.items()))}
@@ -328,8 +337,10 @@ def gather(repo: str, root: Path, start: dt.date, end: dt.date, today: dt.date) 
                           ".[] | select(has(\"pull_request\") | not) | {number, title, state, created_at, closed_at, labels: [.labels[].name], body}"]))
     counts.update(count_audit(issues, start, end))
     stats, old = issue_stats(issues, start, end, today)
+    prs = _lines(_gh(["api", "--paginate", f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100", "--jq",
+                      ".[] | {number, title, merged_at, body, head: .head.ref}"]))
     return {"ledger": ledger, "counts": counts, "dead": unfetchable(latest), "stats": stats, "old": old,
-            "usage": usage, "issues": issues}
+            "usage": usage, "issues": issues, "merged": auto_merged(prs, start, end)}
 
 
 def publish(repo: str, month: str, data: dict, run_url: str | None) -> str:
@@ -370,7 +381,7 @@ def publish(repo: str, month: str, data: dict, run_url: str | None) -> str:
         if key not in current:
             _gh(["issue", "close", str(issue["number"]), "-R", repo, "--reason", "completed", "--comment",
                  f"No longer found by the health report {month}."])
-    body = render(month, data["ledger"], data["counts"], months, data["stats"], data["dead"], data["usage"], links, run_url)
+    body = render(month, data["ledger"], data["counts"], months, data["stats"], data["dead"], data["usage"], links, run_url, data.get("merged"))
     _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"], body)
     return f"#{number}"
 

@@ -26,7 +26,8 @@ Options compared on 2026-12-05 (#32, #31):
 - **Publishing** is done by a job without an LLM (`scripts/agent.py publish`):
   - It applies the proposal, sets dates, and runs the validator.
   - It commits through the GitHub API and opens the pull request with `GITHUB_TOKEN`.
-  - It enables auto-merge only inside the decision 6 scope: the verifier passed, every quote was found, and only dates or a permanent-redirect URL changed.
+  - It enables auto-merge when the verifier passed, every quote was found, and the latest verifier evaluation passed (ADR 0007). This covers new items and changed text. A pull request still waits for owner review when it deprecates or retires an item, raises its strength, or changes its id or domain (owner decision, 2026-12-05).
+  - The owner reviews auto-merged items after the fact: the monthly health report lists the agent pull requests that auto-merged that month.
 - **CI on agent pull requests**: pull requests opened with `GITHUB_TOKEN` start their `pull_request` run only after the owner approves it. A dispatched CI run does not satisfy the required check (tested in #34). The owner's approval click is the remaining human step until #32 decides otherwise.
 
 ## Consequences
