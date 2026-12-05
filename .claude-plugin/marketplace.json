@@ -134,6 +134,11 @@
       "name": "observability",
       "source": "./practices/observability",
       "description": "Instrumenting software and handling its telemetry: metric design (types, naming, labels and cardinality), logging (structure, what and when to log, data that must not be logged, redaction, log injection, and retention and disposal), distributed tracing and context propagation, OpenTelemetry, and sampling. Alerting, SLOs, on-call, and incidents belong to sre; which security events to record and how detection uses them belong to secops; logging APIs of one language belong to that language's domain."
+    },
+    {
+      "name": "cryptography",
+      "source": "./practices/cryptography",
+      "description": "Choosing, configuring, and migrating cryptographic algorithms and keys in software and infrastructure: TLS and SSH key exchange and signature settings, key types, sizes, and lifetimes, the move to post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA, and hybrids), deprecation schedules, and the ability to change algorithms. Passwords, passkeys, and sessions belong to authentication; token flows belong to oauth-oidc; artifact signing and provenance tooling belong to supply-chain; the API of one language's crypto library belongs to that language's domain."
     }
   ]
 }
