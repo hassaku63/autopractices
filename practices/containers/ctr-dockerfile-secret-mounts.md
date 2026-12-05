@@ -4,7 +4,7 @@ title: Pass build-time secrets with RUN --mount=type=secret, never through ARG o
 domain: containers
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://docs.docker.com/reference/build-checks/secrets-used-in-arg-or-env.md
     title: SecretsUsedInArgOrEnv
@@ -30,7 +30,7 @@ enforced_by: [docker-build-checks:SecretsUsedInArgOrEnv]
 
 ## Claim
 
-Do not put credentials in `ARG` or `ENV`. Their values stay in the final image, and build arguments also show up in `docker history` and in provenance attestations. Use a secret mount instead: it gives one `RUN` instruction access to the secret and does not store it in the image. A secret mount is a file by default. Since Dockerfile v1.10.0, the `env` option can expose it as an environment variable instead of a file, or as both.
+Do not put credentials in `ARG` or `ENV`. Their values stay in the final image, and build arguments also show up in `docker history` and in `max` mode provenance attestations. Use a secret mount instead: it gives one `RUN` instruction access to the secret and does not store it in the image. A secret mount is a file by default. Since Dockerfile v1.10.0, the `env` option can expose it as an environment variable instead of a file, or as both.
 
 ## Decision questions
 

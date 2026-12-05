@@ -9,5 +9,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 |---|---|---|---|---|---|
 | [`ctr-compose-no-version-key`](ctr-compose-no-version-key.md) | Leave the obsolete top-level version key out of Compose files | anti-pattern | official | active | 2026-12-05 |
 | [`ctr-dockerfile-build-checks`](ctr-dockerfile-build-checks.md) | Run Dockerfile build checks with --check, and pin the syntax version when check=error=true | version-dependent | official | active | 2026-12-05 |
-| [`ctr-dockerfile-secret-mounts`](ctr-dockerfile-secret-mounts.md) | Pass build-time secrets with RUN --mount=type=secret, never through ARG or ENV | anti-pattern | official | draft | 2026-12-05 |
+| [`ctr-dockerfile-secret-mounts`](ctr-dockerfile-secret-mounts.md) | Pass build-time secrets with RUN --mount=type=secret, never through ARG or ENV | anti-pattern | official | active | 2026-12-05 |
 <!-- index:end -->
