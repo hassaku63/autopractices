@@ -21,7 +21,7 @@ review_interval_days: 90
 
 ## Claim
 
-When verifying TOTP, never accept a code that has already worked once, so nobody who sees it after use can replay it. Do not widen the window for everyone either. Allow only the current time step plus one before it, and correct clock drift token by token. One way to enforce single use: keep a high-water mark of the newest accepted step for each token, change it atomically, and refuse anything at or below it. Limit attempts strictly and encrypt seeds.
+When verifying TOTP, never accept a code that has already worked once, so nobody who sees it after use can replay it. Do not widen the window for everyone. Allow only the current time step plus one before it, and correct clock drift token by token. One way to enforce single use: keep each token's newest accepted step as a high-water mark, change it atomically, and refuse anything at or below it. Limit attempts strictly and encrypt seeds.
 
 ## Decision questions
 
