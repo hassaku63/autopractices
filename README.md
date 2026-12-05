@@ -2,7 +2,7 @@
 
 Raw material for AI coding harnesses: software engineering practices collected from public primary sources, with every claim pinned to its source and re-verified on a schedule.
 
-This repository is upstream. It collects, verifies, and keeps practices fresh. Selecting practices for a project and distributing them is done downstream.
+This repository is upstream. It collects, verifies, and keeps practices fresh, and publishes them as exports such as Claude Code plugins. Selecting practices for a project is done downstream.
 
 This repository is being bootstrapped. See the open issues for the plan and [`docs/adr/`](docs/adr/) for decisions.
 
