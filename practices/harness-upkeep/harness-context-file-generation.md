@@ -4,16 +4,8 @@ title: Treat an LLM-generated context file as a draft to prune and measure, not 
 domain: harness-upkeep
 kind: contested
 strength: school
-status: active
+status: retired
 sources:
-  - url: https://arxiv.org/abs/2602.11988
-    title: "Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?"
-    publisher: Thibaud Gloaguen, Niels Mündler-Sasahara, Mark Niklas Müller, Veselin Raychev, Martin Vechev
-    kind: preprint
-    tier: 1
-    retrieved_at: 2026-12-05
-    quote: "providing context files does not generally improve task success rates, while increasing inference cost by over 20% on average"
-    license: CC-BY-4.0
   - url: https://code.claude.com/docs/en/best-practices.md
     title: Best practices for Claude Code
     publisher: Anthropic
@@ -23,24 +15,19 @@ sources:
     quote: "From there the work is mostly removing lines."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
-related: [harness-instructions-map-not-manual, harness-prove-checks-fail]
+related: [harness-instructions-map-not-manual]
 ---
 
 ## Claim
 
-Contested: agent vendors encourage context files and ship commands that generate them, yet an independent study found such files, generated or hand-written, did not generally raise task success and added cost. Position taken here: a generated file is a starting draft. Strip repository overviews and anything the agent can read from the code, keep non-standard conventions and verification commands, and check results before keeping additions.
+Retired: its contested position rested on a study that this repository cannot fetch (#420). The guidance that remains, keeping only what an agent cannot work out from the code, is in `harness-instructions-map-not-manual`.
 
 ## Decision questions
 
-- Which lines in the generated file describe things the agent would find by reading the repo anyway?
-- Which lines record a convention or command that differs from what the agent would assume by default?
-- Do we have a few repeatable tasks to compare runs with and without the file, or with and without a section?
-- Has inference cost per task changed since the file was added or grew?
+- None; use `harness-instructions-map-not-manual`.
 
 ## Misuse and limits
 
-- The study does not show context files are useless: it reports that agents follow their instructions and that they help for non-standard practices. Do not delete those parts.
-- Counter-position: vendor guidance recommends context files, and the study measured issue-resolution tasks, not every workflow.
-- The study saw the same pattern across several models and agents, but models keep changing; re-check after model upgrades rather than treating one measurement as permanent.
+- Do not cite this item. It is kept only so that its ID is not reused.

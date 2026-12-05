@@ -22,18 +22,10 @@ sources:
     retrieved_at: 2026-12-05
     quote: "So instead of treating AGENTS.md as the encyclopedia, we treat it as the table of contents."
     license: unknown
-  - url: https://arxiv.org/abs/2602.11988
-    title: "Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?"
-    publisher: Thibaud Gloaguen, Niels Mündler-Sasahara, Mark Niklas Müller, Veselin Raychev, Martin Vechev
-    kind: preprint
-    tier: 1
-    retrieved_at: 2026-12-05
-    quote: "repository overviews, although popular and recommended by model providers, are not helpful"
-    license: CC-BY-4.0
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
-related: [harness-hard-rules-outside-prompts, harness-context-file-generation]
+related: [harness-hard-rules-outside-prompts]
 ---
 
 ## Claim

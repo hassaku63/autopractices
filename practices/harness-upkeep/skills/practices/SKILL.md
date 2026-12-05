@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow. Use when writing, reviewing, or changing agent instructions (CLAUDE.md, AGENTS.md), skills, hooks, or checks for coding agents. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: harness-context-file-generation, harness-hard-rules-outside-prompts, harness-instructions-map-not-manual, harness-prove-checks-fail, harness-review-stale-assumptions."
+description: "Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow. Use when writing, reviewing, or changing agent instructions (CLAUDE.md, AGENTS.md), skills, hooks, or checks for coding agents. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: harness-hard-rules-outside-prompts, harness-instructions-map-not-manual, harness-prove-checks-fail, harness-review-stale-assumptions."
 ---
 
 # harness-upkeep practices
@@ -18,7 +18,6 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
-- **harness-context-file-generation** [contested] Treat an LLM-generated context file as a draft to prune and measure, not as a finished asset (verified 2026-12-05)
 - **harness-hard-rules-outside-prompts** [anti-pattern] Enforce rules with zero exceptions in hooks, deny rules, or linters, not in emphasized instruction text (verified 2026-12-05)
 - **harness-instructions-map-not-manual** [anti-pattern] Keep always-loaded agent instructions short and point to deeper docs instead of inlining them (verified 2026-12-05)
 - **harness-prove-checks-fail** [anti-pattern] Show a new hook, check, or grader both catching a seeded failure and passing a valid case before trusting it (verified 2026-12-05)
