@@ -9,4 +9,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 |---|---|---|---|---|---|
 | [`fe-invoker-commands`](fe-invoker-commands.md) | Open and close dialogs and popovers with commandfor and command button attributes instead of click handlers | version-dependent | official | active | 2026-12-05 |
 | [`fe-vite8-rolldown-config`](fe-vite8-rolldown-config.md) | In Vite 8+, configure build.rolldownOptions and oxc instead of rollupOptions and esbuild options | version-dependent | official | active | 2026-12-05 |
+| [`fe-wcag22-review-lens`](fe-wcag22-review-lens.md) | Review UI against the criteria WCAG 2.2 added, not only a 2.1 checklist | review-lens | official | active | 2026-12-05 |
 <!-- index:end -->
