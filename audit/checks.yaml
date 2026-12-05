@@ -28,6 +28,9 @@ checks:
   - {id: "validate:domain-cap", counted: ci, prevents: "A domain over its item cap (ADR 0001 principle 3)."}
   - {id: "validate:index", counted: ci, prevents: "A domain README without its index, or with a stale one."}
   - {id: "validate:id-removed", counted: ci, prevents: "Removing or renaming an id instead of retiring it."}
+  - {id: "validate:synthesis-cites", counted: ci, prevents: "A synthesis citing an item that does not exist or is not active (ADR 0012)."}
+  - {id: "validate:synthesis-principles", counted: ci, prevents: "A principle without exactly one stated/inferred label, an inferred principle on fewer than two items, or items outside cites (ADR 0012)."}
+  - {id: "validate:synthesis-evidence", counted: ci, prevents: "A synthesis evidence table written by hand or out of date (ADR 0012)."}
   # scripts/freshness.py findings
   - {id: "freshness:overdue", counted: freshness, prevents: "Items past their review interval going unnoticed."}
   - {id: "freshness:broken", counted: freshness, prevents: "Dead source links going unnoticed."}
@@ -35,6 +38,8 @@ checks:
   - {id: "freshness:moved", counted: freshness, prevents: "Sources that moved permanently keeping their old URL."}
   - {id: "freshness:quote-missing", counted: freshness, prevents: "Quotes that no longer appear in their source."}
   - {id: "freshness:pinned-changed", counted: freshness, prevents: "Pinned files changing after the pinned commit unnoticed."}
+  - {id: "freshness:cited-changed", counted: freshness, prevents: "A synthesis whose cited item changed after the synthesis was verified going unnoticed (ADR 0012)."}
+  - {id: "freshness:cited-inactive", counted: freshness, prevents: "A synthesis resting on an item that is missing or no longer active (ADR 0012)."}
   # the agent run (scripts/agent.py, scripts/evaluate.py)
   - {id: "agent:quote-check", counted: agent, prevents: "A proposed quote that is not in its fetched source."}
   - {id: "gate:unverified-draft", counted: agent, prevents: "A new item the verifier failed entering as active."}
