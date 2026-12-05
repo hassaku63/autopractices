@@ -7,7 +7,7 @@
 - Never retries 429/503 within a run, and never works around 401/403.
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
 - Applies the owner's site rules (ADR 0003) on every hop: GitHub only through the GitHub Docs API and
-  github.blog feeds; Docker documentation only through the Markdown URLs its llms.txt lists; npm not at all.
+  github.blog feeds; Docker and AWS documentation only through the Markdown URLs their llms.txt files list; npm not at all.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ MAX_REDIRECTS = 5
 MAX_BYTES = 5_000_000
 
 
+ROBOTS_REDIRECTS = 5
 SITE_POLICY = "site policy (ADR 0003)"
 GITHUB_HOSTS = ("github.com", "www.github.com", "gist.github.com", "api.github.com", "raw.githubusercontent.com")
 GITHUB_SUFFIXES = (".github.io", ".githubusercontent.com")
@@ -46,6 +47,9 @@ def site_refusal(url: str) -> str | None:
         return f"{SITE_POLICY}: github.blog is read only through its feeds; take the text from the feed"
     if host in DOCKER_HOSTS and not (host == "docs.docker.com" and (path.endswith(".md") or path in ("/llms.txt", "/llms-full.txt"))):
         return f"{SITE_POLICY}: Docker documentation is read only through the Markdown URLs its llms.txt lists"
+    if (host == "aws.amazon.com" or host.endswith(".aws.amazon.com")) and not (
+            host == "docs.aws.amazon.com" and (path.endswith(".md") or path.endswith("/llms.txt"))):
+        return f"{SITE_POLICY}: AWS documentation is read only through the Markdown URLs its llms.txt files list"
     if host in NPM_HOSTS and path != "/llms.txt":
         return f"{SITE_POLICY}: npm offers no path for AI readers; not fetched"
     return None
@@ -112,8 +116,15 @@ class Fetcher:
             return self._robots[origin]
         parser = urllib.robotparser.RobotFileParser()
         try:
-            response = self._open(origin + "/robots.txt", {})
-            status = getattr(response, "status", None) or response.getcode()
+            target = origin + "/robots.txt"
+            # RFC 9309 2.3.1.2: follow at least five consecutive redirects.
+            for _ in range(ROBOTS_REDIRECTS + 1):
+                response = self._open(target, {})
+                status = getattr(response, "status", None) or response.getcode()
+                location = response.headers.get("Location") if status in (301, 302, 303, 307, 308) else None
+                if not location:
+                    break
+                target = urllib.parse.urljoin(target, location)
             if 200 <= status < 300:
                 parser.parse(response.read(MAX_BYTES).decode("utf-8", "replace").splitlines())
                 result = parser

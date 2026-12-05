@@ -85,8 +85,74 @@ sources:
     publisher: Helm Authors (CNCF)
     tier: 2
     license: CC-BY-4.0
+  # authorization. OpenFGA is a CNCF project; the LF Projects terms of use have no clause against automated
+  # access. openfga.dev/llms.txt exists (docs as .md); blog posts are read from the feed's links.
+  - id: openfga-blog
+    domain: authorization
+    url: https://openfga.dev/blog/rss.xml
+    format: rss
+    publisher: OpenFGA Authors (CNCF)
+    tier: 2
+    license: unknown
+  # Open Policy Agent (CNCF): docs and blog under Apache-2.0; entry links reach www.openpolicyagent.org through a
+  # robots.txt redirect, which the fetcher follows (RFC 9309).
+  - id: opa-blog
+    domain: authorization
+    url: https://www.openpolicyagent.org/blog/rss.xml
+    format: rss
+    publisher: Open Policy Agent (CNCF)
+    tier: 2
+    license: Apache-2.0
+  # oauth-oidc. The OpenID Foundation policies page (openid.net/policies/) has no clause on automated access, and no
+  # separate terms of use was found; robots.txt allows the feed. IETF datatracker's group-changes feed for the OAuth WG
+  # carries mostly chair and secretary changes, and the RFC Editor feed covers every area without a filter, so neither
+  # is watched.
+  - id: openid-news
+    domain: oauth-oidc
+    url: https://openid.net/feed/
+    format: rss
+    publisher: OpenID Foundation
+    tier: 2
+    license: unknown
+  # workload-identity. spiffe.io is not on GitHub Pages (DNS checked); its footer links the Linux Foundation terms of use, which have no clause on automated access.
+  # The site-wide feed (spiffe.io/index.xml) also lists docs pages, so only the blog feed is watched.
+  - id: spiffe-blog
+    domain: workload-identity
+    url: https://spiffe.io/blog/index.xml
+    format: rss
+    publisher: The SPIFFE authors (CNCF)
+    tier: 2
+    license: unknown
+  # sql. postgresql.org: the site's policies page lists no terms of use and nothing on automated access;
+  # robots.txt allows the feed. Documentation is under the PostgreSQL License (about/licence/).
+  # versions.rss lists each release with its release notes; news.rss was rejected (mostly third-party
+  # product and event announcements). MySQL (dev.mysql.com) returned 403: not fetchable, not watched.
+  # SQLite publishes no release feed.
+  - id: postgresql-versions
+    domain: sql
+    url: https://www.postgresql.org/versions.rss
+    format: rss
+    publisher: The PostgreSQL Global Development Group
+    tier: 2
+    license: PostgreSQL
+  # sre. prometheus.io pages carry "© The Linux Foundation"; the Linux Foundation terms of use
+  # (linuxfoundation.org/legal/terms, opened 2026-12-05) have no clause on robots, scraping, or automated
+  # access. The site states that components are Apache-2.0; no license for the blog text is stated.
+  # The feed is about 450 KB; conditional requests keep repeat fetches small.
+  # sre.google (Google SRE books) has no feed; its books are CC BY-NC-ND 4.0, cited by link and summarized.
+  - id: prometheus-blog
+    domain: sre
+    url: https://prometheus.io/blog/feed.xml
+    format: atom
+    publisher: Prometheus Authors (The Linux Foundation)
+    tier: 2
+    license: unknown
   # Not watched:
   # - Docker (docker.com, docs.docker.com): the Docker Terms of Use forbid automated access (ADR 0003).
-  # - GitHub releases feeds (react, vue core, vue router, moby/buildkit, docker/compose, helm): waiting for the
-  #   owner's decision on GitHub's information usage restrictions (#77).
-  # - containers and testing have no other primary feed yet; their candidates are opened by hand.
+  # - GitHub releases feeds (react, vue core, vue router, moby/buildkit, docker/compose, helm): GitHub is read only
+  #   through the GitHub Docs API and github.blog feeds (ADR 0003, #77).
+  # - containers, testing, authentication, multitenancy, db-migrations, and cspm have no primary feed yet; their
+  #   candidates are opened by hand. FIDO Alliance (fidoalliance.org/feed/) is mostly third-party press coverage.
+  #   The Atlas blog (atlasgo.io/blog/rss.xml) is a vendor blog of about 1.3 MB per fetch.
+  #   For cspm, the Cloud Security Alliance feed is mostly general and AI security articles, and checkov.io is served by
+  #   GitHub Pages.

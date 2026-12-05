@@ -24,6 +24,7 @@ Legal judgment is made by the owner. Agents do not make it.
 - Site rules (owner decision, #77), enforced by `scripts/fetcher.py` on every hop:
   - GitHub: only the GitHub Docs API (`docs.github.com/api/...`, which docs.github.com/llms.txt names as the way for LLMs and automated tools) and the feeds of github.blog. No GitHub HTML, release feeds, raw files, REST API content, or GitHub Pages sites (`*.github.io`). The `pinned` check may read commit metadata (not file content) of a pinned GitHub repository through the REST API. When an entry's page is on github.blog, its text is taken from the feed.
   - Docker: only the Markdown URLs that docs.docker.com/llms.txt and llms-full.txt list. The Docker Terms of Use forbid other automated access.
+  - AWS: only the Markdown URLs that docs.aws.amazon.com/llms.txt and the per-guide llms.txt files list. The AWS Site Terms forbid data mining, robots, and similar data gathering tools.
   - npm (docs.npmjs.com, npmjs.com): not fetched, because npm offers no path for AI readers (no `llms.txt`). Items and candidates that need it wait until it does.
   - Feeds (RSS, Atom) are published for regular machine reading, so reading them is allowed where robots.txt allows it.
 

@@ -36,8 +36,44 @@ domains:
   - name: kubernetes
     prefix: k8s
     cap: 30
-    scope: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider."
+    scope: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity."
   - name: testing
     prefix: test
     cap: 30
     scope: "Testing practice independent of language. A tool tied to one language belongs to that language's domain."
+  - name: authentication
+    prefix: authn
+    cap: 30
+    scope: "Verifying who a user is: passwords, passkeys and WebAuthn, multi-factor authentication, sessions, and account recovery. Delegated login through OAuth, OIDC, or SAML belongs to oauth-oidc."
+  - name: authorization
+    prefix: authz
+    cap: 30
+    scope: "Deciding what an authenticated principal may do: access-control models (RBAC, ABAC, ReBAC), policy engines, and object-level checks in applications and APIs. Not configuration specific to one cloud provider's IAM."
+  - name: oauth-oidc
+    prefix: oauth
+    cap: 30
+    scope: "OAuth 2.x, OpenID Connect, and identity federation including SAML: flows, tokens, and integrating with identity providers, from the client and the provider side. Identity for workloads belongs to workload-identity."
+  - name: workload-identity
+    prefix: wid
+    cap: 30
+    scope: "Identity for software rather than people: SPIFFE and SPIRE, service-account tokens, and exchanging workload or CI tokens for short-lived cloud credentials instead of long-lived keys. Practice tied to one CI system belongs to that system's domain (for example github-actions)."
+  - name: multitenancy
+    prefix: tenant
+    cap: 30
+    scope: "Designing systems that serve many tenants: tenant isolation in data, compute, and identity (including row-level security used for isolation), tenant context propagation, and noisy-neighbor limits. Not practice specific to one cloud provider."
+  - name: sql
+    prefix: sql
+    cap: 30
+    scope: "Writing SQL and designing relational schemas: queries, indexes, constraints, transactions and isolation levels, and parameter binding, for PostgreSQL, MySQL, SQLite, and similar engines. Changing a live schema belongs to db-migrations."
+  - name: db-migrations
+    prefix: migr
+    cap: 30
+    scope: "Changing a live database schema and its data safely: migration tools, expand and contract, online DDL, backfills, and rollback."
+  - name: cspm
+    prefix: cspm
+    cap: 30
+    scope: "Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Practice that holds across providers; a provider's own service is cited only as an example."
+  - name: sre
+    prefix: sre
+    cap: 30
+    scope: "Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems."
