@@ -44,16 +44,16 @@ Claude chooses a skill to load, or a subagent to delegate to, by reading descrip
 
 - Does the description say when to use the skill, not only what it does? Anthropic lists "Helps with documents" as a vague example to avoid, and wants both parts present.
 - Do the first words carry the key use case? Claude Code cuts a skill's `description` plus `when_to_use`, taken together, at 1,536 characters (the `skillListingMaxDescChars` setting), whatever the budget.
-- Is it written in the third person? The description goes into the system prompt, and Anthropic warns that a shifting point of view can hurt discovery.
+- Is it written in the third person? Anthropic's guide asks for this because Claude reads every description inside its system prompt, where mixing "I" and "you" phrasing can lead to skills being missed.
 - With many skills, is the listing over budget? By default the budget is 1% of the context window, and the descriptions dropped first belong to the least-invoked skills. `/doctor` estimates the cost and `--debug` shows a warning on overflow. Turning unused skills off (`/skill-doctor` finds them), setting minor ones to `"name-only"` through `skillOverrides`, or raising `skillListingBudgetFraction` frees room.
-- For subagents, do the custom descriptions together pass 15,000 tokens? Claude Code then warns at startup; shorten them and put the detail in each subagent's system prompt, which loads only when it runs. A phrase such as "use proactively" in the description encourages delegation.
+- For subagents, do the custom descriptions together pass 15,000 tokens? Claude Code then warns at startup. Trim them and move the detail into the subagent's own prompt: Claude Code reads that prompt only for a subagent it actually starts. A phrase such as "use proactively" in the description encourages delegation.
 - Has triggering been measured? Run a few realistic prompts in fresh sessions, once with the skill and once with it off, and include prompts that must not invoke it. For a plugin skill, `claude plugin eval` using a `tool_used: Skill` grader repeats this after each description edit.
 - Does the skill fire on requests it should not? Narrow the description, or set `disable-model-invocation: true` if only manual use is wanted.
 
 ## Misuse and limits
 
 - A skill that triggered once has only been found; whether its output is right needs its own check.
-- Test in a fresh session: context left over from writing the skill hides gaps in its instructions.
+- Run trigger tests in a new session, not the one where the skill was drafted: what that session already knows can cover for whatever the written skill leaves out.
 - A good description does not help when the frontmatter YAML fails to parse. Claude Code then keeps the body but no metadata: the skill still runs as `/skill-name`, yet Claude cannot match its description; `claude plugin validate` or `--debug` reveals the error.
-- A subagent with preloaded skills receives their full content at startup, so routing by description does not apply there.
-- The figures above (1,536 characters, 1%, 15,000 tokens) are Claude Code's; the character cap and the budget are settings that can be changed. Skills on Anthropic's platform have their own limit: a `description` of at most 1,024 characters.
+- A subagent with preloaded skills receives their full content at startup, so routing by description does not apply for those skills.
+- The figures above (1,536 characters, 1%, 15,000 tokens) are Claude Code's; the character cap and the budget are settings that can be changed. Anthropic's skill authoring guide sets a separate limit: a `description` of at most 1,024 characters.
