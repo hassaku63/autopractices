@@ -9,6 +9,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 |---|---|---|---|---|---|
 | [`authn-generic-auth-responses`](authn-generic-auth-responses.md) | Answer login, password reset, and sign-up failures with one generic message, status code, and code path | anti-pattern | school | active | 2026-12-06 |
 | [`authn-passkey-form-autofill`](authn-passkey-form-autofill.md) | Offer passkeys in the sign-in form's autofill with conditional mediation, not only behind a separate button | anti-pattern | official | active | 2026-12-05 |
+| [`authn-password-policy-length-not-composition`](authn-password-policy-length-not-composition.md) | Require password length and a blocklist check; do not impose character-type rules or scheduled changes | anti-pattern | official | active | 2026-12-06 |
 | [`authn-session-cookie-attributes`](authn-session-cookie-attributes.md) | Keep session IDs in a __Host- cookie with Secure, HttpOnly, and SameSite, out of reach of page script | anti-pattern | official | active | 2026-12-05 |
 | [`authn-webauthn-signal-api`](authn-webauthn-signal-api.md) | Tell passkey providers about deleted credentials and changed user names with the WebAuthn Signal API | version-dependent | official | active | 2026-12-05 |
 <!-- index:end -->
