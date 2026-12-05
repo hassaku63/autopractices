@@ -4,7 +4,7 @@ title: Do not force an agent worktree's branch into another checkout; hand off, 
 domain: agent-workflow
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://mirrors.edge.kernel.org/pub/software/scm/git/docs/git-worktree.html
     title: git-worktree(1) Manual Page
@@ -51,6 +51,6 @@ Git lets a branch be checked out in only one worktree at a time, so a branch an 
 
 - `git worktree add --force` overrides the one-branch rule; two checkouts that both advance one branch can lose commits or leave an index out of step. Do not use it to dodge the error.
 - `git worktree remove --force` discards uncommitted and untracked work. Commit, push, or copy out what you need first; gitignored files are never protected by the clean check.
-- If a directory was already deleted by hand, run `git worktree prune` (try `-n` first to see what it would drop) instead of leaving stale entries that block reusing the path or branch.
+- If a directory was already deleted by hand, run `git worktree prune` (try `-n` first to see what it would drop) instead of leaving stale entries; until then, `git worktree add` refuses to reuse that path without `--force`.
 - Agent tools may create and clean up their own worktrees automatically, with their own retention rules; this item covers worktrees you manage or clean up yourself.
 - Plain git worktree use without agents is out of scope for this domain.
