@@ -4,7 +4,7 @@ title: Do not treat a budget alert as runaway-cost protection; add granular anom
 domain: finops
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://www.finops.org/framework/capabilities/anomaly-management/
     title: "Anomaly Management"
@@ -36,7 +36,7 @@ An alerts-only budget does not stop spending. It compares spend accumulated over
 - What is the budget actually for? Budgets track planned against actual spend for a month, quarter, year, or custom range. That is useful for finance, but a threshold on cumulative period spend says little about a sudden change in daily spend.
 - How big would a runaway workload have to be to trip a threshold? If a team normally spends a small share of a large monthly budget, a spike several times its normal rate can finish the month under 50% and never alert. Anomaly detection compares current usage with past usage instead, so it reacts to the change itself.
 - How late does the signal arrive? Google Cloud documents a delay between resource use and costs reaching Cloud Billing. It also documents that a new budget can take several hours to send its first notification, and that a monthly budget keeps counting costs for the first two days of the next month to catch late-reported usage. Google advises setting the budget amount below the funds actually available to allow for this delay.
-- At what granularity does detection run? The framework calls detection at account or project level, without tags or logical groupings, a low-maturity sign. It asks for detection by service, account or project, and cost allocation tag, so the cause and the owner can be found. Missing allocation metadata limits anomaly detection as much as it limits showback.
+- At what granularity does detection run? The framework calls detection at account or project level, without tags or logical groupings, a low-maturity sign. It asks for detection by service, account or project, and cost allocation tag, so the cause and the owner can be found. The framework calls allocation metadata critical to effective anomaly detection.
 - Who receives the alert? Default budget emails go to billing administrators and billing users. The framework's Crawl stage describes alerts that go to a central team, which then routes them by hand. Its Walk stage routes unexpected spend automatically to the responsible teams, with thresholds that fit the context: percentage change, ceilings on single items, and forecast breaches.
 - Do you need a hard stop rather than a signal? Neither budget alerts nor anomaly alerts stop spend. On Google Cloud, some services support a spend cap budget that pauses them when the target amount is exceeded. Budgets can also publish to Pub/Sub, so automation can respond, for example by disabling billing on a project. Decide this on purpose; do not assume an alert does it.
 
