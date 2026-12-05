@@ -15,7 +15,7 @@ sources:
     tier: 2
     retrieved_at: 2026-12-05
     quote: "Since December 2025, this feature works across the latest devices and browser versions. This feature might not work in older devices or browsers."
-    license: unknown
+    license: CC-BY-SA-2.5
   - url: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover
     title: popover HTML global attribute
     publisher: MDN contributors (Mozilla)
@@ -23,7 +23,7 @@ sources:
     tier: 2
     retrieved_at: 2026-12-05
     quote: "This feature is well established and works across many devices and browser versions."
-    license: unknown
+    license: CC-BY-SA-2.5
 verified_at: 2026-12-05
 edited_at: 2026-12-05
 review_interval_days: 90
