@@ -11,6 +11,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`go-context-parameter-not-field`](go-context-parameter-not-field.md) | Pass context.Context down as a parameter, usually the first, instead of storing it in a struct | anti-pattern | consensus | active | 2026-12-06 |
 | [`go-crypto-rand-for-secrets`](go-crypto-rand-for-secrets.md) | Make keys and tokens with crypto/rand, never math/rand; on Go 1.24+ use rand.Text and drop the Read error handling | anti-pattern | consensus | active | 2026-12-06 |
 | [`go-doc-comment-syntax`](go-doc-comment-syntax.md) | Write Go doc comments in Go's reduced Markdown-like syntax, and watch what indentation turns into | anti-pattern | official | active | 2026-12-06 |
+| [`go-goroutine-lifetimes`](go-goroutine-lifetimes.md) | For each goroutine a change starts, find out when it stops | review-lens | consensus | active | 2026-12-06 |
 | [`go-interfaces-at-consumer`](go-interfaces-at-consumer.md) | Declare Go interfaces where they are used, and return concrete types from the implementing package | anti-pattern | consensus | active | 2026-12-06 |
 | [`go-json-omitzero`](go-json-omitzero.md) | Use omitzero, not omitempty, to drop zero-valued struct and time fields from JSON | version-dependent | official | active | 2026-12-05 |
 | [`go-loopvar-per-iteration`](go-loopvar-per-iteration.md) | Drop per-iteration copies of loop variables only when go.mod declares go 1.22 or later | version-dependent | official | active | 2026-12-05 |
