@@ -76,7 +76,6 @@
         "retrieved_at": { "$ref": "#/$defs/date" },
         "quote": { "type": "string", "minLength": 1, "description": "Original language, never translated. Limits in ADR 0003." },
         "pinned": { "type": "string", "minLength": 1, "description": "Immutable location, such as owner/repo@commit:path." },
-        "content_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
         "license": { "type": "string", "minLength": 1, "description": "SPDX identifier, or 'unknown'." }
       }
     }
