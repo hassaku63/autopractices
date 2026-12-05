@@ -6,7 +6,7 @@ kind: anti-pattern
 strength: official
 status: active
 sources:
-  - url: https://docs.github.com/en/actions/reference/security/secure-use
+  - url: https://docs.github.com/api/article/body?pathname=/en/actions/reference/security/secure-use
     title: Secure use reference
     publisher: GitHub
     kind: official-doc
@@ -23,14 +23,6 @@ sources:
     retrieved_at: 2026-12-05
     quote: "To fully remediate the vulnerability, you should not use ${{ env.VARNAME }}, since that is still a template expansion."
     license: unknown
-  - url: https://github.com/rhysd/actionlint/blob/main/docs/checks.md
-    title: actionlint checks
-    publisher: rhysd/actionlint
-    kind: official-doc
-    tier: 2
-    retrieved_at: 2026-12-05
-    quote: "is potentially untrusted. avoid using it directly in inline scripts. instead, pass it through an environment variable."
-    license: MIT
 verified_at: 2026-12-05
 edited_at: 2026-12-05
 review_interval_days: 90
