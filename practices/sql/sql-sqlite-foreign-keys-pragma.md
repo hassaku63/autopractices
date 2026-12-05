@@ -4,7 +4,7 @@ title: Turn on PRAGMA foreign_keys on every SQLite connection; foreign key const
 domain: sql
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://www.sqlite.org/foreignkeys.html
     title: SQLite Foreign Key Support
@@ -28,11 +28,10 @@ SQLite accepts FOREIGN KEY declarations but does not enforce them until the appl
 - Where does each connection get opened (driver, pool, ORM, test fixtures, command-line tools), and does every one of those paths run `PRAGMA foreign_keys = ON`?
 - Is the pragma issued outside a transaction? Inside a multi-statement transaction it has no effect and returns no error.
 - Does `PRAGMA foreign_keys` on a live connection return `1`? If it returns no data at all, this SQLite build does not support foreign keys (older than 3.6.19, or compiled with `SQLITE_OMIT_FOREIGN_KEY` or `SQLITE_OMIT_TRIGGER`).
-- Was the SQLite library compiled with `SQLITE_OMIT_TRIGGER`? In that build the pragma is a no-op and foreign keys are parsed but never enforced.
+- Was the SQLite library compiled with `SQLITE_OMIT_TRIGGER` but without `SQLITE_OMIT_FOREIGN_KEY`? In that build the pragma is a no-op and foreign keys are parsed but never enforced.
 
 ## Misuse and limits
 
 - Do not rely on the default either way: the SQLite documentation warns that a future release might enable foreign keys by default, so set the pragma explicitly to the value you want.
 - A successful CREATE TABLE with a REFERENCES clause is not evidence that enforcement is on; CREATE TABLE behaves the same whether foreign keys are enabled or not.
 - Turning the pragma off around a DROP TABLE or ALTER TABLE skips their foreign key handling, and nothing then stops rows that violate the constraints from being written.
-- Enabling the pragma does not repair rows written while enforcement was off; those violations remain in the database.
