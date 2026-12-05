@@ -43,7 +43,7 @@ A weak `W/` tag never matches in `If-Match`, because RFC 9110 requires strong co
 
 ## Decision questions
 
-- Can the resource produce a strong validator? RFC 9110 requires an entity tag to be marked weak with `W/` when its generation does not meet every property of a strong validator. It names revision identifiers assigned on every change, and a collision-resistant hash of the representation data when that data is ready before the header fields are sent, as ways to get a strong one.
+- Can the resource produce a strong validator? RFC 9110 requires an entity tag to be marked weak with `W/` when its generation does not meet every property of a strong validator. It names revision identifiers assigned on every change, and a collision-resistant hash of the representation data when that data is ready before the header fields are sent and the digest is not recomputed for every validation request, as ways to get a strong one.
 - Is the same tag sent for a gzip-coded representation and an uncoded one? RFC 9110 counts that tag as weak, so it cannot guard updates.
 - Where does the client get the tag? From the `ETag` of a GET response, and from the `ETag` of a 201 (Created) response, which RFC 9110 describes as usable in later conditional requests to prevent lost updates.
 - Should a successful PUT return the new `ETag`? Only when the server saved the request content without any transformation and the tag reflects the new representation; otherwise RFC 9110 forbids validator fields such as `ETag` in that response. For PATCH, the success response in RFC 5789's example carries the `ETag` of the patched resource.
@@ -56,6 +56,6 @@ A weak `W/` tag never matches in `If-Match`, because RFC 9110 requires strong co
 - `If-Match: *` is true whenever the resource has a current representation. It does not compare entity tags, so it does not detect another client's change.
 - Do not answer 412 to a request that carried no precondition: RFC 5789 says 412 makes no sense then. A server that detects a possible conflicting modification without a precondition can return 409 (Conflict).
 - 412 is not the only allowed answer to a failed `If-Match`: the server may answer 2xx when the requested change seems to be in place already. For resources where similar, non-cooperating requests from several clients could collide, such as a nonatomic increment used as a semaphore, RFC 9110 advises that the server answer 412 whenever a precondition on an unsafe method fails.
-- Evaluate `If-Match` in the origin server, before it performs the method. A cache or intermediary may ignore the field.
-- A redirect or a failure that the server detects before significant processing takes precedence: RFC 9110 requires a server to ignore preconditions when the request without them would not have received a 2xx or 412.
+- Evaluate `If-Match` in the origin server, before it performs the method. Caches and intermediaries are allowed to skip it.
+- A redirect or a failure that the server detects before significant processing takes precedence: RFC 9110 requires a server to ignore preconditions when, before processing the request content, the request without them would have received a status other than 2xx or 412.
 - Caches must not store a 428 response.
