@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **gha-audit-third-party-action-source** [review-lens] Read a third-party action's source before adopting it, even when it is pinned (verified 2026-12-06)
 - **gha-checkout-persist-credentials** [version-dependent; actions/checkout >=6] Keep persist-credentials false on checkout v6+ unless the job runs authenticated git (verified 2026-12-05)
 - **gha-checkout-unsafe-pr-optout** [version-dependent; actions/checkout >=2] When actions/checkout refuses fork PR code, restructure the workflow instead of bypassing the check (verified 2026-12-05)
 - **gha-lockfile-over-sha-pinning** [version-dependent; github.com from 2026-10-28] In repositories with an actions lockfile, regenerate the lockfile instead of hand-pinning SHAs (verified 2026-12-05)
