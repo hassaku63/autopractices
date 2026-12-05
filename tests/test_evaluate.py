@@ -126,6 +126,24 @@ class GateTest(unittest.TestCase):
         self.assertRegex(evaluate.fingerprint(ROOT, "a"), r"^[0-9a-f]{16}$")
 
 
+class ItemCheckTest(unittest.TestCase):
+    def test_item_case_is_the_unchanged_item(self) -> None:
+        case = evaluate.find_case(ROOT, evaluate.ITEM_PREFIX + "go-waitgroup-go")
+        original = agent.item_path(ROOT, "go-waitgroup-go").read_text(encoding="utf-8")
+        self.assertEqual(evaluate.case_text(ROOT, case), original)
+        self.assertEqual(evaluate.parse_items(ROOT, "go-waitgroup-go, go-json-omitzero go-waitgroup-go"), ["go-waitgroup-go", "go-json-omitzero"])
+        with self.assertRaises(SystemExit):
+            evaluate.parse_items(ROOT, "no-such-item")
+
+    def test_item_report_has_no_marker(self) -> None:
+        res = [{"case": "item--a", "run": 1, "verdict": {"verdict": "fail", "claims": [], "problems": ["p"]}},
+               {"case": "item--b", "run": 1, "verdict": {"verdict": "pass", "claims": [], "problems": []}}]
+        body, clean = evaluate.item_report(res, None)
+        self.assertFalse(clean)
+        self.assertIsNone(evaluate.latest_evaluation([{"number": 1, "body": body}]))
+        self.assertIn("  - p", body)
+
+
 class WorkflowParityTest(unittest.TestCase):
     """evaluate.yml must measure the verifier that agent.yml runs (ADR 0007)."""
 

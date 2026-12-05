@@ -62,7 +62,7 @@ watch-publish-candidates: tools
 	$(UV) python scripts/watch.py publish-candidates --repo "$$GITHUB_REPOSITORY" --triage .cache/triage-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
 evaluate-plan: tools
-	$(UV) python scripts/evaluate.py plan --repo "$$GITHUB_REPOSITORY" --event "$$EVENT"
+	$(UV) python scripts/evaluate.py plan --repo "$$GITHUB_REPOSITORY" --event "$$EVENT" --items "$$ITEMS"
 
 evaluate-prepare: tools
 	$(UV) python scripts/evaluate.py prepare --case "$$CASE"
@@ -71,7 +71,7 @@ evaluate-save: tools
 	$(UV) python scripts/evaluate.py save --case "$$CASE" --run "$$RUN"
 
 evaluate-record: tools
-	$(UV) python scripts/evaluate.py record --repo "$$GITHUB_REPOSITORY" --results .cache/eval-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
+	$(UV) python scripts/evaluate.py record --repo "$$GITHUB_REPOSITORY" --items "$$ITEMS" --results .cache/eval-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
 doctor: tools
 	@uname -sm

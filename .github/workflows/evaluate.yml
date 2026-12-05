@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: "0 0 1 1,4,7,10 *" # quarterly, 09:00 JST on the 1st
   workflow_dispatch:
+    inputs:
+      items:
+        description: Item IDs to check once each, unchanged (not an evaluation; lists problems in an issue)
+        required: false
+        default: ""
   push:
     branches: [main]
     paths:
@@ -50,6 +55,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
+          ITEMS: ${{ inputs.items }}
 
   run:
     name: ${{ matrix.case }} run ${{ matrix.run }}
@@ -128,3 +134,4 @@ jobs:
       - run: make evaluate-record
         env:
           GH_TOKEN: ${{ github.token }}
+          ITEMS: ${{ inputs.items }}
