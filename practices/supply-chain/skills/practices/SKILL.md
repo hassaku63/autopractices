@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Software supply chain security that holds across ecosystems: admitting and updating dependencies, lockfiles and pinning, install-time scripts, artifact signing and provenance (Sigstore, SLSA), SBOMs, and publishing packages safely. Practice tied to one ecosystem or tool belongs to that domain (for example github-actions for pinning actions, containers for base images, typescript-node for npm). Use when adding or updating dependencies, automating dependency updates, signing or attesting build artifacts, producing SBOMs, or publishing packages. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: supply-dependabot-default-cooldown."
+description: "Software supply chain security that holds across ecosystems: admitting and updating dependencies, lockfiles and pinning, install-time scripts, artifact signing and provenance (Sigstore, SLSA), SBOMs, and publishing packages safely. Practice tied to one ecosystem or tool belongs to that domain (for example github-actions for pinning actions, containers for base images, typescript-node for npm). Use when adding or updating dependencies, automating dependency updates, signing or attesting build artifacts, producing SBOMs, or publishing packages. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: supply-attestations-need-verification, supply-dependabot-default-cooldown."
 ---
 
 # supply-chain practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **supply-attestations-need-verification** [anti-pattern] Pair every artifact attestation with a place where it is verified; attesting alone adds no security (verified 2026-12-06)
 - **supply-dependabot-default-cooldown** [anti-pattern] Rely on Dependabot's default 3-day wait for version updates; set cooldown only to change it, not for security updates (verified 2026-12-06)
 
 ## Feedback
