@@ -29,7 +29,7 @@ review_interval_days: 90
 
 ## Claim
 
-When a `RUN` step installs packages, add `--mount=type=cache` at the package manager's cache directory. That cache accumulates across builds, so rebuilding the layer fetches only packages that are new or changed. For apt, first run the setup step in Docker's example (it deletes `/etc/apt/apt.conf.d/docker-clean` and turns on keeping downloaded packages), then mount `/var/cache/apt` and `/var/lib/apt` with `sharing=locked`. Keep the step correct whatever the cache holds. Cache mounts are kept locally by the builder, so a CI job on a new builder starts with them empty.
+Give each package-installing `RUN` step `--mount=type=cache` at the package manager's cache directory. It persists across builds, so a rebuilt layer fetches only new or changed packages. For apt, first run the setup step in Docker's example (it deletes `/etc/apt/apt.conf.d/docker-clean` and turns on keeping downloaded packages), then mount `/var/cache/apt` and `/var/lib/apt` with `sharing=locked`. Keep the step correct whatever the cache holds. Cache mounts stay local to the builder, so a fresh CI builder starts with them empty.
 
 ## Decision questions
 
