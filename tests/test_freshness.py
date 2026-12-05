@@ -370,6 +370,18 @@ class ClaudeCodeChannelTest(unittest.TestCase):
         self.assertEqual([(f["kind"], f["source"]) for f in findings], [("quote-missing", 2)])
         self.assertEqual(freshness.issue_label(findings), "drift")
 
+    def test_any_sentence_with_the_same_start_may_match(self) -> None:
+        result = self.ok_page("Keep each instruction concrete: short is better.")
+        result["pages"][0]["passages"].append({"locator": freshness.locator(CC_QUOTE), "passage": CC_QUOTE})
+        self.assertEqual(self.merged(result), [])
+
+    def test_long_enough_start_of_the_quote_counts(self) -> None:
+        quote = "every component in a harness encodes an assumption, and those assumptions are worth stress testing"
+        self.assertTrue(freshness.passage_matches(quote, "every component in a harness encodes an assumption, and those."))
+        self.assertFalse(freshness.passage_matches(quote, "every component in a harness."))
+        self.assertFalse(freshness.passage_matches(quote, "every component in a harness encodes a different idea entirely"))
+        self.assertFalse(freshness.passage_matches(quote, ""))
+
     def test_broken_and_unreadable(self) -> None:
         page = {"url": CC_URL, "outcome": "broken", "detail": "HTTP 404", "passages": []}
         self.assertEqual([f["kind"] for f in self.merged({"pages": [page]})], ["broken"])
