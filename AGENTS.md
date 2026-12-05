@@ -19,6 +19,7 @@ Upstream raw material for AI coding harnesses: practice items pinned to public s
 Full rules: `docs/adr/0003-respect-for-sources.md`.
 
 - Do not write a claim without opening its source. Do not update a verification date without opening the source. [review; audit]
+- Read AWS documentation only through the AWS Documentation MCP server: `.mcp.json` in a session, the fetcher in Actions (ADR 0003). [check]
 - Public sources only. Never work around a fetch refusal (401, 403, login, paywall, bot challenge); record it as "not fetchable". [review]
 - Write claims in your own words. Keep quotes within the limits of ADR 0003. [check, from P1]
 - If you are unsure whether quoting is fair, do not quote: summarize, link, and ask the owner with `needs-decision`. [review]
