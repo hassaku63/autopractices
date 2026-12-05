@@ -8,4 +8,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`cspm-prioritize-by-exposure`](cspm-prioritize-by-exposure.md) | Triage posture findings by attack paths to critical resources, not by count or severity alone | review-lens | official | active | 2026-12-05 |
+| [`cspm-suppress-with-expiry`](cspm-suppress-with-expiry.md) | Suppress a posture or IaC finding with a stated reason and an expiry date, not by disabling the check | anti-pattern | consensus | active | 2026-12-05 |
 <!-- index:end -->
