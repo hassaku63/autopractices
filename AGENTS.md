@@ -32,6 +32,7 @@ Full rules: `docs/adr/0003-respect-for-sources.md`.
 - One pull request per issue. Link it with `Closes #N`. [review]
 - An issue about an existing item carries `<!-- autopractices:item=<id> -->` in its body. Search for the marker before opening a new issue, so one item never has two open issues. [review; automation from P2]
 - An issue that waits for the owner (`needs-decision`, or an issue that needs `ready`) is assigned to the owner; pull requests request the owner's review through `.github/CODEOWNERS`. [review]
+- A rejected idea gets one line in its domain's `excluded.md`, following that file's header: the reason, never a bare "general knowledge", and optionally a "Reconsider when:" condition. [review]
 - When a decision is needed, stop and write a proposal: problem, facts vs assumptions, options with reasons, recommendation, what the owner must decide. [review]
 
 ## Pull requests
