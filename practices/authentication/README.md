@@ -14,5 +14,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`authn-password-reset-token-handling`](authn-password-reset-token-handling.md) | Make password reset tokens random, single-use, and securely stored; build links from a trusted host; skip auto-login | review-lens | school | active | 2026-12-06 |
 | [`authn-regenerate-session-id-on-login`](authn-regenerate-session-id-on-login.md) | Issue a new session ID at login and at every privilege change, and revoke the session on the server at logout | anti-pattern | school | active | 2026-12-06 |
 | [`authn-session-cookie-attributes`](authn-session-cookie-attributes.md) | Keep session IDs in a __Host- cookie with Secure, HttpOnly, and SameSite, out of reach of page script | anti-pattern | official | active | 2026-12-05 |
+| [`authn-totp-replay-and-window`](authn-totp-replay-and-window.md) | Accept each TOTP code once, within the current and one previous time step, and keep seeds encrypted | anti-pattern | school | active | 2026-12-06 |
 | [`authn-webauthn-signal-api`](authn-webauthn-signal-api.md) | Tell passkey providers about deleted credentials and changed user names with the WebAuthn Signal API | version-dependent | official | active | 2026-12-05 |
 <!-- index:end -->
