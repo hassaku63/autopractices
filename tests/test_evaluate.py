@@ -135,7 +135,12 @@ class ItemCheckTest(unittest.TestCase):
         go = evaluate.parse_items(ROOT, "go")
         self.assertIn("go-waitgroup-go", go)
         self.assertTrue(all(i.startswith("go-") for i in go))
-        self.assertEqual(evaluate.parse_items(ROOT, "react"), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            # An empty domain of its own: real domains gain items over time.
+            (Path(tmp) / "practices" / "empty").mkdir(parents=True)
+            (Path(tmp) / "practices" / "domains.yaml").write_text(yaml.safe_dump({"domains": [{"name": "empty"}]}), encoding="utf-8")
+            (Path(tmp) / "practices" / "empty" / "README.md").write_text("# empty\n", encoding="utf-8")
+            self.assertEqual(evaluate.parse_items(Path(tmp), "empty"), [])
         with self.assertRaises(SystemExit):
             evaluate.parse_items(ROOT, "no-such-item")
 
