@@ -6,7 +6,7 @@ kind: version-dependent
 strength: official
 applies_to:
   kubernetes: ">=1.29"
-status: draft
+status: active
 sources:
   - url: https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/
     title: Sidecar Containers
@@ -28,7 +28,7 @@ For a helper that must run for the whole life of a Pod, such as a log shipper or
 ## Decision questions
 
 - Must the helper be up before the app starts, or stay up while the app drains on shutdown? Then make it a sidecar. Plain `containers` entries start and stop with no ordering guarantee between them.
-- Is the workload a Job or CronJob? A helper under `containers` keeps running after the main container exits, so the Pod never finishes; a sidecar does not block completion.
+- Is the workload a Job or CronJob? A sidecar does not keep the Job from completing once the main container has finished.
 - Does a later init container depend on the sidecar being ready? The kubelet starts the next entry in `initContainers` only after the sidecar is marked started, which means its `startupProbe` succeeded, or its process is running when there is no startup probe. Add a startup probe if "process running" is not enough.
 - Should the sidecar gate traffic to the Pod? A `readinessProbe` on a sidecar is used for the Pod's ready state, so a failing sidecar takes the Pod out of service.
 - Does the cluster run a version older than v1.29, or one where the `SidecarContainers` feature gate is off? Then `restartPolicy` on an init container is not available, and plain `containers` is the fallback.
