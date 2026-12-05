@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity. Use when writing or reviewing Kubernetes manifests or Helm charts. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: k8s-helm4-cli-changes, k8s-memory-limit-cpu-limit, k8s-native-sidecar-containers, k8s-no-ingress-nginx, k8s-rbac-hidden-escalation, k8s-secret-manifests-not-in-git."
+description: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity. Use when writing or reviewing Kubernetes manifests or Helm charts. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: k8s-helm-quote-string-values, k8s-helm4-cli-changes, k8s-memory-limit-cpu-limit, k8s-native-sidecar-containers, k8s-no-ingress-nginx, k8s-rbac-hidden-escalation, k8s-secret-manifests-not-in-git."
 ---
 
 # kubernetes practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **k8s-helm-quote-string-values** [anti-pattern] Quote every string in a Helm chart's values, and do not count on YAML type tags (verified 2026-12-06)
 - **k8s-helm4-cli-changes** [version-dependent; helm >=4.0.0] For Helm 4, use --rollback-on-failure and --force-replace, and expect server-side apply on new releases (verified 2026-12-05)
 - **k8s-memory-limit-cpu-limit** [anti-pattern] Never let a Kubernetes memory limit exceed the memory request, and weigh CPU throttling before setting CPU limits (verified 2026-12-06)
 - **k8s-native-sidecar-containers** [version-dependent; kubernetes >=1.29] Define sidecars as initContainers with restartPolicy Always, not as extra entries in containers (verified 2026-12-05)
