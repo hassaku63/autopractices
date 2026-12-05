@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Dockerfiles, building container images, and Compose. Not Kubernetes. Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ctr-compose-no-version-key, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts."
+description: "Dockerfiles, building container images, and Compose. Not Kubernetes. Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ctr-compose-no-version-key, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts, ctr-run-pipefail."
 ---
 
 # containers practices
@@ -21,6 +21,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **ctr-compose-no-version-key** [anti-pattern] Leave the obsolete top-level version key out of Compose files (verified 2026-12-05)
 - **ctr-dockerfile-build-checks** [version-dependent; buildx >=0.15.0, dockerfile-frontend >=1.8] Run Dockerfile build checks with --check, and pin the syntax version when check=error=true (verified 2026-12-05)
 - **ctr-dockerfile-secret-mounts** [anti-pattern] Pass build-time secrets with RUN --mount=type=secret, never through ARG or ENV (verified 2026-12-05)
+- **ctr-run-pipefail** [anti-pattern] Start piped Dockerfile RUN steps with set -o pipefail, under a shell that supports it (verified 2026-12-06)
 
 ## Feedback
 
