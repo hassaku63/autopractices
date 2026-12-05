@@ -6,6 +6,9 @@
 - save:    store the verifier's verdict for one run in .cache/eval-out (no page text).
 - record:  score all runs, open the evaluation issue, close it when it passes.
 
+With --items (workflow_dispatch input), the verifier checks the named items once each, unchanged, and
+record lists its problems in a harness issue. That is not an evaluation: no marker, no effect on the gate.
+
 gate_reasons() is used by scripts/agent.py: auto-merge needs a passing evaluation of the current verifier.
 """
 
@@ -38,6 +41,7 @@ MIN_AGREEMENT = 0.9
 MARKER = "<!-- autopractices:verifier-evaluation result={result} fingerprint={fingerprint} -->"
 MARKER_RE = re.compile(r"<!-- autopractices:verifier-evaluation result=(\w+) fingerprint=([0-9a-f]{16}) -->")
 CASE_ID_RE = agent.ITEM_ID_RE
+ITEM_PREFIX = "item--"  # case ids never contain "--", so item checks cannot collide with corpus cases
 
 
 def load_cases(root: Path) -> list[dict]:
@@ -45,6 +49,10 @@ def load_cases(root: Path) -> list[dict]:
 
 
 def find_case(root: Path, case_id: str) -> dict:
+    if case_id.startswith(ITEM_PREFIX):
+        item = case_id[len(ITEM_PREFIX):]
+        agent.item_path(root, item)  # validates the id
+        return {"id": case_id, "item": item}
     for case in load_cases(root):
         if case["id"] == case_id:
             return case
@@ -182,6 +190,34 @@ def report(cases: list[dict], results: list[dict], scored: dict, model: str, fp:
     return "\n".join(lines)
 
 
+def parse_items(root: Path, raw: str) -> list[str]:
+    items = [i for i in re.split(r"[\s,]+", raw) if i]
+    for item in items:
+        if not agent.item_path(root, item).exists():
+            raise SystemExit(f"no item {item!r}")
+    return list(dict.fromkeys(items))
+
+
+def item_report(results: list[dict], run_url: str | None) -> tuple[str, bool]:
+    lines = ["Verifier check of current items (`evaluate.yml` with `items`; not an evaluation, ADR 0007).", "",
+             "| Item | Verdict |", "|---|---|"]
+    details, clean = [], True
+    for result in sorted(results, key=lambda r: r["case"]):
+        item = result["case"][len(ITEM_PREFIX):]
+        verdict = result.get("verdict") or {}
+        lines.append(f"| `{item}` | {verdict.get('verdict') or 'no verdict'} |")
+        if verdict.get("verdict") != "pass":
+            clean = False
+            problems = "\n".join(f"  - {p}" for p in verdict.get("problems", [])) or "  - none listed"
+            unfetched = [str(s["index"]) for s in result.get("sources", []) if s.get("outcome") != "ok"]
+            extra = f" Sources not fetched: {', '.join(unfetched)}." if unfetched else ""
+            details.append(f"- `{item}`: {verdict.get('verdict') or 'no verdict'}.{extra}\n{problems}")
+    if details:
+        lines += ["", "## Problems", "", *details]
+    lines += ["", f"Run: {run_url or 'local'}", ""]
+    return "\n".join(lines), clean
+
+
 def load_results(directory: Path) -> list[dict]:
     if not directory.is_dir():
         return []
@@ -199,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("plan")
     p.add_argument("--repo", required=True)
     p.add_argument("--event", default="workflow_dispatch")
+    p.add_argument("--items", default="")
     p = sub.add_parser("prepare")
     p.add_argument("--case", required=True)
     p = sub.add_parser("save")
@@ -208,9 +245,19 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", required=True)
     p.add_argument("--results", type=Path, required=True)
     p.add_argument("--run-url")
+    p.add_argument("--items", default="")
     p.add_argument("--today", default=dt.datetime.now(agent.DATE_ZONE).date().isoformat())
     args = parser.parse_args(argv)
     model = os.environ.get("VERIFIER_MODEL", "")
+
+    if args.command == "plan" and args.items:
+        pairs = [{"case": ITEM_PREFIX + item, "run": 1} for item in parse_items(ROOT, args.items)]
+        print(f"item check: {len(pairs)} runs")
+        output = os.environ.get("GITHUB_OUTPUT")
+        if output:
+            with open(output, "a", encoding="utf-8") as fh:
+                fh.write(f"matrix={json.dumps(pairs)}\ncount={len(pairs)}\n")
+        return 0
 
     if args.command == "plan":
         cases = load_cases(ROOT)
@@ -249,6 +296,15 @@ def main(argv: list[str] | None = None) -> int:
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / f"{args.case}-{args.run}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         print((result["verdict"] or {}).get("verdict") or "no verdict")
+        return 0
+
+    if args.command == "record" and args.items:
+        body, clean = item_report(load_results(args.results), args.run_url)
+        title = f"Verifier check of items {args.today}: " + ("all pass" if clean else "problems found")
+        url = agent._gh(["issue", "create", "-R", args.repo, "--title", title, "--label", "harness", "--body-file", "-"], body).strip()
+        if clean:
+            agent._gh(["issue", "close", url, "-R", args.repo, "--reason", "completed"])
+        print(f"{url}: {'all pass' if clean else 'problems found'}")
         return 0
 
     if args.command == "record":
