@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: go-benchmark-b-loop, go-interfaces-at-consumer, go-json-omitzero, go-loopvar-per-iteration, go-mod-go-line-is-minimum, go-mod-tool-directive, go-range-over-func-iterators, go-testing-synctest, go-vet-stdversion, go-waitgroup-go."
+description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: go-benchmark-b-loop, go-doc-comment-syntax, go-interfaces-at-consumer, go-json-omitzero, go-loopvar-per-iteration, go-mod-go-line-is-minimum, go-mod-tool-directive, go-range-over-func-iterators, go-testing-synctest, go-vet-stdversion, go-waitgroup-go."
 ---
 
 # go practices
@@ -19,6 +19,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 ## Index
 
 - **go-benchmark-b-loop** [version-dependent; go >=1.24] Write new benchmarks with for b.Loop() instead of looping to b.N (verified 2026-12-05)
+- **go-doc-comment-syntax** [anti-pattern] Write Go doc comments in Go's reduced Markdown-like syntax, and watch what indentation turns into (verified 2026-12-06)
 - **go-interfaces-at-consumer** [anti-pattern] Declare Go interfaces where they are used, and return concrete types from the implementing package (verified 2026-12-06)
 - **go-json-omitzero** [version-dependent; go >=1.24] Use omitzero, not omitempty, to drop zero-valued struct and time fields from JSON (verified 2026-12-05)
 - **go-loopvar-per-iteration** [version-dependent; go >=1.22] Drop per-iteration copies of loop variables only when go.mod declares go 1.22 or later (verified 2026-12-05)

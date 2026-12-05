@@ -8,6 +8,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`go-benchmark-b-loop`](go-benchmark-b-loop.md) | Write new benchmarks with for b.Loop() instead of looping to b.N | version-dependent | official | active | 2026-12-05 |
+| [`go-doc-comment-syntax`](go-doc-comment-syntax.md) | Write Go doc comments in Go's reduced Markdown-like syntax, and watch what indentation turns into | anti-pattern | official | active | 2026-12-06 |
 | [`go-interfaces-at-consumer`](go-interfaces-at-consumer.md) | Declare Go interfaces where they are used, and return concrete types from the implementing package | anti-pattern | consensus | active | 2026-12-06 |
 | [`go-json-omitzero`](go-json-omitzero.md) | Use omitzero, not omitempty, to drop zero-valued struct and time fields from JSON | version-dependent | official | active | 2026-12-05 |
 | [`go-loopvar-per-iteration`](go-loopvar-per-iteration.md) | Drop per-iteration copies of loop variables only when go.mod declares go 1.22 or later | version-dependent | official | active | 2026-12-05 |
