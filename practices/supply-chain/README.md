@@ -9,4 +9,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 |---|---|---|---|---|---|
 | [`supply-attestations-need-verification`](supply-attestations-need-verification.md) | Pair every artifact attestation with a place where it is verified; attesting alone adds no security | anti-pattern | official | active | 2026-12-06 |
 | [`supply-dependabot-default-cooldown`](supply-dependabot-default-cooldown.md) | Rely on Dependabot's default 3-day wait for version updates; set cooldown only to change it, not for security updates | anti-pattern | official | active | 2026-12-06 |
+| [`supply-verify-agent-suggested-packages`](supply-verify-agent-suggested-packages.md) | Verify a package a coding assistant suggests before you add it; a name that resolves may be an attacker's | anti-pattern | consensus | active | 2026-12-06 |
 <!-- index:end -->
