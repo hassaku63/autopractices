@@ -20,7 +20,7 @@ review_interval_days: 180
 
 ## Claim
 
-In PostgreSQL, adding a foreign key, CHECK, or not-null constraint normally scans the whole table to check existing rows, and other updates to the table are locked out until the command commits. Add the constraint with `NOT VALID` instead: it skips the scan, still applies to new inserts and updates, and can commit at once. Then run `VALIDATE CONSTRAINT` as a separate command; it checks existing rows while holding only a SHARE UPDATE EXCLUSIVE lock.
+In PostgreSQL, adding a foreign key, CHECK, or not-null constraint normally scans the whole table to check existing rows, and the table accepts no other writes until that command commits. Add the constraint with `NOT VALID` instead: it skips the scan, still applies to new inserts and updates, and can commit at once. Then run `VALIDATE CONSTRAINT` as a separate command; it checks existing rows while holding only a SHARE UPDATE EXCLUSIVE lock.
 
 ## Decision questions
 
