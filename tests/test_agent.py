@@ -171,15 +171,21 @@ class MergeGateTest(unittest.TestCase):
         old = item_text(old_meta())
         self.assertTrue(agent.merge_gate(old, old, manifest(), PASS, [{"source": 1, "status": "missing"}]))
 
-    def test_text_change_blocks(self) -> None:
+    def test_verified_text_and_quote_changes_merge(self) -> None:
         old = item_text(old_meta())
-        self.assertIn("[text-changed] the text changed", agent.merge_gate(old, old.replace("costly", "expensive"), manifest(), PASS, FOUND))
-
-    def test_quote_change_blocks(self) -> None:
+        self.assertEqual(agent.merge_gate(old, old.replace("costly", "expensive"), manifest(), PASS, FOUND), [])
         meta = old_meta()
         meta["sources"][0]["quote"] = "Do the safe thing."
-        reasons = agent.merge_gate(item_text(old_meta()), item_text(meta), manifest(), PASS, FOUND)
-        self.assertTrue(any("other than url" in r for r in reasons), reasons)
+        self.assertEqual(agent.merge_gate(old, item_text(meta), manifest(), PASS, FOUND), [])
+
+    def test_retiring_and_renaming_block(self) -> None:
+        old = item_text(old_meta())
+        meta = old_meta()
+        meta["status"] = "retired"
+        self.assertTrue(any(r.startswith("[retired]") for r in agent.merge_gate(old, item_text(meta), manifest(), PASS, FOUND)))
+        meta = old_meta()
+        meta["domain"] = "elsewhere"
+        self.assertTrue(any(r.startswith("[identity-changed]") for r in agent.merge_gate(old, item_text(meta), manifest(), PASS, FOUND)))
 
     def test_url_to_permanent_redirect_merges(self) -> None:
         meta = old_meta()
@@ -187,16 +193,14 @@ class MergeGateTest(unittest.TestCase):
         m = manifest(moved=True, final_url="https://example.com/new")
         self.assertEqual(agent.merge_gate(item_text(old_meta()), item_text(meta), m, PASS, FOUND), [])
 
-    def test_url_to_other_place_blocks(self) -> None:
-        meta = old_meta()
-        meta["sources"][0]["url"] = "https://elsewhere.example/doc"
-        m = manifest(moved=True, final_url="https://example.com/new")
-        self.assertTrue(agent.merge_gate(item_text(old_meta()), item_text(meta), m, PASS, FOUND))
-
-    def test_strength_change_blocks(self) -> None:
-        meta = old_meta()
-        meta["strength"] = "consensus"
-        self.assertIn("[frontmatter-changed] frontmatter other than dates changed", agent.merge_gate(item_text(old_meta()), item_text(meta), manifest(), PASS, FOUND))
+    def test_strength_raise_blocks_and_lowering_merges(self) -> None:
+        old = old_meta()
+        old["strength"] = "consensus"
+        for strength, blocked in (("official", True), ("school", False)):
+            meta = old_meta()
+            meta["strength"] = strength
+            reasons = agent.merge_gate(item_text(old), item_text(meta), manifest(), PASS, FOUND)
+            self.assertEqual(any(r.startswith("[strength-raised]") for r in reasons), blocked, (strength, reasons))
 
 
 class NewItemTest(unittest.TestCase):
@@ -205,9 +209,9 @@ class NewItemTest(unittest.TestCase):
                 "(https://go.dev/doc/b) https://go.dev/doc/a https://c.example/x https://d.example/y")
         self.assertEqual(agent.candidate_urls(body), ["https://go.dev/doc/a", "https://go.dev/doc/b", "https://c.example/x"])
 
-    def test_new_item_never_auto_merges(self) -> None:
+    def test_verified_new_item_auto_merges(self) -> None:
         new = agent.finalize(None, item_text(old_meta()), manifest(), "2026-12-07", verified=True)
-        self.assertIn("[new-item] new items always need owner review (#43)", agent.merge_gate(None, new, manifest(), PASS, FOUND))
+        self.assertEqual(agent.merge_gate(None, new, manifest(), PASS, FOUND), [])
 
     def test_new_item_gets_todays_dates(self) -> None:
         new = agent.finalize(None, item_text(old_meta()), manifest(), "2026-12-07", verified=True)

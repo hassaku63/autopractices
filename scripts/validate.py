@@ -239,6 +239,12 @@ def removed_ids(base_ids: set[str], head_ids: set[str]) -> set[str]:
     return base_ids - head_ids
 
 
+def merge_base(root: Path, ref: str) -> str | None:
+    """The commit where HEAD left ref. Items added to ref after that are not this branch's concern."""
+    out = subprocess.run(["git", "merge-base", "HEAD", ref], cwd=root, capture_output=True, text=True)
+    return out.stdout.strip() or None if out.returncode == 0 else None
+
+
 def ids_at_ref(root: Path, ref: str) -> set[str] | None:
     check = subprocess.run(
         ["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
@@ -316,7 +322,7 @@ def run(root: Path, base: str | None, write_index: bool, today: dt.date) -> Repo
     if not report.errors or write_index:
         check_indexes(root, items, domains, write_index, report)
     if base:
-        base_ids = ids_at_ref(root, base)
+        base_ids = ids_at_ref(root, merge_base(root, base) or base)
         if base_ids is None:
             print(f"::notice::base ref '{base}' not found; skipped the check that IDs are never removed")
         else:

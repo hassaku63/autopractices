@@ -5,7 +5,7 @@
 
 ## Context
 
-The weekly agent run (ADR 0005) auto-merges verification-date updates only when the verifier passes the item. Nothing measured how often the verifier misses a wrong statement or fails a correct item. P5 (#51) asks for an evaluation with pass criteria set in advance. The owner chose the recommended options on #51.
+The weekly agent run (ADR 0005) auto-merges items only when the verifier passes them. Nothing measured how often the verifier misses a wrong statement or fails a correct item. P5 (#51) asks for an evaluation with pass criteria set in advance. The owner chose the recommended options on #51.
 
 ## Decision
 

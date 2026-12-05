@@ -233,6 +233,30 @@ class ValidateTest(unittest.TestCase):
     def test_removed_ids(self) -> None:
         self.assertEqual(validate.removed_ids({"a", "b"}, {"a", "c"}), {"b"})
 
+    def test_base_ids_come_from_the_merge_base(self) -> None:
+        import subprocess
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            def git(*args: str) -> str:
+                return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], cwd=root,
+                                      capture_output=True, text=True, check=True).stdout.strip()
+            def item(name: str) -> None:
+                (root / "practices" / "d").mkdir(parents=True, exist_ok=True)
+                (root / "practices" / "d" / f"{name}.md").write_text(f"---\nid: {name}\n---\n", encoding="utf-8")
+            git("init", "-q", "-b", "main")
+            item("d-a")
+            git("add", "."); git("commit", "-q", "-m", "a")
+            git("switch", "-q", "-c", "feature")
+            item("d-b")
+            git("add", "."); git("commit", "-q", "-m", "b")
+            git("switch", "-q", "main")
+            item("d-c")
+            git("add", "."); git("commit", "-q", "-m", "c")
+            git("switch", "-q", "feature")
+            base = validate.merge_base(root, "main")
+            self.assertEqual(validate.ids_at_ref(root, base), {"d-a"})
+            self.assertEqual(validate.ids_at_ref(root, "main"), {"d-a", "d-c"})
+
 
 class TextUnitsTest(unittest.TestCase):
     def test_english_words(self) -> None:

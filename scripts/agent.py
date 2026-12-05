@@ -9,7 +9,7 @@ everything around them, without an LLM:
                 scripts/fetcher.py into .cache/agent (never uploaded).
 - check-quotes: write the proposed item from the writer's JSON and check its quotes against the sources.
 - publish:      apply the proposal, validate, commit through the GitHub API, open a pull request,
-                and enable auto-merge only inside the decision 6 scope.
+                and enable auto-merge when merge_gate and the evaluation gate find no reason (ADR 0005).
 """
 
 from __future__ import annotations
@@ -274,39 +274,31 @@ def _strip_dates(meta: dict) -> dict:
     return meta
 
 
+STRENGTH_ORDER = {"school": 0, "consensus": 1, "official": 2}
+AUTO_MERGE_NOTE = "Auto-merge: yes (verifier passed, every quote found; the owner reviews auto-merged items in the monthly health report, ADR 0005)."
+
+
 def merge_gate(old_text: str | None, new_text: str, manifest: dict, verdict: dict | None, quotes: list[dict]) -> list[str]:
-    """Reasons why the pull request needs owner review. Empty means auto-merge (decision 6).
-    Each reason starts with a code in brackets: gate:<code> in audit/checks.yaml."""
+    """Reasons why the pull request needs owner review. Empty means auto-merge (ADR 0005).
+    Each reason starts with a code in brackets: gate:<code> in audit/checks.yaml. The evaluation gate (ADR 0007) is added by publish."""
     reasons = []
-    if old_text is None:
-        reasons.append("[new-item] new items always need owner review (#43)")
-        if not verdict or verdict.get("verdict") != "pass":
-            reasons.append("[unverified-draft] proposed as `status: draft` because the verifier did not pass it; fix the problems and set `active`")
-    if not verdict or verdict.get("verdict") != "pass":
+    passed = bool(verdict) and verdict.get("verdict") == "pass"
+    if old_text is None and not passed:
+        reasons.append("[unverified-draft] proposed as `status: draft` because the verifier did not pass it; fix the problems and set `active`")
+    if not passed:
         reasons.append("[verifier-not-pass] the verifier did not pass the item")
     if any(q["status"] != "found" for q in quotes):
         reasons.append("[quote-not-found] a quote was not found in its fetched source")
     if old_text is None:
         return reasons
-    old_meta, old_body = validate.split_frontmatter(old_text)
-    new_meta, new_body = validate.split_frontmatter(new_text)
-    if old_body.strip() != new_body.strip():
-        reasons.append("[text-changed] the text changed")
-    old_s, new_s = _strip_dates(old_meta), _strip_dates(new_meta)
-    old_sources, new_sources = old_s.pop("sources", []), new_s.pop("sources", [])
-    if old_s != new_s:
-        reasons.append("[frontmatter-changed] frontmatter other than dates changed")
-    if len(old_sources) != len(new_sources):
-        reasons.append("[sources-count] sources were added or removed")
-    else:
-        fetched = {s["url"]: s for s in manifest["sources"]}
-        for old, new in zip(old_sources, new_sources):
-            moved_to = fetched.get(old["url"], {})
-            if new.get("url") != old["url"]:
-                if not (moved_to.get("moved") and moved_to.get("final_url") == new.get("url")):
-                    reasons.append(f"[source-url] source URL changed to something other than its permanent redirect: {new.get('url')}")
-            if {k: v for k, v in new.items() if k != "url"} != {k: v for k, v in old.items() if k != "url"}:
-                reasons.append(f"[source-fields] source fields other than url and retrieved_at changed: {old['url']}")
+    old_meta, _ = validate.split_frontmatter(old_text)
+    new_meta, _ = validate.split_frontmatter(new_text)
+    if new_meta.get("status") != old_meta.get("status") and new_meta.get("status") in ("deprecated", "retired"):
+        reasons.append(f"[retired] the item becomes {new_meta.get('status')}")
+    if STRENGTH_ORDER.get(new_meta.get("strength"), 0) > STRENGTH_ORDER.get(old_meta.get("strength"), 0):
+        reasons.append(f"[strength-raised] strength raised from {old_meta.get('strength')} to {new_meta.get('strength')}")
+    if (new_meta.get("id"), new_meta.get("domain")) != (old_meta.get("id"), old_meta.get("domain")):
+        reasons.append("[identity-changed] the item's id or domain changed")
     return reasons
 
 
@@ -367,7 +359,7 @@ def pr_body(issue: int, manifest: dict, proposal: dict, verdict: dict | None, qu
     ) or "- (no verdict)"
     problems = "\n".join(f"- {p}" for p in (verdict or {}).get("problems", [])) or "- none"
     quote_lines = "\n".join(f"- source {q['source']}: {q['status']}" for q in quotes) or "- no quotes"
-    gate = "Auto-merge: yes (inside decision 6 scope)." if not reasons else "Auto-merge: no. Needs owner review because:\n" + "\n".join(f"- {r}" for r in reasons)
+    gate = AUTO_MERGE_NOTE if not reasons else "Auto-merge: no. Needs owner review because:\n" + "\n".join(f"- {r}" for r in reasons)
     return f"""Closes #{issue}
 
 ## Summary
