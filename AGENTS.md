@@ -55,7 +55,7 @@ Full rules: `docs/adr/0004-agents-on-github-actions.md`.
 ## Commands
 
 - `make check`: everything CI requires.
-- `make index`: regenerate the item index in each domain README.
+- `make index`: regenerate the item index in each domain README and the evidence table in each synthesis.
 - `make doctor`: platform and tool versions.
-- New item: start from `docs/item-template.md`.
+- New item: start from `docs/item-template.md`. New synthesis: ADR 0012.
 - Tools are pinned in `tools/tools.lock`; `make tools` installs them into `.tools/bin`.
