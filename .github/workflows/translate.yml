@@ -75,6 +75,7 @@ jobs:
     if: needs.translate.outputs.count != '0'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    environment: publish # the publishing GitHub App's key (#164); no LLM runs in this job
     permissions:
       contents: write # create the translate/* branch and commit through the API
       pull-requests: write # open the pull request and enable auto-merge
@@ -86,6 +87,15 @@ jobs:
         with:
           name: translate
           path: .cache/translate-in
+      - id: app
+        name: Token of the publishing GitHub App, so CI starts without an approval click (#164)
+        if: vars.PUBLISH_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.PUBLISH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PUBLISH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - run: make translate-publish
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
