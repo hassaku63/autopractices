@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice. Use when writing or reviewing HTML, CSS, browser Web API code, accessibility, or front-end build configuration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: fe-aria-role-is-a-promise, fe-invoker-commands, fe-vite-env-not-secret, fe-vite8-rolldown-config, fe-wcag22-review-lens."
+description: "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice. Use when writing or reviewing HTML, CSS, browser Web API code, accessibility, or front-end build configuration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: fe-aria-role-is-a-promise, fe-invoker-commands, fe-strict-csp, fe-vite-env-not-secret, fe-vite8-rolldown-config, fe-wcag22-review-lens."
 ---
 
 # frontend practices
@@ -20,6 +20,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 - **fe-aria-role-is-a-promise** [anti-pattern] An ARIA role promises a widget's behavior; do not add one without building that behavior (verified 2026-12-06)
 - **fe-invoker-commands** [version-dependent; web-baseline from 2025-12] Open and close dialogs and popovers with commandfor and command button attributes instead of click handlers (verified 2026-12-05)
+- **fe-strict-csp** [anti-pattern] Mitigate XSS with a nonce- or hash-based strict CSP, not an allowlist of script hosts (verified 2026-12-06)
 - **fe-vite-env-not-secret** [anti-pattern] Never put API keys or other secrets in Vite's client-exposed VITE_ environment variables (verified 2026-12-06)
 - **fe-vite8-rolldown-config** [version-dependent; vite >=8.0] In Vite 8+, configure build.rolldownOptions and oxc instead of rollupOptions and esbuild options (verified 2026-12-05)
 - **fe-wcag22-review-lens** [review-lens] Review UI against the criteria WCAG 2.2 added, not only a 2.1 checklist (verified 2026-12-05)
