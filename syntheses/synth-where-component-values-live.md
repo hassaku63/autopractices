@@ -65,7 +65,7 @@ Each item names a value whose side of the line is easy to misread, and says what
 | `react-server-functions-untrusted-input` | A Server Function's return value | Server to browser | It ends up in the client, so it must not hold data the caller should not see |
 | `fe-vite-env-not-secret` | A `VITE_`-prefixed environment variable | Build to browser | Its value is written into the bundle, so anyone who loads the site can read it |
 
-The two items also say:
+In this principle, a value fixed at build time, such as a `VITE_` variable, counts as being on the non-browser side. The two items also say:
 - `react-server-functions-untrusted-input`: calling a Server Function like a local function is a convenience, and each call is a request to an endpoint any client code can reach.
 - `fe-vite-env-not-secret`: a secret given the prefix only so client code can read it is the sign it will leak.
 
@@ -79,9 +79,9 @@ Taken together: before using a value in component code, find which side produced
 Each item names something that holds while code runs only in the browser and stops holding once it is rendered on a server:
 - `vue-ssr-per-request-state`: in the browser, each page load gave every visitor new module instances. A server usually initializes modules once and reuses them, so state at a module's top level is shared across requests and can show one user's data to another.
 - `react-browser-only-rendering`: some Client Components cannot produce useful HTML on the server. On React DOM 19.3 and later the item points to `use(browser())` in place of a mounted flag set by an Effect or `typeof window` branches, and that call needs a `<Suspense>` boundary above it or the server render fails.
-- `vue-untrusted-content-as-template`: where rendering happens on the server, template expressions built from user content run there as well.
+- `vue-untrusted-content-as-template`: where rendering happens on the server, template expressions built from user content run there as well. The danger itself does not depend on server rendering; the item's tie to it is only that the code also runs on the server.
 
-So when server rendering is added to an app, or a component written for the browser is reused in a server-rendered one, these items each give something to recheck: module-level state, components that cannot render on the server, and templates built from data. `vue-ssr-per-request-state` also notes that a test with one user does not reveal the leak, because it needs requests from different users on the same server instance.
+So when server rendering is added to an app, these items each give something to recheck (this synthesis extends the same checks to a component written for the browser and reused in a server-rendered app, a case the items do not name): module-level state, components that cannot render on the server, and templates built from data. `vue-ssr-per-request-state` also notes that a test with one user does not reveal the leak, because it needs requests from different users on the same server instance.
 
 ### On a server, per-user and per-response values are created for each request, not once and reused
 
