@@ -28,6 +28,10 @@ Legal judgment is made by the owner. Agents do not make it.
   - npm (docs.npmjs.com, npmjs.com): not fetched, because npm offers no path for AI readers (no `llms.txt`). Items and candidates that need it wait until it does.
   - Feeds (RSS, Atom) are published for regular machine reading, so reading them is allowed where robots.txt allows it.
 
+### Source tiers
+
+- Tier 3 sources (trustworthy practitioners: personal blogs, articles) may support only items with `strength: school`. An item with `strength: official` or `consensus` needs a tier 1 or tier 2 source; tier 3 alone never supports it (owner decision, #1). The validate check enforces the tier rule (`strength-source`). Whether a tier 3 source is trustworthy is judged in review.
+
 ### Publishing
 
 - Write claims in our own words. A sentence that only reorders or rephrases the source is not our own words.
