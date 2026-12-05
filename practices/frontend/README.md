@@ -8,5 +8,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`fe-vite8-rolldown-config`](fe-vite8-rolldown-config.md) | In Vite 8+, configure build.rolldownOptions and oxc instead of rollupOptions and esbuild options | version-dependent | official | active | 2026-12-05 |
-| [`fe-wcag22-review-lens`](fe-wcag22-review-lens.md) | Review UI against the criteria WCAG 2.2 added, not only a 2.1 checklist | review-lens | official | draft | 2026-12-05 |
+| [`fe-wcag22-review-lens`](fe-wcag22-review-lens.md) | Review UI against the criteria WCAG 2.2 added, not only a 2.1 checklist | review-lens | official | active | 2026-12-05 |
 <!-- index:end -->
