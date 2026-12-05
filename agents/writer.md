@@ -50,4 +50,5 @@ The issue is a `candidate` the owner marked `ready`. There is no `item.md`.
    - `id`: the proposed ID, or a better one with the domain prefix; `status: active`.
    - `sources`: only URLs from the manifest that were fetched, each with a verbatim `quote` (ADR 0003 limits). Use the `final_url` when a source moved. Set `retrieved_at`, `verified_at`, and `edited_at` to any date; the workflow overwrites them. Leave out `pinned`.
    - `strength` and source `kind`/`tier` follow ADR 0001 and `scripts/validate.py`.
+   - Every sentence in every section, not only the Claim, is either stated by a fetched source or advice that follows directly from what one states. Leave out general knowledge, typical practice, identifiers, levels, and comparisons the sources do not state, even if a section ends up short. The verifier checks every sentence.
 4. The pull request auto-merges when the verifier passes and every quote is found (ADR 0005); the owner reviews it afterwards in the monthly health report.
