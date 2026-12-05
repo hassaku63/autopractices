@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Dockerfiles, building container images, and Compose. Not Kubernetes. Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ctr-apt-get-update-same-run, ctr-compose-depends-on-healthy, ctr-compose-no-version-key, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts, ctr-exec-form-entrypoint-cmd, ctr-pin-base-image-digest, ctr-run-pipefail."
+description: "Dockerfiles, building container images, and Compose. Not Kubernetes. Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ctr-add-remote-checksum, ctr-apt-get-update-same-run, ctr-compose-depends-on-healthy, ctr-compose-no-version-key, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts, ctr-exec-form-entrypoint-cmd, ctr-pin-base-image-digest, ctr-run-pipefail."
 ---
 
 # containers practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **ctr-add-remote-checksum** [version-dependent; dockerfile-frontend >=1.6] Download remote files in a Dockerfile with ADD --checksum, not tools such as wget in RUN (verified 2026-12-06)
 - **ctr-apt-get-update-same-run** [anti-pattern] Run apt-get update and apt-get install in the same RUN instruction (verified 2026-12-06)
 - **ctr-compose-depends-on-healthy** [anti-pattern] Wait for a Compose dependency to be ready with condition service_healthy, not a plain depends_on list (verified 2026-12-06)
 - **ctr-compose-no-version-key** [anti-pattern] Leave the obsolete top-level version key out of Compose files (verified 2026-12-05)
