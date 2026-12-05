@@ -17,7 +17,7 @@ sources:
   - url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
     title: Authentication - OWASP Cheat Sheet Series
     publisher: OWASP Cheat Sheet Series
-    kind: official-doc
+    kind: individual
     tier: 3
     retrieved_at: 2026-12-06
     quote: "There should be no password composition rules limiting the type of characters permitted. There should be no requirement for upper or lower case or numbers or special characters."
@@ -38,15 +38,15 @@ Require at least 15 characters for a password used alone and at least 8 for one 
 - How does the length check count Unicode? NIST counts each code point as one character. When Unicode is accepted, NIST recommends NFC normalization before hashing, and telling users that some endpoints may represent some characters differently.
 - What goes on the blocklist? NIST's examples are passwords from earlier breaches, dictionary words, and words specific to the context, such as the service name and the username. OWASP points to the Pwned Passwords service, through its API or a self-hosted download, and warns that other password lists may not be kept up to date.
 - How large should the blocklist be? NIST says large enough to stop passwords attackers are likely to guess before the attempt limit; a much larger list adds little, because rate limiting already bounds online guessing.
-- What happens when a password is rejected? NIST requires telling the user why and offering guidance toward a strong password, which discourages small edits to a listed password. OWASP suggests a password strength meter such as the zxcvbn-ts library.
+- What happens when a password is rejected? NIST requires telling the user why. It requires guidance toward a strong password in every case, and stresses it after a rejection because it discourages small edits to a listed password. OWASP suggests a password strength meter such as the zxcvbn-ts library.
 - Can the password hashing handle the maximum length? OWASP warns that some hashing implementations allow a denial of service with long passwords, and points to its Password Storage Cheat Sheet for passwords longer than the maximum, instead of silent truncation.
 - When must a user change a password? NIST requires a forced change on evidence that the password was compromised. OWASP also names rotation when the authenticator technology changes, and recommends encouraging strong passwords and multi-factor authentication instead of periodic changes.
 
 ## Misuse and limits
 
-- Dropping composition rules does not mean accepting every password: NIST allows rejecting a password for being on the blocklist and forbids other composition requirements.
+- Dropping composition rules does not mean accepting every password: NIST requires rejecting a password that is on the blocklist and forbids other composition requirements.
 - Compare the whole password with the blocklist. NIST says substrings or words inside the password are not compared, so rejecting any password that contains a dictionary word is not what it asks.
-- Not truncating still leaves room for NIST's limited allowances for mistyping, such as removing leading and trailing whitespace, but only when the result still meets the minimum length and its complexity is not significantly reduced.
+- Not truncating still leaves room for NIST's limited allowances for mistyping, such as trimming surrounding spaces, but only when the result still meets the minimum length and its complexity is not significantly reduced.
 - These rules do not replace rate limiting: NIST requires limiting failed attempts on each account, and its blocklist sizing assumes that limit.
 - NIST's section covers centrally verified passwords used as independent factors. A secret used locally to unlock a multi-factor authenticator, such as an unlock PIN, follows NIST's separate rules for activation secrets.
 - NIST states that passwords are not phishing-resistant; a policy that meets these rules does not change that.
