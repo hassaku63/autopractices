@@ -9,4 +9,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 |---|---|---|---|---|---|
 | [`tenant-context-set-local`](tenant-context-set-local.md) | Set per-request PostgreSQL settings such as the tenant with SET LOCAL inside a transaction, not session-level SET | anti-pattern | official | active | 2026-12-05 |
 | [`tenant-rls-owner-bypass`](tenant-rls-owner-bypass.md) | Do not serve tenant traffic as a role that owns the tables or bypasses row security | anti-pattern | official | active | 2026-12-05 |
+| [`tenant-rls-views-security-invoker`](tenant-rls-views-security-invoker.md) | Set security_invoker on PostgreSQL views over row-level-security tables so the caller's tenant policies apply | anti-pattern | official | active | 2026-12-05 |
 <!-- index:end -->
