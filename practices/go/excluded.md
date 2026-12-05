@@ -6,6 +6,5 @@ Ideas considered and rejected, so they are not proposed again. One line each: th
 - new(expr) (Go 1.26): confirmed in go1.26 release notes, but it is a convenience with no common wrong pattern to correct beyond "use a helper ptr function"; weak as a practice. (#15)
 - go fix modernizers (Go 1.26/1.27): useful tooling, but the release notes do not list which rewrites exist in enough detail to state a precise practice; revisit when the promised blog posts are opened. (#15)
 - go.mod ignore directive (Go 1.25): niche; few agents would get it wrong in a way that matters. (#15)
-- stdversion vet check in go test (Go 1.27): supports go-mod-go-line-is-minimum but is a single tool behavior, not a practice on its own. (#15)
 - Generic type aliases (Go 1.23 preview / later): preview-gated in 1.23; did not open later notes on its final status, so not cited. (#15)
 - encoding/json/v2 (GOEXPERIMENT in Go 1.25): experimental, status may change; not a stable practice. (#15)
