@@ -12,4 +12,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`harness-instructions-map-not-manual`](harness-instructions-map-not-manual.md) | Keep always-loaded agent instructions short and point to deeper docs instead of inlining them | anti-pattern | consensus | active | 2026-12-05 |
 | [`harness-prove-checks-fail`](harness-prove-checks-fail.md) | Show a new hook, check, or grader both catching a seeded failure and passing a valid case before trusting it | anti-pattern | school | active | 2026-12-05 |
 | [`harness-review-stale-assumptions`](harness-review-stale-assumptions.md) | On each model upgrade and on a fixed cadence, review harness parts for assumptions that no longer hold | review-lens | consensus | active | 2026-12-05 |
+| [`harness-skill-references-one-level`](harness-skill-references-one-level.md) | Keep SKILL.md a short overview that links every reference file itself, not through another reference file | anti-pattern | official | active | 2026-12-06 |
 <!-- index:end -->
