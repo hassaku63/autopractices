@@ -107,7 +107,7 @@ def count_agent_log(text: str, validate_codes: set[str], gate_codes: set[str]) -
 def count_freshness(reports: list[dict]) -> Counter:
     counts: Counter = Counter()
     for report in reports:
-        for item in report.get("items", {}).values():
+        for item in [*report.get("items", {}).values(), *report.get("syntheses", {}).values()]:
             for kind in {f["kind"] for f in item.get("findings", [])}:
                 counts[f"freshness:{kind}"] += 1
     return counts
