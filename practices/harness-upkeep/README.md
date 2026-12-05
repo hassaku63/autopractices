@@ -14,4 +14,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`harness-prove-checks-fail`](harness-prove-checks-fail.md) | Show a new hook, check, or grader both catching a seeded failure and passing a valid case before trusting it | anti-pattern | school | active | 2026-12-05 |
 | [`harness-review-stale-assumptions`](harness-review-stale-assumptions.md) | On each model upgrade and on a fixed cadence, review harness parts for assumptions that no longer hold | review-lens | consensus | active | 2026-12-05 |
 | [`harness-skill-references-one-level`](harness-skill-references-one-level.md) | Keep SKILL.md a short overview that links every reference file itself, not through another reference file | anti-pattern | official | active | 2026-12-06 |
+| [`harness-validate-config-frontmatter`](harness-validate-config-frontmatter.md) | Machine-check Claude Code skill, rule, and subagent frontmatter and hook matchers; a broken one can still seem to work | anti-pattern | official | active | 2026-12-06 |
 <!-- index:end -->

@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow. Use when writing, reviewing, or changing agent instructions (CLAUDE.md, AGENTS.md), skills, hooks, or checks for coding agents. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: harness-descriptions-are-triggers, harness-hard-rules-outside-prompts, harness-instructions-map-not-manual, harness-prove-checks-fail, harness-review-stale-assumptions, harness-skill-references-one-level."
+description: "Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow. Use when writing, reviewing, or changing agent instructions (CLAUDE.md, AGENTS.md), skills, hooks, or checks for coding agents. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: harness-descriptions-are-triggers, harness-hard-rules-outside-prompts, harness-instructions-map-not-manual, harness-prove-checks-fail, harness-review-stale-assumptions, harness-skill-references-one-level, harness-validate-config-frontmatter."
 ---
 
 # harness-upkeep practices
@@ -24,6 +24,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **harness-prove-checks-fail** [anti-pattern] Show a new hook, check, or grader both catching a seeded failure and passing a valid case before trusting it (verified 2026-12-05)
 - **harness-review-stale-assumptions** [review-lens] On each model upgrade and on a fixed cadence, review harness parts for assumptions that no longer hold (verified 2026-12-05)
 - **harness-skill-references-one-level** [anti-pattern] Keep SKILL.md a short overview that links every reference file itself, not through another reference file (verified 2026-12-06)
+- **harness-validate-config-frontmatter** [anti-pattern] Machine-check Claude Code skill, rule, and subagent frontmatter and hook matchers; a broken one can still seem to work (verified 2026-12-06)
 
 ## Feedback
 
