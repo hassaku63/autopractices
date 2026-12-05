@@ -22,8 +22,16 @@ sources:
     retrieved_at: 2026-12-05
     quote: "These constraints are enforced mechanically via custom linters (Codex-generated, of course!) and structural tests."
     license: unknown
+  - url: https://code.claude.com/docs/en/hooks.md
+    title: Hooks reference
+    publisher: Anthropic
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "Whether the action that triggered the hook goes ahead when the hook fails"
+    license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 related: [harness-instructions-map-not-manual, harness-prove-checks-fail]
 ---
@@ -43,4 +51,5 @@ Text in an instruction file is advice the model may judge inapplicable on a give
 
 - Do not turn preferences into hard blocks; every enforced rule fires wrongly sometimes and must be maintained, so keep the enforced set small.
 - A hook or check that delegates the decision to a model is still a judgment, not enforcement.
+- In Claude Code, a hook stops the action only by exiting with code 2 or returning a block decision. On most events, exit 1, a crash, a wrong path, or a timeout counts as a failed hook, and the action goes ahead. A broken policy hook then enforces nothing, unless it sets `onFailure: "block"` (Claude Code v2.1.295 or later; v2.1.328 or later for MCP tool hooks).
 - Converting a rule into a check does not remove the need to tell the agent the command it can run to check its own work.
