@@ -8,4 +8,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`migr-create-index-concurrently`](migr-create-index-concurrently.md) | Index live PostgreSQL tables with CREATE INDEX CONCURRENTLY outside a transaction; drop invalid leftovers | anti-pattern | official | active | 2026-12-05 |
+| [`migr-lock-timeout`](migr-lock-timeout.md) | Set lock_timeout in the migration session so PostgreSQL DDL does not wait indefinitely for a lock | anti-pattern | official | active | 2026-12-05 |
 <!-- index:end -->
