@@ -1,6 +1,6 @@
 ---
 id: synth-authn-credentials-end-separately
-title: In authentication, changing or losing one credential ends nothing else unless the code ends it
+title: In authentication, a credential, privilege, or session change ends only what the code ends
 status: active
 cites:
   - authn-regenerate-session-id-on-login
@@ -22,7 +22,7 @@ review_interval_days: 180
 
 When an application verifies who a user is, which decisions span more than one of its credentials, sessions, and endpoints? This synthesis covers all nine active items in the `authentication` domain, and one `oauth-oidc` item, `oauth-public-client-refresh-tokens`, for what it says about revoking refresh tokens.
 
-Each item covers one mechanism: a session ID, a reset token, a TOTP seed, a password hash, a passkey, a refresh token, a response, or a cookie. No cited item states any of the principles below in general terms, so all of them are `inferred`.
+Each item covers one mechanism: a session ID, a reset token, a TOTP seed, a password hash, a password policy, a passkey, a refresh token, a response, or a cookie. No cited item states any of the principles below in general terms, so all of them are `inferred`.
 
 ## Evidence
 
@@ -44,7 +44,7 @@ Each item covers one mechanism: a session ID, a reset token, a TOTP seed, a pass
 
 ## Principles
 
-### Changing, resetting, or losing one credential leaves the others working until each is ended
+### A credential change or loss, a privilege change, or a logout leaves everything else working until each is ended
 
 - Label: inferred
 - Items: `authn-regenerate-session-id-on-login`, `authn-password-reset-token-handling`, `authn-totp-replay-and-window`, `authn-bcrypt-prehash-pitfalls`, `authn-webauthn-signal-api`, `oauth-public-client-refresh-tokens`
@@ -63,9 +63,9 @@ Each of these items names an event, something that keeps working after it, and w
 | `authn-webauthn-signal-api` | A passkey deleted, or a username or display name changed, on the server | The deleted passkey, or the old name, in the user's passkey provider | Signal the provider; the server stays the source of truth |
 | `oauth-public-client-refresh-tokens` | Password change or logout at the authorization server | Refresh tokens | RFC 9700 allows revoking them (MAY) but does not require it |
 
-In none of these items does a credential or session end as a side effect of another one changing. Each event has its own list of things to end, and the code has to end each of them. The last row shows that a standard can leave one of these choices open, so it has to be made on purpose.
+In none of these items does a credential or session end as a side effect of another credential changing, of a privilege change, or of a logout. Each event has its own list of things to end, and the code has to end each of them. The last row shows that a standard can leave one of these choices open, so it has to be made on purpose.
 
-### Before sign-in, the message, status code, timing, and contents of a response can each reveal facts about the account
+### Before sign-in, a response's message, status code, and timing, and what the page passes to the Signal API, can each reveal facts about the account
 
 - Label: inferred
 - Items: `authn-generic-auth-responses`, `authn-webauthn-signal-api`
@@ -75,11 +75,11 @@ In none of these items does a credential or session end as a side effect of anot
 - the HTTP status code, even when the page shown is generic;
 - the response time, when the handler returns early for an unknown user instead of hashing the password and running the lookup.
 
-`authn-webauthn-signal-api` names a fourth: what is sent. Sending the full list of credential IDs reveals how many passkeys an account has, so before sign-in only the single unknown credential ID is signalled, and the full list and the user details wait until the user is signed in.
+`authn-webauthn-signal-api` names a fourth: what the page passes to the Signal API before sign-in. Passing the full list of credential IDs reveals how many passkeys an account has, so before sign-in only the single unknown credential ID is signalled, and the full list and the user details wait until the user is signed in.
 
-Taken together, the two items count more than the wording: `authn-generic-auth-responses` treats the status code and the response time as disclosures, and `authn-webauthn-signal-api` holds back what is sent until the user has signed in. The second item also asks for a distinct answer when a passkey credential is not found; see Disagreements.
+Taken together, the two items count more than the wording: `authn-generic-auth-responses` treats the status code and the response time as disclosures, and `authn-webauthn-signal-api` holds back what is passed to the Signal API until the user has signed in. The second item also asks for a distinct answer when a passkey credential is not found; see Disagreements.
 
-### Defenses against guessing a secret or probing accounts are paired with attempt limits
+### Defenses against guessing a secret or probing accounts are paired with brute-force defenses such as attempt limits
 
 - Label: inferred
 - Items: `authn-password-policy-length-not-composition`, `authn-totp-replay-and-window`, `authn-password-reset-token-handling`, `authn-generic-auth-responses`
@@ -88,7 +88,7 @@ Each item pairs its own defense with an attempt limit:
 - `authn-password-policy-length-not-composition`: NIST requires limiting failed attempts on each account. The item says the password rules do not replace that limit, and that NIST sizes the blocklist on the assumption that it exists.
 - `authn-totp-replay-and-window`: strict attempt limits apply to TOTP verification, as to codes the server sends.
 - `authn-password-reset-token-handling`: protect the reset URL against someone trying token after token, for example with rate limiting.
-- `authn-generic-auth-responses`: defending against brute force also limits enumeration, because it keeps an attacker from probing many accounts in bulk.
+- `authn-generic-auth-responses`: defending against brute force also limits enumeration, because it keeps an attacker from probing many accounts in bulk. The item does not specify an attempt limit.
 
 Only `authn-password-policy-length-not-composition` says that its defense depends on the limit; the other items name the limit alongside their defense. The limits attach to different things: failed password attempts on each account, TOTP verification, and the reset URL. Each item asks for the limit on its own flow. `authn-password-reset-token-handling` adds a constraint on the form of the limit: do not answer a forgotten-password attack with lockout, because anyone who knows a username could then keep its owner out. That constraint comes from one item and is not generalized here.
 
@@ -110,7 +110,7 @@ Together, the two items measure length in different units: the policy in code po
 
 Each item names something a browser, an authenticator, or a passkey provider may not do, and what the server does about it:
 - `authn-session-cookie-attributes`: browsers without prefix support accept prefixed cookies anyway, so the server still sends `Secure`, `HttpOnly`, and the other attributes. `SameSite` is a partial CSRF defense, so state-changing endpoints keep their own CSRF protection.
-- `authn-regenerate-session-id-on-login`: browser close events cannot reliably end a session, so the item points to server-side idle and absolute timeouts and an explicit logout. Clearing the cookie is only the client half of logout, and a client-side timer is only an extra layer.
+- `authn-regenerate-session-id-on-login`: browser close events cannot reliably end a session, so the item points to server-side idle and absolute timeouts and an explicit logout. Clearing the cookie is only the client half of logout. Separately, against session fixation, a login-page timer that reloads the page to get a fresh pre-login ID is only an extra layer that a skilled attacker can defeat.
 - `authn-webauthn-signal-api`: a signal is a request that each provider handles in its own way, and some may ignore it. Authentication must not depend on whether a provider acted on it.
 - `authn-passkey-form-autofill`: with `userVerification: "preferred"`, the authenticator may skip verification, so the server reads the UV flag and decides whether that is enough.
 
@@ -118,9 +118,9 @@ The server's part differs by item: it keeps sending the cookie attributes and ke
 
 ## Applying it
 
-- When a credential changes or is lost (a login, a password change or reset, recovery of a compromised account, a deleted passkey, a logout, a leaked seed or pepper), what else does the account have? Examples from the items: session IDs, including rotated and grace-period IDs; TOTP seeds; outstanding reset or recovery links and codes; refresh tokens; passkeys held in a provider. For each, which cited item says what to do, and where is the choice left open?
+- When a credential changes or is lost (a password change or reset, recovery of a compromised account, a deleted passkey, a leaked seed or pepper), when privilege changes (a login, a switch to an administrator role), or at logout, what else does the account have? Examples from the items: session IDs, including rotated and grace-period IDs; TOTP seeds; outstanding reset or recovery links and codes; refresh tokens; passkeys held in a provider. For each, which cited item says what to do, and where is the choice left open?
 - For a server-side secret that may leak (TOTP seeds, the pepper), is the remedy the item names, re-enrollment or a new password for every affected user, planned before the leak?
-- For each response a caller gets before signing in (login, reset request, sign-up): do the message, the status code, and the response time stay the same whatever state the account is in? For what the server sends for signal calls before sign-in, is it only the single unknown credential ID? For a failed passkey sign-in, see Disagreements.
+- For each response a caller gets before signing in (login, reset request, sign-up): do the message, the status code, and the response time stay the same whatever state the account is in? Before sign-in, does the page pass the Signal API only the single unknown credential ID? For a failed passkey sign-in, see Disagreements.
 - For each flow that accepts a secret someone could guess (a password, a TOTP code, a reset token): where is its attempt limit? For the reset flow, `authn-password-reset-token-handling` adds: does the limit avoid lockout that a stranger who knows the username could trigger?
 - Before setting the maximum password length: which hash stores the password, in what unit is its input limit, and does the policy's required length fit under it? If not, is the answer a pre-hash or a different hash, rather than truncation?
 - For each protection expected from a browser, an authenticator, or a passkey provider (cookie attributes and prefixes, ending a session on close, acting on a signal, user verification): what does the server do when the client does not provide it?
