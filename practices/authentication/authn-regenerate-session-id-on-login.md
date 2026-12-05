@@ -32,11 +32,11 @@ Give the user a new session ID whenever their privilege level changes: at login,
 - Is session handling strict or permissive? A permissive mechanism creates a session for any ID the user supplies; a strict one accepts only IDs the application generated before. OWASP notes that PHP defaults to permissive.
 - Can a session ID arrive any way other than a cookie, such as a URL parameter? OWASP advises refusing IDs sent that way, as a defense against session fixation.
 - Does the application renew IDs on a timer and keep the previous ID valid for a grace interval? Then logout must revoke those earlier IDs too, along with IDs from successive or concurrent rotations and from renewal or session-save operations still running when logout happens.
-- Do anonymous and authenticated users share one session cookie name? OWASP suggests a different name, or set of IDs, before and after authentication, so the two states are not bound together. Where a pre-login cookie and a post-login cookie are both bound to the session, check both before granting access.
+- Do anonymous and authenticated users share one session ID name? OWASP suggests a different name, or set of IDs, before and after authentication, so the two states are not bound together. Where a pre-login cookie and a post-login cookie are both bound to the session, check both before granting access.
 
 ## Misuse and limits
 
-- HTTPS is not a substitute. OWASP states that TLS gives no protection against fixation and that regeneration is needed whether the site uses HTTP or HTTPS.
+- HTTPS is not a substitute. OWASP states that an encrypted channel helps against some fixation attacks, those that intercept and alter traffic to plant an ID, but that TLS does not stop fixation in general, and that regeneration is needed whether the site uses HTTP or HTTPS.
 - Clearing the cookie is only the client half of logout. OWASP calls invalidation on the server the most relevant and mandatory side, done with the session mechanism's own functions, such as `HttpSession.invalidate()`, `Session.Abandon()`, or `session_destroy()`.
 - Do not count on browser close events to end a session: OWASP says they cannot reliably enforce logout, and points to server-side idle and absolute timeouts plus an explicit logout action.
 - Client-side additions, such as a login-page timer that reloads the page to get a fresh pre-login ID, are only an extra layer; OWASP says a skilled attacker can easily defeat them.
