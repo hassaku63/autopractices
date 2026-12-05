@@ -36,4 +36,5 @@ jobs:
       - run: make health-report
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISH_APP_KEY_SET_AT: ${{ vars.PUBLISH_APP_KEY_SET_AT }} # set by tools/publish-app-key.sh (#164)
           MONTH: ${{ inputs.month }}
