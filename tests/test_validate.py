@@ -199,6 +199,39 @@ class ValidateTest(unittest.TestCase):
         meta["kind"] = "version-dependent"
         self.assert_fails(meta, "needs applies_to")
 
+    def test_version_dependent_accepts_effective_from(self) -> None:
+        meta = self.meta()
+        meta["kind"] = "version-dependent"
+        meta["effective_from"] = "2026-12"
+        meta["platform"] = "github.com"
+        write_item(self.root, meta)
+        self.assertEqual(run(self.root), [])
+
+    def test_effective_from_needs_platform(self) -> None:
+        meta = self.meta()
+        meta["kind"] = "version-dependent"
+        meta["effective_from"] = "2026-12-02"
+        self.assert_fails(meta, "effective_from and platform go together")
+
+    def test_applies_to_values(self) -> None:
+        meta = self.meta()
+        meta["kind"] = "version-dependent"
+        meta["applies_to"] = {"go": ">=1.24", "helm": ">=4.0.0", "kubernetes": ">=1.29, <1.35", "spec": "Rev. 3"}
+        write_item(self.root, meta)
+        self.assertEqual(run(self.root), [])
+
+    def test_applies_to_rejects_a_date(self) -> None:
+        meta = self.meta()
+        meta["kind"] = "version-dependent"
+        meta["applies_to"] = {"github.com": ">=2026-10-28"}
+        self.assert_fails(meta, "put a date-based change in effective_from and platform")
+
+    def test_applies_to_rejects_free_text(self) -> None:
+        meta = self.meta()
+        meta["kind"] = "version-dependent"
+        meta["applies_to"] = {"tool": "current docs"}
+        self.assert_fails(meta, "is neither a version range")
+
     def test_related_must_exist(self) -> None:
         meta = self.meta()
         meta["related"] = ["ex-missing"]

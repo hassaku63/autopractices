@@ -31,9 +31,19 @@
     "status": { "enum": ["draft", "active", "deprecated", "retired"] },
     "applies_to": {
       "type": "object",
-      "description": "Only for version-dependent claims. Keys are products or packages; values are version ranges.",
+      "description": "Only for version-dependent claims. Keys are products or packages; values are version ranges (>=1.2) or named revisions of a specification (Rev. 3, Level 4). scripts/validate.py checks the values.",
       "minProperties": 1,
       "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "effective_from": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
+      "description": "Only for version-dependent claims about a platform that changes by date, not by version: the date the change takes effect, as precise as the source states it (YYYY-MM-DD or YYYY-MM). Needs platform."
+    },
+    "platform": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$",
+      "description": "The platform effective_from refers to, such as github.com or web-baseline. Scope narrower than the platform belongs in the claim."
     },
     "sources": {
       "type": "array",
