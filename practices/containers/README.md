@@ -8,6 +8,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`ctr-apt-get-update-same-run`](ctr-apt-get-update-same-run.md) | Run apt-get update and apt-get install in the same RUN instruction | anti-pattern | official | active | 2026-12-06 |
+| [`ctr-compose-depends-on-healthy`](ctr-compose-depends-on-healthy.md) | Wait for a Compose dependency to be ready with condition service_healthy, not a plain depends_on list | anti-pattern | official | active | 2026-12-06 |
 | [`ctr-compose-no-version-key`](ctr-compose-no-version-key.md) | Leave the obsolete top-level version key out of Compose files | anti-pattern | official | active | 2026-12-05 |
 | [`ctr-dockerfile-build-checks`](ctr-dockerfile-build-checks.md) | Run Dockerfile build checks with --check, and pin the syntax version when check=error=true | version-dependent | official | active | 2026-12-05 |
 | [`ctr-dockerfile-secret-mounts`](ctr-dockerfile-secret-mounts.md) | Pass build-time secrets with RUN --mount=type=secret, never through ARG or ENV | anti-pattern | official | active | 2026-12-05 |
