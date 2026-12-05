@@ -52,6 +52,7 @@ def make_fetcher(routes: dict[str, FakeResponse]) -> tuple[fetcher_mod.Fetcher, 
 
 
 PAGE = "<html><body><p>Always do the <b>safe</b> thing.</p><script>var x='ignored';</script></body></html>"
+MARKDOWN_PAGE = "# Guide\n\n```vue-html\n<div>{{ msg }}</div>\n```\n\nDo not render a `<script>` tag.\n\nNever mount Vue on such nodes.\n"
 
 
 class FakeMcp:
@@ -259,6 +260,19 @@ class NormalizeTest(unittest.TestCase):
 
     def test_script_text_ignored(self) -> None:
         self.assertNotIn("ignored", freshness.page_text(PAGE))
+
+    def test_markdown_keeps_text_after_a_script_example(self) -> None:
+        text = freshness.page_text(MARKDOWN_PAGE, "text/markdown")
+        self.assertIn("never mount vue on such nodes.", text)
+
+    def test_plain_text_keeps_text_after_a_script_example(self) -> None:
+        self.assertIn("never mount vue on such nodes.", freshness.page_text(MARKDOWN_PAGE, "text/plain"))
+
+    def test_html_type_still_drops_scripts(self) -> None:
+        self.assertNotIn("ignored", freshness.page_text(PAGE, "text/html"))
+
+    def test_without_a_type_the_markup_guess_stays(self) -> None:
+        self.assertNotIn("never mount", freshness.page_text(MARKDOWN_PAGE))
 
 
 class ScanTest(unittest.TestCase):
