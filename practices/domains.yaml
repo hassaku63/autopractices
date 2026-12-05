@@ -8,7 +8,7 @@ domains:
   - name: harness-upkeep
     prefix: harness
     cap: 30
-    scope: Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change.
+    scope: "Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow."
   - name: go
     prefix: go
     cap: 40
@@ -72,8 +72,20 @@ domains:
   - name: cspm
     prefix: cspm
     cap: 30
-    scope: "Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Practice that holds across providers; a provider's own service is cited only as an example."
+    scope: "Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Detection of attacks and security incident response belong to secops. Practice that holds across providers; a provider's own service is cited only as an example."
   - name: sre
     prefix: sre
     cap: 30
-    scope: "Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems."
+    scope: "Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems. Security-specific detection and response belong to secops."
+  - name: finops
+    prefix: finops
+    cap: 30
+    scope: "Managing cloud cost: cost visibility and allocation (tagging, showback and chargeback), cost data formats such as FOCUS, rate optimization (commitments, spot), usage optimization (rightsizing, idle resources), budgets and anomaly alerts, and cost-aware architecture. Practice that holds across providers; a provider's own service is cited only as an example."
+  - name: secops
+    prefix: secops
+    cap: 30
+    scope: "Security operations: detection engineering and security logging, alert triage, vulnerability management and patch prioritization, and security incident response (containment, credential rotation, evidence). Misconfiguration posture belongs to cspm; the general incident process and on-call belong to sre."
+  - name: agent-workflow
+    prefix: agent
+    cap: 30
+    scope: "Running AI coding agents in development: parallel sessions isolated with git worktrees, sandboxes and permission modes, handing tasks to agents, and reviewing and merging their output. Git practice unrelated to agents is out of scope; the content of instructions, skills, hooks, and checks belongs to harness-upkeep."
