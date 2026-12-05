@@ -34,9 +34,7 @@ Legal judgment is made by the owner. Agents do not make it.
 
 ### Licensing of this repository
 
-- Code (scripts, workflows): MIT. See `LICENSE`.
-- Text written here (items, syntheses, documents): CC BY 4.0. See `LICENSE-CONTENT`.
-- Quoted material remains under the rights of its authors and is not covered by either license.
+Code, our own text, and quoted material are licensed as `README.md` (Licenses) states, with the `LICENSE` and `LICENSE-CONTENT` files.
 
 ## Consequences
 
