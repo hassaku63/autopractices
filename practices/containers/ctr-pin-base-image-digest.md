@@ -28,12 +28,11 @@ A tag such as `alpine:3.21` is whatever image its publisher last pointed it at. 
 - Does each `FROM` line name only a tag, which follows the publisher, or a tag plus an `@sha256:` digest, which does not?
 - Must every rebuild start from an identical base image, to rule out surprise breaking changes or to record which exact versions each build used? Then add the digest.
 - Once a digest is pinned, what moves it forward? Dependabot opens scheduled pull requests for new base image tags and digests; without it, each update means finding the new digest by hand.
-- Is the image evaluated against Docker Scout's default "No outdated base images" policy? It reports non-compliant when the publisher has updated an image you pinned. `docker scout recommendations` lists base image updates from the command line.
+- Is the image evaluated against Docker Scout's default "No outdated base images" policy? A pin that the publisher has since superseded fails that policy. `docker scout recommendations` lists base image updates from the command line.
 - If you keep a tag without a digest, does the build use `--pull`? Without it, Docker may reuse a base image cached locally instead of checking for a newer one.
 
 ## Misuse and limits
 
 - The tag convention that `3.21` moves only to newer `3.21.x` patch releases is common among publishers, but nothing enforces it.
 - In Docker's example the tag stays in the reference next to the digest; the digest decides the image, even after the publisher moves `3.21` elsewhere.
-- A pinned digest also holds back the security patches a publisher rebuilds into the same tag, until the digest is changed.
-- Going back to a floating tag is not Docker's answer to stale digests. Docker prefers Dependabot pull requests, because you decide when the change lands and keep a record of when and how it happened.
+- Going back to a floating tag is not Docker's answer to stale digests. Docker prefers Dependabot pull requests, because each change is one you approve, and its pull request documents what changed and when.
