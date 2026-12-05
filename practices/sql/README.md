@@ -8,6 +8,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`sql-not-in-null`](sql-not-in-null.md) | Do not use NOT IN (subquery) when the subquery can return NULL; use NOT EXISTS | anti-pattern | official | active | 2026-12-05 |
+| [`sql-numeric-for-money`](sql-numeric-for-money.md) | Store money and other exact quantities in PostgreSQL numeric, not real or double precision | anti-pattern | official | active | 2026-12-06 |
 | [`sql-serialization-retry`](sql-serialization-retry.md) | Retry the whole transaction on serialization failures under PostgreSQL Repeatable Read or Serializable | anti-pattern | official | active | 2026-12-05 |
 | [`sql-single-quoted-string-literals`](sql-single-quoted-string-literals.md) | Put SQL string values in single quotes; SQLite turns unknown double-quoted names into strings | anti-pattern | official | active | 2026-12-06 |
 | [`sql-skip-locked-queues-only`](sql-skip-locked-queues-only.md) | Use PostgreSQL's SKIP LOCKED only for workers claiming rows from a queue-like table | anti-pattern | official | active | 2026-12-06 |
