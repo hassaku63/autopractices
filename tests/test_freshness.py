@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import email.message
+import io
 import json
 import sys
 import tempfile
@@ -295,6 +297,22 @@ class FetcherTest(unittest.TestCase):
         result = f.fetch("https://example.com/report.pdf")
         self.assertEqual(result.outcome, "error")
         self.assertIsNone(result.text)
+
+    def test_command_saves_text_outside_the_repository(self) -> None:
+        f, _ = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE)})
+        with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(fetcher_mod.main(["--out", out, "https://example.com/doc", "https://example.com/gone"], fetcher=f), 0)
+            lines = printed.getvalue().splitlines()
+            self.assertEqual([line.split("\t")[0] for line in lines], ["ok", "broken"])
+            saved = lines[0].split("\t")[5]
+            self.assertTrue(saved.startswith(str(Path(out).resolve())))
+            self.assertIn("safe", Path(saved).read_text())
+
+    def test_command_refuses_to_write_inside_the_repository(self) -> None:
+        f, opener = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE)})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(fetcher_mod.main(["--out", str(fetcher_mod.ROOT / ".cache" / "x"), "https://example.com/doc"], fetcher=f), 2)
+        self.assertEqual(opener.requests, [])
 
     def test_tdm_reservation_meta(self) -> None:
         page = '<html><head><meta name="tdm-reservation" content="1"></head><body>x</body></html>'
