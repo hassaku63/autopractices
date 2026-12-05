@@ -11,5 +11,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`vue-reactive-props-destructure`](vue-reactive-props-destructure.md) | On Vue 3.5+, destructure defineProps with JS defaults instead of withDefaults; pass destructured props as getters | version-dependent | official | active | 2026-12-05 |
 | [`vue-router-builtin-file-routing`](vue-router-builtin-file-routing.md) | On Vue Router 5, use the built-in file-based routing from vue-router/vite instead of unplugin-vue-router | version-dependent | official | active | 2026-12-05 |
 | [`vue-ssr-per-request-state`](vue-ssr-per-request-state.md) | In Vue SSR, create the app and its stores per request instead of sharing module-level state | anti-pattern | official | active | 2026-12-06 |
+| [`vue-untrusted-content-as-template`](vue-untrusted-content-as-template.md) | Never let user content become a Vue template, including by mounting Vue over server-rendered user content | anti-pattern | official | active | 2026-12-06 |
 | [`vue-use-template-ref`](vue-use-template-ref.md) | On Vue 3.5+, get template refs with useTemplateRef('key'), not a ref() named after the ref attribute | version-dependent | official | active | 2026-12-05 |
 <!-- index:end -->
