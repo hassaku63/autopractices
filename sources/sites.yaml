@@ -168,6 +168,31 @@ sites:
     reason: Linux Foundation project site under CC BY; no restriction on automated access found (#241)
     checked_at: "2026-12-05"
     decided: "#241"
+  - host: opentelemetry.io
+    verdict: allowed
+    reason: CNCF project site under CC BY 4.0; no restriction on automated access found (#369)
+    checked_at: "2026-12-06"
+    decided: "#369"
+  - host: opentofu.org
+    verdict: allowed
+    reason: LF Projects site (terms at lfprojects.org/policies); no restriction on automated access found (#369)
+    checked_at: "2026-12-06"
+    decided: "#369"
+  - host: openssf.org
+    verdict: allowed
+    reason: Linux Foundation site (terms at linuxfoundation.org/terms); no restriction on automated access found (#369)
+    checked_at: "2026-12-06"
+    decided: "#369"
+  - host: slsa.dev
+    verdict: allowed
+    reason: OpenSSF project site, copyright The Linux Foundation; no restriction on automated access found (#369)
+    checked_at: "2026-12-06"
+    decided: "#369"
+  - host: grpc.io
+    verdict: allowed
+    reason: CNCF project site; no restriction on automated access found (#369)
+    checked_at: "2026-12-06"
+    decided: "#369"
   - host: openpolicyagent.org
     verdict: allowed
     reason: content under Apache-2.0; no restriction on automated access found (#241)
