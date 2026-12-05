@@ -157,6 +157,16 @@ sources:
     publisher: Prometheus Authors (The Linux Foundation)
     tier: 2
     license: unknown
+  # observability. opentelemetry.io is a CNCF site under CC BY 4.0 (#369). The blog feed is about 30 KB. The
+  # OpenTofu (about 590 KB, mostly release and community posts) and OpenSSF (mostly foundation news) feeds are not
+  # watched, to keep the nightly triage light (#369).
+  - id: opentelemetry-blog
+    domain: observability
+    url: https://opentelemetry.io/blog/index.xml
+    format: rss
+    publisher: OpenTelemetry Authors (CNCF)
+    tier: 2
+    license: CC-BY-4.0
   # finops. www.finops.org is WordPress behind Cloudflare (not GitHub Pages; wp-json present); its footer links
   # lfprojects.org, whose terms of use have no clause against automated access. No llms.txt (404). The feed
   # carries FinOps Foundation insights (about two posts a month, much of it on AI spend). focus.finops.org's
@@ -172,9 +182,8 @@ sources:
   # - Docker (docker.com, docs.docker.com): the Docker Terms of Use forbid automated access (ADR 0003).
   # - GitHub releases feeds (react, vue core, vue router, moby/buildkit, docker/compose, helm): GitHub is read only
   #   through the GitHub Docs API and github.blog feeds (ADR 0003, #77).
-  # - containers, testing, authentication, multitenancy, db-migrations, cspm, secops, agent-workflow, iac,
-  #   api-design, and observability have no primary feed yet; their candidates are opened by hand. Feeds on hosts
-  #   without a site-ledger verdict (opentelemetry.io, opentofu.org, openssf.org) wait for the owner.
+  # - containers, testing, authentication, multitenancy, db-migrations, cspm, secops, agent-workflow, iac, and
+  #   api-design have no primary feed yet; their candidates are opened by hand.
   #   For api-design, the OpenAPI specification sites (spec.openapis.org, learn.openapis.org) are served by GitHub
   #   Pages. For authentication, the FIDO Alliance feed
   #   (fidoalliance.org/feed/) is mostly third-party press coverage.
