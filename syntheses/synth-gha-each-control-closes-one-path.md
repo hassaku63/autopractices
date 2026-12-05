@@ -62,7 +62,7 @@ Each item ties exposure to what the job, or the workflow, holds:
 
 Read together, the items do not make untrusted code safe inside a privileged job. They take privilege away from the job, or take the untrusted code out of it:
 - a narrower token, no stored git credential, fewer secrets;
-- or a separate job, a separate workflow, or a trigger that carries no secrets.
+- or a separate job, a separate workflow, or a read-only trigger (`pull_request`).
 
 ### A job boundary narrows exposure but does not isolate
 
@@ -76,23 +76,23 @@ Three items name ways that one job, or one run, can reach another:
 
 So moving the untrusted code into its own job is necessary but not the end of the review. The shared machine, the shared workspace, and the artifacts passed between runs still connect the jobs. The items give these channels as examples. They do not say the list is complete.
 
-### Each control limits one thing the job holds, and says nothing about the others
+### Each control covers one exposure, and says nothing about the others
 
 - Label: inferred
 - Items: `gha-token-permissions-review`, `gha-checkout-persist-credentials`, `gha-reusable-workflow-named-secrets`, `gha-secret-redaction-limits`, `gha-no-self-hosted-runners-public-repo`
 
-The items describe separate controls for separate things:
+The items describe separate controls for separate exposures. Most limit something the job holds; log redaction instead limits which secret values reach the run log:
 
 | Control | What it limits | What the item says it leaves open |
 |---|---|---|
 | `permissions:` (`gha-token-permissions-review`) | Scopes of `GITHUB_TOKEN` | Secrets passed to the job |
 | `persist-credentials: false` (`gha-checkout-persist-credentials`) | The git credential that checkout stores for later steps | `GITHUB_TOKEN` given to a step through `github.token` or `env`, which `permissions:` scopes |
 | Named secrets instead of `secrets: inherit` or `toJson(secrets)` (`gha-reusable-workflow-named-secrets`) | Which secrets a called workflow or the runner receives | Not stated in the item |
-| Log redaction (`gha-secret-redaction-limits`) | Exact secret strings in the run log | Single fields of a structured secret, derived values that were not registered, secrets the job never used, and secrets sent to other hosts |
+| Log redaction (`gha-secret-redaction-limits`) | Which secret values appear in the run log, by exact match only | Single fields of a structured secret, derived values that were not registered, secrets the job never used, and secrets sent to other hosts |
 | Environment with required reviewers (`gha-no-self-hosted-runners-public-repo`) | Who receives environment secrets | The self-hosted machine the job runs on, which stays unisolated |
 | GitHub-hosted runner (`gha-no-self-hosted-runners-public-repo`) | Compromise that outlasts the job, because each job starts on a fresh virtual machine | Not stated in the item |
 
-A job that needs several of these things needs several of these controls. Setting one, such as a read-only token, does not answer the questions the others answer.
+A job exposed in several of these ways needs several of these controls. Setting one, such as a read-only token, does not answer the questions the others answer.
 
 ### For third-party code, fixing the version, reading the source, and limiting its reach are separate steps
 
@@ -107,16 +107,16 @@ A job that needs several of these things needs several of these controls. Settin
 | Read what it does | The source at the commit that will run, again whenever the reference moves to another commit or tag (`gha-audit-third-party-action-source`) | The same review, for a reusable workflow from another owner (`gha-audit-third-party-action-source`) |
 | Limit what it reaches | No write scopes it does not need in that job (`gha-token-permissions-review`); no stored git credential left for it (`gha-checkout-persist-credentials`) | Only the secrets it needs, passed by name (`gha-reusable-workflow-named-secrets`) |
 
-No step stands in for another. A locked action that was never read is still unread. A read action in a job with broad write scopes still holds them. `gha-lockfile-over-sha-pinning` says to read the action before locking or bumping it, so a dependency update is also a review.
+No step stands in for another. A locked action that was never read is still unread. A read action in a job with broad write scopes still holds them. `gha-lockfile-over-sha-pinning` says to read the action before locking or bumping it, so a dependency update also calls for a review.
 
 ### A guard covers one path for contributor content; moving the same flow to another path keeps the risk
 
 - Label: inferred
 - Items: `gha-checkout-unsafe-pr-optout`, `gha-pull-request-target-blocked-public`, `gha-untrusted-input-via-env`
 
-Each item describes a guard or fix with a narrow scope, and a rewrite that gets past it without changing what happens:
+Each item describes a guard or fix with a narrow scope, and a change it rejects because the change moves the same flow to another path or only looks like a fix:
 
-| Item | What the guard or fix covers | Rewrite the item rejects |
+| Item | What the guard or fix covers | Change the item rejects |
 |---|---|---|
 | `gha-checkout-unsafe-pr-optout` | checkout v7+ refuses fork pull request head and merge refs under `pull_request_target` and PR-triggered `workflow_run` | Fetching the same code with `git fetch` or `gh pr checkout`; the opt-out when the fetched files are run |
 | `gha-pull-request-target-blocked-public` | From 2026-12-02, `pull_request_target` does not run in public github.com repositories unless an administrator allows it | Editing triggers in YAML; moving to `workflow_run` or `issue_comment` as a blanket workaround |
