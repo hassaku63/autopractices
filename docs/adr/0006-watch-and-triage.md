@@ -19,4 +19,4 @@ Items entered only when someone wrote them by hand. P4 (#43) adds collection. So
 
 - Entries skipped by triage are not recorded anywhere but the run log.
 - Losing the Actions cache loses the queue; the next scan of each source starts over as a first scan.
-- Harness sources (no usable feed) wait for a page-change watch.
+- Harness sources have no usable feed and are not watched.
