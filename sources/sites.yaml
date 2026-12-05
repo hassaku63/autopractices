@@ -296,3 +296,20 @@ sites:
     terms: https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/
     checked_at: "2026-12-06"
     decided: "#241"
+  - host: nodejs.org
+    verdict: allowed
+    reason: the OpenJS Foundation terms license content under CC BY 4.0 and do not restrict automated access (#241)
+    terms: https://terms-of-use.openjsf.org/
+    checked_at: "2026-12-06"
+    decided: "#241"
+  - host: owasp.org
+    verdict: allowed
+    reason: the OWASP General Disclaimer grants a license to copy under CC BY-SA 4.0; no restriction on automated access found (#241)
+    terms: https://owasp.org/policy/general-disclaimer
+    checked_at: "2026-12-06"
+    decided: "#241"
+  - host: abseil.io
+    verdict: allowed
+    reason: a Google project with no terms page, treated like the other Google hosts (robots.txt); the SWE book pages are CC BY-NC-ND 4.0, which bears on quoting (#241)
+    checked_at: "2026-12-06"
+    decided: "#241"
