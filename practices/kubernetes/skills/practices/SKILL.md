@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity. Use when writing or reviewing Kubernetes manifests or Helm charts. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: k8s-helm4-cli-changes, k8s-native-sidecar-containers, k8s-no-ingress-nginx, k8s-rbac-hidden-escalation."
+description: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity. Use when writing or reviewing Kubernetes manifests or Helm charts. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: k8s-helm4-cli-changes, k8s-memory-limit-cpu-limit, k8s-native-sidecar-containers, k8s-no-ingress-nginx, k8s-rbac-hidden-escalation."
 ---
 
 # kubernetes practices
@@ -19,6 +19,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 ## Index
 
 - **k8s-helm4-cli-changes** [version-dependent; helm >=4.0.0] For Helm 4, use --rollback-on-failure and --force-replace, and expect server-side apply on new releases (verified 2026-12-05)
+- **k8s-memory-limit-cpu-limit** [anti-pattern] Never let a Kubernetes memory limit exceed the memory request, and weigh CPU throttling before setting CPU limits (verified 2026-12-06)
 - **k8s-native-sidecar-containers** [version-dependent; kubernetes >=1.29] Define sidecars as initContainers with restartPolicy Always, not as extra entries in containers (verified 2026-12-05)
 - **k8s-no-ingress-nginx** [anti-pattern] Do not target the retired Ingress NGINX controller in new manifests; prefer Gateway API (verified 2026-12-05)
 - **k8s-rbac-hidden-escalation** [review-lens] Review Kubernetes RBAC grants for what they imply, not only what they name (verified 2026-12-06)
