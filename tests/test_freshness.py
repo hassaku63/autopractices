@@ -199,6 +199,29 @@ class FetcherTest(unittest.TestCase):
         self.assertEqual(result.outcome, "not-fetchable")
         self.assertNotIn("https://example.com/private/page", [u for u, _ in opener.requests])
 
+    def test_content_signal_ai_input_no_refuses(self) -> None:
+        robots = "User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=no\n"
+        f, opener = make_fetcher({"https://example.com/robots.txt": FakeResponse(200, robots),
+                                  "https://example.com/doc": FakeResponse(200, PAGE)})
+        result = f.fetch("https://example.com/doc")
+        self.assertEqual(result.outcome, "not-fetchable")
+        self.assertIn("ai-input=no", result.reason)
+        self.assertNotIn("https://example.com/doc", [u for u, _ in opener.requests])
+
+    def test_content_signal_ai_input_yes_allows(self) -> None:
+        robots = "User-agent: *\nAllow: /\nContent-Signal: ai-train=yes, search=yes, ai-input=yes\n"
+        f, _ = make_fetcher({"https://example.com/robots.txt": FakeResponse(200, robots),
+                             "https://example.com/doc": FakeResponse(200, PAGE)})
+        self.assertEqual(f.fetch("https://example.com/doc").outcome, "ok")
+
+    def test_content_signal_own_group_wins(self) -> None:
+        lines = ["User-agent: *", "Content-Signal: ai-input=no", "",
+                 "User-agent: autopractices-fetcher", "Allow: /", "Content-Signal: ai-input=yes"]
+        self.assertEqual(fetcher_mod.content_signals(lines), {"ai-input": "yes"})
+        self.assertEqual(fetcher_mod.content_signals(["User-agent: other", "Content-Signal: ai-input=no"]), {})
+        self.assertEqual(fetcher_mod.content_signals(["User-agent: a", "User-agent: *", "Content-Signal: ai-train=no # c"]),
+                         {"ai-train": "no"})
+
     def test_robots_unreachable_disallows(self) -> None:
         f, _ = make_fetcher({"https://example.com/robots.txt": FakeResponse(503)})
         self.assertEqual(f.fetch("https://example.com/doc").outcome, "not-fetchable")
