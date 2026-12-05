@@ -21,7 +21,7 @@ review_interval_days: 180
 
 ## Claim
 
-When the subquery behind `NOT IN` returns at least one NULL and no value equal to the left-hand expression, the result is null, not true. So once the subquery holds a NULL, `NOT IN` never yields true for any row. PostgreSQL describes this as SQL's normal rules for Boolean combinations of null values. Use `NOT EXISTS` with a correlated condition, which yields only true or false, or make sure the subquery cannot return NULL.
+When the subquery behind `NOT IN` returns at least one NULL and no value equal to the left-hand expression, the result is null, not true. So once the subquery holds a NULL, `NOT IN` never yields true for any row. PostgreSQL explains this as ordinary SQL logic for combining nulls with true and false. Use `NOT EXISTS` with a correlated condition, which yields only true or false, or make sure the subquery cannot return NULL.
 
 ## Decision questions
 
