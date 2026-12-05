@@ -8,4 +8,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`test-coverage-not-a-target`](test-coverage-not-a-target.md) | Do not make a coverage percentage the goal; judge tests by whether they would catch faults | anti-pattern | school | draft | 2026-12-05 |
+| [`test-no-bare-sleeps`](test-no-bare-sleeps.md) | Wait on a signal or poll with a timeout instead of fixed sleeps in tests | anti-pattern | consensus | active | 2026-12-05 |
 <!-- index:end -->
