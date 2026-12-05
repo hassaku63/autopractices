@@ -346,3 +346,67 @@ sites:
     reason: a Google project with no terms page, treated like the other Google hosts (robots.txt); the SWE book pages are CC BY-NC-ND 4.0, which bears on quoting (#241)
     checked_at: "2026-12-06"
     decided: "#241"
+
+  # Hosts of the cryptography domain (#394), terms checked 2026-12-06.
+  - host: www.openssh.com
+    verdict: allowed
+    reason: no terms page and no robots.txt; redirects to www.openssh.org (#394)
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: www.openssh.org
+    verdict: allowed
+    reason: no terms page and no robots.txt (#394)
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: openssl-library.org
+    verdict: allowed
+    reason: no site terms and no robots rules; footer reserves all rights, so quote only briefly (#394)
+    terms: https://openssl-library.org/policies/general/
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: docs.openssl.org
+    verdict: allowed
+    reason: no terms found; manual pages are under the Apache License 2.0 (#394)
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: www.ncsc.gov.uk
+    verdict: allowed
+    reason: terms have no clause on automated access; content is Crown copyright under the Open Government Licence v3.0, which requires attribution (#394)
+    terms: https://www.ncsc.gov.uk/section/about-this-website/terms-and-conditions
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: words.filippo.io
+    verdict: allowed
+    reason: personal blog (tier 3) with no terms and no robots.txt (#394)
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: blog.google
+    verdict: allowed
+    reason: Google's terms tie automated access to robots.txt, which the fetcher follows (#394)
+    terms: https://policies.google.com/terms
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: nvlpubs.nist.gov
+    verdict: allowed
+    reason: NIST information is public and NIST technical series have no US copyright, as for csrc.nist.gov (#394)
+    terms: https://www.nist.gov/copyrights-disclaimers
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: blog.cloudflare.com
+    verdict: allowed
+    reason: Cloudflare's terms (section 8) allow AI use by a bot whose user agent is allowed in robots.txt and used solely for AI; robots.txt allows all and signals ai-input=yes, and the fetcher's user agent is AI-only and honors content signals (#394, #413)
+    terms: https://www.cloudflare.com/website-terms/
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: cloudsecurityalliance.org
+    verdict: refused
+    reason: the CSA website terms forbid any robot, spider, or scraper used to retrieve or gather site content (#394)
+    terms: https://cloudsecurityalliance.org/legal/website-terms-and-conditions
+    checked_at: "2026-12-06"
+    decided: "#394"
+  - host: ibm.com
+    verdict: refused
+    reason: IBM's terms limit use to customers and potential customers and to non-commercial use; owner decision not to fetch any IBM host (#394)
+    terms: https://www.ibm.com/legal/terms
+    checked_at: "2026-12-06"
+    decided: "#394"
