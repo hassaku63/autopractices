@@ -169,3 +169,12 @@ class AutoMergedTest(unittest.TestCase):
         self.assertEqual([p["number"] for p in got], [3])
         body = health.render("2026-11", LEDGER, health.Counter(), [], {}, {}, [], {}, None, got)
         self.assertIn("- #3 Add a", body)
+
+
+class KeyRotationTest(unittest.TestCase):
+    def test_due_after_180_days(self) -> None:
+        today = dt.date(2027, 6, 3)
+        self.assertEqual(health.key_rotation(None, today), {})
+        self.assertEqual(health.key_rotation("2026-12-05", dt.date(2027, 6, 2)), {})
+        self.assertIn("publish-app-key-rotation", health.key_rotation("2026-12-05", today))
+        self.assertIn("unreadable", health.key_rotation("soon", today)["publish-app-key-rotation"][1])

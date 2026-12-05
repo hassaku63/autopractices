@@ -75,12 +75,15 @@ if ! gh api "repos/$REPO/environments/$ENV_NAME/deployment-branch-policies" --jq
 fi
 gh variable set PUBLISH_APP_CLIENT_ID --env "$ENV_NAME" -R "$REPO" --body "$CLIENT_ID"
 gh secret set PUBLISH_APP_PRIVATE_KEY --env "$ENV_NAME" -R "$REPO" < "$PEM"
+# The monthly health report opens a rotation issue 180 days after this date.
+gh variable set PUBLISH_APP_KEY_SET_AT -R "$REPO" --body "$(date +%Y-%m-%d)"
 
 echo "--- check"
 gh api "repos/$REPO/environments/$ENV_NAME" --jq '{name, deployment_branch_policy}'
 gh api "repos/$REPO/environments/$ENV_NAME/deployment-branch-policies" --jq '.branch_policies[] | {name, type}'
 gh variable list --env "$ENV_NAME" -R "$REPO"
 gh secret list --env "$ENV_NAME" -R "$REPO"
+gh variable list -R "$REPO" | grep PUBLISH_APP_KEY_SET_AT
 
 printf 'Delete the local key file %s now? [y/N] ' "$PEM"
 read -r answer

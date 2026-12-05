@@ -224,6 +224,30 @@ def findings(idle: list[dict], dead: dict[str, list[str]], old: list[dict]) -> d
     return out
 
 
+KEY_ROTATION_DAYS = 180
+
+
+def key_rotation(set_at: str | None, today: dt.date, days: int = KEY_ROTATION_DAYS) -> dict[str, tuple[str, str]]:
+    """A finding when the publishing App's key is due for rotation (#164). set_at: the PUBLISH_APP_KEY_SET_AT variable."""
+    if not set_at:
+        return {}
+    try:
+        age = (today - dt.date.fromisoformat(set_at)).days
+    except ValueError:
+        age = None
+    if age is not None and age < days:
+        return {}
+    when = f"was registered on {set_at}, {age} days ago" if age is not None else f"has an unreadable date ({set_at!r})"
+    return {"publish-app-key-rotation": (
+        "Rotate the publishing GitHub App's private key",
+        f"The key of the publishing App (`autopractices-bot`) {when}; keys are rotated every {days} days "
+        "(docs/repository-settings.md, Publishing GitHub App).\n\n"
+        "1. On the App's settings page, generate a new private key (the browser downloads the `.pem`).\n"
+        "2. Run `bash tools/publish-app-key.sh`. It registers the new key and records today's date.\n"
+        "3. Delete the old key on the App's settings page.\n\n"
+        "Close this issue when done.")}
+
+
 def render(month: str, ledger: list[dict], counts: Counter, months: list[dict], stats: dict, dead: dict, usage: list[dict],
            finding_links: dict[str, str], run_url: str | None, merged: list[dict] | None = None) -> str:
     counted = [c for c in ledger if c["counted"] != "none"]
@@ -358,6 +382,7 @@ def publish(repo: str, month: str, data: dict, run_url: str | None) -> str:
     months = [m for m in history(comments) if m["month"] != month]
     months.insert(0, {"month": month, "counts": dict(data["counts"])})
     current = findings(idle_checks(data["ledger"], months), data["dead"], data["old"])
+    current.update(data.get("extra_findings", {}))
 
     existing = {}
     for issue in open_harness:
@@ -426,6 +451,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"month must be YYYY-MM, not {month!r}")
         start, end = month_window(month)
         data = gather(args.repo, ROOT, start, end, today)
+        data["extra_findings"] = key_rotation(os.environ.get("PUBLISH_APP_KEY_SET_AT"), today)
         print(publish(args.repo, month, data, args.run_url))
         return 0
     return 2
