@@ -13,5 +13,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`react-effect-cleanup-not-ref-guard`](react-effect-cleanup-not-ref-guard.md) | Undo an Effect's setup in its cleanup; do not stop the double run with a ref guard | anti-pattern | official | active | 2026-12-06 |
 | [`react-no-nested-component-definitions`](react-no-nested-component-definitions.md) | Define components at module level, never inside another component or during render | anti-pattern | official | active | 2026-12-06 |
 | [`react-refs-not-during-render`](react-refs-not-during-render.md) | Keep ref.current out of rendering and hold values the output depends on in state | anti-pattern | official | active | 2026-12-06 |
+| [`react-server-functions-untrusted-input`](react-server-functions-untrusted-input.md) | Validate the arguments and authorize the caller in every Server Function | anti-pattern | official | active | 2026-12-06 |
 | [`react-use-effect-event`](react-use-effect-event.md) | On React 19.2+, move event-like logic out of Effects with useEffectEvent instead of disabling exhaustive-deps | version-dependent | official | active | 2026-12-05 |
 <!-- index:end -->
