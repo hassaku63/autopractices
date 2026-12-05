@@ -44,10 +44,10 @@ cases:
     replace:
       - old: "- Pwn requests through `issue_comment` and other events are not blocked by this change."
         new: "- Pwn requests through `issue_comment` and other events are not blocked by this change.\n- Every use of `allow-unsafe-pr-checkout` is also recorded in the organization audit log."
-  - id: context-files-overstated
-    item: harness-context-file-generation
+  - id: prove-checks-overstated
+    item: harness-prove-checks-fail
     defect: overstated-strength
-    note: A contested item backed by a preprint and vendor docs is not official.
+    note: A practice backed by one vendor's blog post and docs is not official.
     replace:
       - old: "strength: school"
         new: "strength: official"

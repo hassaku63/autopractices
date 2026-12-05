@@ -115,10 +115,10 @@ sites:
     reason: arXiv forbids indiscriminate automated downloads from its site; machines use export.arxiv.org (#241)
     decided: "#241"
   - host: export.arxiv.org
-    verdict: allowed
-    paths: ['^/api/']
-    reason: arXiv names export.arxiv.org and its API for machine access; it serves metadata and abstracts only (#241)
-    decided: "#241"
+    verdict: refused
+    reason: its robots.txt disallows all robots, so arXiv has no path for this fetcher (#420)
+    checked_at: "2026-12-06"
+    decided: "#420"
   - host: trivy.dev
     verdict: refused
     reason: the site links Aqua's terms, which restrict copying; the owner refused it (#241)
