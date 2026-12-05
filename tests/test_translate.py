@@ -20,7 +20,8 @@ class SourceTextTest(unittest.TestCase):
     def test_scope(self) -> None:
         self.assertTrue(translate.in_scope("docs/adr/0001-scope-and-principles.md"))
         self.assertTrue(translate.in_scope("practices/go/go-json-omitzero.md"))
-        for path in ("ja/README.md", "CLAUDE.md", ".github/pull_request_template.md", "practices/domains.yaml"):
+        for path in ("ja/README.md", "CLAUDE.md", ".github/pull_request_template.md", "practices/domains.yaml",
+                     "practices/go/skills/practices/SKILL.md"):
             self.assertFalse(translate.in_scope(path), path)
 
     def test_item_drops_frontmatter_and_quotes(self) -> None:

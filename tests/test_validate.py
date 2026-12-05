@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import json
 import sys
 import tempfile
 import unittest
@@ -66,7 +67,7 @@ def write_item(root: Path, meta: dict, body: str = VALID_BODY, name: str | None 
 def make_root(tmp: Path, cap: int = 5) -> Path:
     (tmp / "practices" / "example").mkdir(parents=True)
     (tmp / "practices" / "domains.yaml").write_text(
-        yaml.safe_dump({"domains": [{"name": "example", "prefix": "ex", "cap": cap, "scope": "Tests."}]}),
+        yaml.safe_dump({"domains": [{"name": "example", "prefix": "ex", "cap": cap, "scope": "Tests.", "use_when": "Use when testing."}]}),
         encoding="utf-8",
     )
     (tmp / "practices" / "example" / "README.md").write_text(
@@ -257,6 +258,39 @@ class ValidateTest(unittest.TestCase):
             meta["status"] = status
             write_item(root, meta)
         self.assertEqual(run(root), [])
+
+    def test_plugin_skill_lists_active_and_deprecated_items(self) -> None:
+        write_item(self.root, self.meta())
+        old = self.meta()
+        old.update(id="ex-old-item", status="deprecated")
+        write_item(self.root, old)
+        draft = self.meta()
+        draft.update(id="ex-draft-item", status="draft")
+        write_item(self.root, draft)
+        self.assertEqual(run(self.root), [])
+        skill = (self.root / "practices" / "example" / "skills" / "practices" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn('description: "Tests. Use when testing."', skill)
+        active, deprecated = skill.split("### Deprecated: do not apply")
+        self.assertIn(f"**{VALID_META['id']}**", active)
+        self.assertIn("**ex-old-item**", deprecated)
+        self.assertNotIn("ex-draft-item", skill)
+        marketplace = json.loads((self.root / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        self.assertEqual(marketplace["plugins"], [{"name": "example", "source": "./practices/example", "description": "Tests."}])
+
+    def test_stale_plugin_skill(self) -> None:
+        write_item(self.root, self.meta())
+        run(self.root)
+        skill = self.root / "practices" / "example" / "skills" / "practices" / "SKILL.md"
+        skill.write_text(skill.read_text(encoding="utf-8") + "edited\n", encoding="utf-8")
+        errors = run(self.root, write_index=False)
+        self.assertTrue(any("[plugin]" in e and "out of date" in e for e in errors), errors)
+
+    def test_domain_needs_use_when(self) -> None:
+        (self.root / "practices" / "domains.yaml").write_text(
+            yaml.safe_dump({"domains": [{"name": "example", "prefix": "ex", "cap": 5, "scope": "Tests."}]}), encoding="utf-8"
+        )
+        errors = run(self.root, write_index=False)
+        self.assertTrue(any("use_when" in e for e in errors), errors)
 
     def test_stale_index(self) -> None:
         write_item(self.root, self.meta())

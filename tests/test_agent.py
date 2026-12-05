@@ -234,6 +234,23 @@ class NewItemTest(unittest.TestCase):
         new = agent.finalize(None, item_text(old_meta()), manifest(), "2026-12-07", verified=True)
         self.assertEqual(agent.validate.split_frontmatter(new)[0]["status"], "active")
 
+    def test_try_item_commits_generated_files_and_restores_them(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(Path(tmp))
+            write_item(root, copy.deepcopy(VALID_META))
+            agent.validate.run(root, None, True, agent.dt.date(2026, 12, 7))
+            skill = agent.validate.skill_path(root, "example")
+            before = skill.read_text(encoding="utf-8")
+            meta = dict(copy.deepcopy(VALID_META), id="ex-new-item", title="A new item title for the test")
+            text = "---\n" + agent.validate.yaml.safe_dump(meta, sort_keys=False) + "---\n" + VALID_BODY
+            errors, files = agent.try_item(root, "practices/example/ex-new-item.md", text, "2026-12-07")
+            self.assertEqual(errors, [])
+            self.assertEqual(set(files), {"practices/example/ex-new-item.md", "practices/example/README.md",
+                                          "practices/example/skills/practices/SKILL.md"})
+            self.assertIn("ex-new-item", files["practices/example/skills/practices/SKILL.md"])
+            self.assertEqual(skill.read_text(encoding="utf-8"), before)
+            self.assertFalse((root / "practices" / "example" / "ex-new-item.md").exists())
+
     def test_prepare_new_fetches_issue_urls(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = make_root(Path(tmp))

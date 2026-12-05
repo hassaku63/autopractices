@@ -6,6 +6,19 @@ This repository is upstream. It collects, verifies, and keeps practices fresh, a
 
 This repository is being bootstrapped. See the open issues for the plan and [`docs/adr/`](docs/adr/) for decisions.
 
+## Use as Claude Code plugins
+
+Each domain in [`practices/domains.yaml`](practices/domains.yaml) is a plugin with one skill, `<domain>:practices`. Install only the domains you need (ADR 0013):
+
+```sh
+claude plugin marketplace add hassaku63/autopractices
+claude plugin install go@autopractices --scope project
+```
+
+On Claude Code 2.1.275 or later, `/plugin install go --marketplace hassaku63/autopractices` does both in one step.
+
+The skill's description is always in context; its index loads when an agent invokes it, and an item only when the agent reads it. Plugins follow the latest commit. Auto-update is off for third-party marketplaces: turn it on for `autopractices` in `/plugin`, or run `claude plugin update go@autopractices`.
+
 ## Licenses
 
 - Code (scripts, workflows): MIT. See [`LICENSE`](LICENSE).
