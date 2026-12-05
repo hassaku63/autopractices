@@ -24,6 +24,14 @@ sites:
     verdict: refused
     reason: GitHub is read only through the GitHub Docs API and github.blog feeds
     decided: "#77"
+  # The one exception to the github.io refusal (#389): the owner reads GitHub Terms of Service D.8 and the Pages terms
+  # as leaving third-party reading of public content open. The guide is CC BY 3.0 (google/styleguide LICENSE).
+  - host: google.github.io
+    verdict: allowed
+    paths: ['^/styleguide/']
+    reason: only the Google style guides (CC BY 3.0); owner exception to the github.io refusal (#389)
+    checked_at: "2026-12-06"
+    decided: "#389"
   - host: docs.github.com
     verdict: allowed
     paths: ['^/api/', '^/llms\.txt$']
