@@ -22,6 +22,11 @@ import yaml
 
 SECTIONS = ("## Claim", "## Decision questions", "## Misuse and limits")
 CLAIM_MAX_WORDS = 80
+# applies_to values: a version range, optionally bounded on both sides (">=1.2", ">=1.2, <2"),
+# or a named revision of a specification ("Rev. 3", "Level 4").
+_VERSION = r"\d+(\.\d+)*"
+VERSION_RANGE = re.compile(rf"^(>=|>|<=|<|=)?{_VERSION}(, *(<=|<){_VERSION})?$")
+NAMED_REVISION = re.compile(rf"^[A-Z][A-Za-z]*\.? {_VERSION}$")
 QUOTE_MAX_WORDS = 100
 QUOTE_MAX_CJK_CHARS = 400
 CJK_CHARS_PER_WORD = 4
@@ -184,8 +189,14 @@ def check_item(item: Item, schema_validator, domains: dict[str, dict], today: dt
         report.error(rel, "strength-source", f"strength '{meta['strength']}' needs a tier 1 or tier 2 source")
     if meta["strength"] == "official" and not any(s["kind"] in ("standard", "official-doc") for s in meta["sources"]):
         report.error(rel, "strength-source", "strength 'official' needs a source of kind 'standard' or 'official-doc'")
-    if meta["kind"] == "version-dependent" and "applies_to" not in meta:
-        report.error(rel, "applies-to", "kind 'version-dependent' needs applies_to")
+    if meta["kind"] == "version-dependent" and "applies_to" not in meta and "effective_from" not in meta:
+        report.error(rel, "applies-to", "kind 'version-dependent' needs applies_to or effective_from")
+    if ("effective_from" in meta) != ("platform" in meta):
+        report.error(rel, "applies-to", "effective_from and platform go together")
+    for product, value in (meta.get("applies_to") or {}).items():
+        if not (VERSION_RANGE.match(value) or NAMED_REVISION.match(value)):
+            report.error(rel, "applies-to", f"applies_to/{product}: '{value}' is neither a version range (>=1.2) nor a named revision "
+                         "(Rev. 3); put a date-based change in effective_from and platform")
 
     positions = []
     for heading in SECTIONS:

@@ -9,8 +9,10 @@ title: <one line, imperative>
 domain: <domain>
 kind: anti-pattern                 # version-dependent | contested | anti-pattern | review-lens
 strength: official                 # official | consensus | school
-applies_to:                        # only for version-dependent items
+applies_to:                        # only for version-dependent items: a version range or a named revision ("Rev. 3")
   <product>: ">=1.2"
+effective_from: YYYY-MM-DD         # instead of applies_to, for a platform that changes by date (YYYY-MM if the source gives no day)
+platform: <name>                   # with effective_from, such as github.com
 status: draft                      # draft | active | deprecated | retired
 sources:
   - url: https://...

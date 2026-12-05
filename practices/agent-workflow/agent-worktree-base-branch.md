@@ -2,11 +2,8 @@
 id: agent-worktree-base-branch
 title: Check which commit a new agent worktree starts from before asking the agent to build on local work
 domain: agent-workflow
-kind: version-dependent
+kind: anti-pattern
 strength: official
-applies_to:
-  claude-code: "current docs (introducing version not stated)"
-  codex-app: "current docs (introducing version not stated)"
 status: active
 sources:
   - url: https://code.claude.com/docs/en/worktrees.md

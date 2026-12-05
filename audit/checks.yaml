@@ -17,7 +17,7 @@ checks:
   - {id: "validate:future-date", counted: ci, prevents: "Dates later than today."}
   - {id: "validate:verified-without-fetch", counted: ci, prevents: "A verification date newer than every retrieval (ADR 0001 principle 1)."}
   - {id: "validate:strength-source", counted: ci, prevents: "A strength the sources cannot carry (decision 7)."}
-  - {id: "validate:applies-to", counted: ci, prevents: "A version-dependent item without applies_to."}
+  - {id: "validate:applies-to", counted: ci, prevents: "A version-dependent item without applies_to or effective_from, an applies_to value that is not a version, or effective_from without platform."}
   - {id: "validate:sections", counted: ci, prevents: "Missing, empty, or reordered body sections."}
   - {id: "validate:claim-length", counted: ci, prevents: "Claims too long to act on."}
   - {id: "validate:quote-missing", counted: ci, prevents: "An active item with a source that has no quote."}

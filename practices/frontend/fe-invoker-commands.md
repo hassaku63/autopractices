@@ -4,8 +4,8 @@ title: Open and close dialogs and popovers with commandfor and command button at
 domain: frontend
 kind: version-dependent
 strength: official
-applies_to:
-  invoker-commands-api: "Baseline 2025 (newly available, December 2025)"
+effective_from: 2025-12
+platform: web-baseline
 status: active
 sources:
   - url: https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API

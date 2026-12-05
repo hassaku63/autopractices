@@ -4,8 +4,8 @@ title: Do not build new public-repository workflows on pull_request_target
 domain: github-actions
 kind: version-dependent
 strength: official
-applies_to:
-  github.com-public-repositories: ">=2026-12-02"
+effective_from: 2026-12-02
+platform: github.com
 status: active
 sources:
   - url: https://docs.github.com/api/article/body?pathname=/en/actions/reference/security/securely-using-pull_request_target

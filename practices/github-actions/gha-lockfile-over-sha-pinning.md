@@ -4,8 +4,8 @@ title: In repositories with an actions lockfile, regenerate the lockfile instead
 domain: github-actions
 kind: version-dependent
 strength: official
-applies_to:
-  github.com: ">=2026-10-28"
+effective_from: 2026-10-28
+platform: github.com
 status: active
 sources:
   - url: https://docs.github.com/api/article/body?pathname=/en/actions/reference/security/secure-use
