@@ -6,7 +6,7 @@ kind: version-dependent
 strength: official
 applies_to:
   opa: ">=1.0"
-status: draft
+status: active
 sources:
   - url: https://www.openpolicyagent.org/blog/announcing-opa-1-0-a-new-standard-for-policy-as-code-a6d8427ee828
     title: "Announcing OPA 1.0: A New Standard for Policy as Code"
@@ -41,7 +41,7 @@ Since OPA 1.0, a rule with a body must use `if`, and a multi-value (partial set)
 
 ## Decision questions
 
-- Which OPA version loads the policy? The Rego v1 rules apply from OPA 1.0. Before 1.0, the same restrictions apply only to modules that import `rego.v1`.
+- Which OPA version loads the policy? The Rego v1 rules are the default from OPA 1.0. Before 1.0, a module gets the same restrictions when it imports `rego.v1`; OPA before 1.0 also has a `--v1-compatible` flag for producing and consuming Rego v1 bundles, and a bundle's `rego_version` manifest attribute takes precedence over that flag.
 - Is the rule meant to produce a set of values (for example a list of denial messages)? Write `deny contains msg if { ... }`. Is it a single value? Write `allow if { ... }`.
 - Do you control the Rego you load, or does a customer or tenant supply it? Only the second case is what `--v0-compatible` is meant for. Otherwise, migrate.
 - Migrating existing policies? With an OPA 1.0 or later binary, run `opa check --v0-v1`, then `opa check --v0-v1 --strict`, rewrite with `opa fmt --write --v0-v1`, and finish with `regal lint`.
