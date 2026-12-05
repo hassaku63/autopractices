@@ -40,15 +40,19 @@ Applies to the default branch. Enforcement: active. No bypass actors; to work ar
 
 ## Publishing GitHub App
 
-Publish jobs open pull requests with this App's installation token, so CI starts without the owner's approval click (#164, ADR 0005). Setup, once, by the owner:
+Publish jobs open pull requests with this App's installation token, so CI starts without the owner's approval click (#164, ADR 0005). The App is `autopractices-bot`.
 
-1. Settings > Developer settings > GitHub Apps > New GitHub App. Name: any (for example `autopractices-publisher`). Homepage URL: the repository URL. Webhook: off.
+Setup, once, by the owner:
+
+1. Settings > Developer settings > GitHub Apps > New GitHub App. Homepage URL: the repository URL. Webhook: off.
 2. Repository permissions: Contents: Read and write; Pull requests: Read and write; Issues: Read and write; Metadata: Read-only (default). Nothing else. Where can it be installed: only this account.
-3. Create the App, note its Client ID, and generate a private key (a `.pem` file).
-4. Install the App on `hassaku63/autopractices` only.
-5. Repository Settings > Environments > `publish` (create it if missing): deployment branches `main` only; add the variable `PUBLISH_APP_CLIENT_ID` (the Client ID) and the secret `PUBLISH_APP_PRIVATE_KEY` (the whole `.pem` content). Then delete the local `.pem` file.
+3. Install the App on `hassaku63/autopractices` only.
+4. Generate a private key on the App's settings page; GitHub creates it (RSA) and the browser downloads `<app>.<date>.private-key.pem`.
+5. Run `bash tools/publish-app-key.sh` (or pass the `.pem` path). It asks for the App's Client ID if `gh` cannot read it, proves with a short-lived JWT that the key and Client ID belong to the App, that the owner is `hassaku63`, and that the App is installed here, then creates the environment `publish` (`main` only), sets the variable `PUBLISH_APP_CLIENT_ID` and the secret `PUBLISH_APP_PRIVATE_KEY`, and offers to delete the local key.
 
-To revoke: delete the private key in the App settings, or uninstall the App. The jobs then fall back to `GITHUB_TOKEN` once the variable is removed.
+Key rotation, every 90 days and at once on any suspicion of a leak: generate a new key (step 4), run step 5 with it, then delete the old key on the App's settings page. An App can hold up to 25 keys, so nothing stops in between. The keys are RSA and the transport is not post-quantum (GitHub offers neither choice), so rotation limits what recorded traffic could reveal later; installation tokens expire after one hour.
+
+To revoke: delete the private key in the App settings, or uninstall the App. The jobs fall back to `GITHUB_TOKEN` once the variable is removed.
 
 ## How to read the live values
 
