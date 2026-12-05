@@ -53,7 +53,7 @@ When a Dockerfile or Compose file relies on the short, default form of an instru
 A floating reference looks like the way to stay up to date. The cited items each show that the build cache can hold it back:
 - `ctr-apt-get-update-same-run`: an `apt-get update` in a `RUN` of its own is taken from the build cache when only the install line changes, so the index is not refreshed. Even the combined instruction is reused from the cache when it can be; the item says to rebuild regularly with `--no-cache`, and to add `--pull` for a newer base image.
 - `ctr-pin-base-image-digest`: a tag follows whatever its publisher last pointed it at, but without `--pull` Docker may reuse a base image cached locally instead of checking for a newer one.
-- `ctr-run-cache-mounts`: what a cache mount holds does not invalidate the instruction cache; reuse is decided by the instruction and its input files.
+- `ctr-run-cache-mounts` does not discuss freshness. It contributes the rule that decides reuse: the instruction and its input files, not what a cache mount holds.
 
 Across these items, an unpinned input becomes current only when the step that reads it runs again. Freshness comes from a deliberate rebuild that bypasses the cache or pulls the base image, not from leaving the reference floating.
 
@@ -66,7 +66,7 @@ Both items fix an outside input by writing its content identifier into the Docke
 - `ctr-pin-base-image-digest`: a tag plus an `@sha256:` digest. The digest decides the image even after the publisher moves the tag; the tag left next to it does not.
 - `ctr-add-remote-checksum`: `ADD --checksum` with the SHA-256 digest for an HTTP source or the commit SHA for a Git source, from Dockerfile 1.6.
 
-In both, the instruction without the identifier gives no such guarantee. A bare tag follows the publisher. Replacing a `RUN wget` download with `ADD <url>` and no flag gains the caching benefit but verifies nothing.
+In both, the instruction without the identifier gives no such guarantee. A bare tag follows the publisher. Replacing a `RUN wget` download with `ADD <url>` and no flag gains the caching benefit but verifies no checksum.
 
 ### A pin needs a deliberate way forward
 
@@ -108,12 +108,12 @@ The two items cover the two phases a credential passes through, and they follow 
 
 The runtime item points to the build item at the boundary: `ctr-compose-secrets-not-env` sends build-time secrets to the service's `build.secrets` and from there to the Dockerfile secret mount.
 
-In both items the delivery is a file by default, and both note that the mechanism protects the value only if the consumer cooperates. A `RUN` step that writes the secret into a layer undoes the mount. A `_FILE` variable works only in an image that reads it. `ctr-dockerfile-secret-mounts` also notes that the secret can be exposed as an environment variable of that one `RUN` with `env=` from Dockerfile v1.10.0, so the rule is about scope, not about never using a variable.
+In both items the delivery is a file by default, and both name a limit on the consumer's side. `ctr-dockerfile-secret-mounts`: the mount keeps the secret out of the image only if the `RUN` step does not write it into a layer. `ctr-compose-secrets-not-env`: pointing a `_FILE` variable at the secret file works only in an image that reads that variable. `ctr-dockerfile-secret-mounts` also notes that the secret can be exposed as an environment variable of that one `RUN` with `env=` from Dockerfile v1.10.0, so the rule is about scope, not about never using a variable.
 
 ## Applying it
 
 - For each outside input (base image, package index, remote file, `# syntax=` frontend), is it pinned or floating? If floating, what makes the step that reads it run again: a scheduled rebuild with `--no-cache`, or `--pull` for the base image? If pinned, what moves the pin: Dependabot pull requests, a scheduled review, or nobody?
-- Does each pin carry a content identifier (a digest, a SHA-256 checksum, a commit SHA), or only a name that can be moved?
+- Does each base image and each remote file fetched with `ADD` carry a content identifier (a digest, a SHA-256 checksum, a commit SHA), or only a name that can be moved? For `# syntax=`, the cited item asks only for a specific version.
 - Does an `apt-get update` share its `RUN` with the install it serves?
 - Which instructions are in shell form? For each, which shell runs it (the default `/bin/sh -c`, or one set by an earlier `SHELL`), and does that matter here: a pipe in `RUN`, or signal delivery in `ENTRYPOINT` and `CMD`?
 - Is a `SHELL` instruction present? Which later `CMD` and `ENTRYPOINT` does it change, and is it the reason `JSONArgsRecommended` reports nothing?
