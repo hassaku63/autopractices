@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Dockerfiles, building container images, and Compose. Not Kubernetes. Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ctr-add-remote-checksum, ctr-apt-get-update-same-run, ctr-compose-depends-on-healthy, ctr-compose-no-version-key, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts, ctr-dockerignore-root-anchored, ctr-exec-form-entrypoint-cmd, ctr-pin-base-image-digest, ctr-run-cache-mounts, ctr-run-pipefail."
+description: "Dockerfiles, building container images, and Compose. Not Kubernetes. Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ctr-add-remote-checksum, ctr-apt-get-update-same-run, ctr-compose-depends-on-healthy, ctr-compose-no-version-key, ctr-compose-secrets-not-env, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts, ctr-dockerignore-root-anchored, ctr-exec-form-entrypoint-cmd, ctr-pin-base-image-digest, ctr-run-cache-mounts, ctr-run-pipefail."
 ---
 
 # containers practices
@@ -22,6 +22,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **ctr-apt-get-update-same-run** [anti-pattern] Run apt-get update and apt-get install in the same RUN instruction (verified 2026-12-06)
 - **ctr-compose-depends-on-healthy** [anti-pattern] Wait for a Compose dependency to be ready with condition service_healthy, not a plain depends_on list (verified 2026-12-06)
 - **ctr-compose-no-version-key** [anti-pattern] Leave the obsolete top-level version key out of Compose files (verified 2026-12-05)
+- **ctr-compose-secrets-not-env** [anti-pattern] Give Compose services credentials through secrets, not the environment attribute (verified 2026-12-06)
 - **ctr-dockerfile-build-checks** [version-dependent; buildx >=0.15.0, dockerfile-frontend >=1.8] Run Dockerfile build checks with --check, and pin the syntax version when check=error=true (verified 2026-12-05)
 - **ctr-dockerfile-secret-mounts** [anti-pattern] Pass build-time secrets with RUN --mount=type=secret, never through ARG or ENV (verified 2026-12-05)
 - **ctr-dockerignore-root-anchored** [anti-pattern] Prefix .dockerignore patterns with **/ to exclude matches below the context root (verified 2026-12-06)
