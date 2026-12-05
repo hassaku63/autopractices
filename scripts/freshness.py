@@ -1,10 +1,11 @@
-"""Freshness scan and issue sync (issue #24; ADR 0001 and ADR 0003).
+"""Freshness scan and issue sync (issue #24; ADR 0001, ADR 0003, and ADR 0012).
 
     python scripts/freshness.py scan --report report.json [--state state.json] [--today YYYY-MM-DD]
     python scripts/freshness.py sync --report report.json --repo OWNER/REPO [--run-url URL] [--dry-run]
 
 `scan` is the only part that reaches sources on the network. It writes findings, never page text.
-`sync` reads the report and opens, updates, or closes one issue per item through the GitHub CLI.
+`sync` reads the report and opens, updates, or closes one issue per item, and one per synthesis, through the GitHub CLI.
+A synthesis is stale when it is overdue or when a cited item changed or is no longer active; that part needs no network.
 """
 
 from __future__ import annotations
@@ -32,10 +33,14 @@ from fetcher import Fetcher, FetchResult  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 MARKER = "<!-- autopractices:item={id} -->"
 MARKER_RE = re.compile(r"<!-- autopractices:item=([a-z0-9-]+) -->")
+# A different marker keeps synthesis issues out of the weekly agent run, which picks items only (ADR 0012).
+SYNTHESIS_MARKER = "<!-- autopractices:synthesis={id} -->"
+SYNTHESIS_MARKER_RE = re.compile(r"<!-- autopractices:synthesis=([a-z0-9-]+) -->")
+SCANNED_SYNTHESIS_STATUSES = {"draft", "active"}
 MAX_NEW_ISSUES = 10
 SPREAD_WEEKS = 4  # due dates fall in one of 4 weekly slots per item (ADR 0010)
 SCANNED_STATUSES = {"draft", "active", "deprecated"}
-ISSUE_KINDS = {"overdue", "broken", "moved", "quote-missing"}
+ISSUE_KINDS = {"overdue", "broken", "moved", "quote-missing", "cited-changed", "cited-inactive"}
 
 # ---------------------------------------------------------------------------
 # Text normalization
@@ -171,7 +176,8 @@ def scan(root: Path, today: dt.date, fetcher: Fetcher, state: dict, token: str |
     report: dict = {"date": today.isoformat(), "items": {}}
     new_state: dict = {}
     loader = validate.Report()
-    for item in validate.load_items(root, loader):
+    items = validate.load_items(root, loader)
+    for item in items:
         meta = item.meta
         if meta.get("status") not in SCANNED_STATUSES:
             continue
@@ -189,7 +195,31 @@ def scan(root: Path, today: dt.date, fetcher: Fetcher, state: dict, token: str |
                 if info:
                     findings.append({"kind": "pinned-changed", "source": index, "detail": info})
         report["items"][meta["id"]] = {"path": item.rel, "findings": findings}
+    report["syntheses"] = scan_syntheses(root, today, items)
     return report, new_state
+
+
+def scan_syntheses(root: Path, today: dt.date, items: list) -> dict:
+    by_id = {i.meta.get("id"): i for i in items}
+    out: dict = {}
+    for synth in validate.load_syntheses(root, validate.Report()):
+        meta = synth.meta
+        if meta.get("status") not in SCANNED_SYNTHESIS_STATUSES:
+            continue
+        findings: list[dict] = []
+        late = overdue(meta, today)
+        if late:
+            findings.append({"kind": "overdue", "detail": late})
+        for cited in meta.get("cites", []):
+            item = by_id.get(cited)
+            status = item.meta.get("status") if item else "missing"
+            if status != "active":
+                findings.append({"kind": "cited-inactive", "detail": f"`{cited}` is {status}"})
+            elif item.meta["edited_at"] > meta["verified_at"]:
+                findings.append({"kind": "cited-changed",
+                                 "detail": f"`{cited}` edited {item.meta['edited_at']}, after the synthesis was verified {meta['verified_at']}"})
+        out[meta["id"]] = {"path": synth.rel, "findings": findings}
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -216,13 +246,23 @@ def fingerprint(findings: list[dict]) -> str:
 FINGERPRINT_RE = re.compile(r"<!-- findings:([0-9a-f]{16}) -->")
 
 
-def issue_body(item_id: str, path: str, findings: list[dict], date: str, run_url: str | None) -> str:
-    lines = [MARKER.format(id=item_id), f"<!-- findings:{fingerprint(findings)} -->", f"Item: `{path}`", ""]
+def issue_body(item_id: str, path: str, findings: list[dict], date: str, run_url: str | None, synthesis: bool = False) -> str:
+    marker = (SYNTHESIS_MARKER if synthesis else MARKER).format(id=item_id)
+    lines = [marker, f"<!-- findings:{fingerprint(findings)} -->", f"{'Synthesis' if synthesis else 'Item'}: `{path}`", ""]
     lines.append(f"Findings from the freshness scan on {date}" + (f" ([run]({run_url}))" if run_url else "") + ":")
     lines.append("")
     for f in findings:
         where = f" (source {f['source']})" if "source" in f else ""
         lines.append(f"- **{f['kind']}**{where}: {f['detail']}")
+    if synthesis:
+        lines += [
+            "",
+            "Next step: re-read the cited items, have a verifier that does not share the writer's context check each principle "
+            "against them, and update `verified_at` only after that check (ADR 0012). The weekly agent run does not pick this issue up.",
+            "",
+            "The scan updates this issue and closes it when the findings are gone.",
+        ]
+        return "\n".join(lines)
     lines += [
         "",
         "Next step: open the sources, re-verify the item, and update `verified_at` only after opening them (ADR 0001, principle 1). "
@@ -235,19 +275,22 @@ def issue_body(item_id: str, path: str, findings: list[dict], date: str, run_url
 
 def plan_sync(report: dict, open_issues: list[dict], run_url: str | None, max_new: int = MAX_NEW_ISSUES) -> list[dict]:
     """Pure planning step: decide which issues to create, update, or close."""
-    by_item: dict[str, dict] = {}
+    by_key: dict[tuple[bool, str], dict] = {}
     for issue in open_issues:
-        match = MARKER_RE.search(issue.get("body") or "")
-        if match:
-            by_item.setdefault(match.group(1), issue)
+        for synthesis, regex in ((False, MARKER_RE), (True, SYNTHESIS_MARKER_RE)):
+            match = regex.search(issue.get("body") or "")
+            if match:
+                by_key.setdefault((synthesis, match.group(1)), issue)
+    entries = [(False, i, d) for i, d in sorted(report["items"].items())]
+    entries += [(True, i, d) for i, d in sorted(report.get("syntheses", {}).items())]
     actions: list[dict] = []
     created = 0
-    for item_id, data in sorted(report["items"].items()):
+    for synthesis, item_id, data in entries:
         findings = issue_findings(data["findings"])
-        issue = by_item.get(item_id)
+        issue = by_key.get((synthesis, item_id))
         if findings:
             label = issue_label(findings)
-            body = issue_body(item_id, data["path"], findings, report["date"], run_url)
+            body = issue_body(item_id, data["path"], findings, report["date"], run_url, synthesis)
             if issue is None:
                 if created < max_new:
                     actions.append({"action": "create", "item": item_id, "title": f"Freshness: {item_id}", "label": label, "body": body})
@@ -318,8 +361,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.state:
             args.state.parent.mkdir(parents=True, exist_ok=True)
             args.state.write_text(json.dumps(new_state, indent=2) + "\n")
-        flagged = [i for i, d in report["items"].items() if issue_findings(d["findings"])]
-        print(f"scanned {len(report['items'])} items; {len(flagged)} need an issue: {', '.join(flagged) or 'none'}")
+        scanned = {**report["items"], **report["syntheses"]}
+        flagged = [i for i, d in scanned.items() if issue_findings(d["findings"])]
+        print(f"scanned {len(report['items'])} items and {len(report['syntheses'])} syntheses; "
+              f"{len(flagged)} need an issue: {', '.join(flagged) or 'none'}")
         return 0
 
     report = json.loads(args.report.read_text())
