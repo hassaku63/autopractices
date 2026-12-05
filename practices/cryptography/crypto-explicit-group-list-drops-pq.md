@@ -1,0 +1,84 @@
+---
+id: crypto-explicit-group-list-drops-pq
+title: Do not pin TLS key exchange groups to a classical list; it turns off the default hybrid X25519MLKEM768
+domain: cryptography
+kind: anti-pattern
+strength: official
+applies_to:
+  go: ">=1.24"
+  openssl: ">=3.5"
+status: active
+sources:
+  - url: https://go.dev/doc/go1.24
+    title: Go 1.24 Release Notes - The Go Programming Language
+    publisher: The Go Authors
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "The new post-quantum X25519MLKEM768 key exchange mechanism is now supported and is enabled by default when Config.CurvePreferences is nil."
+    license: CC-BY-4.0
+  - url: https://go.dev/doc/go1.26
+    title: Go 1.26 Release Notes - The Go Programming Language
+    publisher: The Go Authors
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "They can be disabled by setting Config.CurvePreferences or with the tlssecpmlkem=0 GODEBUG setting."
+    license: CC-BY-4.0
+  - url: https://go.dev/doc/go1.25
+    title: Go 1.25 Release Notes - The Go Programming Language
+    publisher: The Go Authors
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "The new ConnectionState.CurveID field exposes the key exchange mechanism used to establish the connection."
+    license: CC-BY-4.0
+  - url: https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/
+    title: SSL_CTX_set1_curves - OpenSSL Documentation
+    publisher: The OpenSSL Project Authors
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "The DEFAULT list selects X25519MLKEM768 as one of the predicted keyshares."
+    license: Apache-2.0
+  - url: https://nodejs.org/api/tls.html
+    title: "TLS (SSL) | Node.js Documentation"
+    publisher: OpenJS Foundation and Node.js contributors
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "In TLSv1.3, this option configures the TLS Supported Groups and key share groups offered or accepted by the TLS stack."
+    license: unknown
+  - url: https://www.rfc-editor.org/rfc/rfc10024.txt
+    title: "RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3"
+    publisher: IETF
+    kind: standard
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "The first group uses X25519 [RFC7748], is widely deployed, and often serves as the most practical choice for a single PQ/T hybrid combiner [RFC9794] in TLS 1.3."
+    license: unknown
+verified_at: 2026-12-06
+edited_at: 2026-12-06
+review_interval_days: 90
+---
+
+## Claim
+
+Go 1.24 and later and OpenSSL 3.5 offer the hybrid post-quantum group X25519MLKEM768 through their default group lists. An explicit list replaces that default: a Go `Config.CurvePreferences` or an OpenSSL group string without `DEFAULT` that leaves the hybrid group out turns it off, and so does Go's `GODEBUG=tlsmlkem=0`. When writing or reviewing TLS configuration, leave the group list unset or name X25519MLKEM768 in it, and check the group a connection negotiates.
+
+## Decision questions
+
+- Does Go code set `Config.CurvePreferences`? X25519MLKEM768 is on by default only while the field is nil, and since Go 1.26 the same holds for SecP256r1MLKEM768 and SecP384r1MLKEM1024. A list that stays must name every hybrid group you want.
+- Is the list there to set a preference order? Since Go 1.24 `crypto/tls` ignores the order of `CurvePreferences` and uses its contents only to decide which key exchanges are enabled, so a list kept for ordering no longer orders anything.
+- Is `GODEBUG=tlsmlkem=0` or `tlssecpmlkem=0` set? Each reverts its hybrid default. Go gives buggy servers that time out on large records as the case where `tlsmlkem=0` can help.
+- Does an OpenSSL group string name `DEFAULT`? `SSL_CTX_set1_groups_list()` sets the supported groups to the string, so a plain colon-separated list offers only the groups it names. Prepend or append groups to `DEFAULT`, or remove one with a `-` prefix, to keep the built-in list as the base.
+- Does Node.js code set `ecdhCurve`? In TLS 1.3 it sets the supported groups and key share groups the stack offers or accepts, and it accepts `X25519MLKEM768`, so a list given there offers the hybrid group only if it names it. When the option is not set, `tls.DEFAULT_ECDH_CURVE` (`'auto'`) applies.
+- Which group did the connection use? Read `ConnectionState.CurveID` (Go 1.25 and later), `SSL_get0_group_name()` in OpenSSL, or `tlsSocket.getEphemeralKeyInfo()` on a Node.js client socket, which reports type `'TLSGroup'` with the negotiated group's name.
+- Which hybrid group should a list name? RFC 10024 registers three and marks only X25519MLKEM768 as Recommended. SecP256r1MLKEM768 serves use cases that need both shared secrets from FIPS-approved mechanisms, and SecP384r1MLKEM1024 serves high-security environments that need FIPS-approved mechanisms with a larger security margin.
+
+## Misuse and limits
+
+- The hybrid key share makes the ClientHello larger. OpenSSL says that in rare cases firewalls then break the handshake; if that is a concern, prepend `?X25519MLKEM768:` without a `*` to `DEFAULT`, which keeps the group but stops predicting its key share, so only servers that expect it select it, after a Hello Retry Request.
+- In an OpenSSL list, an unknown group name makes the whole list fail to parse unless it carries a `?` prefix, and whether a name is known depends on the OpenSSL version, build, and loaded providers.
+- OpenSSL recommends `SSL_CTX_set1_groups_list()` over the NID-based `SSL_CTX_set1_groups()`. With NIDs it treats all listed groups as equal in security and puts avoiding round trips first, which may let a network attacker downgrade a connection when an external provider adds a post-quantum algorithm.
+- This is about TLS 1.3. RFC 10024 says its security analysis relies on the TLS 1.3 message transcript, so do not assume the same hybrid is secure in another protocol.
