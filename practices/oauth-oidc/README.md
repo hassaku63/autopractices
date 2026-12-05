@@ -8,4 +8,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`oauth-id-token-not-access-token`](oauth-id-token-not-access-token.md) | Do not accept OIDC ID tokens as API access tokens; check typ and aud on the resource server | anti-pattern | official | draft | 2026-12-05 |
+| [`oauth-no-implicit-or-password-grant`](oauth-no-implicit-or-password-grant.md) | Do not build new OAuth clients on the implicit grant or the password grant | anti-pattern | official | active | 2026-12-05 |
+| [`oauth-pkce-every-client`](oauth-pkce-every-client.md) | Use PKCE with S256 on every authorization code flow, confidential clients included | anti-pattern | official | active | 2026-12-05 |
 <!-- index:end -->
