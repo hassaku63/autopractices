@@ -1,6 +1,7 @@
 """Verifier evaluation (ADR 0007, issue #51). The LLM step runs in .github/workflows/evaluate.yml.
 
-- plan:    list (case, run) pairs; on a push, list none if this fingerprint already has an evaluation.
+- plan:    list (case, run) pairs. On a push, list none, and dispatch this workflow if the fingerprint
+           has no evaluation yet (claude-code-action does not run on push events).
 - prepare: fetch a case's sources into .cache/agent and write the case text as proposed.md.
 - save:    store the verifier's verdict for one run in .cache/eval-out (no page text).
 - record:  score all runs, open the evaluation issue, close it when it passes.
@@ -173,6 +174,8 @@ def report(cases: list[dict], results: list[dict], scored: dict, model: str, fp:
         extra = f" Sources not fetched: {', '.join(unfetched)}." if unfetched else ""
         seeded = f" Seeded defect: {notes[result['case']]}" if notes.get(result["case"]) else ""
         unexpected.append(f"- `{result['case']}` run {result['run']}: {verdict.get('verdict') or 'no verdict'}.{seeded}{extra}\n{problems}")
+    if scored["errors"]:
+        lines += ["", f"{scored['errors']} runs returned no verdict; the run log says why. Rerun evaluate.yml once the cause is fixed."]
     if unexpected:
         lines += ["", "## Unexpected verdicts", "", *unexpected]
     lines += ["", f"Run: {run_url or 'local'}", "", MARKER.format(result="pass" if scored["passed"] else "fail", fingerprint=fp), ""]
@@ -216,8 +219,12 @@ def main(argv: list[str] | None = None) -> int:
         pairs = plan(cases)
         fp = fingerprint(ROOT, model)
         latest = latest_evaluation(_evaluation_issues(args.repo))
-        if args.event == "push" and latest and latest[2] == fp:
-            print(f"fingerprint {fp} already evaluated in #{latest[0]}")
+        if args.event == "push":
+            if latest and latest[2] == fp:
+                print(f"fingerprint {fp} already evaluated in #{latest[0]}")
+            else:
+                agent._gh(["workflow", "run", "evaluate.yml", "-R", args.repo, "--ref", "main"])
+                print(f"fingerprint {fp} not evaluated yet: dispatched evaluate.yml")
             pairs = []
         print(f"fingerprint {fp}: {len(pairs)} runs")
         output = os.environ.get("GITHUB_OUTPUT")
