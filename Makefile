@@ -35,7 +35,7 @@ freshness-sync: tools
 	$(UV) python scripts/freshness.py sync --report .cache/freshness/report.json --repo "$$GITHUB_REPOSITORY" --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
 agent-pick: tools
-	$(UV) python scripts/agent.py pick --repo "$$GITHUB_REPOSITORY" --event "$$EVENT"
+	$(UV) python scripts/agent.py pick --repo "$$GITHUB_REPOSITORY" --event "$$EVENT" --issues "$$ISSUES"
 
 agent-prepare: tools
 	$(UV) python scripts/agent.py prepare --repo "$$GITHUB_REPOSITORY" --item "$$ITEM" --issue "$$ISSUE"

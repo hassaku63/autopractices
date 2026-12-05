@@ -3,7 +3,8 @@
 The LLM steps (writer, verifier) run in the workflow with read-only tools. This script does
 everything around them, without an LLM:
 
-- pick:         choose `ready` stale/drift/candidate issues by the AGENTS.md rule.
+- pick:         choose `ready` stale/drift/candidate issues by the AGENTS.md rule, or, in a run the
+                owner dispatches with a list of issues, those issues without the open pull request limit.
 - prepare:      fetch the item's sources (or, for a candidate, the URLs in the issue) with
                 scripts/fetcher.py into .cache/agent (never uploaded).
 - check-quotes: write the proposed item from the writer's JSON and check its quotes against the sources.
@@ -53,9 +54,15 @@ ARTIFACT_FILES = ("issue.json", "manifest.json", "proposal.json", "verdict.json"
 # pick
 
 
-def choose(issues: list[dict], open_agent_prs: list[dict], is_open, limit: int = MAX_OPEN_AGENT_PRS) -> list[dict]:
-    """issues: open issues with number, created_at, labels, body. is_open(n) tells whether issue n is open."""
-    slots = max(0, limit - len(open_agent_prs))
+def choose(issues: list[dict], open_agent_prs: list[dict], is_open, limit: int = MAX_OPEN_AGENT_PRS,
+           only: list[int] | None = None) -> list[dict]:
+    """issues: open issues with number, created_at, labels, body. is_open(n) tells whether issue n is open.
+    only: the issues the owner listed in a dispatched run; then open agent pull requests use no slots."""
+    if only:
+        issues = [i for i in issues if i["number"] in only]
+        slots = len(only)
+    else:
+        slots = max(0, limit - len(open_agent_prs))
     in_progress = {int(n) for pr in open_agent_prs for n in CLOSES_RE.findall(pr.get("body") or "")}
     picked = []
     for issue in issues:
@@ -80,6 +87,13 @@ def choose(issues: list[dict], open_agent_prs: list[dict], is_open, limit: int =
     return [{k: v for k, v in p.items() if k != "_key"} for p in picked[:slots]]
 
 
+def parse_issues(text: str) -> list[int]:
+    """Issue numbers from the dispatch input, such as "105, 106 #107". Empty means pick by rule."""
+    if not re.fullmatch(r"[\s,#\d]*", text or ""):
+        raise SystemExit(f"issues must be issue numbers separated by commas or spaces, not {text!r}")
+    return list(dict.fromkeys(int(n) for n in re.findall(r"\d+", text or "")))
+
+
 def _gh(args: list[str], stdin: str | None = None) -> str:
     result = subprocess.run(["gh", *args], input=stdin, capture_output=True, text=True)
     if result.returncode != 0:
@@ -97,7 +111,7 @@ def _lines(out: str) -> list[dict]:
     return [json.loads(line) for line in out.splitlines() if line.strip()]
 
 
-def pick_main(repo: str) -> list[dict]:
+def pick_main(repo: str, only: list[int] | None = None) -> list[dict]:
     issues = _lines(_gh(["api", "--paginate", f"repos/{repo}/issues?state=open&labels=ready&per_page=100",
                          "--jq", '.[] | select(has("pull_request") | not) | {number, created_at, body, labels: [.labels[].name]}']))
     prs = _lines(_gh(["api", "--paginate", f"repos/{repo}/pulls?state=open&per_page=100",
@@ -106,7 +120,11 @@ def pick_main(repo: str) -> list[dict]:
     def is_open(number: int) -> bool:
         return _gh(["api", f"repos/{repo}/issues/{number}", "--jq", ".state"]).strip() == "open"
 
-    return choose(issues, prs, is_open)
+    picked = choose(issues, prs, is_open, only=only)
+    skipped = sorted(set(only or ()) - {p["issue"] for p in picked})
+    if skipped:
+        print(f"not picked (not open and ready, needs a decision, blocked, or has an open agent pull request): {skipped}")
+    return picked
 
 
 # ---------------------------------------------------------------------------
@@ -311,7 +329,33 @@ def commit_files(repo: str, branch: str, files: dict[str, str], message: str, re
     return commit
 
 
-def pr_body(issue: int, manifest: dict, proposal: dict, verdict: dict | None, quotes: list[dict], reasons: list[str], today: str, run_url: str | None) -> str:
+STEP_NAMES = {"writer": "writer", "writer_retry": "writer (second attempt)", "verifier": "verifier"}
+
+
+def _num(value, fmt: str = "{:,}") -> str:
+    return "-" if value is None else fmt.format(value)
+
+
+def usage_section(usage: list[dict]) -> str:
+    """The Agent run section: numbers from usage.json (scripts/health.py usage). Cost is the API-equivalent
+    figure the CLI reports; runs use the owner's subscription (ADR 0005)."""
+    if not usage:
+        return "No usage records (no LLM step ran, or its execution file was missing)."
+    rows = [
+        f"| {STEP_NAMES.get(u.get('step'), u.get('step'))} | {_num(u.get('duration_ms') and u['duration_ms'] / 60000, '{:.1f}')} "
+        f"| {_num(u.get('num_turns'))} | {_num(u.get('total_cost_usd'), '{:.2f}')} | {_num(u.get('input_tokens'))} "
+        f"| {_num(u.get('output_tokens'))} | {_num(u.get('cache_read_input_tokens'))} |"
+        for u in usage
+    ]
+    return "\n".join([
+        "| Step | Minutes | Turns | Cost (USD, API-equivalent) | Input tokens | Output tokens | Cache read tokens |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        *rows,
+    ])
+
+
+def pr_body(issue: int, manifest: dict, proposal: dict, verdict: dict | None, quotes: list[dict], reasons: list[str], today: str,
+            run_url: str | None, usage: list[dict] | None = None) -> str:
     sources = "\n".join(
         f"- [{s['index']}] {s['url']}: {s['outcome']}" + (f" ({s['reason']})" if s["reason"] else "")
         + (f", moved permanently to {s['final_url']}" if s["moved"] else "")
@@ -359,6 +403,10 @@ Quote check (deterministic, whitespace-insensitive):
 ## Not verified
 
 - Sources that were not fetchable are listed above; nothing from them was checked.
+
+## Agent run
+
+{usage_section(usage or [])}
 
 Run: {run_url or 'local'}
 
@@ -427,6 +475,8 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     verdict = json.loads(verdict_file.read_text(encoding="utf-8")) if verdict_file.exists() else None
     quotes_file = art / "quotes.json"
     quotes = json.loads(quotes_file.read_text(encoding="utf-8")) if quotes_file.exists() else []
+    usage_file = art / "usage.json"
+    usage = json.loads(usage_file.read_text(encoding="utf-8")) if usage_file.exists() else []
     number = issue["issue"]
 
     new = manifest.get("mode") == "new"
@@ -496,7 +546,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     branch = f"{BRANCH_PREFIX}{manifest['item']}-{number}"
     verb = "Add" if new else "Re-verify"
     commit_files(repo, branch, files, f"{verb} {manifest['item']}\n\nCloses #{number}")
-    body = pr_body(number, manifest, proposal, verdict, quotes, reasons, today, run_url)
+    body = pr_body(number, manifest, proposal, verdict, quotes, reasons, today, run_url, usage)
     url = _gh(["pr", "create", "-R", repo, "--base", "main", "--head", branch,
                "--title", f"{verb} {manifest['item']}", "--body-file", "-"], body).strip()
     _gh(["pr", "comment", url, "-R", repo, "--body-file", "-"], f"## 日本語の要約\n\n{proposal['summary_ja']}\n")
@@ -514,6 +564,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("pick")
     p.add_argument("--repo", required=True)
     p.add_argument("--event", default="")
+    p.add_argument("--issues", default="", help="issue numbers from a dispatched run; empty: pick by rule")
     p = sub.add_parser("prepare")
     p.add_argument("--item", required=True)
     p.add_argument("--issue", type=int, required=True)
@@ -533,7 +584,7 @@ def main(argv: list[str] | None = None) -> int:
             print(window.NOTE)
             picked = []
         else:
-            picked = pick_main(args.repo)
+            picked = pick_main(args.repo, parse_issues(args.issues))
         print(f"picked: {picked}")
         output = os.environ.get("GITHUB_OUTPUT")
         if output:

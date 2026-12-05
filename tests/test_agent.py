@@ -63,6 +63,45 @@ class ChooseTest(unittest.TestCase):
     def test_needs_decision_and_missing_marker_are_skipped(self) -> None:
         self.assertEqual(self.pick([issue(1, ["ready", "stale", "needs-decision"]), issue(2, ["ready", "stale"], body="no marker")]), [])
 
+    def test_listed_issues_ignore_the_open_pull_request_limit(self) -> None:
+        issues = [issue(n, ["ready", "stale"], item=f"ex-{n}") for n in (1, 2, 3, 4, 5)]
+        prs = [{"body": f"Closes #{n}"} for n in (7, 8, 9)]
+        picked = agent.choose(issues, prs, lambda n: False, only=[2, 4, 5, 6])
+        self.assertEqual([p["issue"] for p in picked], [2, 4, 5])
+
+    def test_listed_issues_keep_the_other_rules(self) -> None:
+        issues = [issue(1, ["ready", "stale"]), issue(2, ["ready", "stale", "needs-decision"]), issue(3, ["ready", "stale"])]
+        picked = agent.choose(issues, [{"body": "Closes #3"}], lambda n: False, only=[1, 2, 3])
+        self.assertEqual([p["issue"] for p in picked], [1])
+
+    def test_parse_issues(self) -> None:
+        self.assertEqual(agent.parse_issues(""), [])
+        self.assertEqual(agent.parse_issues("105, 106 #107,105"), [105, 106, 107])
+        with self.assertRaises(SystemExit):
+            agent.parse_issues("105; rm -rf")
+
+
+class UsageSectionTest(unittest.TestCase):
+    def test_rows_per_step(self) -> None:
+        usage = [
+            {"step": "writer", "num_turns": 12, "duration_ms": 90000, "total_cost_usd": 1.234,
+             "input_tokens": 50, "output_tokens": 4200, "cache_read_input_tokens": 123456},
+            {"step": "verifier", "num_turns": 5, "duration_ms": None, "total_cost_usd": 0.5,
+             "input_tokens": 10, "output_tokens": 900, "cache_read_input_tokens": None},
+        ]
+        text = agent.usage_section(usage)
+        self.assertIn("| writer | 1.5 | 12 | 1.23 | 50 | 4,200 | 123,456 |", text)
+        self.assertIn("| verifier | - | 5 | 0.50 | 10 | 900 | - |", text)
+
+    def test_no_records(self) -> None:
+        self.assertIn("No usage records", agent.usage_section([]))
+
+    def test_pr_body_has_agent_run_section(self) -> None:
+        body = agent.pr_body(4, manifest(), {"summary_en": "s"}, PASS, FOUND, [], "2026-12-07", None,
+                             [{"step": "verifier", "num_turns": 1}])
+        self.assertIn("## Agent run", body)
+        self.assertIn("| verifier | - | 1 |", body)
+
 
 def item_text(meta=None, body=VALID_BODY) -> str:
     import yaml
