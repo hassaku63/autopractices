@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Writing and securing GitHub Actions workflows and custom actions. Use when writing, reviewing, or securing GitHub Actions workflow files or custom actions. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: gha-audit-third-party-action-source, gha-checkout-persist-credentials, gha-checkout-unsafe-pr-optout, gha-lockfile-over-sha-pinning, gha-no-self-hosted-runners-public-repo, gha-pull-request-target-blocked-public, gha-reusable-workflow-named-secrets, gha-token-permissions-review, gha-untrusted-input-via-env."
+description: "Writing and securing GitHub Actions workflows and custom actions. Use when writing, reviewing, or securing GitHub Actions workflow files or custom actions. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: gha-audit-third-party-action-source, gha-checkout-persist-credentials, gha-checkout-unsafe-pr-optout, gha-lockfile-over-sha-pinning, gha-no-self-hosted-runners-public-repo, gha-pull-request-target-blocked-public, gha-reusable-workflow-named-secrets, gha-secret-redaction-limits, gha-token-permissions-review, gha-untrusted-input-via-env."
 ---
 
 # github-actions practices
@@ -25,6 +25,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **gha-no-self-hosted-runners-public-repo** [anti-pattern] Almost never attach self-hosted GitHub Actions runners to public repositories (verified 2026-12-06)
 - **gha-pull-request-target-blocked-public** [version-dependent; github.com from 2026-12-02] Do not build new public-repository workflows on pull_request_target (verified 2026-12-05)
 - **gha-reusable-workflow-named-secrets** [anti-pattern] Pass each secret by name to a reusable workflow instead of secrets inherit (verified 2026-12-06)
+- **gha-secret-redaction-limits** [anti-pattern] GitHub Actions log redaction relies on exact matches; store one value per secret and register derived values (verified 2026-12-06)
 - **gha-token-permissions-review** [review-lens] In review, require an explicit empty or read-only token default and justify every write scope per job (verified 2026-12-05)
 - **gha-untrusted-input-via-env** [anti-pattern] Pass untrusted context values to run scripts through env and expand them with shell syntax (verified 2026-12-05)
 
