@@ -10,4 +10,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`oauth-id-token-not-access-token`](oauth-id-token-not-access-token.md) | Do not accept OIDC ID tokens as API access tokens; check typ and aud on the resource server | anti-pattern | official | active | 2026-12-05 |
 | [`oauth-no-implicit-or-password-grant`](oauth-no-implicit-or-password-grant.md) | Do not build new OAuth clients on the implicit grant or the password grant | anti-pattern | official | active | 2026-12-05 |
 | [`oauth-pkce-every-client`](oauth-pkce-every-client.md) | Use PKCE with S256 on every authorization code flow, confidential clients included | anti-pattern | official | active | 2026-12-05 |
+| [`oauth-public-client-refresh-tokens`](oauth-public-client-refresh-tokens.md) | Do not give public clients plain bearer refresh tokens; bind them to the client or rotate them on every use | anti-pattern | official | active | 2026-12-06 |
 <!-- index:end -->
