@@ -1,6 +1,6 @@
 ---
 id: ctr-add-remote-checksum
-title: Download remote files in a Dockerfile with ADD --checksum, not curl or wget in RUN
+title: Download remote files in a Dockerfile with ADD --checksum, not tools such as wget in RUN
 domain: containers
 kind: version-dependent
 strength: official
@@ -35,7 +35,7 @@ When a build needs a file from a URL, Docker's best-practices guide prefers `ADD
 
 ## Decision questions
 
-- Does a `RUN` step download a file with `curl`, `wget`, or a similar tool? The guide names `ADD` as the better choice for a remote artifact fetched during the build.
+- Does a `RUN` step download a file with a tool such as `wget`? The guide names `ADD` as the better choice for a remote artifact fetched during the build.
 - Does the Dockerfile use syntax 1.6 or later? The reference gives 1.6 as the minimum version for `--checksum`.
 - Is the source an HTTP or HTTPS file? Pass its SHA-256 digest as `sha256:<hash>`; no other hash algorithm is accepted.
 - Is the source a Git repository? Pass the commit SHA, either whole or as a prefix of one or more characters. A URL fragment selects a branch, tag, commit, or subdirectory.
@@ -44,7 +44,7 @@ When a build needs a file from a URL, Docker's best-practices guide prefers `ADD
 
 ## Misuse and limits
 
-- The check comes from the `--checksum` flag. Replacing `RUN curl` with an `ADD <url>` that has no flag gains the caching benefit but verifies nothing.
+- The check comes from the `--checksum` flag. Replacing a `RUN wget` download with an `ADD <url>` that has no flag gains the caching benefit but verifies no checksum.
 - The preference for `ADD` covers remote sources only. For build-context files that must stay in the image, and for copying from one stage to another, the guide uses `COPY`; `ADD` also extracts a local tar archive by default. A context file needed by a single `RUN` can be bind-mounted instead, and it does not persist in the image.
 - A file downloaded from a URL gets permissions 600. A Git source is added without its `.git` directory unless `--keep-git-dir=true` is set.
 - For a URL behind authentication, the reference says `ADD` does not authenticate and points to `RUN curl` or `wget`, yet the same page describes `HTTP_AUTH_TOKEN_<host>` and `HTTP_AUTH_HEADER_<host>` build secrets for credentials to remote sources. Adding a Git repository over SSH needs the build run with `--ssh`.
