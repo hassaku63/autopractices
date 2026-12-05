@@ -4,7 +4,7 @@ title: Do not make a coverage percentage the goal; judge tests by whether they w
 domain: testing
 kind: anti-pattern
 strength: school
-status: draft
+status: active
 sources:
   - url: https://abseil.io/resources/swe-book/html/ch11.html
     title: "Software Engineering at Google, Chapter 11: Testing Overview (A Note on Code Coverage)"
@@ -29,7 +29,7 @@ review_interval_days: 90
 
 ## Claim
 
-Coverage shows that a line ran, not that a test checked its result, so a suite can reach a high percentage while asserting little. A fixed coverage bar also becomes the goal: teams stop at it instead of treating it as a floor. Use coverage only to find untested code. To judge whether tests catch faults, ask which behaviors they verify, or run mutation testing, which Google applies incrementally to changed code during review.
+Coverage shows that a line ran, not that a test checked its result, so a suite can reach a high percentage while asserting little. A fixed coverage bar also becomes the goal: teams stop at it instead of treating it as a floor. Use coverage only to find untested code. To judge whether tests catch faults, ask which behaviors they verify, or run mutation testing, which the cited work applies incrementally to changed code during review.
 
 ## Decision questions
 
