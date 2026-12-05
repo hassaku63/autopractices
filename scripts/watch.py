@@ -27,6 +27,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate  # noqa: E402
 import window  # noqa: E402
+import fetcher as fetcher_module  # noqa: E402
 from fetcher import Fetcher  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -156,19 +157,47 @@ def readable(raw: str) -> str:
     return agent.readable_text(raw)
 
 
+CONTENT_NS = "{http://purl.org/rss/1.0/modules/content/}encoded"
+
+
+def feed_text(body: str, entry_id: str) -> str | None:
+    """The full text a feed carries for one entry (RSS content:encoded or description; Atom content or summary)."""
+    root = ET.fromstring(body)
+    for item in root.iter("item"):
+        if (item.findtext("guid") or item.findtext("link") or "").strip() == entry_id:
+            return item.findtext(CONTENT_NS) or item.findtext("description")
+    for entry in (e for e in root.iter() if _local(e.tag) == "entry"):
+        if (getattr(_child(entry, "id"), "text", "") or "").strip() == entry_id:
+            node = _child(entry, "content") if _child(entry, "content") is not None else _child(entry, "summary")
+            return getattr(node, "text", None)
+    return None
+
+
 def triage_prepare(state: dict, fetcher: Fetcher, root: Path, out: Path) -> dict:
-    """Fetch the oldest queued entries; write entries.json and context for the triage agent."""
+    """Fetch the oldest queued entries; write entries.json and context for the triage agent.
+    When the site rules (ADR 0003) refuse an entry's page, the text comes from the source's feed instead."""
     (out / "pages").mkdir(parents=True, exist_ok=True)
     batch = state.get("queue", [])[:MAX_TRIAGE]
+    registry_file = root / "sources" / "registry.yaml"
+    sources = {s["id"]: s for s in load_registry(registry_file)} if registry_file.exists() else {}
+    feeds: dict[str, str | None] = {}
     entries = []
     for index, entry in enumerate(batch, start=1):
         result = fetcher.fetch(entry["link"])
+        text, outcome = (result.text if result.outcome == "ok" else None), result.outcome
+        if result.outcome == "not-fetchable" and result.reason.startswith(fetcher_module.SITE_POLICY) and entry["source"] in sources:
+            if entry["source"] not in feeds:
+                feed = fetcher.fetch(sources[entry["source"]]["url"])
+                feeds[entry["source"]] = feed.text if feed.outcome == "ok" else None
+            body = feeds[entry["source"]]
+            text = feed_text(body, entry["id"]) if body else None
+            outcome = "feed" if text else outcome
         text_file = None
-        if result.outcome == "ok" and result.text:
+        if text:
             path = out / "pages" / f"{index}.txt"
-            path.write_text(readable(result.text), encoding="utf-8")
+            path.write_text(readable(text), encoding="utf-8")
             text_file = str(path.relative_to(root))
-        entries.append({"index": index, **entry, "fetch": result.outcome, "text_file": text_file})
+        entries.append({"index": index, **entry, "fetch": outcome, "text_file": text_file})
     report = validate.Report()
     domains = validate.load_domains(root, report)
     items = validate.load_items(root, report)
@@ -204,6 +233,9 @@ def triage_finish(state: dict, entries: list[dict], decisions: dict) -> tuple[di
 
 def candidate_body(candidate: dict, run_url: str | None) -> str:
     entry = candidate["entry"]
+    refused = ("\nThe page above is not fetched under the site rules (ADR 0003); triage read its text from the feed. "
+               "Add a source the agent may fetch (for GitHub, a GitHub Docs API URL) before marking `ready`.\n"
+               if fetcher_module.site_refusal(entry["link"]) else "")
     return f"""{SOURCE_MARKER.format(key=source_key(entry['link']))}
 
 Proposed by the weekly agent run from a watched source. Mark `ready` to have an item written, or close this issue and add one line to `practices/{entry['domain']}/excluded.md`.
@@ -227,7 +259,7 @@ Proposed by the weekly agent run from a watched source. Mark `ready` to have an 
 ### Sources
 
 - {entry['link']} ({entry['title']}; {entry['published'] or 'no date'}; watched source `{entry['source']}`)
-
+{refused}
 ### Why this is not general knowledge
 
 {candidate['why']}

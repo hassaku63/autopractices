@@ -145,3 +145,34 @@ class RegistryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FeedTextTest(unittest.TestCase):
+    FEED = """<?xml version="1.0"?><rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+<item><title>A</title><link>https://github.blog/changelog/a</link><guid>g-a</guid>
+<description>short</description><content:encoded><![CDATA[<p>Full text of A.</p>]]></content:encoded></item>
+<item><title>B</title><link>https://github.blog/changelog/b</link><guid>g-b</guid><description>Only B summary.</description></item>
+</channel></rss>"""
+
+    def test_feed_text(self) -> None:
+        self.assertEqual(watch.feed_text(self.FEED, "g-a"), "<p>Full text of A.</p>")
+        self.assertEqual(watch.feed_text(self.FEED, "g-b"), "Only B summary.")
+        self.assertIsNone(watch.feed_text(self.FEED, "g-c"))
+
+    def test_triage_reads_refused_pages_from_the_feed(self) -> None:
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=ROOT / ".cache") as raw:
+            root = Path(raw)
+            (root / "sources").mkdir()
+            (root / "sources" / "registry.yaml").write_text(
+                "sources:\n  - {id: gh, domain: github-actions, url: https://blog.github.com/changelog/feed/, format: rss, "
+                "publisher: GitHub, tier: 2, license: unknown}\n", encoding="utf-8")
+            (root / "practices").mkdir()
+            (root / "practices" / "domains.yaml").write_text("domains: []\n", encoding="utf-8")
+            f, _ = make_fetcher({"https://blog.github.com/changelog/feed/": FakeResponse(200, self.FEED)})
+            state = {"queue": [{"source": "gh", "domain": "github-actions", "id": "g-a", "title": "A",
+                                "link": "https://github.blog/changelog/a", "published": "2026-12-04", "labels": []}]}
+            result = watch.triage_prepare(state, f, root, root / "out")
+            entry = result["entries"][0]
+            self.assertEqual(entry["fetch"], "feed")
+            self.assertIn("Full text of A.", (root / entry["text_file"]).read_text(encoding="utf-8"))
