@@ -8,4 +8,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`authn-passkey-form-autofill`](authn-passkey-form-autofill.md) | Offer passkeys in the sign-in form's autofill with conditional mediation, not only behind a separate button | anti-pattern | official | active | 2026-12-05 |
+| [`authn-webauthn-signal-api`](authn-webauthn-signal-api.md) | Tell passkey providers about deleted credentials and changed user names with the WebAuthn Signal API | version-dependent | official | active | 2026-12-05 |
 <!-- index:end -->
