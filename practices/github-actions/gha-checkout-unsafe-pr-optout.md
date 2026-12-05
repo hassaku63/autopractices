@@ -5,7 +5,7 @@ domain: github-actions
 kind: version-dependent
 strength: official
 applies_to:
-  actions/checkout: ">=7"
+  actions/checkout: ">=2"
 status: active
 sources:
   - url: https://blog.github.com/changelog/2026-06-18-safer-pull_request_target-defaults-for-github-actions-checkout/
@@ -42,7 +42,7 @@ related: [gha-pull-request-target-blocked-public, gha-lockfile-over-sha-pinning]
 
 ## Claim
 
-checkout v7 now fails when a `pull_request_target` or PR-triggered `workflow_run` job tries to fetch a fork's head or merge commit. That failure is the guard working, not a bug to silence.
+checkout v7, and since the 2026-07-20 backport the floating major tags of the other supported versions except v1, fail when a `pull_request_target` or PR-triggered `workflow_run` job tries to fetch a fork's head or merge commit. That failure is the guard working, not a bug to silence.
 Adding `allow-unsafe-pr-checkout: true` is acceptable only when the fetched files are never run, built or installed. Swapping in `git fetch` or `gh pr checkout` bypasses the guard without making anything safer.
 
 ## Decision questions
