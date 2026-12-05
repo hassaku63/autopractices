@@ -33,9 +33,9 @@ A coding assistant can suggest a library that does not exist. Attackers collect 
 
 ## Decision questions
 
-- Did the dependency name come from an assistant's output? OWASP lists suggestions of insecure or non-existent libraries among the risks of LLM-generated code.
+- Did the dependency name come from an assistant's output? OWASP lists suggestions of insecure or non-existent libraries among the misinformation risks of LLM output.
 - The name exists on the registry: is that enough? No. In OWASP's attack scenario the malicious package exists under the hallucinated name, and developers who follow the suggestion pull it into their software, giving the attackers access or a backdoor.
-- Does the pull request touch a package manifest or lock file in a GitHub repository? The review lists added, removed, and updated packages, direct and indirect, with age, usage, and known vulnerabilities. Turning on the dependency graph turns it on, for the ecosystems the graph supports.
+- Does the pull request touch a package manifest or lock file in a GitHub repository? The review lists added, removed, and updated packages, including indirect ones from lock files, with age, usage, and known vulnerabilities. Enabling the dependency graph makes it available, for the ecosystems the graph supports.
 - Should a pull request fail when it adds a vulnerable version? Out of the box the dependency review action fails on any vulnerable package; make it a required status check to stop such a pull request from merging, and pick the severity that triggers failure. Private repositories need Code Security or Advanced Security to use the action; public ones do not.
 
 ## Misuse and limits
