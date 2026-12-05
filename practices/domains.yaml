@@ -13,3 +13,31 @@ domains:
     prefix: go
     cap: 40
     scope: The Go language, standard library, and toolchain.
+  - name: typescript-node
+    prefix: ts
+    cap: 30
+    scope: "The TypeScript language and tsconfig, the Node.js runtime, and package management (npm and similar). Not browser-side code."
+  - name: frontend
+    prefix: fe
+    cap: 30
+    scope: "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice."
+  - name: react
+    prefix: react
+    cap: 30
+    scope: "React and its official companions (React DOM, Server Components). Not Next.js."
+  - name: vue
+    prefix: vue
+    cap: 30
+    scope: "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt."
+  - name: containers
+    prefix: ctr
+    cap: 30
+    scope: "Dockerfiles, building container images, and Compose. Not Kubernetes."
+  - name: kubernetes
+    prefix: k8s
+    cap: 30
+    scope: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider."
+  - name: testing
+    prefix: test
+    cap: 30
+    scope: "Testing practice independent of language. A tool tied to one language belongs to that language's domain."
