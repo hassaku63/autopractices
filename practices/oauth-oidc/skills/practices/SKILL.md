@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "OAuth 2.x, OpenID Connect, and identity federation including SAML: flows, tokens, and integrating with identity providers, from the client and the provider side. Identity for workloads belongs to workload-identity. Use when implementing or reviewing OAuth, OpenID Connect, or SAML login, tokens, or identity provider integration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: oauth-id-token-not-access-token, oauth-no-implicit-or-password-grant, oauth-pkce-every-client, oauth-public-client-refresh-tokens."
+description: "OAuth 2.x, OpenID Connect, and identity federation including SAML: flows, tokens, and integrating with identity providers, from the client and the provider side. Identity for workloads belongs to workload-identity. Use when implementing or reviewing OAuth, OpenID Connect, or SAML login, tokens, or identity provider integration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: oauth-exact-redirect-uri-matching, oauth-id-token-not-access-token, oauth-no-implicit-or-password-grant, oauth-pkce-every-client, oauth-public-client-refresh-tokens."
 ---
 
 # oauth-oidc practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **oauth-exact-redirect-uri-matching** [anti-pattern] Match OAuth redirect URIs exactly against the registered ones; no wildcard patterns and no open redirectors (verified 2026-12-06)
 - **oauth-id-token-not-access-token** [anti-pattern] Do not accept OIDC ID tokens as API access tokens; check typ and aud on the resource server (verified 2026-12-05)
 - **oauth-no-implicit-or-password-grant** [anti-pattern] Do not build new OAuth clients on the implicit grant or the password grant (verified 2026-12-05)
 - **oauth-pkce-every-client** [anti-pattern] Use PKCE with S256 on every authorization code flow, confidential clients included (verified 2026-12-05)
