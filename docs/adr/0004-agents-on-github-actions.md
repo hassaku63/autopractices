@@ -13,7 +13,7 @@ Collection, verification, and translation are done by AI agents. They must run w
 
 - Agents run as Claude Code on GitHub Actions.
 - Practices do not change often. Updates run at most once a week. Freshness checks run every two weeks or monthly. The owner reviews once a week, and each run opens no more pull requests than one weekly review can handle.
-- Jobs that use an LLM run together in one weekly run.
+- When LLM jobs run: superseded by ADR 0010 (night window).
 
 ### Budget
 

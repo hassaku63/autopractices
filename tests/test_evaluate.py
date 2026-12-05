@@ -132,6 +132,10 @@ class ItemCheckTest(unittest.TestCase):
         original = agent.item_path(ROOT, "go-waitgroup-go").read_text(encoding="utf-8")
         self.assertEqual(evaluate.case_text(ROOT, case), original)
         self.assertEqual(evaluate.parse_items(ROOT, "go-waitgroup-go, go-json-omitzero go-waitgroup-go"), ["go-waitgroup-go", "go-json-omitzero"])
+        go = evaluate.parse_items(ROOT, "go")
+        self.assertIn("go-waitgroup-go", go)
+        self.assertTrue(all(i.startswith("go-") for i in go))
+        self.assertEqual(evaluate.parse_items(ROOT, "react"), [])
         with self.assertRaises(SystemExit):
             evaluate.parse_items(ROOT, "no-such-item")
 
@@ -164,3 +168,19 @@ class WorkflowParityTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EvaluationDueTest(unittest.TestCase):
+    def issue(self, number: int, fp: str, created: str) -> dict:
+        return {"number": number, "created_at": created,
+                "body": f"<!-- autopractices:verifier-evaluation result=pass fingerprint={fp} -->"}
+
+    def test_due(self) -> None:
+        import datetime as dt
+        today = dt.date(2026, 12, 20)
+        fp = "0123456789abcdef"
+        self.assertEqual(evaluate.evaluation_due([], fp, today), "no evaluation yet")
+        self.assertIsNone(evaluate.evaluation_due([self.issue(5, fp, "2026-12-05T03:00:00Z")], fp, today))
+        self.assertIn("changed", evaluate.evaluation_due(
+            [self.issue(5, fp, "2026-12-05T03:00:00Z"), self.issue(6, "fedcba9876543210", "2026-12-06T03:00:00Z")], fp, today))
+        self.assertIn("90 days", evaluate.evaluation_due([self.issue(5, fp, "2026-09-21T03:00:00Z")], fp, today))

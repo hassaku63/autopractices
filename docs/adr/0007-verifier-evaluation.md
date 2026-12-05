@@ -20,7 +20,7 @@ The weekly agent run (ADR 0005) auto-merges verification-date updates only when 
 - **Fingerprint.** sha256 over the verifier model, `agents/verifier.md`, `schema/agent-verdict.schema.json`, and `audit/verifier-cases.yaml`.
 - **Gate.** The agent run enables auto-merge only if the latest evaluation passed and its fingerprint matches the current verifier. Otherwise its pull requests wait for owner review.
 - **Item check.** Dispatching `evaluate.yml` with `items` runs the verifier once on each named item, unchanged, and lists its problems in a `harness` issue. It costs one session per item and is not an evaluation: no marker, no effect on the gate.
-- **When.** Quarterly, on demand, and on pushes to `main` that change a fingerprinted file or `agent.yml`. claude-code-action does not run on push events, so a push run only dispatches the workflow, and only when the fingerprint has no evaluation yet.
+- **When.** On demand, and at night when the current verifier has no evaluation or its latest is 90 days old (ADR 0010).
 
 ## Consequences
 

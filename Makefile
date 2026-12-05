@@ -35,7 +35,7 @@ freshness-sync: tools
 	$(UV) python scripts/freshness.py sync --report .cache/freshness/report.json --repo "$$GITHUB_REPOSITORY" --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
 agent-pick: tools
-	$(UV) python scripts/agent.py pick --repo "$$GITHUB_REPOSITORY"
+	$(UV) python scripts/agent.py pick --repo "$$GITHUB_REPOSITORY" --event "$$EVENT"
 
 agent-prepare: tools
 	$(UV) python scripts/agent.py prepare --repo "$$GITHUB_REPOSITORY" --item "$$ITEM" --issue "$$ISSUE"
@@ -53,7 +53,7 @@ watch-scan: tools
 	$(UV) python scripts/watch.py scan
 
 watch-triage-prepare: tools
-	$(UV) python scripts/watch.py triage-prepare
+	$(UV) python scripts/watch.py triage-prepare --event "$$EVENT"
 
 watch-triage-finish: tools
 	$(UV) python scripts/watch.py triage-finish
@@ -82,7 +82,7 @@ health-report: tools
 
 ## audit-prepare, audit-save, audit-publish: quarterly LLM audit of the [audit] rules (ADR 0009).
 audit-prepare: tools
-	$(UV) python scripts/audit.py prepare --repo "$$GITHUB_REPOSITORY"
+	$(UV) python scripts/audit.py prepare --repo "$$GITHUB_REPOSITORY" --event "$$EVENT"
 
 audit-save: tools
 	$(UV) python scripts/audit.py save

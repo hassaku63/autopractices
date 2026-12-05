@@ -1,7 +1,7 @@
 """Verifier evaluation (ADR 0007, issue #51). The LLM step runs in .github/workflows/evaluate.yml.
 
-- plan:    list (case, run) pairs. On a push, list none, and dispatch this workflow if the fingerprint
-           has no evaluation yet (claude-code-action does not run on push events).
+- plan:    list (case, run) pairs. A scheduled run (nightly, ADR 0010) lists them only inside the night
+           window and only when the current verifier has no evaluation or its latest is MAX_AGE_DAYS old.
 - prepare: fetch a case's sources into .cache/agent and write the case text as proposed.md.
 - save:    store the verifier's verdict for one run in .cache/eval-out (no page text).
 - record:  score all runs, open the evaluation issue, close it when it passes.
@@ -28,6 +28,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent  # noqa: E402
 import health  # noqa: E402
+import window  # noqa: E402
 from fetcher import Fetcher  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +36,7 @@ CASES = Path("audit") / "verifier-cases.yaml"
 OUT = ROOT / ".cache" / "eval-out"
 FINGERPRINT_FILES = ("agents/verifier.md", "schema/agent-verdict.schema.json", str(CASES))
 RUNS = 2
+MAX_AGE_DAYS = 90
 # Pass criteria (ADR 0007).
 MIN_DETECTION = 0.8
 MAX_FALSE_POSITIVE_CASES = 1
@@ -95,9 +97,23 @@ def evaluation_reasons(issues: list[dict], current: str) -> list[str]:
     return []
 
 
+def evaluation_due(issues: list[dict], current: str, today: dt.date) -> str | None:
+    """Why a scheduled run should evaluate now, or None. Issues carry created_at (ISO time)."""
+    found = [i for i in issues if MARKER_RE.search(i.get("body") or "")]
+    if not found:
+        return "no evaluation yet"
+    newest = max(found, key=lambda i: i["number"])
+    if MARKER_RE.search(newest["body"]).group(2) != current:
+        return f"the verifier changed after #{newest['number']}"
+    age = (today - dt.date.fromisoformat(newest["created_at"][:10])).days
+    if age >= MAX_AGE_DAYS:
+        return f"#{newest['number']} is {age} days old"
+    return None
+
+
 def _evaluation_issues(repo: str) -> list[dict]:
     return json.loads(agent._gh(["issue", "list", "-R", repo, "--state", "all", "--label", "harness",
-                                 "--limit", "500", "--json", "number,body"]))
+                                 "--limit", "500", "--json", "number,body,createdAt"]))
 
 
 def gate_reasons(repo: str, root: Path, model: str) -> list[str]:
@@ -192,10 +208,21 @@ def report(cases: list[dict], results: list[dict], scored: dict, model: str, fp:
 
 
 def parse_items(root: Path, raw: str) -> list[str]:
-    items = [i for i in re.split(r"[\s,]+", raw) if i]
-    for item in items:
-        if not agent.item_path(root, item).exists():
-            raise SystemExit(f"no item {item!r}")
+    """Item IDs and domain names; a domain stands for its items that are not retired."""
+    domains = {d["name"] for d in yaml.safe_load((root / "practices" / "domains.yaml").read_text(encoding="utf-8"))["domains"]}
+    items = []
+    for name in (i for i in re.split(r"[\s,]+", raw) if i):
+        if name in domains:
+            for path in sorted((root / "practices" / name).glob("*.md")):
+                if path.name in ("README.md", "excluded.md"):
+                    continue
+                meta, _ = agent.validate.split_frontmatter(path.read_text(encoding="utf-8"))
+                if meta.get("status") != "retired":
+                    items.append(meta["id"])
+        elif agent.item_path(root, name).exists():
+            items.append(name)
+        else:
+            raise SystemExit(f"no item or domain {name!r}")
     return list(dict.fromkeys(items))
 
 
@@ -266,14 +293,15 @@ def main(argv: list[str] | None = None) -> int:
             case_text(ROOT, case)  # fail early on a stale replacement
         pairs = plan(cases)
         fp = fingerprint(ROOT, model)
-        latest = latest_evaluation(_evaluation_issues(args.repo))
-        if args.event == "push":
-            if latest and latest[2] == fp:
-                print(f"fingerprint {fp} already evaluated in #{latest[0]}")
+        if args.event == "schedule":
+            if not window.is_open(args.event):
+                print(window.NOTE)
+                pairs = []
             else:
-                agent._gh(["workflow", "run", "evaluate.yml", "-R", args.repo, "--ref", "main"])
-                print(f"fingerprint {fp} not evaluated yet: dispatched evaluate.yml")
-            pairs = []
+                issues = [{**i, "created_at": i["createdAt"]} for i in _evaluation_issues(args.repo)]
+                why = evaluation_due(issues, fp, dt.datetime.now(agent.DATE_ZONE).date())
+                print(f"evaluate now: {why}" if why else "the current verifier has a recent evaluation")
+                pairs = pairs if why else []
         print(f"fingerprint {fp}: {len(pairs)} runs")
         output = os.environ.get("GITHUB_OUTPUT")
         if output:

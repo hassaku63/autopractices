@@ -27,6 +27,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import freshness  # noqa: E402
 import validate  # noqa: E402
+import window  # noqa: E402
 from fetcher import Fetcher  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -110,6 +111,23 @@ def pick_main(repo: str) -> list[dict]:
 
 # ---------------------------------------------------------------------------
 # prepare
+
+
+FINDING_KIND_RE = re.compile(r"^- \*\*([a-z-]+)\*\*", re.M)
+OVERDUE_ONLY = {
+    "outcome": "unchanged", "item_markdown": "",
+    "summary_en": "Overdue only, with every source fetched and none moved: the writer was not run (ADR 0010). "
+                  "The verifier checks the unchanged item against the freshly fetched sources.",
+    "summary_ja": "期限切れのみで、出典はすべて取得でき移動もないため、書き手は実行していません（ADR 0010）。"
+                  "検証役が、取得し直した出典に照らして変更なしの項目を確認します。",
+}
+
+
+def overdue_only(issue: dict, manifest: dict) -> bool:
+    """A stale issue whose only finding is overdue, with every source fetched and none moved: nothing to write."""
+    kinds = set(FINDING_KIND_RE.findall(issue.get("body") or ""))
+    return (manifest["mode"] == "reverify" and "stale" in issue.get("labels", []) and kinds == {"overdue"}
+            and all(s["outcome"] == "ok" and not s["moved"] for s in manifest["sources"]))
 
 
 def readable_text(raw: str) -> str:
@@ -492,6 +510,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("pick")
     p.add_argument("--repo", required=True)
+    p.add_argument("--event", default="")
     p = sub.add_parser("prepare")
     p.add_argument("--item", required=True)
     p.add_argument("--issue", type=int, required=True)
@@ -507,7 +526,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "pick":
-        picked = pick_main(args.repo)
+        if not window.is_open(args.event):
+            print(window.NOTE)
+            picked = []
+        else:
+            picked = pick_main(args.repo)
         print(f"picked: {picked}")
         output = os.environ.get("GITHUB_OUTPUT")
         if output:
@@ -522,6 +545,14 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"issue #{args.issue} is not about {args.item}")
         manifest = prepare(ROOT, args.item, {"issue": args.issue, "title": issue["title"], "body": issue["body"]}, Fetcher(), WORK, new=new)
         print(json.dumps({s["index"]: s["outcome"] for s in manifest["sources"]}))
+        skip = overdue_only(issue, manifest)
+        if skip:
+            (WORK / "proposal.json").write_text(json.dumps(OVERDUE_ONLY, ensure_ascii=False, indent=2), encoding="utf-8")
+            print("overdue only: the writer is skipped")
+        output = os.environ.get("GITHUB_OUTPUT")
+        if output:
+            with open(output, "a", encoding="utf-8") as fh:
+                fh.write(f"skip_writer={'true' if skip else 'false'}\n")
         return 0
 
     if args.command == "check-quotes":

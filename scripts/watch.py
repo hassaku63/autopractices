@@ -26,6 +26,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate  # noqa: E402
+import window  # noqa: E402
 from fetcher import Fetcher  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -267,7 +268,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("scan")
     p.add_argument("--today", default=dt.date.today().isoformat())
-    sub.add_parser("triage-prepare")
+    p = sub.add_parser("triage-prepare")
+    p.add_argument("--event", default="")
     sub.add_parser("triage-finish")
     p = sub.add_parser("publish-candidates")
     p.add_argument("--repo", required=True)
@@ -281,6 +283,11 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(log) + f"\nqueue: {len(state['queue'])}")
         return 0
     if args.command == "triage-prepare":
+        if not window.is_open(args.event):
+            print(window.NOTE)
+            TRIAGE.mkdir(parents=True, exist_ok=True)
+            (TRIAGE / "entries.json").write_text("[]", encoding="utf-8")
+            return 0
         result = triage_prepare(_load(STATE), Fetcher(), ROOT, TRIAGE)
         print(f"entries to triage: {len(result['entries'])}")
         return 0

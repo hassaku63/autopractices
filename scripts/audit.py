@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 import jsonschema
 
 import health
+import window
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(".cache") / "audit"
@@ -185,6 +186,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("prepare")
     p.add_argument("--repo", required=True)
+    p.add_argument("--event", default="")
     p = sub.add_parser("save")
     p = sub.add_parser("publish")
     p.add_argument("--repo", required=True)
@@ -193,6 +195,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "prepare":
+        run = window.is_open(args.event)
+        output = os.environ.get("GITHUB_OUTPUT")
+        if output:
+            with open(output, "a", encoding="utf-8") as fh:
+                fh.write(f"run={'true' if run else 'false'}\n")
+        if not run:
+            print(window.NOTE)
+            return 0
         until = dt.datetime.now(DATE_ZONE).date()
         ctx = prepare(args.repo, ROOT, until - dt.timedelta(days=WINDOW_DAYS), until)
         print(f"{len(ctx['prs'])} pull requests, {len(ctx['documents'])} documents, "
