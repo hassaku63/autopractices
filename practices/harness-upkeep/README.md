@@ -1,6 +1,6 @@
 # harness-upkeep
 
-Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. Scope and cap: `practices/domains.yaml`.
+Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow. Scope and cap: `practices/domains.yaml`.
 
 Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 
