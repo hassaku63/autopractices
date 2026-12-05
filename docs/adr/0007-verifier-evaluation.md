@@ -19,7 +19,7 @@ The weekly agent run (ADR 0005) auto-merges verification-date updates only when 
 - **Record.** Each evaluation opens a `harness` issue with the results and the marker `<!-- autopractices:verifier-evaluation result=<pass|fail> fingerprint=<16 hex> -->`. A passing evaluation is closed at once. One below the criteria stays open with `needs-decision`.
 - **Fingerprint.** sha256 over the verifier model, `agents/verifier.md`, `schema/agent-verdict.schema.json`, and `audit/verifier-cases.yaml`.
 - **Gate.** The agent run enables auto-merge only if the latest evaluation passed and its fingerprint matches the current verifier. Otherwise its pull requests wait for owner review.
-- **When.** Quarterly, on demand, and on pushes to `main` that change a fingerprinted file or `agent.yml`. A push run stops early when the fingerprint already has an evaluation.
+- **When.** Quarterly, on demand, and on pushes to `main` that change a fingerprinted file or `agent.yml`. claude-code-action does not run on push events, so a push run only dispatches the workflow, and only when the fingerprint has no evaluation yet.
 
 ## Consequences
 

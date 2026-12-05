@@ -4,6 +4,7 @@ name: evaluate
 # audit/verifier-cases.yaml and record the result in an issue. The agent run auto-merges only
 # after a passing evaluation of the current verifier.
 # plan (no LLM) -> run (fetch, verifier; read-only) -> record (no LLM; opens the issue).
+# A push only dispatches the workflow, when the verifier fingerprint has no evaluation yet.
 
 on:
   schedule:
@@ -36,6 +37,7 @@ jobs:
     permissions:
       contents: read
       issues: read # find the latest evaluation
+      actions: write # after a push, dispatch this workflow (claude-code-action does not run on push events)
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
