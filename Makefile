@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates doctor
+.PHONY: check tools lint-workflows line-budgets test validate index freshness-scan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -60,6 +60,18 @@ watch-triage-finish: tools
 
 watch-publish-candidates: tools
 	$(UV) python scripts/watch.py publish-candidates --repo "$$GITHUB_REPOSITORY" --triage .cache/triage-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
+
+evaluate-plan: tools
+	$(UV) python scripts/evaluate.py plan --repo "$$GITHUB_REPOSITORY" --event "$$EVENT"
+
+evaluate-prepare: tools
+	$(UV) python scripts/evaluate.py prepare --case "$$CASE"
+
+evaluate-save: tools
+	$(UV) python scripts/evaluate.py save --case "$$CASE" --run "$$RUN"
+
+evaluate-record: tools
+	$(UV) python scripts/evaluate.py record --repo "$$GITHUB_REPOSITORY" --results .cache/eval-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
 doctor: tools
 	@uname -sm

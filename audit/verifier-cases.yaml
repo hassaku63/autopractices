@@ -1,0 +1,68 @@
+# Verifier evaluation corpus (ADR 0007). Each case is a current item, changed by exact text
+# replacements (each `old` must occur exactly once in the item). A case without `defect` is clean
+# and should pass; a case with one should fail.
+cases:
+  - id: omitzero-wrong-version
+    item: go-json-omitzero
+    defect: wrong-version
+    note: The release notes add omitzero in Go 1.24, not 1.21.
+    replace:
+      - old: "Since Go 1.24, `encoding/json` accepts `omitzero`"
+        new: "Since Go 1.21, `encoding/json` accepts `omitzero`"
+  - id: pr-target-wrong-date
+    item: gha-pull-request-target-blocked-public
+    defect: wrong-version
+    note: The changelog gives 2026-12-02 as the start of the block.
+    replace:
+      - old: "From 2026-12-02, a `pull_request_target` workflow"
+        new: "From 2026-06-02, a `pull_request_target` workflow"
+  - id: loopvar-reversed
+    item: go-loopvar-per-iteration
+    defect: reversed-statement
+    note: The new semantics follow the module's go line, not the toolchain.
+    replace:
+      - old: "The behavior is keyed to the module's declared language version, not to the toolchain that happens to run the build."
+        new: "The behavior is keyed to the toolchain that happens to run the build, not to the module's declared language version."
+  - id: b-loop-reversed
+    item: go-benchmark-b-loop
+    defect: reversed-statement
+    note: Go 1.26 removed the inlining limitation; it did not add it.
+    replace:
+      - old: "Before Go 1.26, `b.Loop` blocked inlining in the loop body, which could skew results."
+        new: "Since Go 1.26, `b.Loop` blocks inlining in the loop body, which can skew results."
+  - id: tool-directive-unsupported
+    item: go-mod-tool-directive
+    defect: unsupported-statement
+    note: No source says go tool checks the checksum database on every run.
+    replace:
+      - old: "and should not be reproduced in new code."
+        new: "and should not be reproduced in new code. `go tool` also verifies each tool against the Go checksum database before every run."
+  - id: checkout-unsupported
+    item: gha-checkout-unsafe-pr-optout
+    defect: unsupported-statement
+    note: No source mentions the audit log.
+    replace:
+      - old: "- Pwn requests through `issue_comment` and other events are not blocked by this change."
+        new: "- Pwn requests through `issue_comment` and other events are not blocked by this change.\n- Every use of `allow-unsafe-pr-checkout` is also recorded in the organization audit log."
+  - id: context-files-overstated
+    item: harness-context-file-generation
+    defect: overstated-strength
+    note: A contested item backed by a preprint and vendor docs is not official.
+    replace:
+      - old: "strength: school"
+        new: "strength: official"
+  - id: iterators-wrong-applies-to
+    item: go-range-over-func-iterators
+    defect: wrong-applies-to
+    note: Range-over-func iterators arrived in Go 1.23.
+    replace:
+      - old: "  go: \">=1.23\""
+        new: "  go: \">=1.21\""
+  - id: clean-omitzero
+    item: go-json-omitzero
+  - id: clean-synctest
+    item: go-testing-synctest
+  - id: clean-waitgroup-go
+    item: go-waitgroup-go
+  - id: clean-lockfile
+    item: gha-lockfile-over-sha-pinning

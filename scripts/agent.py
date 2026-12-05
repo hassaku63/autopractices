@@ -451,6 +451,9 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
         return f"#{number}: validation failed"
 
     reasons = merge_gate(old_text, new_text, manifest, verdict, quotes)
+    if not reasons:
+        import evaluate  # imports this module, so not at the top
+        reasons = evaluate.gate_reasons(repo, root, os.environ.get("VERIFIER_MODEL", ""))
     if new_text == old_text:
         if reasons:
             problems = "\n".join(f"- {p}" for p in (verdict or {}).get("problems", [])) or "- none listed"

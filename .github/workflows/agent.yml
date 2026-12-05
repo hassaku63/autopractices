@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Models are set here and nowhere else (ADR 0004).
+  # Models are set here (ADR 0004). evaluate.yml repeats VERIFIER_MODEL; tests/test_evaluate.py checks they match.
   WRITER_MODEL: claude-opus-5-5
   VERIFIER_MODEL: claude-opus-5-5
   TRIAGE_MODEL: claude-sonnet-5-5
