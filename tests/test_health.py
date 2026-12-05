@@ -28,8 +28,19 @@ class LedgerTest(unittest.TestCase):
     def test_shape(self) -> None:
         self.assertEqual(len(IDS), len(LEDGER))
         for check in LEDGER:
-            self.assertIn(check["counted"], {"ci", "agent", "freshness", "none"}, check["id"])
+            self.assertIn(check["counted"], {"ci", "agent", "freshness", "audit", "none"}, check["id"])
             self.assertTrue(check["prevents"].strip(), check["id"])
+
+    def test_audit_rules_match(self) -> None:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import audit
+        schema = json.loads((ROOT / "schema" / "agent-audit.schema.json").read_text(encoding="utf-8"))
+        enum = schema["properties"]["findings"]["items"]["properties"]["rule"]["enum"]
+        ids = {i.split(":", 1)[1] for i in IDS if i.startswith("audit:")}
+        self.assertEqual(set(audit.RULES), ids)
+        self.assertEqual(list(audit.RULES), enum)
+        for rule in audit.RULES:
+            self.assertIn(f"**`{rule}`**", (ROOT / "agents" / "auditor.md").read_text(encoding="utf-8"))
 
     def test_validate_codes_match(self) -> None:
         used = set(re.findall(r'report\.error\([^,]+, "([a-z-]+)", ', self.source("validate.py")))
@@ -68,6 +79,16 @@ class CountTest(unittest.TestCase):
         report = {"items": {"a": {"findings": [{"kind": "overdue", "detail": "x"}, {"kind": "broken", "detail": "u"}, {"kind": "broken", "detail": "v"}]},
                             "b": {"findings": [{"kind": "broken", "detail": "w"}]}}}
         self.assertEqual(health.count_freshness([report]), Counter({"freshness:broken": 2, "freshness:overdue": 1}))
+
+    def test_audit_issues(self) -> None:
+        issues = [
+            {"created_at": "2026-12-03T02:00:00Z", "body": "<!-- autopractices:audit=duplicate-fact:README.md -->\nx"},
+            {"created_at": "2026-12-03T02:00:00Z", "body": "<!-- autopractices:audit=verified-without-fetch:#12 -->"},
+            {"created_at": "2026-11-03T02:00:00Z", "body": "<!-- autopractices:audit=duplicate-fact:AGENTS.md -->"},
+            {"created_at": "2026-12-03T02:00:00Z", "body": "<!-- autopractices:health=open-over-30-days -->"},
+        ]
+        self.assertEqual(health.count_audit(issues, dt.date(2026, 12, 1), dt.date(2026, 12, 31)),
+                         Counter({"audit:duplicate-fact": 1, "audit:verified-without-fetch": 1}))
 
     def test_unfetchable_needs_every_run(self) -> None:
         def rep(urls):
