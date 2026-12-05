@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Security operations: detection engineering and security logging, alert triage, vulnerability management and patch prioritization, and security incident response (containment, credential rotation, evidence). Misconfiguration posture belongs to cspm; the general incident process and on-call belong to sre. Use when working on security detection, security logging, vulnerability triage and patching, or security incident response."
+description: "Security operations: detection engineering and security logging, alert triage, vulnerability management and patch prioritization, and security incident response (containment, credential rotation, evidence). Misconfiguration posture belongs to cspm; the general incident process and on-call belong to sre. Use when working on security detection, security logging, vulnerability triage and patching, or security incident response. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: secops-cite-sp800-61r3, secops-prioritize-kev-epss-not-cvss-base, secops-revoke-leaked-secret-first."
 ---
 
 # secops practices

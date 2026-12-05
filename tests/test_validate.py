@@ -269,7 +269,7 @@ class ValidateTest(unittest.TestCase):
         write_item(self.root, draft)
         self.assertEqual(run(self.root), [])
         skill = (self.root / "practices" / "example" / "skills" / "practices" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn('description: "Tests. Use when testing."', skill)
+        self.assertIn(f'description: "Tests. Use when testing. {validate.SKILL_NUDGE} Items: {VALID_META["id"]}."', skill)
         active, deprecated = skill.split("### Deprecated: do not apply")
         self.assertIn(f"**{VALID_META['id']}**", active)
         self.assertIn("**ex-old-item**", deprecated)
@@ -284,6 +284,14 @@ class ValidateTest(unittest.TestCase):
         skill.write_text(skill.read_text(encoding="utf-8") + "edited\n", encoding="utf-8")
         errors = run(self.root, write_index=False)
         self.assertTrue(any("[plugin]" in e and "out of date" in e for e in errors), errors)
+
+    def test_long_skill_description(self) -> None:
+        (self.root / "practices" / "domains.yaml").write_text(
+            yaml.safe_dump({"domains": [{"name": "example", "prefix": "ex", "cap": 5, "scope": "x" * 1500, "use_when": "Use when testing."}]}),
+            encoding="utf-8",
+        )
+        errors = run(self.root)
+        self.assertTrue(any("[plugin]" in e and "over 1536" in e for e in errors), errors)
 
     def test_domain_needs_use_when(self) -> None:
         (self.root / "practices" / "domains.yaml").write_text(

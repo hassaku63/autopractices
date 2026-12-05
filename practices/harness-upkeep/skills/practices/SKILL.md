@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow. Use when writing, reviewing, or changing agent instructions (CLAUDE.md, AGENTS.md), skills, hooks, or checks for coding agents."
+description: "Keeping AI coding harnesses (instructions, skills, hooks, checks) effective as models, code, and scale change. How agents are run (parallel sessions, worktrees, sandboxes) belongs to agent-workflow. Use when writing, reviewing, or changing agent instructions (CLAUDE.md, AGENTS.md), skills, hooks, or checks for coding agents. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: harness-context-file-generation, harness-hard-rules-outside-prompts, harness-instructions-map-not-manual, harness-prove-checks-fail, harness-review-stale-assumptions."
 ---
 
 # harness-upkeep practices

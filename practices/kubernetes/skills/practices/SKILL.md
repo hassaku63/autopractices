@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity. Use when writing or reviewing Kubernetes manifests or Helm charts."
+description: "Kubernetes manifests and Helm charts. Not practice specific to one cloud provider. Service account credentials belong to workload-identity. Use when writing or reviewing Kubernetes manifests or Helm charts. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: k8s-helm4-cli-changes, k8s-native-sidecar-containers, k8s-no-ingress-nginx."
 ---
 
 # kubernetes practices

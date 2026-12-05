@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "React and its official companions (React DOM, Server Components). Not Next.js. Use when writing or reviewing React components, hooks, or Server Components."
+description: "React and its official companions (React DOM, Server Components). Not Next.js. Use when writing or reviewing React components, hooks, or Server Components. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: react-browser-only-rendering, react-compiler-manual-memoization, react-use-effect-event."
 ---
 
 # react practices

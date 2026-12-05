@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt. Use when writing or reviewing Vue 3 components, Vue Router routes, or Pinia stores."
+description: "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt. Use when writing or reviewing Vue 3 components, Vue Router routes, or Pinia stores. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: vue-reactive-props-destructure, vue-router-builtin-file-routing, vue-use-template-ref."
 ---
 
 # vue practices
