@@ -11,6 +11,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`gha-checkout-unsafe-pr-optout`](gha-checkout-unsafe-pr-optout.md) | When actions/checkout refuses fork PR code, restructure the workflow instead of bypassing the check | version-dependent | official | active | 2026-12-05 |
 | [`gha-lockfile-over-sha-pinning`](gha-lockfile-over-sha-pinning.md) | In repositories with an actions lockfile, regenerate the lockfile instead of hand-pinning SHAs | version-dependent | official | active | 2026-12-05 |
 | [`gha-pull-request-target-blocked-public`](gha-pull-request-target-blocked-public.md) | Do not build new public-repository workflows on pull_request_target | version-dependent | official | active | 2026-12-05 |
+| [`gha-reusable-workflow-named-secrets`](gha-reusable-workflow-named-secrets.md) | Pass each secret by name to a reusable workflow instead of secrets inherit | anti-pattern | official | active | 2026-12-06 |
 | [`gha-token-permissions-review`](gha-token-permissions-review.md) | In review, require an explicit empty or read-only token default and justify every write scope per job | review-lens | official | active | 2026-12-05 |
 | [`gha-untrusted-input-via-env`](gha-untrusted-input-via-env.md) | Pass untrusted context values to run scripts through env and expand them with shell syntax | anti-pattern | official | active | 2026-12-05 |
 <!-- index:end -->
