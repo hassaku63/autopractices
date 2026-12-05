@@ -1,0 +1,48 @@
+---
+id: ctr-run-cache-mounts
+title: Add RUN cache mounts at package manager cache directories; expect them empty on fresh builders
+domain: containers
+kind: review-lens
+strength: official
+status: active
+sources:
+  - url: https://docs.docker.com/build/cache/optimize.md
+    title: Optimize cache usage in builds
+    publisher: Docker Inc.
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "Having a persistent cache for packages means that even if you rebuild a layer, you only download new or changed packages."
+    license: unknown
+  - url: https://docs.docker.com/reference/dockerfile.md
+    title: Dockerfile reference
+    publisher: Docker Inc.
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "Your build should work with any contents of the cache directory as another build may overwrite the files or GC may clean it if more storage space is needed."
+    license: unknown
+verified_at: 2026-12-06
+edited_at: 2026-12-06
+review_interval_days: 90
+---
+
+## Claim
+
+Give each package-installing `RUN` step `--mount=type=cache` at the package manager's cache directory. It persists across builds, so a rebuilt layer fetches only new or changed packages. For apt, first run the setup step in Docker's example (it deletes `/etc/apt/apt.conf.d/docker-clean` and turns on keeping downloaded packages), then mount `/var/cache/apt` and `/var/lib/apt` with `sharing=locked`. Keep the step correct whatever the cache holds. Cache mounts stay local to the builder, so a fresh CI builder starts with them empty.
+
+## Decision questions
+
+- Where does each package manager in the Dockerfile keep its cache? Docker's examples use `/root/.npm` for npm, `/go/pkg/mod` and `/root/.cache/go-build` for Go, `/root/.cache/pip` for pip, `/root/.gem` for `bundle install`, `/root/.nuget/packages` for `dotnet restore`, and `/tmp/cache` for Composer. When unsure, Docker points to the build tool's own documentation.
+- Must one writer hold the cache at a time? apt must, so its mounts use `sharing=locked`, which makes a second build wait until the first releases the mount; `sharing=private` instead gives each concurrent writer a separate directory. Without the option, `shared` lets several writers use the cache together.
+- For apt, is the setup step from Docker's example in place? In an earlier `RUN`, it deletes `/etc/apt/apt.conf.d/docker-clean` with `rm -f` and writes `Binary::apt::APT::Keep-Downloaded-Packages "true";` to `/etc/apt/apt.conf.d/keep-cache`.
+- Do two mounts with the same `target` need separate caches? Give them different `id` values; without one, the `target` path is the ID.
+- Does every build get a new builder, for example a CI runner provisioned per job? Then the mounts start empty each time: `--cache-to` leaves them out of the exported cache and `--cache-from` does not bring them back. Docker's reference links a workaround for GitHub Actions.
+
+## Misuse and limits
+
+- Use the mount only to go faster; no step should rely on what it contains.
+- What the mount holds does not invalidate the instruction cache: layer reuse is still decided by the instruction and its input files.
+- Options differ by package manager, and Docker warns that wrong ones can cause unexpected behavior; apt's need for exclusive access is its example.
+- An external cache (`--cache-to`, `--cache-from`) is what Docker suggests for ephemeral CI builders, but it does not carry cache mounts.
+- Docker's Rust example sets `CARGO_HOME` to the mounted path. That variable also decides where Cargo finds its global settings and credentials, though `.cargo/config.toml` inside a project still applies.
