@@ -135,7 +135,7 @@ class ItemCheckTest(unittest.TestCase):
         go = evaluate.parse_items(ROOT, "go")
         self.assertIn("go-waitgroup-go", go)
         self.assertTrue(all(i.startswith("go-") for i in go))
-        self.assertEqual(evaluate.parse_items(ROOT, "react"), [])
+        self.assertEqual(evaluate.parse_items(ROOT, "multitenancy"), [])
         with self.assertRaises(SystemExit):
             evaluate.parse_items(ROOT, "no-such-item")
 
