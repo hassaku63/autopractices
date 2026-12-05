@@ -19,7 +19,7 @@ Options compared on 2026-12-05 (#32, #31):
 
 - Agent jobs run in `.github/workflows/agent.yml` with `anthropics/claude-code-action`, authenticated with `CLAUDE_CODE_OAUTH_TOKEN`. The owner creates it once with `claude setup-token`; runs use the owner's Claude subscription, not API billing.
 - The secret lives in the Environment `agent`, which only `main` may deploy to.
-- **Cost limit**: the subscription's usage limits. When they are reached, the run fails and the issues are picked again the next week. Each run works on at most three issues (open agent pull requests count against the three).
+- **Cost limit**: the subscription's usage limits. When they are reached, the run fails and the issues are picked again the next week. Each run works on at most three issues (open agent pull requests count against the three). A run the owner dispatches with a list of issues works on exactly those, without this limit, and does not triage.
 - **Writer and verifier** are separate sessions. The verifier sees only the proposed item and the fetched sources, not the writer's reasoning. Instructions live in `agents/writer.md` and `agents/verifier.md`.
 - **LLM steps** get `Read`, `Grep`, and `Glob` only, with `--permission-mode default` and no shell, edit, or network tools. They return JSON validated by `--json-schema` (`schema/agent-*.schema.json`), and receive a read-only `GITHUB_TOKEN`.
 - **Sources** are fetched before the LLM steps by `scripts/fetcher.py`. Page text stays in the job and is never uploaded (ADR 0003).

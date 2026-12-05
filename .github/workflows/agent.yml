@@ -4,11 +4,22 @@ name: agent
 # and triage the watch queue into candidate issues (#43).
 # pick (no LLM) -> work (fetch, writer, verifier; read-only) -> publish (no LLM; opens pull requests and issues).
 # triage (fetch, triage agent; read-only) -> publish.
+# A run the owner dispatches with `issues` works on those issues only: no open pull request limit and no triage.
 
 on:
   schedule:
     - cron: "7 18 * * 0" # Monday 03:07 JST, in the night window (ADR 0010)
   workflow_dispatch:
+    inputs:
+      issues:
+        description: "Issue numbers to work on, separated by commas or spaces. Empty: pick by the AGENTS.md rule and triage."
+        type: string
+        default: ""
+      parallel:
+        description: "How many issues to work on at once"
+        type: choice
+        options: ["1", "2", "3"]
+        default: "1"
 
 permissions: {}
 
@@ -43,6 +54,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
+          ISSUES: ${{ inputs.issues }}
 
   work:
     name: work on #${{ matrix.issue }}
@@ -56,7 +68,8 @@ jobs:
       issues: read # read the issue findings
     strategy:
       fail-fast: false
-      max-parallel: 1
+      # Scheduled runs have no inputs and work on one issue at a time.
+      max-parallel: ${{ fromJSON(inputs.parallel || '1') }}
       matrix:
         include: ${{ fromJSON(needs.pick.outputs.matrix) }}
     steps:
@@ -175,6 +188,7 @@ jobs:
 
   triage:
     name: triage new source entries
+    if: "!inputs.issues"
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: agent
