@@ -22,8 +22,9 @@ Legal judgment is made by the owner. Agents do not make it.
 - Do not fetch automatically from sites whose terms of service forbid it.
 - A site's `llms.txt` is an entry point meant for AI readers. Fetching through it, including the Markdown URLs it or the full index it points to lists, is allowed, even where the site's terms otherwise restrict automated access (owner decision, #77).
 - Site rules (owner decision, #77), enforced by `scripts/fetcher.py` on every hop:
-  - GitHub: only the GitHub Docs API (`docs.github.com/api/...`, which docs.github.com/llms.txt names as the way for LLMs and automated tools) and the feeds of github.blog. No GitHub HTML, release feeds, raw files, REST API content, or GitHub Pages sites (`*.github.io`). When an entry's page is on github.blog, its text is taken from the feed.
+  - GitHub: only the GitHub Docs API (`docs.github.com/api/...`, which docs.github.com/llms.txt names as the way for LLMs and automated tools) and the feeds of github.blog. No GitHub HTML, release feeds, raw files, REST API content, or GitHub Pages sites (`*.github.io`). The `pinned` check may read commit metadata (not file content) of a pinned GitHub repository through the REST API. When an entry's page is on github.blog, its text is taken from the feed.
   - Docker: only the Markdown URLs that docs.docker.com/llms.txt and llms-full.txt list. The Docker Terms of Use forbid other automated access.
+  - npm (docs.npmjs.com, npmjs.com): not fetched, because npm offers no path for AI readers (no `llms.txt`). Items and candidates that need it wait until it does.
   - Feeds (RSS, Atom) are published for regular machine reading, so reading them is allowed where robots.txt allows it.
 
 ### Publishing

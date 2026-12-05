@@ -7,7 +7,7 @@
 - Never retries 429/503 within a run, and never works around 401/403.
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
 - Applies the owner's site rules (ADR 0003) on every hop: GitHub only through the GitHub Docs API and
-  github.blog feeds; Docker documentation only through the Markdown URLs its llms.txt lists.
+  github.blog feeds; Docker documentation only through the Markdown URLs its llms.txt lists; npm not at all.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ SITE_POLICY = "site policy (ADR 0003)"
 GITHUB_HOSTS = ("github.com", "www.github.com", "gist.github.com", "api.github.com", "raw.githubusercontent.com")
 GITHUB_SUFFIXES = (".github.io", ".githubusercontent.com")
 DOCKER_HOSTS = ("docs.docker.com", "docker.com", "www.docker.com")
+NPM_HOSTS = ("docs.npmjs.com", "npmjs.com", "www.npmjs.com")
 
 
 def site_refusal(url: str) -> str | None:
@@ -45,6 +46,8 @@ def site_refusal(url: str) -> str | None:
         return f"{SITE_POLICY}: github.blog is read only through its feeds; take the text from the feed"
     if host in DOCKER_HOSTS and not (host == "docs.docker.com" and (path.endswith(".md") or path in ("/llms.txt", "/llms-full.txt"))):
         return f"{SITE_POLICY}: Docker documentation is read only through the Markdown URLs its llms.txt lists"
+    if host in NPM_HOSTS and path != "/llms.txt":
+        return f"{SITE_POLICY}: npm offers no path for AI readers; not fetched"
     return None
 
 
