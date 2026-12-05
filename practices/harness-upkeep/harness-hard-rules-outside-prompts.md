@@ -6,7 +6,7 @@ kind: anti-pattern
 strength: consensus
 status: active
 sources:
-  - url: https://code.claude.com/docs/en/best-practices
+  - url: https://code.claude.com/docs/en/best-practices.md
     title: Best practices for Claude Code
     publisher: Anthropic
     kind: official-doc

@@ -14,7 +14,7 @@ sources:
     retrieved_at: 2026-12-05
     quote: "You won't know if your graders are working well unless you read the transcripts and grades from many trials."
     license: unknown
-  - url: https://code.claude.com/docs/en/best-practices
+  - url: https://code.claude.com/docs/en/best-practices.md
     title: Best practices for Claude Code
     publisher: Anthropic
     kind: official-doc
