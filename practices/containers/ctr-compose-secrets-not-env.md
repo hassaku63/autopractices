@@ -30,7 +30,7 @@ related: [ctr-dockerfile-secret-mounts]
 
 ## Claim
 
-Keep passwords, API keys, and similar credentials out of a Compose service's `environment` block. Docker warns that environment variables are widely visible and can leak into logs. Define each credential under the top-level `secrets` key and name it in the `secrets` list of just the services that need it; Compose then mounts it as a file at `/run/secrets/<secret_name>`.
+Keep passwords, API keys, and similar credentials out of a Compose service's `environment` block. Docker warns that environment variables are often visible to every process and can leak into logs. Define each credential under the top-level `secrets` key and name it in the `secrets` list of just the services that need it; Compose then mounts it as a file at `/run/secrets/<secret_name>`.
 
 ## Decision questions
 
@@ -38,7 +38,7 @@ Keep passwords, API keys, and similar credentials out of a Compose service's `en
 - Which services really need each secret? Compose hands out access service by service: a service can read a secret only when its own `secrets` list names it.
 - Where does the value come from? The top-level `secrets` entry names its origin: a `file` in Docker's runtime examples, or an `environment` variable, as the page's build example does with `NPM_TOKEN`.
 - Does the image read a `_FILE` form of the variable, as the `db` (mysql image) and `wordpress` services do in Docker's example with `MYSQL_PASSWORD_FILE` and `WORDPRESS_DB_PASSWORD_FILE`? Then set that variable to the path under `/run/secrets/` rather than to the value itself.
-- Do you need finer access control inside one service container? Because the secret arrives as a file, Docker says ordinary filesystem permissions can provide it.
+- Do you need finer access control inside one service container? Docker says secrets allow that through ordinary filesystem permissions.
 
 ## Misuse and limits
 
