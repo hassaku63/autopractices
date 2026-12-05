@@ -1,0 +1,91 @@
+name: translate
+
+# Nightly Japanese translation of changed documents into ja/ (ADR 0002, ADR 0011), in the night window (ADR 0010).
+# translate (plan without LLM; translator with read-only tools, no network tools) -> publish (no LLM; ja/-only pull request).
+
+on:
+  schedule:
+    - cron: "7 20 * * *" # 05:07 JST nightly; plans nothing when no document changed
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+env:
+  TRANSLATE_MODEL: claude-sonnet-5-5
+
+jobs:
+  translate:
+    name: translate changed documents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: agent
+    permissions:
+      contents: read
+      pull-requests: read # skip the night while a translation pull request is open
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        name: Plan tonight's documents (no LLM)
+        run: |
+          make translate-plan
+          echo "schema=$(jq -c 'del(."$schema")' schema/agent-translation.schema.json)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+      - id: translator
+        name: Translate (read-only tools, no network tools)
+        if: steps.plan.outputs.translate != '0' && steps.plan.outputs.translate != ''
+        uses: anthropics/claude-code-action@v1.0.290
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Follow the instructions in agents/translator.md.
+          claude_args: >-
+            --model ${{ env.TRANSLATE_MODEL }}
+            --permission-mode default
+            --allowedTools Read,Grep,Glob
+            --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
+            --max-turns 40
+            --json-schema '${{ steps.plan.outputs.schema }}'
+      - name: Check and save the translation
+        if: steps.plan.outputs.count != '0'
+        run: make translate-save
+        env:
+          TRANSLATION: ${{ steps.translator.outputs.structured_output }}
+          EXEC_TRANSLATOR: ${{ steps.translator.outputs.execution_file }}
+      - if: steps.plan.outputs.count != '0'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: translate
+          path: .cache/translate-out/
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    name: open the ja/ pull request
+    needs: translate
+    if: needs.translate.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the translate/* branch and commit through the API
+      pull-requests: write # open the pull request and enable auto-merge
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: translate
+          path: .cache/translate-in
+      - run: make translate-publish
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -292,12 +292,13 @@ def merge_gate(old_text: str | None, new_text: str, manifest: dict, verdict: dic
     return reasons
 
 
-def commit_files(repo: str, branch: str, files: dict[str, str], message: str) -> str:
+def commit_files(repo: str, branch: str, files: dict[str, str], message: str, remove: list[str] = ()) -> str:
     base = _gh_json([f"repos/{repo}/git/ref/heads/main"])["object"]["sha"]
     base_tree = _gh_json([f"repos/{repo}/git/commits/{base}"])["tree"]["sha"]
     tree = _gh_json([f"repos/{repo}/git/trees", "-X", "POST"], {
         "base_tree": base_tree,
-        "tree": [{"path": p, "mode": "100644", "type": "blob", "content": c} for p, c in files.items()],
+        "tree": [{"path": p, "mode": "100644", "type": "blob", "content": c} for p, c in files.items()]
+        + [{"path": p, "mode": "100644", "type": "blob", "sha": None} for p in remove],
     })["sha"]
     commit = _gh_json([f"repos/{repo}/git/commits", "-X", "POST"], {"message": message, "tree": tree, "parents": [base]})["sha"]
     # A branch left by an earlier run that failed before opening its pull request is replaced.

@@ -15,7 +15,7 @@ Most primary sources are in English, and agents work well in English. The owner 
 - Quotes are not translated. Translating a quoted work affects the author's rights, so translated quotes are not published.
 - Where translations go:
   - Documents: under `ja/` with the same path. Each file records the source path, source commit, and content hash. Only files whose source changed are translated again.
-  - Pull requests that need owner review, and issues labeled `needs-decision`: the job adds a Japanese summary as a comment. Auto-merged pull requests get none.
+  - Pull requests that need owner review, and issues labeled `needs-decision`: a Japanese summary in the pull request or a comment, written by the step that opens them (the writer's and triage's `summary_ja`; ADR 0011). Auto-merged pull requests get none.
 - A pull request that changes only `ja/` and was made by the translation job may be merged automatically.
 - The owner may comment in Japanese. When an agent records an owner decision, it writes in English.
 
