@@ -4,7 +4,7 @@ title: In FOCUS data, compare and allocate consumption with EffectiveCost, not B
 domain: finops
 kind: anti-pattern
 strength: official
-status: draft
+status: active
 sources:
   - url: https://focus.finops.org/docs/specification/v1-4/columns/cost-and-usage/effective-cost/
     title: Effective Cost | FOCUS Specification 1.4
@@ -30,7 +30,7 @@ review_interval_days: 180
 ## Claim
 
 In FOCUS cost data, BilledCost is what the invoice issuer charged in a billing period; EffectiveCost is the cost recognized in the charge period.
-A commitment purchase meant to cover other charges carries its full price in BilledCost but zero EffectiveCost, while the usage it covers has zero BilledCost and picks up the amortized share in EffectiveCost.
+A commitment purchase meant to cover other charges carries in BilledCost whatever part of it is invoiced in that billing period, but zero EffectiveCost, while the usage it covers has zero BilledCost and picks up the amortized share in EffectiveCost.
 Compare and allocate consumption with EffectiveCost; reconcile invoices and plan cash with BilledCost.
 
 ## Decision questions
@@ -46,4 +46,4 @@ Compare and allocate consumption with EffectiveCost; reconcile invoices and plan
 - Summing EffectiveCost for a billing period need not equal the invoice total when covering and covered charges span billing periods or billing accounts, or when only one side is in the dataset. Do not "fix" that gap; reconcile invoices with BilledCost.
 - Both columns already reflect negotiated and commitment discounts. To measure savings, compare against list or contracted cost columns, not one of these against the other.
 - Tax and credit rows have equal values in both columns; adjustment rows may differ.
-- This item follows FOCUS 1.4. Provider-native exports (for example unblended or amortized cost fields) have their own definitions; map them to FOCUS before applying this.
+- This item follows FOCUS 1.4 and covers only data that uses its columns.
