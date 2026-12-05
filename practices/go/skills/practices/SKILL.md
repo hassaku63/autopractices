@@ -25,6 +25,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **go-mod-tool-directive** [version-dependent; go >=1.24] Track Go-based developer tools with go.mod tool directives instead of a tools.go file (verified 2026-12-05)
 - **go-range-over-func-iterators** [version-dependent; go >=1.23] Use range-over-func iterators and the iter-based slices/maps helpers instead of hand-rolled collection loops (verified 2026-12-05)
 - **go-testing-synctest** [version-dependent; go >=1.25] Test timeouts and background goroutines with testing/synctest instead of real sleeps (verified 2026-12-05)
+- **go-vet-stdversion** [version-dependent; go >=1.23] Check standard-library calls against the go line with the stdversion vet check (verified 2026-12-06)
 - **go-waitgroup-go** [version-dependent; go >=1.25] Start counted goroutines with sync.WaitGroup.Go instead of Add(1) plus defer Done (verified 2026-12-05)
 
 ## Feedback
