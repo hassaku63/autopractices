@@ -4,7 +4,7 @@
       "command": ".tools/bin/uv",
       "args": ["run", "--locked", "--quiet", "--group", "aws-docs", "python", "-I", "-m", "awslabs.aws_documentation_mcp_server.server"],
       "env": {
-        "MCP_USER_AGENT": "autopractices-fetcher/0.1 (+https://github.com/hassaku63/autopractices)",
+        "MCP_USER_AGENT": "autopractices-fetcher/0.1 (AI input only; +https://github.com/hassaku63/autopractices)",
         "FASTMCP_LOG_LEVEL": "ERROR"
       }
     }

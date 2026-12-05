@@ -6,6 +6,7 @@
 - Conditional requests (ETag / Last-Modified) when the caller passes previous validators.
 - Never retries 429/503 within a run, and never works around 401/403.
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
+- Honors a robots.txt `Content-Signal` of `ai-input=no` for its group (draft-romm-aipref-contentsignals, #413).
 - Reads AWS documentation only through the official AWS Documentation MCP server (vendor channel, ADR 0003, #252);
   robots.txt and validators do not apply there, because the server makes the request.
 - Applies the owner's site ledger, `sources/sites.yaml` (ADR 0003, #241), on every hop.
@@ -31,7 +32,8 @@ from pathlib import Path
 
 import yaml
 
-USER_AGENT = "autopractices-fetcher/0.1 (+https://github.com/hassaku63/autopractices)"
+# The fetcher exists only to give text to this repository's AI agents; the User-Agent says so (#413).
+USER_AGENT = "autopractices-fetcher/0.1 (AI input only; +https://github.com/hassaku63/autopractices)"
 ROBOTS_NAME = "autopractices-fetcher"
 HOST_DELAY_SECONDS = 2.0
 TIMEOUT_SECONDS = 20
@@ -216,6 +218,7 @@ class Fetcher:
         self._clock = clock
         self._last_request: dict[str, float] = {}
         self._robots: dict[str, urllib.robotparser.RobotFileParser | str] = {}
+        self._signals: dict[str, dict[str, str]] = {}
         self._terms_checked: set[str] = set()
         self._terms_refused: set[str] = set()
 
@@ -255,7 +258,9 @@ class Fetcher:
                     break
                 target = urllib.parse.urljoin(target, location)
             if 200 <= status < 300:
-                parser.parse(response.read(MAX_BYTES).decode("utf-8", "replace").splitlines())
+                lines = response.read(MAX_BYTES).decode("utf-8", "replace").splitlines()
+                parser.parse(lines)
+                self._signals[origin] = content_signals(lines)
                 result = parser
             elif 400 <= status < 500:
                 # RFC 9309 2.3.1.3: an unavailable robots.txt allows crawling.
@@ -275,6 +280,9 @@ class Fetcher:
             return False, robots
         if not robots.can_fetch(ROBOTS_NAME, url):
             return False, "disallowed by robots.txt"
+        parts = urllib.parse.urlsplit(url)
+        if self._signals.get(f"{parts.scheme}://{parts.netloc.lower()}", {}).get("ai-input") == "no":
+            return False, "robots.txt Content-Signal ai-input=no (#413)"
         return True, ""
 
     # -- public ------------------------------------------------------------
@@ -384,6 +392,40 @@ class Fetcher:
             etag=response.headers.get("ETag"), last_modified=response.headers.get("Last-Modified"),
             redirects=redirects, content_type=response.headers.get_content_type() if response.headers.get("Content-Type") else None,
         )
+
+
+def content_signals(lines: list[str]) -> dict[str, str]:
+    """The Content-Signal values (draft-romm-aipref-contentsignals) of the robots.txt group that applies to the fetcher.
+
+    Groups follow RFC 9309: consecutive User-agent lines open a group. A group naming the fetcher's product token wins
+    over `*`; within the chosen groups, a later value overrides an earlier one. No signal means no stated preference.
+    """
+    groups: list[tuple[list[str], dict[str, str]]] = []
+    in_agents = False
+    for raw in lines:
+        line = raw.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        key, value = (part.strip() for part in line.split(":", 1))
+        key = key.lower()
+        if key == "user-agent":
+            if not in_agents:
+                groups.append(([], {}))
+            groups[-1][0].append(value.lower())
+            in_agents = True
+            continue
+        in_agents = False
+        if key == "content-signal" and groups:
+            for pair in value.split(","):
+                name, _, setting = pair.partition("=")
+                if setting.strip():
+                    groups[-1][1][name.strip().lower()] = setting.strip().lower()
+    own = [signals for agents, signals in groups if any(ROBOTS_NAME in agent for agent in agents)]
+    chosen = own or [signals for agents, signals in groups if "*" in agents]
+    merged: dict[str, str] = {}
+    for signals in chosen:
+        merged.update(signals)
+    return merged
 
 
 def _meta_tdm_reserved(html: str) -> bool:
