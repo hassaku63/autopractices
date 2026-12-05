@@ -36,7 +36,7 @@ Which Go release each feature needs is the subject of `synth-go-declared-version
 
 ## Principles
 
-### The point where the starting code waits is what makes a goroutine's results safe to use
+### Returning before a goroutine ends, for example on a timeout, gives up the safety that waiting provides
 
 - Label: inferred
 - Items: `go-goroutine-lifetimes`, `go-waitgroup-go`
@@ -47,7 +47,7 @@ Which Go release each feature needs is the subject of `synth-go-declared-version
 - a task started with `wg.Go` counts in the group until its function returns;
 - what the task wrote is safe to read once the `Wait` it unblocks has returned.
 
-Together: the race in `go-goroutine-lifetimes` comes from the caller going on before the goroutine has ended. A `Wait` that the caller actually reaches is both a visible exit point and the moment after which the task's writes may be read. Code that gives up waiting early, for example on a timeout, loses that guarantee for any goroutine still running.
+Together: the race in `go-goroutine-lifetimes` comes from the caller going on before the goroutine has ended. A `Wait` that the caller actually reaches is the point where the caller waits, and it is also the moment after which the task's writes may be read. So the risky shape is code that stops waiting early, for example a timeout or an early return that leaves while the goroutine still runs. It looks finished to the caller, but it has given up the guarantee `Wait` gives, and the goroutine can go on reading and writing what the caller now uses. Stopping the wait does not stop the goroutine.
 
 ### A `synctest` bubble turns the lifetime question into a test result
 
@@ -58,9 +58,9 @@ Together: the race in `go-goroutine-lifetimes` comes from the caller going on be
 
 `go-testing-synctest` says `synctest.Test` waits for every goroutine started in the bubble to exit, so a leaked goroutine makes the test hang or fail, and a bubble whose goroutines are all blocked with no timer left is reported as a deadlock.
 
-So for code a test runs inside a bubble, a goroutine with no end on that path stops being something only a reviewer can spot: the test does not pass. The same item limits this. Mutex waits, network I/O, and system calls do not count as durably blocked, and code that talks to a real network has to be given an in-process fake first. The bubble also sees only the paths the test drives.
+So for code a test runs inside a bubble, a goroutine with no end on that path stops being something only a reviewer can spot: the test does not pass. The item limits how that shows up. Mutex waits, network I/O, and system calls do not count as durably blocked, so the fake clock does not advance past them; a goroutine stuck on one of them makes the test hang rather than produce a reported deadlock. Code that talks to a real network has to be given an in-process fake first. The bubble also sees only the paths the test drives.
 
-### Where the consumer may stop early, an iterator avoids the stuck sender a goroutine-fed channel risks
+### Where the consumer may stop early, prefer an iterator, whose early stop has a defined rule, to a goroutine-fed channel
 
 - Label: inferred
 - Items: `go-range-over-func-iterators`, `go-goroutine-lifetimes`
@@ -69,9 +69,9 @@ So for code a test runs inside a bubble, a goroutine with no end on that path st
 
 `go-goroutine-lifetimes` says a goroutine that sends on a channel whose other side never acts blocks for good.
 
-Read together: when a channel generator feeds its channel from a goroutine and the consumer stops receiving, that goroutine is the leak `go-goroutine-lifetimes` describes, and the garbage collector does not end it. The iterator item ties early stopping to returning an iterator, and its rule for `yield` turns a mistake into a runtime panic rather than a goroutine left behind. The iterator item adds one limit: a sequence that reads from a stream may be single-use.
+Read together: when a channel generator feeds its channel from a goroutine and the consumer stops receiving, that goroutine is the leak `go-goroutine-lifetimes` describes, and the garbage collector does not end it. The iterator item ties early stopping to returning an iterator, and gives that case a rule whose violation is a runtime panic. No cited item says whether an iterator runs a goroutine of its own. The point here is only that the iterator form gives early stopping a defined rule that fails loudly, while the items give the goroutine-fed channel none. The iterator item adds one limit: a sequence that reads from a stream may be single-use.
 
-### Per-iteration loop variables make the loop variable private, not the rest of the goroutine's inputs
+### In Go 1.22+ code, per-iteration loop variables are not a race fix for goroutines started in the loop
 
 - Label: inferred
 - Items: `go-loopvar-per-iteration`, `go-goroutine-lifetimes`, `go-waitgroup-go`
@@ -80,7 +80,7 @@ Read together: when a channel generator feeds its channel from a goroutine and t
 
 `go-goroutine-lifetimes` warns about goroutines that keep using inputs the caller changes again, and `go-waitgroup-go` gives `Wait` as the point after which a task's writes are safe to read.
 
-So removing `v := v` copies, which `go-loopvar-per-iteration` asks for, settles only the loop variable. Anything else a goroutine started in the loop reads or writes, such as a slice, map, or counter declared before the loop, is still shared with the caller and with the other goroutines. The first principle still applies to it.
+So removing `v := v` copies, which `go-loopvar-per-iteration` asks for, settles only the loop variable. It is easy to read the 1.22 change as having made goroutines in loops safe, but anything else a goroutine started in the loop reads or writes, such as a slice, map, or counter declared before the loop, is still shared with the caller and with the other goroutines. For those, the caller still has to reach `Wait` before it reads or changes them, as the first principle says.
 
 ## Applying it
 
@@ -96,6 +96,6 @@ So removing `v := v` copies, which `go-loopvar-per-iteration` asks for, settles 
 - No cited item says how to tell a running goroutine to stop. `go-goroutine-lifetimes` says its source gives no single pattern for ending goroutines. This synthesis therefore names no mechanism for stopping one, only for waiting on it and detecting that it did not end.
 - `go-waitgroup-go` says a loop needs a limit to avoid one goroutine per element, but no cited item says how to set one.
 - The items do not say that iterators should replace every channel. They compare iterators with channel generators for traversal only. Channels used between goroutines that both keep running are not covered.
-- A `synctest` test detects leaks only on the paths it runs and only for blocking the bubble controls. The items make no claim about leaks on other paths.
+- A `synctest` test detects leaks only on the paths it runs. A leak blocked on a mutex, real I/O, or a system call shows up as a hang, not as a reported deadlock. The items make no claim about leaks on paths the test does not run.
 - The items do not say how often goroutine leaks or races happen in practice.
 - This synthesis covers Go only. It was not checked against concurrency in other languages.
