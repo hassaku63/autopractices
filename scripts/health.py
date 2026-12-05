@@ -360,7 +360,8 @@ def publish(repo: str, month: str, data: dict, run_url: str | None) -> str:
             _gh(["issue", "edit", str(existing[key]["number"]), "-R", repo, "--body-file", "-"], full)
             links[key] = f"#{existing[key]['number']}"
         elif created < MAX_NEW_FINDINGS:
-            url = _gh(["issue", "create", "-R", repo, "--title", title, "--label", "harness", "--body-file", "-"], full).strip()
+            url = _gh(["issue", "create", "-R", repo, "--title", title, "--label", "harness", "--assignee", repo.split("/")[0],
+                       "--body-file", "-"], full).strip()
             links[key] = url
             created += 1
         else:
