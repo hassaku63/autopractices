@@ -8,4 +8,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`secops-cite-sp800-61r3`](secops-cite-sp800-61r3.md) | Cite NIST SP 800-61 Rev. 3 for security incident response, not the superseded Rev. 2 | version-dependent | official | active | 2026-12-05 |
+| [`secops-prioritize-kev-epss-not-cvss-base`](secops-prioritize-kev-epss-not-cvss-base.md) | Prioritize patching with exploitation evidence (KEV, EPSS), not the CVSS base score alone | anti-pattern | official | active | 2026-12-05 |
+| [`secops-revoke-leaked-secret-first`](secops-revoke-leaked-secret-first.md) | When a secret leaks into a repository, revoke it with its provider first; clean Git history last | anti-pattern | official | active | 2026-12-05 |
 <!-- index:end -->
