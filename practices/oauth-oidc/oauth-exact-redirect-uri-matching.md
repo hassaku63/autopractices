@@ -30,7 +30,7 @@ Under RFC 9700, an authorization server accepts a redirect URI only when the str
 - Is the check a plain comparison of two strings? For what "equal" means, RFC 9700 points to RFC 3986 Section 6.2.1, Simple String Comparison.
 - Is the client a native app that redirects to localhost? Then the server must let the port number vary (RFC 8252 Section 7.3); that is the only part allowed to differ.
 - Does any page on the host that serves a redirect URI forward the browser to a target read from a query parameter, such as a `redirect_to` endpoint or a "back to where you were before login" link? RFC 9700 forbids this. It advises clients to redirect only to allowed target URLs, or when they can authenticate where the request came from and that it is intact.
-- If you build the authorization server: when `client_id` and `redirect_uri` do not belong together, does it show an error rather than redirecting the browser automatically? RFC 9700 cites RFC 6749 Section 4.1.2.1, which forbids the automatic redirect in that case.
+- If you build the authorization server: what happens when a request pairs a `client_id` with a `redirect_uri` that is not its own? The browser must not be sent there automatically; RFC 9700 cites RFC 6749 Section 4.1.2.1 for this rule.
 
 ## Misuse and limits
 
@@ -38,6 +38,5 @@ Under RFC 9700, an authorization server accepts a redirect URI only when the str
 - Handling the wildcard correctly is still not safe. If the pattern admits every host in a domain, an attacker who gains one host there, for example by taking over a subdomain whose outdated CNAME points at an external DNS name nobody holds anymore, can impersonate the client.
 - A narrow pattern can still leak tokens when the client itself runs an open redirector. With the implicit grant, or `response_mode=fragment`, the browser re-attaches the token fragment when the client's redirector sends it on to the attacker. RFC 9700 says strict matching defeats this and narrow patterns do not.
 - A client secret does not make patterns safe for confidential clients. The secret blocks direct redemption of a stolen code, but the attacker can inject the code into the legitimate client instead (RFC 9700 Section 4.5).
-- The variable port applies only to localhost URIs of native apps.
-- RFC 9700 lets the authorization server trust a redirect URI without further checks when it can verify where the authorization request came from and that nobody altered it, for example with RFC 9101 or RFC 9126 together with client authentication.
-- Exact matching does not stop an attacker who registers a client, for example through dynamic client registration, with a phishing site as its correctly registered redirect URI. For that case RFC 9700 says the authorization server must authenticate the user before redirecting and should redirect automatically only to redirect URIs it trusts.
+- One case needs no further redirect URI check: a request the server can confirm as authentic and unmodified. RFC 9700 names RFC 9101 or RFC 9126, each combined with client authentication, as ways to get there.
+- A phishing site can itself be a properly registered redirect URI, for instance when an attacker creates a client through dynamic registration; exact matching does nothing against that. RFC 9700 puts the defense on the server: it must sign the user in before any redirect, and should redirect automatically only to URIs it trusts.
