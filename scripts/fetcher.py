@@ -7,6 +7,7 @@
 - Never retries 429/503 within a run, and never works around 401/403.
 - Honors the TDMRep `tdm-reservation` signal (header or HTML meta) by discarding the content.
 - Honors a robots.txt `Content-Signal` of `ai-input=no` for its group (draft-romm-aipref-contentsignals, #413).
+- Returns the text of a PDF (served as application/pdf), not its bytes (#421).
 - Reads AWS documentation only through the official AWS Documentation MCP server (vendor channel, ADR 0003, #252);
   robots.txt and validators do not apply there, because the server makes the request.
 - Applies the owner's site ledger, `sources/sites.yaml` (ADR 0003, #241), on every hop.
@@ -383,15 +384,38 @@ class Fetcher:
             return FetchResult(url, current, status, "not-fetchable", reason, redirects=redirects)
         if response.headers.get("tdm-reservation", "").strip() == "1":
             return FetchResult(url, current, status, "not-fetchable", "TDM reservation (tdm-reservation header)", redirects=redirects)
-        charset = response.headers.get_content_charset() or "utf-8"
-        text = response.read(MAX_BYTES).decode(charset, "replace")
+        content_type = response.headers.get_content_type() if response.headers.get("Content-Type") else None
+        body = response.read(MAX_BYTES)
+        if content_type == "application/pdf" or body.startswith(b"%PDF-"):
+            text = pdf_text(body)
+            if text is None:
+                return FetchResult(url, current, status, "error", "PDF text could not be extracted", redirects=redirects,
+                                   content_type="application/pdf")
+            content_type = "application/pdf"
+        else:
+            text = body.decode(response.headers.get_content_charset() or "utf-8", "replace")
         if _meta_tdm_reserved(text):
             return FetchResult(url, current, status, "not-fetchable", "TDM reservation (meta tag)", redirects=redirects)
         return FetchResult(
             url, current, status, "ok", text=text,
             etag=response.headers.get("ETag"), last_modified=response.headers.get("Last-Modified"),
-            redirects=redirects, content_type=response.headers.get_content_type() if response.headers.get("Content-Type") else None,
+            redirects=redirects, content_type=content_type,
         )
+
+
+def pdf_text(body: bytes) -> str | None:
+    """The text of a PDF, page by page, or None when it cannot be read (truncated, encrypted, or image-only)."""
+    import io
+
+    from pypdf import PdfReader
+    from pypdf.errors import PyPdfError
+
+    try:
+        reader = PdfReader(io.BytesIO(body))
+        text = "\n\n".join(page.extract_text() or "" for page in reader.pages).strip()
+    except (PyPdfError, ValueError, KeyError, TypeError, OSError):
+        return None
+    return text or None
 
 
 def content_signals(lines: list[str]) -> dict[str, str]:
