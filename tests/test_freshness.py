@@ -52,6 +52,23 @@ def make_fetcher(routes: dict[str, FakeResponse]) -> tuple[fetcher_mod.Fetcher, 
 
 
 PAGE = "<html><body><p>Always do the <b>safe</b> thing.</p><script>var x='ignored';</script></body></html>"
+
+
+def minimal_pdf(text: str) -> str:
+    """A one-page PDF whose content stream shows `text`, with a correct cross-reference table."""
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET"
+    objects = ["<< /Type /Catalog /Pages 2 0 R >>",
+               "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+               "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+               f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream",
+               "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    out, offsets = "%PDF-1.4\n", []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += f"{number} 0 obj\n{body}\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n" + "".join(f"{o:010d} 00000 n \n" for o in offsets)
+    return out + f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"
 MARKDOWN_PAGE = "# Guide\n\n```vue-html\n<div>{{ msg }}</div>\n```\n\nDo not render a `<script>` tag.\n\nNever mount Vue on such nodes.\n"
 
 
@@ -260,6 +277,23 @@ class FetcherTest(unittest.TestCase):
         f, _ = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE, {"tdm-reservation": "1"})})
         result = f.fetch("https://example.com/doc")
         self.assertEqual(result.outcome, "not-fetchable")
+        self.assertIsNone(result.text)
+
+    def test_pdf_returns_text(self) -> None:
+        pdf = FakeResponse(200, minimal_pdf("Migrate key establishment first"))
+        del pdf.headers["Content-Type"]  # FakeResponse defaults to text/html
+        pdf.headers["Content-Type"] = "application/pdf"
+        f, _ = make_fetcher({"https://example.com/report.pdf": pdf})
+        result = f.fetch("https://example.com/report.pdf")
+        self.assertEqual((result.outcome, result.content_type), ("ok", "application/pdf"))
+        self.assertIn("Migrate key establishment first", result.text)
+        self.assertNotIn("%PDF", result.text)
+
+    def test_unreadable_pdf_is_an_error(self) -> None:
+        pdf = FakeResponse(200, "%PDF-1.4\ntruncated")
+        f, _ = make_fetcher({"https://example.com/report.pdf": pdf})
+        result = f.fetch("https://example.com/report.pdf")
+        self.assertEqual(result.outcome, "error")
         self.assertIsNone(result.text)
 
     def test_tdm_reservation_meta(self) -> None:
