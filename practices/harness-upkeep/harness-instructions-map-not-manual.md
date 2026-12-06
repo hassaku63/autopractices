@@ -30,7 +30,7 @@ related: [harness-hard-rules-outside-prompts]
 
 ## Claim
 
-A file the harness loads on every turn (AGENTS.md, CLAUDE.md) costs attention on every task, relevant or not. Growing it into a full manual buries the lines that matter and lets stale rules pile up. Hold only what the agent cannot discover from the repo: verification commands, misleading spots, unwritten decisions. Link to topic docs that the agent opens when it needs them.
+A file the harness loads on every turn (AGENTS.md, CLAUDE.md) costs attention on every task, relevant or not. Growing it into a full manual buries the lines that matter and lets stale rules pile up. Hold only what the agent cannot discover from the repo: verification commands, known traps, unwritten decisions. Link to topic docs that the agent opens when it needs them.
 
 ## Decision questions
 

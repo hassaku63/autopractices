@@ -23,7 +23,7 @@ sources:
     quote: "To check the hook, ask Claude to add a badly indented line to a file Prettier formats."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 related: [harness-hard-rules-outside-prompts, harness-review-stale-assumptions]
 ---
@@ -37,7 +37,7 @@ A harness check that has never been seen to fire gives false confidence: a wrong
 - Has this check ever blocked or flagged anything? If not, how do we know it runs at all?
 - Is there a known-bad input, ideally from a past real failure, that it must catch?
 - Is there a known-good input it must let through, so it does not block valid alternative solutions?
-- When it fails, did anyone read the transcript to confirm the agent erred rather than the check?
+- When it flags a failure, did anyone read the transcript to confirm the agent erred rather than the check?
 
 ## Misuse and limits
 
