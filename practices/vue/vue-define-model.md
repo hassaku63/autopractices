@@ -42,5 +42,5 @@ On Vue 3.4 and later, give a component `v-model` support by calling `defineModel
 
 ## Misuse and limits
 
-- The recommendation starts at Vue 3.4. For projects on older versions, the page shows the component written with the prop and emit pair.
-- The macro does not remove the prop and event; it writes them for you. The page keeps the expanded form because it shows what actually happens.
+- The recommendation starts at Vue 3.4. For projects on older versions, the component v-model guide shows the component written with the prop and emit pair.
+- The macro does not remove the prop and event; it writes them for you. The guide keeps the expanded form because it shows what actually happens.

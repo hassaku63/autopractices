@@ -25,7 +25,7 @@ sources:
     quote: "Vue Router includes a built-in file-based routing plugin."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -39,7 +39,7 @@ Vue Router 5 ships the file-based routing and typed routes that used to live in 
 - Does `package.json` still list `unplugin-vue-router`? If so, remove it and rewrite every import from `unplugin-vue-router/...` to the matching `vue-router/...` path (plugin, utilities, types, data loaders).
 - Is the router plugin listed before `Vue()` in the bundler config? The guide warns that Vue must come after it.
 - Do `tsconfig.json` and any `env.d.ts` still reference `unplugin-vue-router/client` or `unplugin-vue-router/volar/...`? Replace the Volar plugins with `vue-router/volar/sfc-typed-router` and `vue-router/volar/sfc-route-blocks`, and drop the old client types reference.
-- Where should the generated type file live? The migration guide suggests setting `dts` to `src/route-map.d.ts` so common setups pick it up; a fresh setup otherwise writes `typed-router.d.ts`, which must be added to `tsconfig.json`.
+- Where should the generated type file live? The migration guide suggests setting `dts` to `src/route-map.d.ts` so common setups pick it up; without that setting, the plugin writes `typed-router.d.ts`, which must be added to `tsconfig.json`.
 - Does the code rely on data loaders? Treat them as experimental and expect their API to change.
 
 ## Misuse and limits
@@ -47,5 +47,5 @@ Vue Router 5 ships the file-based routing and typed routes that used to live in 
 - Do not rewrite a working Router 4 app that has no file-based routing: the upgrade needs only the dependency bump. The one exception the guide names is the IIFE build, which no longer bundles `@vue/devtools-api`.
 - Do not present data loaders (`defineBasicLoader`, `DataLoaderPlugin`, the Pinia Colada loader) as stable because they moved into the core package; their import path is `vue-router/experimental`.
 - Routes changed at runtime by other plugins are not reflected in the generated types.
-- Router 5 is described as a transition release; Router 6 is announced as ESM-only and removing deprecated APIs, so recheck this item when 6 is released.
+- The migration guide calls Router 5 a transition release and says Router 6 will be ESM-only and remove deprecated APIs, so recheck this item when 6 is released.
 - Nuxt has its own routing layer and is out of scope for this domain.

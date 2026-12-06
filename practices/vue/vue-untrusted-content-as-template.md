@@ -28,7 +28,7 @@ Do not build a Vue template from anything a user supplied, and do not mount Vue 
 - Does any string that reaches `template:` or a mounted container come from a user, a database, or another service you do not control?
 - Is Vue being added to an existing server-rendered page, for example in a legacy app? Mount it only on an element whose contents you fully control.
 - Is user HTML rendered with `v-html` or `innerHTML`? Only isolation makes it fully safe: render it inside a sandboxed iframe, or where its author is the sole reader. Anything short of that is a risk the team has to weigh against the feature.
-- Is a user-supplied URL bound to `href`? Clean it on the backend when it is written, so web, mobile, and any other API client receive the cleaned value. Needing to clean it in the browser is already a sign of trouble.
+- Is a user-supplied URL bound to `href`? Sanitize it on the backend before it is saved, so web, mobile, and any other API client receive the sanitized value. Needing to sanitize it in the browser means the app already has a security issue.
 
 ## Misuse and limits
 
