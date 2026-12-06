@@ -20,7 +20,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 - **sre-alert-on-symptoms** [anti-pattern] Page on user-visible symptoms that require action (verified 2026-12-06)
 - **sre-alertmanager-grouping-inhibition** [anti-pattern] Contain alert storms with Alertmanager grouping and inhibition, and scope inhibit rules with equal (verified 2026-12-05)
-- **sre-incident-command-roles** [review-lens] Run incidents with separate roles and one place of command, and declare incidents early (verified 2026-12-05)
+- **sre-incident-command-roles** [review-lens] Run incidents with separate roles and one place of command, and declare incidents early (verified 2026-12-06)
 - **sre-multiwindow-burn-rate-alerts** [anti-pattern] Page on SLO error-budget burn rate over a long and a short window, not on a raw error-rate threshold (verified 2026-12-05)
 
 ## Feedback
