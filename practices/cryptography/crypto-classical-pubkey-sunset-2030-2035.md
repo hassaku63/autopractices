@@ -24,6 +24,22 @@ sources:
     retrieved_at: 2026-12-06
     quote: "Similar to the transition for digital signature algorithms, NIST will deprecate all quantum-vulnerable cryptography after 2030 and disallow its use under NIST standards and guidelines after 2035."
     license: unknown
+  - url: https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
+    title: "NIST IR 8547: Transition to Post-Quantum Cryptography Standards"
+    publisher: NIST
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "As discussed in Sec. 4.1.3, the existing algorithm standards for symmetric cryptography are less vulnerable to attacks by quantum computers. NIST does not expect to need to transition away from these standards as part of the PQC migration."
+    license: unknown
+  - url: https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
+    title: "NIST IR 8547: Transition to Post-Quantum Cryptography Standards"
+    publisher: NIST
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2026-12-06
+    quote: "NIST has a few symmetric cryptography standards at the 112-bit security level, which will be disallowed in 2030. Applications should move away from these when transitioning to post-quantum cryptography (see SP 800-131A)."
+    license: unknown
   - url: https://csrc.nist.gov/pubs/ir/8547/final
     title: "IR 8547, Transition to Post-Quantum Cryptography Standards"
     publisher: NIST
@@ -68,6 +84,6 @@ Under NIST IR 8547 (published October 2026), every quantum-vulnerable public-key
 ## Misuse and limits
 
 - Do not treat RSA-3072 or P-384 as a way to postpone post-quantum work past 2030 under the final IR 8547 timeline. The report replaces the earlier plan that singled out 112-bit schemes for disallowance on 2031-01-01.
-- Symmetric algorithms are outside this sunset. IR 8547 keeps existing symmetric guidance and points migration effort at public-key cryptography.
+- Do not read the public-key sunset as a call to replace AES-128 and above. IR 8547 says existing symmetric standards are less vulnerable to quantum attacks and that NIST does not expect to transition away from them as part of the PQC migration; the few symmetric standards at the 112-bit security level are still disallowed in 2030 (see SP 800-131A).
 - "Deprecated after 2030" still allows continued use during migration under NIST standards until disallowance after 2035, except where earlier agency deadlines apply.
 - NCSC notes a small set of rarely used technologies may struggle to finish by 2035; that exception is not a reason to skip planning for ordinary systems.
