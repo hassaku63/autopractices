@@ -39,7 +39,7 @@ review_interval_days: 180
 
 ## Claim
 
-For ordinary `.env` loading, use `node --env-file` or `process.loadEnvFile()` without adding a runtime dependency. On the supported LTS lines, the CLI flags and loader are stable from Node.js 22.21 on the 22 line and 24.10 on the 24 line. An existing environment variable wins over the file.
+To load plain `key=value` pairs from a `.env` file into `process.env` with Node's built-in loader, use `node --env-file` or `process.loadEnvFile()` without adding a runtime dependency. Variable expansion, multiline values, or other dotenv-package features belong with that package or another parser. On the supported LTS lines, the CLI flags and loader are stable from Node.js 22.21 on the 22 line and 24.10 on the 24 line. An existing environment variable wins over the file.
 
 ## Decision questions
 
@@ -50,4 +50,4 @@ For ordinary `.env` loading, use `node --env-file` or `process.loadEnvFile()` wi
 
 - A script launched with `node --run` does not receive settings loaded by its parent's `--env-file`. Check the invocation of the command that actually consumes them.
 - `NODE_OPTIONS` from the CLI env file can configure Node.js at startup. Calling `process.loadEnvFile()` from a running process cannot apply those options.
-- Node.js specifies its own `.env` syntax. Check the files your application uses before migrating from another parser.
+- Node.js specifies its own `.env` syntax in the Environment Variables documentation. Before migrating from another parser, check whether your files rely on that other parser's features (for example expansion or multiline values) that Node's loader does not define.
