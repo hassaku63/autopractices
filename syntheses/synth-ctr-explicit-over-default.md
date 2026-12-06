@@ -20,9 +20,9 @@ review_interval_days: 180
 ## Question and scope
 
 When a Dockerfile or Compose file relies on the short, default form of an instruction, what does the build or the container actually do, and what has to be written out instead? This synthesis covers the `containers` domain. It read all twelve active items and cites the nine that bear on three questions:
-- what keeps an outside input (base image, package index, remote file, frontend syntax) fixed or current;
+- what keeps an outside input (base image, package index, remote file, Dockerfile frontend version selected by `# syntax=`) fixed or current;
 - which process runs a shell-form instruction;
-- how a credential reaches the one step or service that needs it.
+- how a credential reaches each step or service that needs it.
 
 `ctr-compose-depends-on-healthy`, `ctr-compose-no-version-key`, and `ctr-dockerignore-root-anchored` were read and are not cited: none of them bears on these three questions.
 
@@ -50,12 +50,11 @@ When a Dockerfile or Compose file relies on the short, default form of an instru
 - Label: inferred
 - Items: `ctr-apt-get-update-same-run`, `ctr-pin-base-image-digest`, `ctr-run-cache-mounts`
 
-A floating reference looks like the way to stay up to date. The cited items each show that the build cache can hold it back:
+A floating reference can still yield an older package index or base image:
 - `ctr-apt-get-update-same-run`: an `apt-get update` in a `RUN` of its own is taken from the build cache when only the install line changes, so the index is not refreshed. Even the combined instruction is reused from the cache when it can be; the item says to rebuild regularly with `--no-cache`, and to add `--pull` for a newer base image.
 - `ctr-pin-base-image-digest`: a tag follows whatever its publisher last pointed it at, but without `--pull` Docker may reuse a base image cached locally instead of checking for a newer one.
-- `ctr-run-cache-mounts` does not discuss freshness. It contributes the rule that decides reuse: the instruction and its input files, not what a cache mount holds.
 
-Across these items, an unpinned input becomes current only when the step that reads it runs again. Freshness comes from a deliberate rebuild that bypasses the cache or pulls the base image, not from leaving the reference floating.
+`ctr-run-cache-mounts` describes a different cache: when a `RUN` instruction executes, a cache mount can reuse downloaded files. Its contents do not decide whether Docker reruns that instruction. For the package index, arrange a rebuild that bypasses the instruction cache when it needs refreshing. For the base image, use `--pull` when Docker should check the tag for a newer image.
 
 ### A content identifier, not the instruction alone, fixes what an outside input is
 
@@ -94,16 +93,16 @@ Both items describe the same side effects of the way out:
 
 Reading the two together adds one more point. `ctr-run-pipefail` notes that a `SHELL` instruction also changes how later shell-form `CMD` and `ENTRYPOINT` run. `ctr-exec-form-entrypoint-cmd` notes that setting `SHELL` silences the `JSONArgsRecommended` check, while the program still runs as a child of that shell. So a `SHELL ["/bin/bash", "-c"]` added to get `pipefail` does not fix a shell-form `ENTRYPOINT` or `CMD`. It can hide that problem from the check.
 
-### Give a credential to one consumer, as a mounted file, by phase
+### Grant each credential only to the build instruction or services that need it
 
 - Label: inferred
 - Items: `ctr-dockerfile-secret-mounts`, `ctr-compose-secrets-not-env`
 
-The two items cover the two phases a credential passes through, and they follow the same pattern:
+The items cover separate uses of credentials at build time and at runtime. Both use mounted files by default and restrict access to the consumers named in the Dockerfile or Compose configuration.
 
 | Phase | Avoid | Use | Who can read it |
 |---|---|---|---|
-| Image build (`ctr-dockerfile-secret-mounts`) | `ARG` or `ENV`, which stay in the final image; build arguments also appear in `docker history` and `max` mode provenance | `RUN --mount=type=secret`, passed with `docker buildx build --secret` | The one `RUN` instruction that mounts it |
+| Image build (`ctr-dockerfile-secret-mounts`) | `ENV`, which persists in the image, or `ARG`, whose values can appear in `docker history` and `max` mode provenance | `RUN --mount=type=secret`, passed with `docker buildx build --secret` | Each `RUN` instruction that mounts it |
 | Container runtime under Compose (`ctr-compose-secrets-not-env`) | The service's `environment` block, often visible to every process and liable to reach logs | The top-level `secrets` key, mounted at `/run/secrets/<secret_name>` | Only the services whose `secrets` list names it |
 
 The runtime item points to the build item at the boundary: `ctr-compose-secrets-not-env` sends build-time secrets to the service's `build.secrets` and from there to the Dockerfile secret mount.
@@ -112,7 +111,7 @@ In both items the delivery is a file by default, and both name a limit on the co
 
 ## Applying it
 
-- For each outside input (base image, package index, remote file, `# syntax=` frontend), is it pinned or floating? If floating, what makes the step that reads it run again: a scheduled rebuild with `--no-cache`, or `--pull` for the base image? If pinned, what moves the pin: Dependabot pull requests, a scheduled review, or nobody?
+- For each outside input (base image, package index, remote file, the Dockerfile frontend version selected by `# syntax=`), is it pinned or floating? If floating, how does the build refresh it? For example, a scheduled rebuild with `--no-cache` reruns the package-index step, while `--pull` checks for a newer base image. If pinned, what moves the pin: Dependabot pull requests, a scheduled review, or nobody?
 - Does each base image and each remote file fetched with `ADD` carry a content identifier (a digest, a SHA-256 checksum, a commit SHA), or only a name that can be moved? For `# syntax=`, the cited item asks only for a specific version.
 - Does an `apt-get update` share its `RUN` with the install it serves?
 - Which instructions are in shell form? For each, which shell runs it (the default `/bin/sh -c`, or one set by an earlier `SHELL`), and does that matter here: a pipe in `RUN`, or signal delivery in `ENTRYPOINT` and `CMD`?
