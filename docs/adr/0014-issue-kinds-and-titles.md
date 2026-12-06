@@ -44,14 +44,14 @@ The rule applies to issues opened after this ADR. No check runs on titles; the o
 
 ### Labels from the title
 
-GitHub drops the labels that a user without push access passes when opening an issue (REST API, "Create an issue", `labels`). An outside agent, or a tool whose token cannot label, opens an issue with a title in the right form and no label. `.github/workflows/label-issues.yml` (`scripts/issue_labels.py`) labels such an issue from its title. It is a fallback, not a check (owner decision, #684):
+GitHub drops the labels that a user without push access passes when opening an issue (REST API, "Create an issue", `labels`: https://docs.github.com/en/rest/issues/issues#create-an-issue). An agent outside this repository, or a tool whose token cannot label, opens an issue with a title in the form above and no label. `.github/workflows/label-issues.yml` (`scripts/issue_labels.py`) labels such an issue from its title. It is a fallback, not a check (owner decision, #684):
 
-- It runs when an issue is opened, with `issues: write`, no LLM, and no secrets. It reads the title as data.
-- It does nothing when the issue already carries `observation`, `proposal`, `ready`, or a kind label.
-- The prefix is the text before the first `(` or `:`, in any letter case. `candidate`, `drift`, `stale`, `harness`, and `rights` give their own label. `content-fix` gives `observation` and `content-fix`, as its template does. `observation` gives `observation`.
-- Any other title, including `proposal(...)` and a title in no form, gets `observation` only, the first stage of the flow. The owner moves the issue on from there.
-- It never adds `proposal`, `ready`, `needs-decision`, or `priority:high`. The weekly agent run works `ready` issues, so only people with write access set it.
-- It does not change a title, remove a label, or comment on the issue. It writes one line to the job summary, and a failure to label is a warning. Whether to warn on the issue stays open until the summaries show how often titles miss the form.
+- It runs when an issue is opened, with `issues: write`, no LLM, and no secrets. It reads the title only as data, from an environment variable.
+- It does nothing when the issue already carries a workflow label (`observation`, `proposal`, or `ready`) or a kind label.
+- The prefix is the text before the first `(` or `:`, in any letter case. `candidate`, `drift`, `stale`, `harness`, and `rights` give only their own label. `content-fix` gives `observation` and `content-fix`, as its template does. `observation` gives `observation`.
+- Any other title, including `proposal(...)` and a title not in this form, gets `observation` only, the first workflow label in the flow of `AGENTS.md`. The owner moves the issue on from there.
+- It never adds `proposal`, `ready`, `needs-decision`, or `priority:high`. The weekly agent run works `ready` issues, and the other three record the owner's decisions and priorities, so only people with push access set these labels.
+- It does not change a title, remove a label, or comment on the issue. It writes one line to the job summary. A failure to label is logged as a job warning and does not fail the job. Whether to also comment on the issue stays open until the owner has read the summaries and judged how often titles miss the form.
 
 ### `content-fix`
 
