@@ -15,7 +15,7 @@ cites:
   - gha-token-permissions-review
   - gha-untrusted-input-via-env
 verified_at: 2026-12-06
-edited_at: 2026-12-06
+edited_at: 2026-12-07
 review_interval_days: 180
 ---
 
@@ -62,7 +62,7 @@ Each item ties exposure to what the job, or the workflow, holds:
 - `gha-audit-third-party-action-source`: a compromised action puts the repository's secrets and the token's write access in an attacker's reach. The item asks which secrets and write scopes the job that runs the action can reach.
 - `gha-pull-request-target-blocked-public`: keep `pull_request_target` only for jobs that need secrets or a write token, and split them from any handling of contributor code. The item asks whether the privileged part can run without checking out or executing pull request code.
 - `gha-checkout-unsafe-pr-optout`: if any step after checkout builds, installs, or runs files from the fork, the work moves to a `pull_request` workflow.
-- `gha-cache-poisoning-release-workflows`: a restored Actions cache is content the job is given. Caches are not scoped to one workflow, so a less trusted run on the same branch can poison an entry that a high-trust publish job later restores. Choose: set `cache-mode: none` on release and other high-trust publish workflows so they neither restore nor save caches. Stop: do not leave caching enabled in a job that publishes artifacts or holds elevated write scopes used to publish.
+- `gha-cache-poisoning-release-workflows`: a restored Actions cache is content the job is given. Caches are not scoped to one workflow, so a less trusted run on the same branch can poison an entry that a high-trust publish job later restores. Set `cache-mode: none` on release and other high-trust publish workflows so they neither restore nor save caches. Do not leave caching enabled in a job that publishes artifacts or holds elevated write scopes used to publish.
 
 Read together, the items do not make untrusted code safe inside a privileged job. They either narrow what the job holds (a narrower token, no stored git credential, fewer secrets, no restored cache), or move the untrusted code to a separate job or workflow, such as a `pull_request` workflow with restricted permissions.
 
@@ -153,7 +153,7 @@ For the cache path, the fix is to disable restore and save on the high-trust sid
   - Was the source at that commit read?
   - Is its reach in the job limited?
 - Does a step print, encode, or sign anything derived from a secret? Redaction matches exact strings only (`gha-secret-redaction-limits`).
-- Did a guard or check block the run? Name the path it guards, then ask whether the proposed change moves the same flow to a path it does not guard: another fetch command, another trigger, another expression syntax, or a cache restore that a write-side default does not cover.
+- Did a guard or check block the run? Name the path it guards, then ask whether the proposed change moves the same flow to a path it does not guard: another fetch command, another trigger, another expression syntax, or restoring a cache in a high-trust publish workflow (GitHub's read-only cache default for many low-trust triggers does not make that restore safe).
 
 ## What cannot be said
 
