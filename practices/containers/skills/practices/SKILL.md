@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Dockerfiles, building container images, and Compose. Not Kubernetes. Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ctr-add-remote-checksum, ctr-apt-get-update-same-run, ctr-compose-depends-on-healthy, ctr-compose-no-version-key, ctr-compose-secrets-not-env, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts, ctr-dockerignore-root-anchored, ctr-exec-form-entrypoint-cmd, ctr-pin-base-image-digest, ctr-run-cache-mounts, ctr-run-pipefail."
+description: "Dockerfiles, building container images, and Compose. Not Kubernetes. Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ctr-add-remote-checksum, ctr-apt-get-update-same-run, ctr-compose-depends-on-healthy, ctr-compose-no-version-key, ctr-compose-secrets-not-env, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts, ctr-dockerignore-root-anchored, ctr-exec-form-entrypoint-cmd, ctr-init-for-pid1, ctr-pin-base-image-digest, ctr-run-cache-mounts, ctr-run-pipefail."
 ---
 
 # containers practices
@@ -27,6 +27,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **ctr-dockerfile-secret-mounts** [anti-pattern] Pass build-time secrets with RUN --mount=type=secret, never through ARG or ENV (verified 2026-12-05)
 - **ctr-dockerignore-root-anchored** [anti-pattern] Prefix .dockerignore patterns with **/ to exclude matches below the context root (verified 2026-12-06)
 - **ctr-exec-form-entrypoint-cmd** [anti-pattern] Write ENTRYPOINT and CMD in exec form, and end entrypoint scripts with exec, so the program gets stop signals (verified 2026-12-06)
+- **ctr-init-for-pid1** [review-lens] Review whether the container's PID 1 can reap children and handle signals, or needs --init (verified 2026-12-06)
 - **ctr-pin-base-image-digest** [contested] Pin the base image by digest, and let Dependabot keep the digest current (verified 2026-12-06)
 - **ctr-run-cache-mounts** [review-lens] Add RUN cache mounts at package manager cache directories; expect them empty on fresh builders (verified 2026-12-06)
 - **ctr-run-pipefail** [anti-pattern] Start piped Dockerfile RUN steps with set -o pipefail, under a shell that supports it (verified 2026-12-06)
