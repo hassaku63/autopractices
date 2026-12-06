@@ -46,18 +46,18 @@ related: [authn-regenerate-session-id-on-login, authn-password-reset-token-handl
 
 ## Claim
 
-When a user changes their password or replaces MFA factors outside a forgot-password reset, require reauthentication with the current password or an enrolled factor rather than trusting the session alone, renew the session ID for that privilege change, and decide what else ends. After reauthentication, invalidate sessions and rotate tokens. For MFA factor changes, also notify the user out of band.
+When a user changes their password or replaces MFA factors outside a forgot-password reset, require reauthentication with the current password or an enrolled factor rather than trusting the session alone, and decide what else ends. On a password change, also renew the session ID. After reauthentication, invalidate sessions and rotate tokens. For MFA factor changes, also notify the user out of band.
 
 ## Decision questions
 
 - Is this a logged-in password change? Then verify the current password (or otherwise reauthenticate), regenerate the session ID as a privilege-level change, and apply the Authentication cheat sheet's post-reauthentication rule: invalidate sessions and rotate tokens. The Forgot Password sheet's invalidate-or-ask choice after a reset is the parallel decision for other sessions when the change is a reset instead.
-- Is an MFA factor being added, replaced, or removed? Then require reauthentication with an already enrolled factor, do not rely on the active session alone, treat the change as high risk, and notify the user through an out-of-band channel.
-- After a successful change, which other sessions remain valid? Ending only the current ID leaves independently authenticated sessions alive unless a broader logout policy terminates them or the user is asked, as after a reset.
+- Is an MFA factor being added, replaced, or removed? Then require reauthentication with an already enrolled factor, do not rely on the active session alone, treat the change as high risk, and notify the user through an out-of-band channel. The cited sheets do not list MFA factor replacement among the privilege-level changes that force session-ID regeneration.
+- After a successful change, which other sessions remain valid? Ending only the current ID leaves other logins alive unless the application ends them under its own logout rules or the user is asked, as after a reset.
 - Could outstanding password-reset or recovery links and codes still restore access? After recovering a compromised account, the Forgot Password sheet says to invalidate existing sessions and those outstanding links and codes; decide whether a voluntary password change needs the same cleanup.
-- Does the flow only renew the current session ID and rewrite the password hash or MFA binding? Then check the questions above for other sessions, recovery material, and notification; `authn-regenerate-session-id-on-login` covers regeneration, and `authn-password-reset-token-handling` covers the reset path.
+- Does the flow only rewrite the password hash or MFA binding? Then check the questions above for reauthentication, session renewal where it applies, other sessions, recovery material, and notification; `authn-regenerate-session-id-on-login` covers regeneration on privilege change, and `authn-password-reset-token-handling` covers the reset path.
 
 ## Misuse and limits
 
 - Regenerating the current session ID on password change is mandatory in the Session Management cheat sheet; this item adds the reauthentication, other-session, recovery-token, and MFA-notification questions that regeneration alone does not answer.
-- Session Management allows applications to terminate independently authenticated sessions under a broader logout policy; it does not force one global rule for every password change.
+- Session Management lets an application end other authenticated sessions when it defines a wider logout policy; it does not require that every password change do so.
 - MFA reset when the user has lost every factor is a different flow; the Multifactor Authentication cheat sheet points there separately from changing factors while an enrolled factor remains available.
