@@ -4,6 +4,7 @@ title: In GitHub Actions, what a job holds is within reach of its code, and cont
 status: active
 cites:
   - gha-audit-third-party-action-source
+  - gha-cache-poisoning-release-workflows
   - gha-checkout-persist-credentials
   - gha-checkout-unsafe-pr-optout
   - gha-lockfile-over-sha-pinning
@@ -14,19 +15,20 @@ cites:
   - gha-token-permissions-review
   - gha-untrusted-input-via-env
 verified_at: 2026-12-06
-edited_at: 2026-12-06
+edited_at: 2026-12-07
 review_interval_days: 180
 ---
 
 ## Question and scope
 
-When a GitHub Actions workflow runs code or content that the repository does not control, what decides what that code can reach, and which control limits what? This synthesis covers the ten active items in the `github-actions` domain. Each item names one control, or one guard, and most say what it does not cover. No item puts the controls side by side, so every principle here is `inferred`.
+When a GitHub Actions workflow runs code or content that the repository does not control, what decides what that code can reach, and which control limits what? This synthesis covers the eleven active items in the `github-actions` domain. Each item names one control, or one guard, and most say what it does not cover. No item puts the controls side by side, so every principle here is `inferred`.
 
-The untrusted code and content in these items comes in four forms:
+The untrusted code and content in these items comes in these forms:
 - third-party actions and reusable workflows;
 - pull request code from forks;
-- event data that contributors write, such as pull request titles, branch names, and issue bodies;
-- artifacts uploaded by a run that a fork triggered.
+- event data that contributors write, such as pull request titles and issue titles;
+- artifacts uploaded by a run that a fork triggered;
+- Actions cache entries that another workflow run wrote for the same repository and branch.
 
 ## Evidence
 
@@ -34,6 +36,7 @@ The untrusted code and content in these items comes in four forms:
 | Item | Kind | Strength | Tier 1 sources | Tier 2 sources | Tier 3 sources |
 |---|---|---|---|---|---|
 | [`gha-audit-third-party-action-source`](../practices/github-actions/gha-audit-third-party-action-source.md) | review-lens | official | 0 | 1 | 0 |
+| [`gha-cache-poisoning-release-workflows`](../practices/github-actions/gha-cache-poisoning-release-workflows.md) | anti-pattern | official | 0 | 2 | 0 |
 | [`gha-checkout-persist-credentials`](../practices/github-actions/gha-checkout-persist-credentials.md) | version-dependent | official | 0 | 1 | 0 |
 | [`gha-checkout-unsafe-pr-optout`](../practices/github-actions/gha-checkout-unsafe-pr-optout.md) | version-dependent | official | 0 | 2 | 0 |
 | [`gha-lockfile-over-sha-pinning`](../practices/github-actions/gha-lockfile-over-sha-pinning.md) | anti-pattern | official | 0 | 2 | 0 |
@@ -43,7 +46,7 @@ The untrusted code and content in these items comes in four forms:
 | [`gha-secret-redaction-limits`](../practices/github-actions/gha-secret-redaction-limits.md) | anti-pattern | official | 0 | 1 | 0 |
 | [`gha-token-permissions-review`](../practices/github-actions/gha-token-permissions-review.md) | review-lens | official | 0 | 2 | 0 |
 | [`gha-untrusted-input-via-env`](../practices/github-actions/gha-untrusted-input-via-env.md) | anti-pattern | official | 0 | 2 | 0 |
-| 10 items | | | 0 | 15 | 0 |
+| 11 items | | | 0 | 17 | 0 |
 <!-- evidence:end -->
 
 ## Principles
@@ -51,46 +54,49 @@ The untrusted code and content in these items comes in four forms:
 ### What a job is given is within reach of the code that runs in it, so privilege is separated from untrusted code by job or by workflow
 
 - Label: inferred
-- Items: `gha-checkout-persist-credentials`, `gha-token-permissions-review`, `gha-audit-third-party-action-source`, `gha-pull-request-target-blocked-public`, `gha-checkout-unsafe-pr-optout`
+- Items: `gha-checkout-persist-credentials`, `gha-token-permissions-review`, `gha-audit-third-party-action-source`, `gha-pull-request-target-blocked-public`, `gha-checkout-unsafe-pr-optout`, `gha-cache-poisoning-release-workflows`
 
 Each item ties exposure to what the job, or the workflow, holds:
-- `gha-checkout-persist-credentials`: the token that checkout stores lets every later step in the job run authenticated `git`, including third-party actions and code that is not fully trusted.
+- `gha-checkout-persist-credentials`: the git credential that checkout stores is available to later steps that run authenticated `git`.
 - `gha-token-permissions-review`: each `write` scope belongs on the one job that uses it, not on the whole workflow for the sake of one publishing job. The item asks whether third-party actions run in a job that holds write scopes they do not need.
 - `gha-audit-third-party-action-source`: a compromised action puts the repository's secrets and the token's write access in an attacker's reach. The item asks which secrets and write scopes the job that runs the action can reach.
 - `gha-pull-request-target-blocked-public`: keep `pull_request_target` only for jobs that need secrets or a write token, and split them from any handling of contributor code. The item asks whether the privileged part can run without checking out or executing pull request code.
 - `gha-checkout-unsafe-pr-optout`: if any step after checkout builds, installs, or runs files from the fork, the work moves to a `pull_request` workflow.
+- `gha-cache-poisoning-release-workflows`: a restored Actions cache is content the job is given. Caches are not scoped to one workflow, so a less trusted run on the same branch can poison an entry that a high-trust publish job later restores. Set `cache-mode: none` on release and other high-trust publish workflows so they neither restore nor save caches. Do not leave caching enabled in a job that publishes release artifacts or holds elevated write scopes used to publish.
 
-Read together, the items do not make untrusted code safe inside a privileged job. They either narrow what the job holds (a narrower token, no stored git credential, fewer secrets), or move the untrusted code to a separate job or workflow, such as a `pull_request` workflow with restricted permissions.
+Read together, the items do not make untrusted code safe inside a privileged job. They either narrow what the job holds (a narrower token, no stored git credential, fewer secrets, no restored cache), or move the untrusted code to a separate job or workflow, such as a `pull_request` workflow with restricted permissions.
 
 ### A job boundary narrows exposure but does not isolate
 
 - Label: inferred
-- Items: `gha-audit-third-party-action-source`, `gha-no-self-hosted-runners-public-repo`, `gha-pull-request-target-blocked-public`
+- Items: `gha-audit-third-party-action-source`, `gha-no-self-hosted-runners-public-repo`, `gha-pull-request-target-blocked-public`, `gha-cache-poisoning-release-workflows`
 
-Three items name ways that one job, or one run, can reach another:
+Four items name ways that one job, or one run, can reach another:
 - `gha-audit-third-party-action-source`: jobs in one workflow can affect each other, for example through environment variables, a shared directory, or the Docker socket.
 - `gha-no-self-hosted-runners-public-repo`: a self-hosted runner can stay compromised after the job ends, nothing guarantees it runs only one job, and another job sharing the machine can read a secret passed on a command line. A runner registered at organization or enterprise level may serve several repositories.
 - `gha-pull-request-target-blocked-public`: a `workflow_run` workflow treats artifacts uploaded by the run that triggered it as untrusted data, since a fork can control their contents.
+- `gha-cache-poisoning-release-workflows`: Actions caches are shared across workflow runs for the same repository and branch, so a separate workflow boundary does not isolate a publish job from a cache another run wrote.
 
-If you move untrusted code to a separate job, check what the jobs still share. The items give examples: a shared machine or workspace, and artifacts passed between runs.
+If you move untrusted code to a separate job, check what the jobs still share. The items give examples: a shared machine or workspace, artifacts passed between runs, and Actions caches on the same branch.
 
 ### Controls that address different exposures cannot replace one another
 
 - Label: inferred
-- Items: `gha-token-permissions-review`, `gha-checkout-persist-credentials`, `gha-reusable-workflow-named-secrets`, `gha-secret-redaction-limits`, `gha-no-self-hosted-runners-public-repo`
+- Items: `gha-token-permissions-review`, `gha-checkout-persist-credentials`, `gha-reusable-workflow-named-secrets`, `gha-secret-redaction-limits`, `gha-no-self-hosted-runners-public-repo`, `gha-cache-poisoning-release-workflows`
 
 The items describe separate controls for separate exposures. Most limit something the job holds; log redaction instead limits which secret values reach the run log:
 
 | Control | What it limits | What the item says it leaves open |
 |---|---|---|
 | `permissions:` (`gha-token-permissions-review`) | Scopes of `GITHUB_TOKEN` | Secrets passed to the job |
-| `persist-credentials: false` (`gha-checkout-persist-credentials`) | The git credential that checkout stores for later steps | `GITHUB_TOKEN` given to a step through `github.token` or `env`, which `permissions:` scopes |
+| `persist-credentials: false` (`gha-checkout-persist-credentials`) | The git credential that checkout stores for later steps | Not stated in the item |
 | Named secrets instead of `secrets: inherit` or `toJson(secrets)` (`gha-reusable-workflow-named-secrets`) | Which secrets a called workflow or the runner receives | Not stated in the item |
 | Log redaction (`gha-secret-redaction-limits`) | Which secret values appear in the run log, by exact match only | Single fields of a structured secret, derived values that were not registered, secrets the job never used, and secrets sent to other hosts |
 | Environment with required reviewers (`gha-no-self-hosted-runners-public-repo`) | Access to environment secrets | The self-hosted machine the job runs on, which stays unisolated |
 | GitHub-hosted runner (`gha-no-self-hosted-runners-public-repo`) | Compromise that outlasts the job, because each job starts on a fresh virtual machine | Not stated in the item |
+| `cache-mode: none` (`gha-cache-poisoning-release-workflows`) | Actions cache restore and save for that job or workflow | Other shared channels such as artifacts or the workspace |
 
-Review each exposure that exists in the job. For example, a read-only `GITHUB_TOKEN` cannot authorize repository writes while code in the job can still read secrets passed to it.
+Review each exposure that exists in the job. For example, a read-only `GITHUB_TOKEN` cannot authorize repository writes while code in the job can still read secrets passed to it. Narrow token scopes and a GitHub-hosted runner also do not answer for a poisoned cache a publish job restores.
 
 ### For third-party code, fixing the version, reading the source, and limiting its reach are separate steps
 
@@ -110,45 +116,50 @@ No step stands in for another. A locked action that was never read is still unre
 ### A guard covers one path for contributor content; moving the same flow to another path keeps the risk
 
 - Label: inferred
-- Items: `gha-checkout-unsafe-pr-optout`, `gha-pull-request-target-blocked-public`, `gha-untrusted-input-via-env`
+- Items: `gha-checkout-unsafe-pr-optout`, `gha-pull-request-target-blocked-public`, `gha-untrusted-input-via-env`, `gha-cache-poisoning-release-workflows`
 
 Each item describes a guard or fix with a narrow scope, and a change it rejects because the change moves the same flow to another path or only looks like a fix:
 
 | Item | What the guard or fix covers | Change the item rejects |
 |---|---|---|
 | `gha-checkout-unsafe-pr-optout` | checkout v7+ refuses fork pull request head and merge refs under `pull_request_target` and PR-triggered `workflow_run` | Fetching the same code with `git fetch` or `gh pr checkout`; the opt-out when the fetched files are run |
-| `gha-pull-request-target-blocked-public` | From 2026-12-02, `pull_request_target` does not run in public github.com repositories unless an administrator allows it | Editing triggers in YAML; moving to `workflow_run` or `issue_comment` as a blanket workaround |
+| `gha-pull-request-target-blocked-public` | GitHub's default Actions event policy for public repositories blocks `pull_request_target`; from 2026-12-02 GitHub enforces that for repositories that used the default policy before general availability | Editing the YAML to keep `pull_request_target` running (changing the trigger to `pull_request` is the item's first remedy); moving to `workflow_run` or `issue_comment` as a blanket workaround |
 | `gha-untrusted-input-via-env` | Binding the value in `env:` keeps it out of the script text | Writing `${{ env.NAME }}` in the script, which is still template substitution |
+| `gha-cache-poisoning-release-workflows` | GitHub's read-only cache default for many low-trust default-branch triggers, unless a write-capable `cache-mode` is set | Treating that default as enough for a release workflow that still restores caches; declaring `cache-mode: write` or `write-only` on a low-trust trigger, which reopens a write path into the default branch's cache scope |
 
 The items also say what the guards do not see:
 - `gha-checkout-unsafe-pr-optout`: pull request code that arrives through `git`, `gh`, or downloaded artifacts; a third-party repository checked out under a privileged event; fork code fetched and run by workflows triggered by `issue_comment` or other privileged events.
-- `gha-pull-request-target-blocked-public`: private and internal repositories.
+- `gha-pull-request-target-blocked-public`: private and internal repositories; public repositories outside that default-policy enforcement path, or with an Actions event policy that allows the event.
+- `gha-cache-poisoning-release-workflows`: restoring a cache in a high-trust publish workflow; the read-only default reduces one write path and does not make that restore safe.
 
-Contributor content also arrives without any checkout. `gha-untrusted-input-via-env` names pull request titles, branch names, and issue bodies that a `${{ }}` expression pastes into a script.
+Contributor content also arrives without any checkout. `gha-untrusted-input-via-env` names pull request titles and issue titles that a `${{ }}` expression pastes into a script.
 
 When a guard blocks a run, the fix these items give changes where the code runs or how the value flows:
 - move execution to `pull_request`;
 - split the privileged part away from contributor code;
 - keep the value a quoted shell variable, or pass it to an action as a `with:` input.
 
+For the cache path, the fix is to disable restore and save on the high-trust side: set `cache-mode: none` on release and other publish workflows rather than relying on a guard that only limits writes from low-trust triggers.
+
 ## Applying it
 
-- What does this job hold? List its token scopes, any stored git credential, its secrets, and, on a self-hosted runner, what is on the machine. Which of these does each step and each third-party action actually need?
+- What does this job hold? List its token scopes, any stored git credential, its secrets, whether it restores an Actions cache, and, on a self-hosted runner, what is on the machine. Which of these does each step and each third-party action actually need?
+- Does this workflow publish release artifacts or hold elevated write scopes used to publish? If so, set `cache-mode: none` so it neither restores nor saves caches (`gha-cache-poisoning-release-workflows`).
 - Does any step run code or read content that a contributor or a third party controls? If so, can that work move to a job or workflow that holds none of the above (`gha-pull-request-target-blocked-public`, `gha-checkout-unsafe-pr-optout`)?
-- After splitting, what still connects the jobs? Look for environment variables, a shared directory or Docker socket, artifacts between runs, and a shared self-hosted runner.
-- For each thing the job holds, which control limits it? Check `permissions:` for the token, `persist-credentials` for the git credential, named secrets for secrets, and the runner type for the machine. A control on one does not answer for the others.
+- After splitting, what still connects the jobs? Look for environment variables, a shared directory or Docker socket, artifacts between runs, Actions caches on the same branch, and a shared self-hosted runner.
+- For each thing the job holds, which control limits it? Check `permissions:` for the token, `persist-credentials` for the git credential, named secrets for secrets, `cache-mode` for Actions caches, and the runner type for the machine. A control on one does not answer for the others.
 - Is a third-party action or reusable workflow being added or moved to another commit or tag? Then check all three steps:
   - Is the version fixed, by lockfile or by full SHA for `jobs.<job_id>.uses`?
   - Was the source at that commit read?
   - Is its reach in the job limited?
 - Does a step print, encode, or sign anything derived from a secret? Redaction matches exact strings only (`gha-secret-redaction-limits`).
-- Did a guard or check block the run? Name the path it guards, then ask whether the proposed change moves the same flow to a path it does not guard: another fetch command, another trigger, or another expression syntax.
+- Did a guard or check block the run? Name the path it guards, then ask whether the proposed change moves the same flow to a path it does not guard: another fetch command, another trigger, another expression syntax, or restoring a cache in a high-trust publish workflow (GitHub's read-only cache default for many low-trust triggers does not make that restore safe).
 
 ## What cannot be said
 
 - No cited item states these principles in general terms. Each is a pattern across the items listed under it, and holds only as far as those items show.
-- The controls, guards, and channels between jobs are the ones the ten items describe. The items do not say these lists are complete, and this synthesis does not claim they are.
+- The controls, guards, and channels between jobs are the ones the eleven items describe. The items do not say these lists are complete, and this synthesis does not claim they are.
 - The items do not rank the paths by risk or say how often each is exploited.
 - `gha-reusable-workflow-named-secrets` records a disagreement between its sources about environment secrets in reusable workflows. This synthesis does not resolve it.
-- Several details depend on versions and platform as the items record them: checkout v6 and v7, zizmor 1.17.0, the 2026-12-02 block on github.com, and lockfile support, which `gha-lockfile-over-sha-pinning` does not confirm for GitHub Enterprise Server.
+- Several details depend on versions and platform as the items record them: checkout v6 and v7, zizmor 1.17.0, and the 2026-12-02 enforcement of GitHub's default `pull_request_target` block on github.com for repositories that used that default policy before general availability.
 - The principles cover GitHub Actions only. They were not checked against other CI systems.
