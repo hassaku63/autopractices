@@ -8,6 +8,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`ts-node-env-file-over-dotenv`](ts-node-env-file-over-dotenv.md) | Use Node.js built-in .env loading when the supported LTS versions have stabilized it | version-dependent | official | active | 2026-12-06 |
+| [`ts-node-import-meta-dirname`](ts-node-import-meta-dirname.md) | Use import.meta.dirname and import.meta.filename in file-backed Node.js ES modules | version-dependent | official | active | 2026-12-06 |
 | [`ts-node-native-type-stripping`](ts-node-native-type-stripping.md) | Run TypeScript with Node's built-in type stripping, writing only erasable syntax, instead of adding a loader | version-dependent | official | active | 2026-12-05 |
 | [`ts-node-require-esm`](ts-node-require-esm.md) | Load ESM-only packages from CommonJS with require() on Node.js 22.12+ instead of dynamic import() workarounds | version-dependent | official | active | 2026-12-05 |
 | [`ts-node-stream-pipeline-over-pipe`](ts-node-stream-pipeline-over-pipe.md) | Use stream pipeline when a failure must tear down a chain of streams | anti-pattern | official | active | 2026-12-06 |
