@@ -11,7 +11,7 @@ sources:
     publisher: FIRST
     kind: standard
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "The application of Environmental and Threat metrics is the responsibility of the CVSS consumer. Assessment providers such as product maintainers and other public/private entities such as the National Vulnerability Database (NVD) typically provide only the Base Scores enumerated as CVSS-B."
     license: unknown
   - url: https://www.first.org/epss/
@@ -19,7 +19,7 @@ sources:
     publisher: FIRST
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "The Exploit Prediction Scoring System (EPSS) is a data-driven machine-learning model that estimates the probability that a published CVE will be exploited in the wild in the next 30 days."
     license: unknown
   - url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog/reducing-significant-risk-known-exploited-vulnerabilities
@@ -30,8 +30,8 @@ sources:
     retrieved_at: 2026-12-05
     quote: "Organizations should use the KEV catalog as an input to their vulnerability management prioritization framework."
     license: unknown
-verified_at: 2026-12-05
-edited_at: 2026-12-05
+verified_at: 2026-12-06
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -41,9 +41,9 @@ Do not rank a vulnerability backlog by the CVSS base score (CVSS-B) alone. CVSS-
 
 ## Decision questions
 
-- Which score is the scanner or ticket showing? CVSS v4.0 asks that every number carry its nomenclature (CVSS-B, CVSS-BT, CVSS-BE, CVSS-BTE). A bare "9.8" from NVD or a vendor is almost always CVSS-B.
+- Which score is the scanner or ticket showing? CVSS v4.0 asks that every number carry its nomenclature (CVSS-B, CVSS-BT, CVSS-BE, CVSS-BTE). A bare "9.8" from NVD or a vendor is usually CVSS-B.
 - Is the CVE in the KEV catalog? CISA adds an entry only when the CVE has an ID, there is reliable evidence of exploitation in the wild (attempted or successful), and there is a clear remediation action. CISA recommends that every organization, not only US federal agencies, make addressing KEV entries an immediate requirement in its vulnerability management plan.
-- For CVEs not in KEV, what is the EPSS probability and percentile today? EPSS is recalculated daily for every published CVE and is free to download (CSV, API, GitHub), so a triage job can join it to scanner output without a license.
+- For CVEs not in KEV, what is the EPSS probability and percentile today? EPSS is recalculated daily for every published CVE and is freely and openly accessible (CSV, API, GitHub), so a triage job can join it to scanner output.
 - Does the affected asset matter to the business, and is the vulnerable component reachable? Those are the environmental questions CVSS-B leaves out; the CVSS Environmental metrics (security requirements, modified base metrics) are where your organization records them.
 - Is a fix available? KEV's remediation guidance is to apply the vendor update, or remove the product from the network if it is end-of-life or cannot be updated; mitigations and workarounds are temporary.
 

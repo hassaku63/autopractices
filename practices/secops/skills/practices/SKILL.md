@@ -19,7 +19,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 ## Index
 
 - **secops-cite-sp800-61r3** [version-dependent; nist-sp-800-61 Rev. 3] Cite NIST SP 800-61 Rev. 3 for security incident response, not the superseded Rev. 2 (verified 2026-12-05)
-- **secops-prioritize-kev-epss-not-cvss-base** [anti-pattern] Prioritize patching with exploitation evidence (KEV, EPSS), not the CVSS base score alone (verified 2026-12-05)
+- **secops-prioritize-kev-epss-not-cvss-base** [anti-pattern] Prioritize patching with exploitation evidence (KEV, EPSS), not the CVSS base score alone (verified 2026-12-06)
 - **secops-revoke-leaked-secret-first** [anti-pattern] When a secret leaks into a repository, revoke it with its provider first; clean Git history last (verified 2026-12-05)
 
 ## Feedback
