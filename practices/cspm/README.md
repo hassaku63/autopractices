@@ -9,7 +9,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 |---|---|---|---|---|---|
 | [`cspm-block-public-storage-at-org-level`](cspm-block-public-storage-at-org-level.md) | Enforce object storage public access prevention at the highest level that fits | anti-pattern | official | active | 2026-12-06 |
 | [`cspm-enable-posture-org-wide`](cspm-enable-posture-org-wide.md) | Enable posture checks centrally and verify account, region, and data coverage | review-lens | official | active | 2026-12-06 |
-| [`cspm-iac-scan-misses-drift`](cspm-iac-scan-misses-drift.md) | Do not treat IaC scanning as posture management; also check the live accounts, where changes made outside IaC appear | anti-pattern | official | active | 2026-12-05 |
+| [`cspm-iac-scan-misses-drift`](cspm-iac-scan-misses-drift.md) | Do not treat IaC scanning as posture management; also check the live accounts, where changes made outside IaC appear | anti-pattern | official | active | 2026-12-06 |
 | [`cspm-prioritize-by-exposure`](cspm-prioritize-by-exposure.md) | Triage posture findings by attack paths to critical resources, not by count or severity alone | review-lens | official | active | 2026-12-05 |
 | [`cspm-stage-preventive-guardrails`](cspm-stage-preventive-guardrails.md) | Test preventive organization policies before enforcing them broadly | anti-pattern | official | active | 2026-12-06 |
 | [`cspm-suppress-with-expiry`](cspm-suppress-with-expiry.md) | Suppress a posture or IaC finding with a stated reason and an expiry date, not by disabling the check | anti-pattern | consensus | active | 2026-12-05 |
