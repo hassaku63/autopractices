@@ -26,7 +26,7 @@ Before adding context with `fmt.Errorf`, decide whether callers should be able t
 ## Decision questions
 
 - Did the caller supply the failing dependency, such as an `io.Reader`? Wrapping allows the caller to inspect that dependency's error.
-- Would a caller's match still hold if you changed database packages? If preserving that match is outside your API contract, return context without wrapping the database error.
+- Would a caller's match still hold if you changed database packages? If preserving that match is outside your API contract, return a message with `%v` that does not wrap the database error.
 
 ## Misuse and limits
 
