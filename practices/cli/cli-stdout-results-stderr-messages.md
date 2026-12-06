@@ -29,7 +29,7 @@ review_interval_days: 180
 
 ## Claim
 
-Send the command's primary result, and any machine-readable output, on stdout so a pipe receives that stream by default. Send log messages, errors, and similar messaging on stderr so those lines stay visible to the operator and do not enter the next program in the pipe. POSIX.1-2024's utility defaults send diagnostic messages on standard error when a utility's STDERR section is written that way and an error exit is indicated.
+Send the command's primary result, and any machine-readable output, on stdout so a pipe receives that stream by default. Send logs, errors, and similar messaging on stderr so they stay visible and do not enter the next program in the pipe. Separately, when a POSIX.1-2024 utility's STDERR section limits standard error to diagnostic messages, those diagnostics go there on an error exit; that limit applies only to that POSIX wording for standard utilities, not to the general logs-on-stderr rule.
 
 ## Decision questions
 

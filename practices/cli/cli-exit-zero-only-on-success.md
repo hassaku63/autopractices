@@ -41,4 +41,4 @@ Exit with status 0 only when the required work completed successfully, and exit 
 
 - Returning 0 after a failed run hides the failure from shells, CI, and other programs that only check success as zero.
 - Relying on one exact non-zero code is brittle when the utility documents a range or when other non-zero values remain allowed.
-- Mapping many fine-grained codes is optional; the guidelines ask only that the important failure modes be distinguishable when you do map them.
+- Mapping codes beyond the important failure modes is optional; when several modes matter, the guidelines ask that those important modes be distinguishable.

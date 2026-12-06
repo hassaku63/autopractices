@@ -22,13 +22,13 @@ related: [cli-structured-output-for-agents]
 
 ## Claim
 
-Use the same verbs and the same flag names for the same jobs across every subcommand. Prefer `get` over `info`, `--force` over `--skip-confirmations`, and `--json` over `--format`, and keep that spelling supported on every command where the meaning applies.
+Use the same verbs and the same flag names for the same jobs across every subcommand. Cloudflare's agent-oriented CLI illustrates that consistency with `get` rather than `info`, `--force` rather than `--skip-confirmations`, and `--json` rather than `--format`; keep one spelling supported on every command where the meaning applies, without requiring every vendor CLI to adopt those exact names.
 
 ## Decision questions
 
-- Do two subcommands fetch the same kind of resource detail with different verbs? Prefer one verb such as `get` on every resource, not a mix with `info`.
-- Do two commands skip confirmation with differently named flags? Prefer one name such as `--force` rather than `--skip-confirmations` beside it.
-- Is a machine-readable mode spelled `--json` on some commands and `--format` on others? See `cli-structured-output-for-agents` and keep `--json` everywhere that mode applies.
+- Do two subcommands fetch the same kind of resource detail with different verbs? Pick one verb for that job on every resource (Cloudflare uses `get`, not a mix with `info`).
+- Do two commands skip confirmation with differently named flags? Pick one name for that job (Cloudflare uses `--force`, not `--skip-confirmations` beside it).
+- Is a machine-readable mode spelled differently across commands? See `cli-structured-output-for-agents` and keep this CLI's one chosen spelling everywhere that mode applies.
 
 ## Misuse and limits
 

@@ -37,12 +37,12 @@ review_interval_days: 90
 
 ## Claim
 
-When a command returns data, offer a stable machine-readable output mode and use one shared flag spelling for it on every such command. Cloudflare's agent-oriented CLI makes JSON the default interface and standardizes on `--json` for every command rather than mixing in `--format`. Prefer an explicit format flag such as `gcloud`'s `--format=json` over depending on default human text on stdout, because that default may change.
+When a command returns data, offer a stable machine-readable output mode and use one shared flag spelling for it on every such command. Cloudflare's agent-oriented CLI chooses JSON as the default interface and uses `--json` as its one shared spelling; another CLI may instead use a sole spelling such as `gcloud`'s `--format=json`. Prefer that explicit mode over depending on default human text on stdout, because that default may change.
 
 ## Decision questions
 
 - Does this command return data a script or agent will parse? Expose a machine-readable mode (for example JSON) and keep one flag spelling for it on every data-returning command.
-- What flag selects that mode? Cloudflare's agent-oriented CLI standardizes on `--json` rather than mixing in `--format`, and makes JSON the default interface for agents.
+- What flag selects that mode? Pick one shared spelling for this CLI (Cloudflare uses `--json`; `gcloud` uses `--format`) and keep it on every data-returning command.
 - Are you scripting Google Cloud's `gcloud`? Use `--format` with a value such as `json` instead of parsing the default human text, which the docs say may change.
 
 ## Misuse and limits
