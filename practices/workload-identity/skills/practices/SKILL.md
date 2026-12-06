@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Identity for software rather than people: SPIFFE and SPIRE, service-account tokens, and exchanging workload or CI tokens for short-lived cloud credentials instead of long-lived keys. Practice tied to one CI system belongs to that system's domain (for example github-actions). Use when giving software or CI jobs access to cloud or other services, or replacing long-lived keys with short-lived credentials. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: wid-federation-tenant-claims, wid-k8s-no-token-secrets, wid-spiffe-prefer-x509-svid."
+description: "Identity for software rather than people: SPIFFE and SPIRE, service-account tokens, and exchanging workload or CI tokens for short-lived cloud credentials instead of long-lived keys. Practice tied to one CI system belongs to that system's domain (for example github-actions). Use when giving software or CI jobs access to cloud or other services, or replacing long-lived keys with short-lived credentials. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: wid-federation-tenant-claims, wid-k8s-no-automount-token, wid-k8s-no-token-secrets, wid-spiffe-prefer-x509-svid."
 ---
 
 # workload-identity practices
@@ -19,6 +19,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 ## Index
 
 - **wid-federation-tenant-claims** [anti-pattern] When trusting a multi-tenant OIDC issuer, check tenant and workload claims on stable IDs, not just the issuer (verified 2026-12-05)
+- **wid-k8s-no-automount-token** [anti-pattern] Disable automatic service account token mounts for Kubernetes Pods that do not need them (verified 2026-12-06)
 - **wid-k8s-no-token-secrets** [anti-pattern] Get Kubernetes service account tokens from TokenRequest, not from long-lived token Secrets (verified 2026-12-05)
 - **wid-spiffe-prefer-x509-svid** [review-lens] Prefer X.509-SVIDs; when a JWT-SVID is unavoidable, scope it to one audience and reject the rest (verified 2026-12-05)
 
