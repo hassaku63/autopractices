@@ -36,7 +36,7 @@ Give the user a new session ID whenever their privilege level changes: at login,
 
 ## Misuse and limits
 
-- HTTPS is not a substitute. OWASP states that an encrypted channel helps against some fixation attacks, those that intercept and alter traffic to plant an ID, but that TLS does not stop fixation in general, and that regeneration is needed whether the site uses HTTP or HTTPS.
+- HTTPS does not replace regenerating the session ID. OWASP states that an encrypted channel helps against some fixation attacks, those that intercept and alter traffic to plant an ID, but that TLS does not stop fixation in general, and that regeneration is needed whether the site uses HTTP or HTTPS.
 - Clearing the cookie is only the client half of logout. OWASP calls invalidation on the server the most relevant and mandatory side, done with the session mechanism's own functions, such as `HttpSession.invalidate()`, `Session.Abandon()`, or `session_destroy()`.
 - Do not count on browser close events to end a session: OWASP says they cannot reliably enforce logout, and points to server-side idle and absolute timeouts plus an explicit logout action.
 - Client-side additions, such as a login-page timer that reloads the page to get a fresh pre-login ID, are only an extra layer; OWASP says a skilled attacker can easily defeat them.
