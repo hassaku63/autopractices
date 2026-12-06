@@ -48,7 +48,7 @@
 
 `authn-webauthn-signal-api` は、上記のメッセージ・ステータスコード・応答時間に続く四つ目の開示経路として、サインイン前にページが Signal API へ渡す内容を名指しする。credential ID の全一覧を渡すとアカウントが持つ passkey の数が露わになる。そのためサインイン前は未知の単一 credential ID だけを signal し、全一覧と利用者詳細はサインイン後まで待つ。
 
-二つを合わせると、文言以上のことが数えられる。`authn-generic-auth-responses` はステータスコードと応答時間を開示とみなし、`authn-webauthn-signal-api` は credential の全一覧と利用者詳細をサインイン後まで控える。これらの item は異なる流れを扱う。汎用レスポンスの item はパスワードログイン、パスワードリセット、サインアップを扱う。passkey の item は、ブラウザが `signalUnknownCredential()` を呼べるよう、サインイン endpoint が未知の credential とその他の失敗を区別することを求める。どちらの item も他方の流れは扱わない。
+二つの item を合わせると、開示として数える対象はメッセージ文言だけに留まらない。`authn-generic-auth-responses` はステータスコードと応答時間を開示とみなし、`authn-webauthn-signal-api` は credential の全一覧と利用者詳細をサインイン後まで控える。これらの item は異なる流れを扱う。汎用レスポンスの item はパスワードログイン、パスワードリセット、サインアップを扱う。passkey の item は、ブラウザが `signalUnknownCredential()` を呼べるよう、サインイン endpoint が未知の credential とその他の失敗を区別することを求める。どちらの item も他方の流れは扱わない。
 
 ### Defenses against guessing a secret or probing accounts are paired with brute-force defenses such as attempt limits
 
@@ -72,7 +72,7 @@ password-policy の item は、アカウントに試行回数制限がある前�
 
 `authn-bcrypt-prehash-pitfalls` はその cheat sheet に依拠する。大半の bcrypt 実装は最大 72 バイトまでしか受け取らないとし、二つの選択肢を示す。パスワードを 72 バイト（またはライブラリがそれより低い上限を持つならその上限）に抑えるか、pepper 付きで base64 符号化した HMAC で pre-hash するかである。また OWASP が bcrypt を、Argon2 も scrypt も使えないレガシーシステムに限っていることも記す。
 
-二つを合わせると、長さの単位が異なる。ポリシーは code point、bcrypt の上限はバイトである。bcrypt が上限を超えた入力を無視するままにする検証処理は、ポリシー item の切り捨て禁止に反する。したがって最大長はハッシュと一緒に決める。ポリシーが求める長さの余地を残すバイト上限、pepper 付き pre-hash、または bcrypt 以外のハッシュである。pre-hash は `authn-bcrypt-prehash-pitfalls` から独自の義務を伴う。データベースから分けて置く pepper と、pepper 漏えい時の計画である（第一の原則を見よ）。
+二つの item を合わせると、長さの単位が異なる。ポリシーは code point、bcrypt の上限はバイトである。bcrypt が上限を超えた入力を無視するままにする検証処理は、ポリシー item の切り捨て禁止に反する。したがって最大長はハッシュと一緒に決める。ポリシーが求める長さの余地を残すバイト上限、pepper 付き pre-hash、または bcrypt 以外のハッシュである。pre-hash は `authn-bcrypt-prehash-pitfalls` から独自の義務を伴う。データベースから分けて置く pepper と、pepper 漏えい時の計画である（「credential、権限、または session の変更が他の credential や session を有効のまま残しうる」原則を見よ）。
 
 ### Browsers, authenticators, and passkey providers may not do what the server asks, so the server does not rely on them alone
 
@@ -99,7 +99,7 @@ password-policy の item は、アカウントに試行回数制限がある前�
 ## What cannot be said
 
 - 引用した item のいずれも、これらの原則を一般形では述べていない。それぞれは配下に列挙した item をまたぐパターンであり、それらの item が示す範囲でのみ成り立つ。
-- 第一の原則は、引用した item が扱う出来事について終わらせよと述べるものを列挙する。item は、リセット以外で利用者がパスワードや MFA 方式を変えたときに何を終わらせるかは述べない。`authn-regenerate-session-id-on-login` は現在の session だけを扱い、`authn-password-reset-token-handling` はリセットと復旧を扱い、`oauth-public-client-refresh-tokens` は refresh token を任意のままにする。この synthesis はその空白を埋めない。
+- 「credential、権限、または session の変更が他の credential や session を有効のまま残しうる」原則は、引用した item が扱う出来事について終わらせよと述べるものを列挙する。item は、リセット以外で利用者がパスワードや MFA 方式を変えたときに何を終わらせるかは述べない。`authn-regenerate-session-id-on-login` は現在の session だけを扱い、`authn-password-reset-token-handling` はリセットと復旧を扱い、`oauth-public-client-refresh-tokens` は refresh token を任意のままにする。この synthesis はその空白を埋めない。
 - 「パスワードの長さ規則とパスワードハッシュを一緒に選ぶ」原則配下のどちらの item も、1 文字が何バイトかを述べない。したがってこの synthesis は、72 バイト上限が 64 文字の余地を残すかどうかも述べない。
 - 引用した authentication の 9 item のうち 6 が OWASP cheat sheet を引用し、このリポジトリはそれらを tier 3 ソースと数え、5 はそれだけに依拠する。Evidence 表が tier を示す。原則は配下の item より強くはない。
 - 委譲ログイン（OAuth、OIDC、SAML）は `oauth-oidc` に属する。そのドメインから引用した item は refresh token についての 1 件だけであり、原則は残りの item、または `authorization` や `workload-identity` に対しては照合していない。

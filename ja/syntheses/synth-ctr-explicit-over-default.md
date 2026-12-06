@@ -38,7 +38,7 @@ Dockerfile や Compose ファイルが命令の短いデフォルト形式に依
 - `ctr-pin-base-image-digest`: タグに加え `@sha256:` digest。発行者がタグを動かしたあとも、digest がイメージを決める。隣に残したタグは決めない。
 - `ctr-add-remote-checksum`: HTTP ソースには SHA-256 digest、Git ソースには commit SHA を付けた `ADD --checksum`。Dockerfile 1.6 から。
 
-どちらも、識別子のない命令ではそのような保証はない。素のタグは発行者に従う。`RUN wget` によるダウンロードをフラグなしの `ADD <url>` に置き換えても、キャッシュの利点は得られるがチェックサムは検証されない。
+digest pin も checksum 付き `ADD` も、識別子のない命令ではそのような保証はない。素のタグは発行者に従う。`RUN wget` によるダウンロードをフラグなしの `ADD <url>` に置き換えても、キャッシュの利点は得られるがチェックサムは検証されない。
 
 ### A pin needs a deliberate way forward
 
@@ -49,7 +49,7 @@ Dockerfile や Compose ファイルが命令の短いデフォルト形式に依
 - `ctr-pin-base-image-digest`: 更新されない digest は自動のセキュリティ修正を手放すことになる。Docker の答えは、浮動タグに戻すことではなく、新しいタグと digest のための Dependabot pull request である。Docker Scout のデフォルトポリシーは、発行者が置き換えたベースイメージにフラグを立てる。
 - `ctr-dockerfile-build-checks`: `check=error=true` のとき、新しい frontend が失敗するチェックを予告なく追加できないよう `# syntax=` を pin する。pin はチェックの集合も固定するので、意図した変更として上げ、定期的に見直す。
 
-第 1 の原則と合わせると、どちらの選択もそれ自体では最新のままではいられない。浮動入力はステップの再実行を待ち、pin された入力は誰かまたは何かが pin を動かすのを待つ。これら 2 つの item はそれぞれ動かし方を名指ししており、その方法は pin の決定の一部である。
+「入力を pin しないままでは最新に保たれない」原則と合わせると、浮動のままにする選択も pin する選択も、それ自体では最新のままではいられない。浮動入力はステップの再実行を待ち、pin された入力は誰かまたは何かが pin を動かすのを待つ。`ctr-pin-base-image-digest` と `ctr-dockerfile-build-checks` はそれぞれ動かし方を名指ししており、その方法は pin の決定の一部である。
 
 ### Shell form puts `/bin/sh -c` between Docker and the command
 
@@ -64,7 +64,7 @@ Dockerfile や Compose ファイルが命令の短いデフォルト形式に依
 - Exec 形式は変数展開をしない。`$HOME` のような変数は、配列自体が `-c` 付きでシェルを呼ぶときだけ展開される。
 - 妥当な JSON でない配列は exec 形式として実行されない。Docker はそれを shell 形式として扱い、作者が exec 形式を意図していてもラッパーが戻る。
 
-2 つを合わせて読むと、もう 1 点が加わる。`ctr-run-pipefail` は、`SHELL` 命令が後続の shell 形式の `CMD` と `ENTRYPOINT` の動き方も変えると述べる。`ctr-exec-form-entrypoint-cmd` は、`SHELL` を設定すると `JSONArgsRecommended` チェックが黙る一方、プログラムはそのシェルの子として動くと述べる。したがって `pipefail` を得るために追加した `SHELL ["/bin/bash", "-c"]` は、shell 形式の `ENTRYPOINT` や `CMD` を直さない。チェックからその問題を隠すことがある。
+`ctr-run-pipefail` と `ctr-exec-form-entrypoint-cmd` を合わせて読むと、もう 1 点が加わる。`ctr-run-pipefail` は、`SHELL` 命令が後続の shell 形式の `CMD` と `ENTRYPOINT` の動き方も変えると述べる。`ctr-exec-form-entrypoint-cmd` は、`SHELL` を設定すると `JSONArgsRecommended` チェックが黙る一方、プログラムはそのシェルの子として動くと述べる。したがって `pipefail` を得るために追加した `SHELL ["/bin/bash", "-c"]` は、shell 形式の `ENTRYPOINT` や `CMD` を直さない。チェックからその問題を隠すことがある。
 
 ### Grant each credential only to the build instruction or services that need it
 
