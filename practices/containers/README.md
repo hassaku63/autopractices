@@ -16,6 +16,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`ctr-dockerfile-secret-mounts`](ctr-dockerfile-secret-mounts.md) | Pass build-time secrets with RUN --mount=type=secret, never through ARG or ENV | anti-pattern | official | active | 2026-12-05 |
 | [`ctr-dockerignore-root-anchored`](ctr-dockerignore-root-anchored.md) | Prefix .dockerignore patterns with **/ to exclude matches below the context root | anti-pattern | official | active | 2026-12-06 |
 | [`ctr-exec-form-entrypoint-cmd`](ctr-exec-form-entrypoint-cmd.md) | Write ENTRYPOINT and CMD in exec form, and end entrypoint scripts with exec, so the program gets stop signals | anti-pattern | official | active | 2026-12-06 |
+| [`ctr-init-for-pid1`](ctr-init-for-pid1.md) | Review whether the container's PID 1 can reap children and handle signals, or needs --init | review-lens | official | active | 2026-12-06 |
 | [`ctr-pin-base-image-digest`](ctr-pin-base-image-digest.md) | Pin the base image by digest, and let Dependabot keep the digest current | contested | official | active | 2026-12-06 |
 | [`ctr-run-cache-mounts`](ctr-run-cache-mounts.md) | Add RUN cache mounts at package manager cache directories; expect them empty on fresh builders | review-lens | official | active | 2026-12-06 |
 | [`ctr-run-pipefail`](ctr-run-pipefail.md) | Start piped Dockerfile RUN steps with set -o pipefail, under a shell that supports it | anti-pattern | official | active | 2026-12-06 |
