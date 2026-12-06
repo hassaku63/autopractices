@@ -11,7 +11,7 @@ sources:
     publisher: The Git Project
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "Only clean worktrees (no untracked files and no modification in tracked files) can be removed."
     license: unknown
   - url: https://learn.chatgpt.com/docs/environments/git-worktrees.md
@@ -27,17 +27,17 @@ sources:
     publisher: Anthropic
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "To clean up a worktree that the sweep keeps, run `git worktree remove`, adding `--force` if the worktree has uncommitted changes or untracked files."
     license: unknown
-verified_at: 2026-12-05
+verified_at: 2026-12-06
 edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
 ## Claim
 
-Git lets a branch be checked out in only one worktree at a time, so a branch an agent holds in its worktree cannot also be checked out in your main checkout. Switch to another branch or use the tool's handoff rather than forcing it. When done, remove the worktree with `git worktree remove`, which refuses unclean worktrees; deleting the directory by hand leaves stale records until `git worktree prune` or gc clears them.
+Git lets a branch be checked out in only one worktree at a time, so `git worktree add` refuses when that branch is already checked out elsewhere unless you override with `--force`. Prefer switching the other worktree off that branch, or use the tool's handoff, rather than forcing a second checkout. When done, remove the worktree with `git worktree remove`, which refuses unclean worktrees; deleting the directory by hand leaves stale records until `git worktree prune` or gc clears them.
 
 ## Decision questions
 
@@ -49,7 +49,7 @@ Git lets a branch be checked out in only one worktree at a time, so a branch an 
 
 ## Misuse and limits
 
-- `git worktree add --force` overrides the one-branch rule; two checkouts that both advance one branch can lose commits or leave an index out of step. Do not use it to dodge the error.
-- `git worktree remove --force` discards uncommitted and untracked work. Commit, push, or copy out what you need first; gitignored files are never protected by the clean check.
+- `git worktree add --force` overrides the one-branch safeguard. Do not use it to dodge the error.
+- `git worktree remove --force` discards uncommitted and untracked work. Commit, push, or copy out what you need first. Claude Code's exit check and sweep ignore gitignored files such as `.env`, so copy those out before the tool cleans up; that limit is Claude Code's, not git's clean check for `worktree remove`.
 - If a directory was already deleted by hand, run `git worktree prune` (try `-n` first to see what it would drop) instead of leaving stale entries; until then, `git worktree add` refuses to reuse that path without `--force`.
 - Agent tools may create and clean up their own worktrees automatically, with their own retention rules; this item covers worktrees you manage or clean up yourself.

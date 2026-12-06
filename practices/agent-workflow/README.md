@@ -10,6 +10,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`agent-sandbox-shell-only`](agent-sandbox-shell-only.md) | Do not treat Claude Code's sandbox as agent containment: it covers only shell commands and can let them run unsandboxed | anti-pattern | official | active | 2026-12-06 |
 | [`agent-separate-evaluator`](agent-separate-evaluator.md) | Do not let an agent be the only judge of its own work; add a separate, skeptical evaluator for tasks at its limits | anti-pattern | school | active | 2026-12-06 |
 | [`agent-worktree-base-branch`](agent-worktree-base-branch.md) | Check which commit a new agent worktree starts from before asking the agent to build on local work | anti-pattern | official | active | 2026-12-05 |
-| [`agent-worktree-branch-and-cleanup`](agent-worktree-branch-and-cleanup.md) | Do not force an agent worktree's branch into another checkout; hand off, and clean up with git worktree remove | anti-pattern | official | active | 2026-12-05 |
+| [`agent-worktree-branch-and-cleanup`](agent-worktree-branch-and-cleanup.md) | Do not force an agent worktree's branch into another checkout; hand off, and clean up with git worktree remove | anti-pattern | official | active | 2026-12-06 |
 | [`agent-worktree-setup-ignored-files`](agent-worktree-setup-ignored-files.md) | Set up each agent worktree: it is a fresh checkout without .env, installed dependencies, or other gitignored files | anti-pattern | official | active | 2026-12-05 |
 <!-- index:end -->
