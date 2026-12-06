@@ -1,5 +1,5 @@
 name: Proposal
-description: A concrete change. Add needs-decision if the owner must decide.
+description: Propose a specific change. Add needs-decision if the owner must decide.
 labels: [proposal]
 body:
   - type: textarea
@@ -19,7 +19,7 @@ body:
     id: options
     attributes:
       label: Options
-      description: Include the reason for rejecting each option not recommended.
+      description: List the options you considered and explain why you recommend against each alternative.
     validations:
       required: true
   - type: textarea
@@ -32,9 +32,9 @@ body:
     id: decide
     attributes:
       label: What the owner must decide
-      description: Only what nobody else can decide. Leave empty if nothing.
+      description: List decisions that only the owner can make. Leave this field empty if there are none.
   - type: textarea
     id: slices
     attributes:
-      label: How to slice the work
-      description: One pull request per slice.
+      label: How to split the work
+      description: If the work needs several pull requests, describe a separate issue for each.

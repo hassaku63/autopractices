@@ -6,7 +6,7 @@ body:
     id: id
     attributes:
       label: Proposed item ID
-      description: kebab-case, prefixed by domain, e.g. gha-pin-actions-by-sha. Never changes once merged.
+      description: Use kebab-case with the prefix for this domain in practices/domains.yaml, such as gha-pin-actions-by-sha. The ID is permanent after merge.
     validations:
       required: true
   - type: input
@@ -31,14 +31,14 @@ body:
     id: claim
     attributes:
       label: Claim
-      description: 2-4 lines in your own words.
+      description: State the claim in 2–4 lines, in your own words.
     validations:
       required: true
   - type: textarea
     id: sources
     attributes:
       label: Sources
-      description: Public URLs only. Prefer primary sources (standards, official docs).
+      description: Use only public URLs. Prefer primary sources such as standards and official documentation.
     validations:
       required: true
   - type: textarea
@@ -47,7 +47,7 @@ body:
       label: Why this is not general knowledge
       description: >-
         What would an agent get wrong without this item? A long-standing practice qualifies when agents commonly break it.
-        Closing a candidate as general knowledge needs evidence that models already follow it without being told, not a bare label.
+        Reviewers who close a candidate as general knowledge must show evidence that models already follow the practice without being told.
     validations:
       required: true
   - type: checkboxes

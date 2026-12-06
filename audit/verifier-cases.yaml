@@ -1,6 +1,6 @@
-# Verifier evaluation corpus (ADR 0007). Each case is a current item, changed by exact text
-# replacements (each `old` must occur exactly once in the item). A case without `defect` is clean
-# and should pass; a case with one should fail.
+# Verifier evaluation cases (ADR 0007). Apply any entries in `replace` in order. Each
+# `old` string must occur exactly once before its replacement. A case with `defect`
+# should fail. A case without `defect` should pass.
 cases:
   - id: omitzero-wrong-version
     item: go-json-omitzero

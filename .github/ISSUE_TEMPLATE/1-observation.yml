@@ -1,12 +1,12 @@
 name: Observation
-description: Something you noticed. Not yet a proposal.
+description: Record something you noticed.
 labels: [observation]
 body:
   - type: input
     id: item
     attributes:
       label: Item
-      description: "The item ID, when the observation is about one item (for example from a plugin skill, ADR 0013)."
+      description: "If this observation is about one practice item, enter its ID."
     validations:
       required: false
   - type: textarea
@@ -26,4 +26,4 @@ body:
     id: evidence
     attributes:
       label: Evidence
-      description: Logs or short excerpts. Do not paste long quotes from sources (ADR 0003).
+      description: Share logs or short excerpts. Follow the quote limits in ADR 0003.

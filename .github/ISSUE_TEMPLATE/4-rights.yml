@@ -4,7 +4,7 @@ labels: [rights]
 body:
   - type: markdown
     attributes:
-      value: Thank you for reaching out. We remove quotes on request. Please do not include personal contact details; we reply on this issue.
+      value: Thank you for reaching out. We remove quotes on request. We reply on this issue. Please leave out personal contact details.
   - type: input
     id: source
     attributes:
@@ -16,7 +16,7 @@ body:
     id: location
     attributes:
       label: Where it is quoted
-      description: File paths or item IDs, if you know them.
+      description: If you know the file paths or item IDs, enter them here.
   - type: dropdown
     id: request
     attributes:
