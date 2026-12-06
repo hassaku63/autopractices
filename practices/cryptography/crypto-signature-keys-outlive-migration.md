@@ -85,3 +85,4 @@ Key exchange faces record-now-decrypt-later, so it migrates first. Signatures do
 - Do not delay signature migration forever because there is no store-now-decrypt-later risk. OpenSSH's point is only that existing recorded traffic is not exposed that way; classical signature keys still need retirement before a CRQC.
 - Do not pick LMS/XMSS unless the use case can keep state; NCSC limits them to a subset of cases such as firmware and software signing.
 - Hybrid authentication inside a PKI is harder than hybrid key exchange; NCSC prefers a clear path to a fully post-quantum PKI over an indefinite hybrid stopgap.
+- Filippo Valsorda's post links the NSA advisory at https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF . This repository has not opened it, and this item does not rest on it.
