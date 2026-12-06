@@ -1,6 +1,6 @@
 ---
 id: synth-gha-each-control-closes-one-path
-title: In GitHub Actions, what a job holds is within reach of its code, and each control closes only one path
+title: In GitHub Actions, what a job holds is within reach of its code, and controls address different exposures
 status: active
 cites:
   - gha-audit-third-party-action-source
@@ -62,7 +62,7 @@ Each item ties exposure to what the job, or the workflow, holds:
 
 Read together, the items do not make untrusted code safe inside a privileged job. They take privilege away from the job, or take the untrusted code out of it:
 - a narrower token, no stored git credential, fewer secrets;
-- or a separate job, a separate workflow, or a read-only trigger (`pull_request`).
+- or a separate job or workflow, such as a `pull_request` workflow with restricted permissions.
 
 ### A job boundary narrows exposure but does not isolate
 
@@ -74,9 +74,9 @@ Three items name ways that one job, or one run, can reach another:
 - `gha-no-self-hosted-runners-public-repo`: a self-hosted runner can stay compromised after the job ends, nothing guarantees it runs only one job, and another job sharing the machine can read a secret passed on a command line. A runner registered at organization or enterprise level may serve several repositories.
 - `gha-pull-request-target-blocked-public`: a `workflow_run` workflow treats artifacts uploaded by the run that triggered it as untrusted data, since a fork can control their contents.
 
-So moving the untrusted code into its own job is necessary but not the end of the review. The shared machine, the shared workspace, and the artifacts passed between runs still connect the jobs. The items give these channels as examples. They do not say the list is complete.
+If you move untrusted code to a separate job, check what the jobs still share. The items give examples: a shared machine or workspace, and artifacts passed between runs.
 
-### Each control covers one exposure, and says nothing about the others
+### Controls that address different exposures cannot replace one another
 
 - Label: inferred
 - Items: `gha-token-permissions-review`, `gha-checkout-persist-credentials`, `gha-reusable-workflow-named-secrets`, `gha-secret-redaction-limits`, `gha-no-self-hosted-runners-public-repo`
@@ -89,10 +89,10 @@ The items describe separate controls for separate exposures. Most limit somethin
 | `persist-credentials: false` (`gha-checkout-persist-credentials`) | The git credential that checkout stores for later steps | `GITHUB_TOKEN` given to a step through `github.token` or `env`, which `permissions:` scopes |
 | Named secrets instead of `secrets: inherit` or `toJson(secrets)` (`gha-reusable-workflow-named-secrets`) | Which secrets a called workflow or the runner receives | Not stated in the item |
 | Log redaction (`gha-secret-redaction-limits`) | Which secret values appear in the run log, by exact match only | Single fields of a structured secret, derived values that were not registered, secrets the job never used, and secrets sent to other hosts |
-| Environment with required reviewers (`gha-no-self-hosted-runners-public-repo`) | Who receives environment secrets | The self-hosted machine the job runs on, which stays unisolated |
+| Environment with required reviewers (`gha-no-self-hosted-runners-public-repo`) | Access to environment secrets | The self-hosted machine the job runs on, which stays unisolated |
 | GitHub-hosted runner (`gha-no-self-hosted-runners-public-repo`) | Compromise that outlasts the job, because each job starts on a fresh virtual machine | Not stated in the item |
 
-A job exposed in several of these ways needs several of these controls. Setting one, such as a read-only token, does not answer the questions the others answer.
+Review each exposure that exists in the job. For example, a read-only `GITHUB_TOKEN` cannot authorize repository writes while code in the job can still read secrets passed to it.
 
 ### For third-party code, fixing the version, reading the source, and limiting its reach are separate steps
 
@@ -123,7 +123,7 @@ Each item describes a guard or fix with a narrow scope, and a change it rejects 
 | `gha-untrusted-input-via-env` | Binding the value in `env:` keeps it out of the script text | Writing `${{ env.NAME }}` in the script, which is still template substitution |
 
 The items also say what the guards do not see:
-- `gha-checkout-unsafe-pr-optout`: pull request code that arrives through `git`, `gh`, or downloaded artifacts; a third-party repository checked out under a privileged event; pwn requests through `issue_comment` and other events.
+- `gha-checkout-unsafe-pr-optout`: pull request code that arrives through `git`, `gh`, or downloaded artifacts; a third-party repository checked out under a privileged event; fork code fetched and run by workflows triggered by `issue_comment` or other privileged events.
 - `gha-pull-request-target-blocked-public`: private and internal repositories.
 
 Contributor content also arrives without any checkout. `gha-untrusted-input-via-env` names pull request titles, branch names, and issue bodies that a `${{ }}` expression pastes into a script.
