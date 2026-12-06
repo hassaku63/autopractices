@@ -31,7 +31,7 @@ sources:
     quote: "To clean up a worktree that the sweep keeps, run `git worktree remove`, adding `--force` if the worktree has uncommitted changes or untracked files."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -53,4 +53,3 @@ Git lets a branch be checked out in only one worktree at a time, so a branch an 
 - `git worktree remove --force` discards uncommitted and untracked work. Commit, push, or copy out what you need first; gitignored files are never protected by the clean check.
 - If a directory was already deleted by hand, run `git worktree prune` (try `-n` first to see what it would drop) instead of leaving stale entries; until then, `git worktree add` refuses to reuse that path without `--force`.
 - Agent tools may create and clean up their own worktrees automatically, with their own retention rules; this item covers worktrees you manage or clean up yourself.
-- Plain git worktree use without agents is out of scope for this domain.
