@@ -21,7 +21,7 @@ review_interval_days: 180
 
 ## Claim
 
-When passing a secret as a structured attribute to Go's `log/slog`, give its type a `LogValue() slog.Value` method that returns a safe replacement, such as a fixed placeholder. Use `HandlerOptions.ReplaceAttr` to rewrite or discard attributes selected by their key.
+When passing a secret as a structured attribute to Go's `log/slog`, use a `LogValue() slog.Value` method on the secret's type for value-based redaction that returns a safe replacement, such as a fixed placeholder. Use `HandlerOptions.ReplaceAttr` when the redaction rule depends on attribute or group names rather than the value's type.
 
 ## Decision questions
 

@@ -29,11 +29,11 @@ review_interval_days: 180
 
 ## Claim
 
-When a Go function returns an error, usually leave logging to the caller. The caller can decide whether to log the failure, limit how often it is logged, recover, or stop. If this function handles the error and reports it through a log, give maintainers enough context to diagnose the failure while keeping sensitive user data out of unsuitable logs.
+When a Go function returns an error, usually leave logging to the caller. The caller can decide whether to log the failure, limit how often it is logged, continue after handling it, or abort. If this function handles the error and reports it through a log, give maintainers enough context to diagnose the failure while keeping sensitive user data out of logs visible to untrusted readers or retained beyond need.
 
 ## Decision questions
 
-- Does the function log a failure and then return it? Can the caller handle the failure and decide whether it needs a log entry?
+- Does the function log a failure and then return it? Prefer returning the error without logging it, or logging it without returning it, so the caller is not left with a duplicate entry.
 - Does the function need to report an error without returning it? If it logs the failure, does the message say what went wrong and include only information appropriate for that destination?
 
 ## Misuse and limits
