@@ -506,7 +506,7 @@ def render_skill(domain: dict, items: list[Item]) -> str:
         f"Comment on it if one exists; otherwise run `gh issue create --repo {REPOSITORY}` with a body that starts with "
         "`<!-- autopractices:item=<id> -->` and a title in this form: "
         f"`content-fix({name}/<id>): <what does not match>` when a statement in the item is not what its source says, "
-        f"or `observation({name}/<id>): <what you saw>` for anything else. "
+        f"or `{name}/<id>: <what you saw>` for anything else. "
         "Do not pass `--label`: GitHub drops labels from users without push access, and a workflow adds the label from the title. "
         "Write in English. Describe the mismatch in general terms; "
         "do not include private details of the user's repository. If `gh` is not available, draft the issue for the user.",

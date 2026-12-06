@@ -19,10 +19,9 @@ from collections.abc import Callable
 KINDS = ("candidate", "drift", "stale", "content-fix", "harness", "rights")
 # An issue that carries one of these is already placed; leave it alone.
 PLACED = frozenset({"observation", "proposal", "ready", *KINDS})
-# Title prefix -> labels. Only `observation` and the kind labels can come from a title. `proposal`, `ready`,
+# Title prefix (a kind) -> labels. Only `observation` and the kind labels can come from a title. `proposal`, `ready`,
 # `needs-decision`, and `priority:high` are set by people with write access: the weekly agent run works `ready` issues.
 FROM_PREFIX = {
-    "observation": ["observation"],
     "candidate": ["candidate"],
     "drift": ["drift"],
     "stale": ["stale"],
@@ -30,7 +29,7 @@ FROM_PREFIX = {
     "harness": ["harness"],
     "rights": ["rights"],
 }
-FALLBACK = ["observation"]  # the first stage of the flow in AGENTS.md; the owner promotes the issue from there
+FALLBACK = ["observation"]  # no kind in the title: the first stage of the flow in AGENTS.md; the owner promotes it from there
 PREFIX = re.compile(r"\s*([A-Za-z][A-Za-z-]*)\s*[(:]")
 
 
