@@ -32,4 +32,4 @@ Give columns that hold money, or any figure that has to come out exact, the Post
 ## Misuse and limits
 
 - With a declared scale, as in `numeric(10, 2)`, PostgreSQL rounds extra fractional digits on input and raises an error if the integer part is too long. Choose the precision and scale on purpose.
-- `numeric` is exact only where the operation allows it; the page names addition, subtraction, and multiplication, not every operation.
+- `numeric` is exact only where the operation allows it; the PostgreSQL manual names addition, subtraction, and multiplication, not every operation.
