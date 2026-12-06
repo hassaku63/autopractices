@@ -15,7 +15,7 @@ sources:
     quote: "When an application receives this error message, it should abort the current transaction and retry the whole transaction from the beginning."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
@@ -34,7 +34,7 @@ PostgreSQL defaults to Read Committed. Under Repeatable Read or Serializable, co
 ## Misuse and limits
 
 - Do not retry only the statement that failed, and do not keep results read during the aborted attempt; the documentation says applications must not depend on them.
-- Do not switch to Repeatable Read to enforce a business rule across rows: it still allows serialization anomalies, and the documentation says such rules are unlikely to work at that level without careful explicit locking.
-- Serializable can still report unique constraint violations that a serial execution would not, when some transactions insert keys without first checking that the key is free. The documentation avoids this by having every such transaction check first.
+- Do not switch to Repeatable Read to enforce a business rule across rows: it still allows serialization anomalies, and the documentation says such rules are unlikely to work at that level unless explicit locks block the conflicting transactions.
+- Serializable can still report unique constraint violations that a serial execution would not, when some transactions insert keys without first checking that the key is free. The documentation's remedy is for every such transaction to check first.
 - Changes to a sequence, including the counter behind a `serial` column, are not rolled back when a transaction aborts, so a retried transaction does not reuse the values the failed attempt consumed.
 - Restarting transactions has a cost. For performance under Serializable, the documentation advises declaring transactions `READ ONLY` when possible and keeping each transaction no larger than integrity requires.

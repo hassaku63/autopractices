@@ -29,7 +29,7 @@ review_interval_days: 180
 
 ## Claim
 
-In SQLite, a column declared `INTEGER PRIMARY KEY` is the table's rowid under a different name, and an insert that leaves it empty gets a fresh integer automatically. All `AUTOINCREMENT` adds is a guarantee that an ID is never handed out twice and always grows, which plain rowids can break after the row with the highest ID is deleted. It costs extra work on every insert, so leave it out unless the application depends on that.
+In SQLite, a column declared `INTEGER PRIMARY KEY` is the table's rowid under a different name, and an insert that leaves it empty gets a fresh integer automatically. All `AUTOINCREMENT` adds is a guarantee that an ID, once committed, is never handed out again and that IDs always grow, which plain rowids can break after the row with the highest ID is deleted. It costs extra work on every insert, so leave it out unless the application depends on that.
 
 ## Decision questions
 

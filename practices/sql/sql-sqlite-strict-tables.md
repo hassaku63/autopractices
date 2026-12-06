@@ -29,7 +29,7 @@ review_interval_days: 180
 
 ## Claim
 
-An ordinary SQLite table treats declared column types as hints: a value that cannot be converted is stored as given, with no error. Its primary key also accepts NULL, unless the column is `INTEGER PRIMARY KEY` or the table is `WITHOUT ROWID`. If the application expects the enforcement other SQL engines give, end `CREATE TABLE` with `STRICT` (SQLite 3.37.0 or later). Otherwise, mark each primary-key column `NOT NULL`.
+An ordinary SQLite table treats declared column types as hints: a value that cannot be converted is stored as given, with no error. Its primary key also accepts NULL, unless the column is `INTEGER PRIMARY KEY` or the table is `WITHOUT ROWID`. If the application expects the enforcement other SQL engines give, end `CREATE TABLE` with `STRICT` (SQLite 3.37.0 or later), which also makes primary-key columns `NOT NULL`. Without `STRICT`, mark each primary-key column `NOT NULL`.
 
 ## Decision questions
 
