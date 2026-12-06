@@ -10,7 +10,7 @@ cites:
   - ts-node-util-parseargs-styletext
   - ts-tsconfig-ts7-removed-options
 verified_at: 2026-12-06
-edited_at: 2026-12-06
+edited_at: 2026-12-07
 review_interval_days: 180
 ---
 
@@ -41,7 +41,7 @@ In a TypeScript or Node.js repository, what decides whether a piece of version-g
 
 Each of these items asks which release the code must still run or build on before it recommends a built-in. `ts-node-import-meta-dirname` asks for the minimum Node.js version consumers run, and keeps the existing `import.meta.url` conversion when that floor is below the stable API. `ts-node-require-esm` asks which Node.js versions the code must run on, and only then prefers plain `require()` of an ESM-only package over `import()` workarounds. `ts-node-native-type-stripping` asks whether every runtime on a supported LTS line is at a version where type stripping is on by default. `ts-tsconfig-ts7-removed-options` asks which TypeScript version builds the project, because under 6.0 the deprecated options produce deprecation errors that `"ignoreDeprecations": "6.0"` can silence, while under 7.0 they are hard errors.
 
-Taken together, the choose/stop decision is not "is the feature available on some current Node or TypeScript?" It is "does every release this repository still supports sit at or above the feature's floor?" If any required runtime or compiler is below that floor, the built-in advice does not apply yet.
+Taken together, whether to adopt the built-in is not "is the feature available on some current Node or TypeScript?" It is "does every release this repository still supports sit at or above the feature's floor?" If any required runtime or compiler is below that floor, the built-in advice does not apply yet.
 
 ### Each built-in has its own point-release floor on an LTS line
 
@@ -91,4 +91,5 @@ In these cases the older form is what the item asks for until the floor is raise
 - The principles rest on six items. Other Node.js or TypeScript built-ins may be gated differently.
 - The options named here for a feature above the support floor (adopt the built-in) or below it (keep the older form, or raise the floor) are the ones the items discuss. The items do not say that no other option exists.
 - Production guidance to stay on Active or Maintenance LTS appears in `ts-node-require-esm` and `ts-node-native-type-stripping` only, and is not generalized beyond those items' decision questions.
+- `ts-node-package-exports-breaking` and `ts-node-stream-pipeline-over-pipe` were considered and are not cited. They address package export surface for consumers and stream teardown (`pipeline` over `.pipe()`), not Node.js or TypeScript release floors, so they sit outside this synthesis's floor question and do not change the principles.
 - This synthesis covers the cited `typescript-node` items only. It was not checked against other languages or domains.
