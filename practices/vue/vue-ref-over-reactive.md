@@ -21,7 +21,7 @@ review_interval_days: 180
 
 ## Claim
 
-Declare reactive state with `ref()` by default. Vue tracks a `reactive()` object through property access on that one proxy. Copying a primitive property out, whether by destructuring or by handing it to a function as an argument, yields a plain value cut off from later changes. Assigning a new `reactive()` object to the same variable drops the tracking of the first one. A ref avoids both, since it can be passed around and its `.value` replaced while staying tracked.
+Declare reactive state with `ref()` by default. Vue tracks a `reactive()` object through property access on that one proxy. Copying a primitive property out, whether by destructuring or by handing it to a function as an argument, yields a plain value cut off from later changes. Assigning a new `reactive()` object to the same variable breaks the reactivity connection to the first one. A ref avoids both, since it can be passed around and its `.value` replaced while staying tracked.
 
 ## Decision questions
 

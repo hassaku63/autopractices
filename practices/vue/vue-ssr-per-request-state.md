@@ -21,7 +21,7 @@ review_interval_days: 180
 
 ## Claim
 
-In a server-rendered Vue app, keep user- or request-specific data out of state created at a module's top level, such as an exported `reactive()` store. A server usually initializes modules once at startup and reuses them across requests, so such state is shared, and one user's data can surface in another user's page. Build a fresh app, router, and stores inside a function called for each request, and pass shared state down with app-level `provide`.
+In a server-rendered Vue app, keep user- or request-specific data out of state created at a module's top level, such as an exported `reactive()` store. A server usually initializes modules once at startup and reuses them across requests, so such state is shared, and one user's data can surface in another user's page. Build a fresh app, router, and stores inside a function called for each request, and pass that request's state down with app-level `provide`.
 
 ## Decision questions
 
@@ -32,5 +32,5 @@ In a server-rendered Vue app, keep user- or request-specific data out of state c
 
 ## Misuse and limits
 
-- Reloading every module on each request would also avoid the problem, but the page warns that it costs a lot of server performance.
+- Reloading every module on each request would also avoid the problem, but the SSR guide warns that it would significantly affect server performance.
 - The leak needs requests from different users to be handled by the same server instance, so a test with one user does not reveal it.

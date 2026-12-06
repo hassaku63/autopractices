@@ -25,7 +25,7 @@ sources:
     quote: "Reactive Props Destructure has been stabilized in 3.5. With the feature now enabled by default, variables destructured from a defineProps call in <script setup> are now reactive."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
@@ -36,13 +36,13 @@ In Vue 3.5 and later, props destructured from `defineProps` in `<script setup>` 
 ## Decision questions
 
 - Does the project run Vue 3.5 or later? In 3.4 and earlier, a destructured prop is a constant that never updates.
-- Does the component use type-based `defineProps<...>()` together with `withDefaults`? That is the case where destructuring with defaults simplifies the code most.
+- Does the component use type-based `defineProps<...>()` together with `withDefaults`? That is the case the guide calls particularly useful for JavaScript default values.
 - Is a destructured prop passed directly to `watch` or to a composable? Wrap it in a getter; the compiler flags `watch(foo)` because it receives a value, not a reactive source.
 - Does the composable that receives the getter read it inside a computed or watcher, for example after normalizing it with `toValue()`? Otherwise changes are not tracked.
 - Would the team find destructured props hard to tell apart from local variables? Vue's editor tooling offers opt-in inlay hints for them.
 
 ## Misuse and limits
 
-- Do not tell agents or readers that destructuring props always loses reactivity; that holds only for Vue 3.4 and earlier.
+- Do not tell agents or readers that destructuring props always loses reactivity; the loss happens only in Vue 3.4 and earlier.
 - The rewrite to `props.x` applies only to code in the same `<script setup>` block. A destructured variable passed out to another function is just its current value unless wrapped in a getter.
-- `withDefaults` and `props.x` access still work; this item is about the simpler form being available, not about the older form being removed.
+- `withDefaults` and `props.x` access still work; this item is about the destructuring form being available, not about the older form being removed.
