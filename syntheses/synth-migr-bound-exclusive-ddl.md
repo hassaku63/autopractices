@@ -14,7 +14,7 @@ review_interval_days: 180
 
 ## Question and scope
 
-On a live PostgreSQL table, how do the `db-migrations` items say to spend locks and table rewrites? This synthesis cites all four active `migr-*` items. Together they treat DDL as a budget: inspect what the statement will lock and, where the item says so, whether it rewrites; bound how long it waits for locks; and keep long verification or index work off the path that blocks other writers. No cited item states these principles in general terms, so all are `inferred`.
+On a live PostgreSQL table, how do the `db-migrations` items say to spend locks and table rewrites? This synthesis cites all four active `migr-*` items. Together they treat DDL as a budget: inspect what the statement will lock and, where the item says so, whether it rewrites; bound how long it waits for locks; and keep long verification or index work off the path that blocks other writers. The lock-and-rewrite inspection and the writer-blocking split are `inferred`. Bounding the wait with `lock_timeout` is `stated` by `migr-lock-timeout`.
 
 ## Evidence
 
@@ -43,14 +43,12 @@ Read together: both items ask which lock the statement takes before you run it. 
 
 ### Cap how long the migration waits for the locks it still needs
 
-- Label: inferred
-- Items: `migr-lock-timeout`, `migr-alter-table-rewrites`
+- Label: stated
+- Items: `migr-lock-timeout`
 
-`migr-lock-timeout` says that without a timeout the DDL waits indefinitely for conflicting locks to clear. Set `lock_timeout` in the migration's own session, not in `postgresql.conf`, so the statement aborts after a bounded wait. The limit applies per lock-acquisition attempt; plan to retry after the conflicting transaction ends. `lock_timeout` does not limit how long the statement runs once it holds its locks. That item also states that `ACCESS EXCLUSIVE` conflicts with every other mode.
+`migr-lock-timeout` says that without a timeout the DDL waits indefinitely for conflicting locks to clear. Set `lock_timeout` in the migration's own session, not in `postgresql.conf`, so the statement aborts after a bounded wait. The limit applies per lock-acquisition attempt; plan to retry after the conflicting transaction ends. `lock_timeout` does not limit how long the statement runs once it holds its locks. That item also states that `ACCESS EXCLUSIVE` conflicts with every other mode, including the lock a plain `SELECT` holds until its transaction ends.
 
-`migr-alter-table-rewrites` establishes why that wait matters for ordinary `ALTER TABLE`: the default lock is `ACCESS EXCLUSIVE` unless an exception is listed, so many live alters take the lock that `migr-lock-timeout` says conflicts with every other mode.
-
-Together: after you know the lock, bound the wait for it. Aborting on timeout is part of the budget; leaving DDL parked forever for a lock is not.
+After you know the lock (previous principle), bound the wait for it as this item states. Aborting on timeout is part of the budget; leaving DDL parked forever for a lock is not.
 
 ### Keep long index builds and constraint scans off the writer-blocking path
 
@@ -73,7 +71,7 @@ Read together: both items split work so the long part does not run under the loc
 
 ## What cannot be said
 
-- No cited item states these principles as a single "budget" rule. Each principle is a pattern across the items listed under it.
+- No cited item states the lock-and-rewrite inspection or the writer-blocking split as a single "budget" rule; those are patterns across the items listed under them. The wait-cap principle is stated by `migr-lock-timeout` alone.
 - The items do not say how large a table must be before concurrent indexing or `NOT VALID` is required, or how to choose a numeric `lock_timeout`.
 - `migr-not-valid-then-validate` does not apply `NOT VALID` to `UNIQUE` or `PRIMARY KEY`; for those it points at `CREATE UNIQUE INDEX CONCURRENTLY` then `USING INDEX`, which this synthesis does not expand beyond that pointer.
 - Concurrent builds and `VALIDATE CONSTRAINT` still take locks and can slow other work; the items do not claim they are free.
