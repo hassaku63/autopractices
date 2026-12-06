@@ -11,7 +11,7 @@ sources:
     publisher: Anthropic (Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe)
     kind: vendor-blog
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "You won't know if your graders are working well unless you read the transcripts and grades from many trials."
     license: unknown
   - url: https://code.claude.com/docs/en/best-practices.md
@@ -19,10 +19,10 @@ sources:
     publisher: Anthropic
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "To check the hook, ask Claude to add a badly indented line to a file Prettier formats."
     license: unknown
-verified_at: 2026-12-05
+verified_at: 2026-12-06
 edited_at: 2026-12-06
 review_interval_days: 90
 related: [harness-hard-rules-outside-prompts, harness-review-stale-assumptions]
@@ -30,7 +30,7 @@ related: [harness-hard-rules-outside-prompts, harness-review-stale-assumptions]
 
 ## Claim
 
-A harness check that has never been seen to fire gives false confidence: a wrong matcher, a swallowed exit code, or a grader that rejects valid work all look like "no problems". Before relying on a new hook, lint rule, skill, or grader, run it once on a deliberately broken case and once on a correct one, and read what the agent actually did. Prefer cases taken from real failures.
+A harness check that has never been seen to fire gives false confidence. Before relying on a new hook, lint rule, skill, or grader, run it once on a deliberately broken case and once on a correct one, and read what the agent actually did. Prefer cases taken from real failures.
 
 ## Decision questions
 
