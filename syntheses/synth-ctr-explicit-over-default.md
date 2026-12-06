@@ -9,6 +9,7 @@ cites:
   - ctr-add-remote-checksum
   - ctr-dockerfile-build-checks
   - ctr-exec-form-entrypoint-cmd
+  - ctr-init-for-pid1
   - ctr-run-pipefail
   - ctr-dockerfile-secret-mounts
   - ctr-compose-secrets-not-env
@@ -19,9 +20,9 @@ review_interval_days: 180
 
 ## Question and scope
 
-When a Dockerfile or Compose file relies on the short, default form of an instruction, what does the build or the container actually do, and what has to be written out instead? This synthesis covers the `containers` domain. Of the twelve active items, nine are cited because they bear on three questions:
+When a Dockerfile or Compose file relies on the short, default form of an instruction, what does the build or the container actually do, and what has to be written out instead? This synthesis covers the `containers` domain. Of the thirteen active items, ten are cited because they bear on three questions:
 - what keeps an outside input (base image, package index, remote file, Dockerfile frontend version selected by `# syntax=`) fixed or current;
-- which process runs a shell-form instruction;
+- which process wraps the program: the shell for a shell-form instruction, or an init ahead of the program as PID 1;
 - how a credential reaches each step or service that needs it.
 
 The three left out are `ctr-compose-depends-on-healthy`, `ctr-compose-no-version-key`, and `ctr-dockerignore-root-anchored`: none of them bears on these three questions.
@@ -37,10 +38,11 @@ The three left out are `ctr-compose-depends-on-healthy`, `ctr-compose-no-version
 | [`ctr-dockerfile-build-checks`](../practices/containers/ctr-dockerfile-build-checks.md) | version-dependent | official | 0 | 3 | 0 |
 | [`ctr-dockerfile-secret-mounts`](../practices/containers/ctr-dockerfile-secret-mounts.md) | anti-pattern | official | 0 | 2 | 0 |
 | [`ctr-exec-form-entrypoint-cmd`](../practices/containers/ctr-exec-form-entrypoint-cmd.md) | anti-pattern | official | 0 | 3 | 0 |
+| [`ctr-init-for-pid1`](../practices/containers/ctr-init-for-pid1.md) | review-lens | official | 0 | 3 | 0 |
 | [`ctr-pin-base-image-digest`](../practices/containers/ctr-pin-base-image-digest.md) | contested | official | 0 | 1 | 0 |
 | [`ctr-run-cache-mounts`](../practices/containers/ctr-run-cache-mounts.md) | review-lens | official | 0 | 2 | 0 |
 | [`ctr-run-pipefail`](../practices/containers/ctr-run-pipefail.md) | anti-pattern | official | 0 | 2 | 0 |
-| 9 items | | | 0 | 18 | 0 |
+| 10 items | | | 0 | 21 | 0 |
 <!-- evidence:end -->
 
 ## Principles
@@ -93,6 +95,17 @@ Both items describe the same side effects of the way out:
 
 Reading the two together adds one more point. `ctr-run-pipefail` notes that a `SHELL` instruction also changes how later shell-form `CMD` and `ENTRYPOINT` run. `ctr-exec-form-entrypoint-cmd` notes that setting `SHELL` silences the `JSONArgsRecommended` check, while the program still runs as a child of that shell. So a `SHELL ["/bin/bash", "-c"]` added to get `pipefail` does not fix a shell-form `ENTRYPOINT` or `CMD`. It can hide that problem from the check.
 
+### Who is PID 1 decides whether stop signals reach the program
+
+- Label: inferred
+- Items: `ctr-exec-form-entrypoint-cmd`, `ctr-init-for-pid1`
+
+Both items turn on which process is PID 1 and how signals reach the long-running program:
+- `ctr-exec-form-entrypoint-cmd`: shell form puts `/bin/sh -c` as PID 1; that shell does not forward signals, so the program never sees `SIGTERM` from `docker stop`. Exec form (or `exec` in a script) makes the program PID 1 so the signal reaches it.
+- `ctr-init-for-pid1`: when the main program is PID 1, Linux ignores signals that have only a default action unless the program handles them, so `SIGTERM` and `SIGINT` do not stop it on their own. Programs that neither handle those signals nor reap exited children can run under `docker run --init` or Compose `init: true`, which places a minimal init ahead of the program as PID 1 to forward signals and reap.
+
+Reading them together separates two steps. Getting the program to PID 1 (exec form) is not the same as deciding whether that program can fill the init role. `--init` and Compose `init: true` do not replace exec form; without exec form (or `exec` in a script), a shell may still sit between the stop signal and the program.
+
 ### Grant each credential only to the build instruction or services that need it
 
 - Label: inferred
@@ -117,6 +130,7 @@ In both items the delivery is a file by default, and both name a limit on the co
 - Which instructions are in shell form? For each, which shell runs it (the default `/bin/sh -c`, or one set by an earlier `SHELL`), and does that matter here: a pipe in `RUN`, or signal delivery in `ENTRYPOINT` and `CMD`?
 - Is a `SHELL` instruction present? Which later `CMD` and `ENTRYPOINT` does it change, and is it the reason `JSONArgsRecommended` reports nothing?
 - Is every exec-form array valid JSON, with double quotes and escaped backslashes? Does it rely on variable expansion that only a shell would do?
+- Is the long-running program PID 1? If so, does it handle `SIGTERM`/`SIGINT` and reap children itself, or should `docker run --init` or Compose `init: true` place an init ahead of it?
 - For each credential, in which phase is it needed: image build, or container runtime? Is it handed only to the `RUN` step or the services that need it, and does the consumer read it without writing it anywhere else?
 
 ## Disagreements
@@ -131,6 +145,6 @@ The two items take different approaches to apt's cache and list directories, and
 - No cited item states these principles in general terms. Each is a pattern across the items listed under it, and holds only as far as those items show.
 - `ctr-add-remote-checksum` says nothing about how a checksum is updated when the remote file changes, and no item says whether Dependabot updates `ADD --checksum` values or `# syntax=` pins. The way-forward principle rests only on the base image digest and the syntax pin.
 - The items do not say how often tags move or package indexes change, so this synthesis makes no claim about how fast an unpinned input drifts.
-- `ctr-exec-form-entrypoint-cmd` notes that a program running as PID 1 takes on that role's responsibilities in Linux, such as cleaning up exited children. No item covers how to meet them, and this synthesis does not.
+- The items do not say which programs handle stop signals and reap on their own; `ctr-init-for-pid1` is a review lens, not a catalog of apps that need `--init`.
 - Runtime credentials outside Compose, for example with plain `docker run` or an orchestrator, are not covered by any cited item.
 - The principles cover Docker's Dockerfile frontend, BuildKit, and Compose as the items describe them, on Linux. They were not checked against Windows containers or other build tools.
