@@ -8,6 +8,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`gha-audit-third-party-action-source`](gha-audit-third-party-action-source.md) | Read a third-party action's source before adopting it, even when it is pinned | review-lens | official | active | 2026-12-06 |
+| [`gha-cache-poisoning-release-workflows`](gha-cache-poisoning-release-workflows.md) | Disable Actions caches in release and other high-trust publish workflows | anti-pattern | official | active | 2026-12-06 |
 | [`gha-checkout-persist-credentials`](gha-checkout-persist-credentials.md) | Keep persist-credentials false on checkout v6+ unless the job runs authenticated git | version-dependent | official | active | 2026-12-05 |
 | [`gha-checkout-unsafe-pr-optout`](gha-checkout-unsafe-pr-optout.md) | When actions/checkout refuses fork PR code, restructure the workflow instead of bypassing the check | version-dependent | official | active | 2026-12-05 |
 | [`gha-lockfile-over-sha-pinning`](gha-lockfile-over-sha-pinning.md) | In repositories with an actions lockfile, regenerate the lockfile instead of hand-pinning SHAs | version-dependent | official | active | 2026-12-05 |
