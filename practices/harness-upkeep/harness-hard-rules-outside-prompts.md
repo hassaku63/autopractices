@@ -51,5 +51,5 @@ Text in an instruction file is advice the model may judge inapplicable on a give
 
 - Do not turn preferences into hard blocks; every enforced rule fires wrongly sometimes and must be maintained, so keep the enforced set small.
 - A hook or check that delegates the decision to a model is still a judgment, not enforcement.
-- In Claude Code, a hook stops the action only by exiting with code 2 or returning a block decision. On most events, exit 1, a crash, a wrong path, or a timeout counts as a failed hook, and the action goes ahead. A broken policy hook then enforces nothing, unless it sets `onFailure: "block"` (Claude Code v2.1.295 or later; v2.1.328 or later for MCP tool hooks).
+- In Claude Code, a hook stops the action by exiting with code 2 or returning a block decision. On most events, exit 1, a crash, a wrong path, or a timeout counts as a failed hook, and the action goes ahead unless the hook sets `onFailure: "block"` (Claude Code v2.1.295 or later; v2.1.328 or later for MCP tool hooks). Without that setting, a broken policy hook enforces nothing.
 - Converting a rule into a check does not remove the need to tell the agent the command it can run to check its own work.
