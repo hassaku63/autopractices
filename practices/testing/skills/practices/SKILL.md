@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Testing practice independent of language. A tool tied to one language belongs to that language's domain. Use when writing, reviewing, or structuring tests in any language. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: test-coverage-not-a-target, test-no-bare-sleeps, test-prefer-real-and-fakes-over-mocks."
+description: "Testing practice independent of language. A tool tied to one language belongs to that language's domain. Use when writing, reviewing, or structuring tests in any language. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: test-coverage-not-a-target, test-no-bare-sleeps, test-prefer-real-and-fakes-over-mocks, test-quarantine-flaky-tests."
 ---
 
 # testing practices
@@ -21,6 +21,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **test-coverage-not-a-target** [anti-pattern] Do not make a coverage percentage the goal; judge tests by whether they would catch faults (verified 2026-12-05)
 - **test-no-bare-sleeps** [anti-pattern] Wait on a signal or poll with a timeout instead of fixed sleeps in tests (verified 2026-12-05)
 - **test-prefer-real-and-fakes-over-mocks** [contested] Prefer real dependencies, then fakes, over mock stubs, and assert on state rather than on calls (verified 2026-12-05)
+- **test-quarantine-flaky-tests** [anti-pattern] Quarantine flaky tests with a limit and return them to the main suite after fixing them (verified 2026-12-06)
 
 ## Feedback
 

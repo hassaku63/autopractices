@@ -10,4 +10,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`test-coverage-not-a-target`](test-coverage-not-a-target.md) | Do not make a coverage percentage the goal; judge tests by whether they would catch faults | anti-pattern | school | active | 2026-12-05 |
 | [`test-no-bare-sleeps`](test-no-bare-sleeps.md) | Wait on a signal or poll with a timeout instead of fixed sleeps in tests | anti-pattern | consensus | active | 2026-12-05 |
 | [`test-prefer-real-and-fakes-over-mocks`](test-prefer-real-and-fakes-over-mocks.md) | Prefer real dependencies, then fakes, over mock stubs, and assert on state rather than on calls | contested | school | active | 2026-12-05 |
+| [`test-quarantine-flaky-tests`](test-quarantine-flaky-tests.md) | Quarantine flaky tests with a limit and return them to the main suite after fixing them | anti-pattern | school | active | 2026-12-06 |
 <!-- index:end -->
