@@ -64,7 +64,7 @@ review_interval_days: 90
 
 ## Claim
 
-Go 1.24 and later and OpenSSL 3.5 offer the hybrid post-quantum group X25519MLKEM768 through their default group lists. An explicit list replaces that default: a Go `Config.CurvePreferences` or an OpenSSL group string without `DEFAULT` that leaves the hybrid group out turns it off, and so does Go's `GODEBUG=tlsmlkem=0`. When writing or reviewing TLS configuration, leave the group list unset or name X25519MLKEM768 in it, and check the group a connection negotiates.
+Go 1.24 and later and OpenSSL 3.5 offer the hybrid post-quantum group X25519MLKEM768 through their default group lists. An explicit list replaces that default: if a Go `Config.CurvePreferences` list or an OpenSSL group string without `DEFAULT` leaves the hybrid group out, the group is off. Go's `GODEBUG=tlsmlkem=0` turns it off too. When writing or reviewing TLS configuration, leave the group list unset or name X25519MLKEM768 in it, and check the group a connection negotiates.
 
 ## Decision questions
 
@@ -72,7 +72,7 @@ Go 1.24 and later and OpenSSL 3.5 offer the hybrid post-quantum group X25519MLKE
 - Is the list there to set a preference order? From Go 1.24 the package picks the key exchange order itself; the field now only switches groups on or off, so keeping a list for its order achieves nothing.
 - Is `GODEBUG=tlsmlkem=0` or `tlssecpmlkem=0` set? Each reverts its hybrid default. Go gives buggy servers that time out on large records as the case where `tlsmlkem=0` can help.
 - Does an OpenSSL group string name `DEFAULT`? `SSL_CTX_set1_groups_list()` sets the supported groups to the string, so a plain colon-separated list offers only the groups it names. Prepend or append groups to `DEFAULT`, or remove one with a `-` prefix, to keep the built-in list as the base.
-- Does Node.js code set `ecdhCurve`? Under TLS 1.3 this option decides which groups, and which key shares, the stack will offer or accept, and it accepts `X25519MLKEM768`, so a list given there offers the hybrid group only if it names it. When the option is not set, `tls.DEFAULT_ECDH_CURVE` (`'auto'`) applies.
+- Does Node.js code set `ecdhCurve`? Under TLS 1.3, `ecdhCurve` decides which groups and key shares the stack will offer or accept. The option accepts `X25519MLKEM768`, so a list given there offers the hybrid group only if it names it. When the option is not set, `tls.DEFAULT_ECDH_CURVE` (`'auto'`) applies.
 - Which group did the connection use? Read `ConnectionState.CurveID` (Go 1.25 and later), `SSL_get0_group_name()` in OpenSSL, or `tlsSocket.getEphemeralKeyInfo()` on a Node.js client socket. Node.js names the negotiated group under type `'TLSGroup'` when it has no peer temporary key object to describe; otherwise the result has type `'ECDH'` or `'DH'`, and it has no fields at all for a non-ephemeral key agreement.
 - Which hybrid group should a list name? RFC 10024 registers three and marks only X25519MLKEM768 as Recommended. The RFC ties the two NIST-curve hybrids to FIPS use cases: the P-256 one to settings where the ECDH half must be FIPS-approved too, the P-384 one to high-security settings that also want more margin.
 
