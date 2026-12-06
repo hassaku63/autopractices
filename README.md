@@ -2,7 +2,7 @@
 
 Raw material for AI coding harnesses: software engineering practices collected from public primary sources, with every claim pinned to its source and re-verified on a schedule.
 
-This repository is upstream. It collects, verifies, and keeps practices fresh, and publishes them as exports such as Claude Code plugins. Selecting practices for a project is done downstream.
+This repository is upstream of the projects that use its practices. It collects, verifies, and keeps practices fresh, and publishes them as exports such as Claude Code plugins. Each downstream project selects the practices it needs.
 
 This repository is being bootstrapped. See the open issues for the plan and [`docs/adr/`](docs/adr/) for decisions.
 
@@ -33,4 +33,4 @@ The skill's description is always in context; its index loads when an agent invo
 
 ## For rights holders
 
-If you hold rights to a source quoted here and want a quote changed or removed, please [open a rights holder contact issue](https://github.com/hassaku63/autopractices/issues/new?template=4-rights.yml). We will remove it.
+If you hold rights to a source quoted here and want a quote changed or removed, please [open a rights holder contact issue](https://github.com/hassaku63/autopractices/issues/new?template=4-rights.yml). We will remove the quote.
