@@ -56,7 +56,7 @@ Read together: labels, histogram versus summary, and unit spelling are all fixed
 
 `obs-log-injection` says untrusted data belongs in a structured encoder that escapes separators and line breaks for the format readers consume. Keep the message template constant, pass external values as fields or arguments, and bound their size. Parameterization alone does not neutralize special characters in the rendered output.
 
-`obs-log-retention-and-disposal` says that when a sink or export is added, the required retention period and deletion at its end must cover temporary debug logs and every backup, copy, and extract. Obligations may set the period. Deleting when a store fills can remove records too early or leave low-volume records too long.
+`obs-log-retention-and-disposal` says that when a sink or export is added, the required retention period and deletion at its end must cover temporary debug logs and every backup, copy, and extract. Legal, regulatory, and contractual obligations, or an owner decision when none of those apply, set the period. Deleting when a store fills can remove records too early or leave low-volume records too long.
 
 Together: deciding to "log this" is several decisions. A secret field must not appear as itself. An untrusted field must appear only through an encoder that preserves event boundaries. Every place the records land, including debug and extracts, must expire on the same retention clock. Omitting the secret, encoding each untrusted field, and scheduling deletion of the debug copy are all in scope when the export is designed.
 

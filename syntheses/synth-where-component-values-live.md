@@ -69,7 +69,7 @@ Check how the code accesses these values:
 - `react-server-functions-untrusted-input`: calling a Server Function like a local function is a convenience, and each call is a request to an endpoint any client code can reach.
 - `fe-vite-env-not-secret`: a secret given the prefix only so client code can read it is the sign it will leak.
 
-Taken together: before using a value in component code, find which side produced it and which side will receive it. Values arriving from the browser are treated as client input. Values sent to the browser are treated as visible to whoever receives them: anyone who loads the site for a `VITE_` variable, the caller for a Server Function's return value.
+Taken together: before using a value in component code, find which side produced it and which side will receive it. Values arriving from the browser are treated as client input. Values sent to the browser are treated as visible to whoever receives them: anyone who loads the site, in the case of a `VITE_` variable, or the caller for a Server Function's return value.
 
 ### When adding server rendering, recheck state ownership, render output, and template inputs
 
@@ -110,8 +110,11 @@ These examples show how a value can diverge from its inputs or from what another
 | `vue-define-model` | A `defineModel()` default used while the parent's bound variable is undefined | The child shows the default while the parent keeps undefined, and the two drift apart |
 
 Each item's fix removes the copy or moves the value into the tracked source:
-- React: compute it during render, reset with `key`, keep displayed values in state.
-- Vue: read through the source object, hold the value in `ref()`, pass a getter, give the parent's variable an initial value.
+- `react-derive-instead-of-effect`: compute it during render, or reset with `key`.
+- `react-refs-not-during-render`: keep displayed values in state.
+- `vue-ref-over-reactive`: read through the source object, or hold the value in `ref()`.
+- `vue-reactive-props-destructure`: pass a getter.
+- `vue-define-model`: give the parent's variable an initial value.
 
 The common question for both frameworks: where does the framework track this value, and is the code reading that place or a copy taken earlier?
 

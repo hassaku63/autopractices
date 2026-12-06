@@ -84,11 +84,7 @@ Taken together, the two items count more than the wording: `authn-generic-auth-r
 - Label: inferred
 - Items: `authn-password-policy-length-not-composition`, `authn-totp-replay-and-window`, `authn-password-reset-token-handling`, `authn-generic-auth-responses`
 
-Three items name attempt limits or rate limiting. The generic-response item calls for brute-force protection without specifying a limit:
-- `authn-password-policy-length-not-composition`: NIST requires limiting failed attempts on each account. The item says the password rules do not replace that limit, and that NIST sizes the blocklist on the assumption that it exists.
-- `authn-totp-replay-and-window`: strict attempt limits apply to TOTP verification, as to codes the server sends.
-- `authn-password-reset-token-handling`: protect the reset URL against someone trying token after token, for example with rate limiting.
-- `authn-generic-auth-responses`: defending against brute force also limits enumeration, because it keeps an attacker from probing many accounts in bulk. The item does not specify an attempt limit.
+Three items name attempt limits or rate limiting: `authn-password-policy-length-not-composition` (NIST requires limiting failed attempts on each account; the password rules do not replace that limit, and NIST sizes the blocklist on the assumption that it exists), `authn-totp-replay-and-window` (strict attempt limits apply to TOTP verification, as to codes the server sends), and `authn-password-reset-token-handling` (protect the reset URL against someone trying token after token, for example with rate limiting). `authn-generic-auth-responses` calls for brute-force protection without specifying a limit: defending against brute force also limits enumeration, because it keeps an attacker from probing many accounts in bulk.
 
 The password-policy item explains that NIST sizes the blocklist on the assumption that the account has an attempt limit. The other specific limits apply at TOTP verification and the reset URL. Review each flow separately. `authn-password-reset-token-handling` adds a constraint on the form of the limit: do not answer a forgotten-password attack with lockout, because anyone who knows a username could then keep its owner out. That constraint comes from one item and is not generalized here.
 
@@ -129,7 +125,7 @@ The server's part differs by item: it keeps sending the cookie attributes and ke
 
 - No cited item states any of these principles in general terms. Each is a pattern across the items listed under it and holds only as far as those items show.
 - The first principle lists what the cited items say to end for the events they cover. The items do not say what to end when a user changes their password or MFA methods outside a reset: `authn-regenerate-session-id-on-login` covers the current session only, `authn-password-reset-token-handling` covers resets and recovery, and `oauth-public-client-refresh-tokens` leaves refresh tokens optional. This synthesis does not fill that in.
-- Neither item under the fourth principle says how many bytes a character takes, so this synthesis does not say whether a 72-byte cap leaves room for 64 characters.
+- Neither item under "Choose the password length rules and the password hash together" says how many bytes a character takes, so this synthesis does not say whether a 72-byte cap leaves room for 64 characters.
 - Six of the nine cited authentication items cite OWASP cheat sheets, which this repository counts as tier 3 sources, and five rest on them alone; the Evidence table shows the tiers. The principles are no stronger than the items under them.
 - Delegated login (OAuth, OIDC, SAML) belongs to `oauth-oidc`. Only one item from that domain is cited, for refresh tokens, and the principles were not checked against the rest of it, or against `authorization` or `workload-identity`.
 - The items do not say how often each failure happens. This synthesis makes no claim about frequency or about which mechanism matters most.

@@ -65,7 +65,7 @@ The items separate waking someone from explaining and containing the storm:
 - `sre-multiwindow-burn-rate-alerts` pages when the budget would be gone within hours or a few days, and opens a ticket for slower burn. The short window ends the page soon after recovery.
 - `sre-alertmanager-grouping-inhibition` groups related alerts into one notification and inhibits child alerts while a parent such as "cluster unreachable" is firing, scoped with `equal` on shared labels.
 
-Impact decides page versus ticket or silence. Grouping, inhibition, and dashboards decide how the same problem is presented without multiplying pages.
+Impact decides page, ticket, or no notification. Grouping, inhibition, and dashboards decide how the same problem is presented without multiplying pages.
 
 ## Applying it
 
