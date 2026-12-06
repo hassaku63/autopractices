@@ -31,7 +31,7 @@ review_interval_days: 90
 
 ## Claim
 
-Since OpenSSH 10.1, ssh prints a warning whenever the negotiated key agreement is not post-quantum. OpenSSH explains it as the server offering neither of its two hybrid post-quantum algorithms. Fix the cause on the server: upgrade it, or correct a `KexAlgorithms` setting that excludes both. Turn the warning off with `WarnWeakCrypto` only scoped to named hosts whose risk you accept, for example with `Match host`, never for all hosts.
+Since OpenSSH 10.1, ssh prints a warning whenever the negotiated key agreement is not post-quantum. OpenSSH explains it as the server offering neither of its two hybrid post-quantum algorithms. Fix the cause on the server: upgrade it, or correct a `KexAlgorithms` setting that excludes both. If you turn the warning off with `WarnWeakCrypto`, scope it to named hosts whose risk you accept, for example with `Match host`; never turn it off for all hosts.
 
 ## Decision questions
 
@@ -43,7 +43,7 @@ Since OpenSSH 10.1, ssh prints a warning whenever the negotiated key agreement i
 ## Misuse and limits
 
 - Do not wave the warning away because quantum computers do not exist yet. OpenSSH's reason is "store now, decrypt later": an attacker can record sessions today and decrypt them once such a computer is available.
-- Keeping only a classical algorithm gains no strength. Each OpenSSH hybrid pairs a post-quantum scheme with a classical one (`mlkem768x25519-sha256` pairs ML-KEM with x25519), so it stays at least as strong as the classical part even if the post-quantum part is broken later.
-- The warning is about key agreement only. OpenSSH says signature algorithms carry no "store now, decrypt later" risk for past traffic; classical signature keys just need retiring before a capable quantum computer appears.
+- Dropping the hybrid for a classical-only algorithm gains no strength: each OpenSSH hybrid pairs a post-quantum scheme with a classical one (`mlkem768x25519-sha256` pairs ML-KEM with x25519), so it stays at least as strong as the classical part even if the post-quantum part is broken later.
+- The warning is about key agreement only. OpenSSH says signature algorithms carry no "store now, decrypt later" risk for past traffic; classical signature keys only need to be retired before a capable quantum computer appears.
 - For signatures, OpenSSH 10.6 enables the hybrid `ssh-mldsa44-ed25519` without the `@openssh.com` suffix that the experimental version from 10.4 carried. Keys made with that experimental support have to be regenerated or removed. Portable OpenSSH 10.6p2 also lets ssh and sshd accept it as a CA signature algorithm.
-- The 10.1 notes expect `WarnWeakCrypto` to govern further weak-crypto warnings later; weigh that before setting it for every host.
+- The 10.1 notes expect `WarnWeakCrypto` to govern further weak-crypto warnings later, which is one more reason not to set it for every host.

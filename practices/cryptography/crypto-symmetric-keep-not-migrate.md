@@ -40,7 +40,7 @@ A post-quantum migration replaces the public-key algorithms used for key establi
 
 ## Misuse and limits
 
-- The "double the key" advice reads Grover's algorithm at face value, as letting a quantum attacker search keys up to twice as long. NIST expects little or no gain against AES in practice: quantum hardware will likely cost more to run, and the full speedup needs Grover's steps to run one after another, while real attacks rely on massive parallelism.
+- The "double the key" advice reads Grover's algorithm at face value, as letting a quantum attacker search keys up to twice as long. NIST expects little or no gain against AES in practice: quantum hardware will likely cost more to run than classical hardware, and the full speedup needs Grover's steps to run one after another, while real attacks rely on massive parallelism.
 - Choosing AES-256 is still allowed: NIST lists 256-bit keys among the sizes current applications can use. Neither source calls for the larger key as a response to quantum computers.
 - NIST's expectation that AES stays secure assumes no new classical or quantum weakness in AES is found.
 - Keeping AES and SHA-256 still leaves the public-key migration to plan: NCSC warns that post-quantum algorithms may not slot into existing protocols or systems unchanged.
