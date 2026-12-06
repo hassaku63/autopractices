@@ -3,7 +3,7 @@
 The LLM steps (writer, verifier) run in the workflow with read-only tools. This script does
 everything around them, without an LLM:
 
-- pick:         choose `ready` stale/drift/candidate issues by the AGENTS.md rule, or, in a run the
+- pick:         choose `ready` stale/drift/content-fix/candidate issues by the AGENTS.md rule, or, in a run the
                 owner dispatches with a list of issues, those issues without the open pull request limit.
 - prepare:      fetch the item's sources (or, for a candidate, the URLs in the issue) with
                 scripts/fetcher.py into .cache/agent (never uploaded).
@@ -33,7 +33,7 @@ from fetcher import Fetcher  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / ".cache" / "agent"
-KIND_LABELS = ("stale", "drift")
+KIND_LABELS = ("stale", "drift", "content-fix")
 MAX_OPEN_AGENT_PRS = 3
 BRANCH_PREFIX = "agent/"
 BLOCKED_RE = re.compile(r"Blocked by #(\d+)", re.I)
@@ -175,8 +175,9 @@ def candidate_urls(body: str) -> list[str]:
     return urls[:MAX_CANDIDATE_SOURCES]
 
 
-def prepare(root: Path, item_id: str, issue: dict, fetcher: Fetcher, work: Path, new: bool = False) -> dict:
-    """Re-verification: fetch the item's sources. New item (candidate issue): fetch the URLs in the issue."""
+def prepare(root: Path, item_id: str, issue: dict, fetcher: Fetcher, work: Path, new: bool = False, fix: bool = False) -> dict:
+    """Re-verification: fetch the item's sources. New item (candidate issue): fetch the URLs in the issue.
+    Content fix (content-fix issue): the same fetch as re-verification, and the writer is told the mode."""
     (work / "sources").mkdir(parents=True, exist_ok=True)
     (work / "issue.json").write_text(json.dumps(issue, ensure_ascii=False, indent=2), encoding="utf-8")
     if new:
@@ -189,7 +190,7 @@ def prepare(root: Path, item_id: str, issue: dict, fetcher: Fetcher, work: Path,
         meta, _ = validate.split_frontmatter(path.read_text(encoding="utf-8"))
         (work / "item.md").write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
         urls = [source["url"] for source in meta["sources"]]
-        manifest = {"mode": "reverify", "item": item_id, "path": str(path.relative_to(root)), "sources": []}
+        manifest = {"mode": "content-fix" if fix else "reverify", "item": item_id, "path": str(path.relative_to(root)), "sources": []}
     for index, url in enumerate(urls, start=1):
         result = fetcher.fetch(url)
         entry = {
@@ -478,7 +479,10 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     number = issue["issue"]
 
     new = manifest.get("mode") == "new"
-    if proposal["outcome"] == "needs-owner" or (new and proposal["outcome"] != "update"):
+    fix = manifest.get("mode") == "content-fix"
+    # A content-fix without a change is not "already up to date": the verifier is not stable on the sentences a finding
+    # names, so the owner reads the finding. A bumped date must not close it either.
+    if proposal["outcome"] == "needs-owner" or ((new or fix) and proposal["outcome"] != "update"):
         _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"],
             f"The weekly agent run could not resolve this without an owner decision.\n\n{proposal['summary_en']}\n\n"
             f"## 日本語の要約\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
@@ -542,7 +546,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
              f"{proposal['summary_en']}\n\nRun: {run_url or 'local'}"])
         return f"#{number}: already up to date, closed"
     branch = f"{BRANCH_PREFIX}{manifest['item']}-{number}"
-    verb = "Add" if new else "Re-verify"
+    verb = "Add" if new else "Fix" if fix else "Re-verify"
     commit_files(repo, branch, files, f"{verb} {manifest['item']}\n\nCloses #{number}")
     body = pr_body(number, manifest, proposal, verdict, quotes, reasons, today, run_url, usage)
     url = _gh(["pr", "create", "-R", repo, "--base", "main", "--head", branch,
@@ -593,9 +597,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "prepare":
         issue = _gh_json([f"repos/{args.repo}/issues/{args.issue}", "--jq", "{number, title, body, labels: [.labels[].name]}"])
         new = "candidate" in issue["labels"]
+        fix = "content-fix" in issue["labels"]
         if not new and freshness.MARKER.format(id=args.item) not in (issue.get("body") or ""):
             raise SystemExit(f"issue #{args.issue} is not about {args.item}")
-        manifest = prepare(ROOT, args.item, {"issue": args.issue, "title": issue["title"], "body": issue["body"]}, Fetcher(), WORK, new=new)
+        manifest = prepare(ROOT, args.item, {"issue": args.issue, "title": issue["title"], "body": issue["body"]}, Fetcher(), WORK, new=new, fix=fix)
         print(json.dumps({s["index"]: s["outcome"] for s in manifest["sources"]}))
         skip = overdue_only(issue, manifest)
         if skip:
