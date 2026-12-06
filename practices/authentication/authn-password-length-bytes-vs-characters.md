@@ -43,12 +43,12 @@ A password length policy counted in characters and a hash input limit counted in
 ## Decision questions
 
 - In which unit is the length policy checked? NIST counts each Unicode code point as one character; a language's string length that reports UTF-16 code units or UTF-8 bytes is not that count.
-- At the hash call, how many bytes does the encoded password use? With bcrypt, OWASP's limit is 72 bytes for most implementations (or a lower library limit). A password that passes a 15- or 64-character policy can still exceed that byte cap once non-ASCII characters are encoded.
+- At the hash call, how many bytes does the encoded password use? With bcrypt, OWASP's limit is 72 bytes for most implementations (or a lower library limit). A password that meets a long character allowance, such as NIST's SHOULD permit at least 64 characters, can still exceed that byte cap once non-ASCII characters are encoded.
 - Does the code truncate to 72 bytes, or reject only after a silent cut? NIST requires verifying the entire submitted password without truncation, and the Authentication cheat sheet forbids silent truncation.
 - If users may choose passwords longer than the hash accepts, is the answer OWASP's pre-hash form for bcrypt (`authn-bcrypt-prehash-pitfalls`), a switch to Argon2id or another listed scheme, or an explicit byte maximum the policy states up front?
 
 ## Misuse and limits
 
-- Character minima and maxima from NIST (`authn-password-policy-length-not-composition`) still apply; this item only separates that character count from the hash's byte limit.
-- NFC normalization, when Unicode is accepted, runs before hashing the byte string that represents the password; it does not make one code point equal one byte.
-- OWASP still prefers Argon2id (or scrypt) over bcrypt for new systems; the 72-byte issue is a reason to leave bcrypt, not a reason to keep it with truncation.
+- NIST character minima in `authn-password-policy-length-not-composition` still apply, and NIST only recommends permitting a maximum of at least 64 characters rather than imposing a character maximum; this item only separates that character count from the hash's byte limit.
+- When Unicode is accepted, NIST says the verifier SHOULD apply NFC normalization before hashing the byte string that represents the password; that step does not make one code point equal one byte.
+- OWASP prefers Argon2id (or scrypt) over bcrypt for new systems. Where bcrypt remains, OWASP's answers are a 72-byte (or lower) maximum or the pre-hash form, not silent truncation.
