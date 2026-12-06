@@ -8,7 +8,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`k8s-helm-quote-string-values`](k8s-helm-quote-string-values.md) | Quote every string in a Helm chart's values, and do not count on YAML type tags | anti-pattern | official | active | 2026-12-06 |
-| [`k8s-helm4-cli-changes`](k8s-helm4-cli-changes.md) | For Helm 4, use --rollback-on-failure and --force-replace, and expect server-side apply on new releases | version-dependent | official | active | 2026-12-05 |
+| [`k8s-helm4-cli-changes`](k8s-helm4-cli-changes.md) | For Helm 4, use --rollback-on-failure and --force-replace, and expect server-side apply on new releases | version-dependent | official | active | 2026-12-06 |
 | [`k8s-memory-limit-cpu-limit`](k8s-memory-limit-cpu-limit.md) | Never let a Kubernetes memory limit exceed the memory request, and weigh CPU throttling before setting CPU limits | anti-pattern | official | active | 2026-12-06 |
 | [`k8s-native-sidecar-containers`](k8s-native-sidecar-containers.md) | Define sidecars as initContainers with restartPolicy Always, not as extra entries in containers | version-dependent | official | active | 2026-12-05 |
 | [`k8s-no-ingress-nginx`](k8s-no-ingress-nginx.md) | Do not target the retired Ingress NGINX controller in new manifests; prefer Gateway API | anti-pattern | official | active | 2026-12-05 |
