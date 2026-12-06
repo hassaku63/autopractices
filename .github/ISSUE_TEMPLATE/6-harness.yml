@@ -1,0 +1,19 @@
+name: Harness task
+description: A change to this repository's own mechanisms, such as scripts, workflows, agent instructions, templates, or ADRs.
+title: "harness(<area>): "
+labels: [harness]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or missing, and how you know.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Change
+      description: The files or behavior to change. Name the owner decision this rests on, if any.
+    validations:
+      required: true
