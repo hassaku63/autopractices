@@ -21,7 +21,7 @@ review_interval_days: 90
 
 ## Claim
 
-When adding a log sink or export, identify the required retention period and how records are deleted at its end. Include temporary debug logs and every backup, copy, and extract in that review. Legal, regulatory, and contractual obligations may determine the period.
+When adding a log sink or export, identify the retention period that applies and how records are deleted at its end. Include temporary debug logs and every backup, copy, and extract in that review. Legal, regulatory, and contractual obligations, or an owner decision when none of those apply, set the period.
 
 ## Decision questions
 

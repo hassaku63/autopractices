@@ -35,7 +35,7 @@ Keep user IDs, email addresses, and other values without a fixed set out of Prom
 
 - What query needs this label? Can it group requests by a fixed set of routes instead of recording paths with IDs in them?
 - How many label combinations can one instance produce, and how many instances will expose the metric? Estimate both from production traffic, not the values seen in development.
-- Does the metric already have more than 100 combinations, or could it reach that point? Check whether removing dimensions or moving per-entity analysis to a general-purpose processing system would answer the same question.
+- Does the design stay near Prometheus's fewer-than-10 combinations rule of thumb per metric? Treat that as the design target; a much larger count (on the order of 100 combinations) is a separate overload signal that should trigger removing dimensions or moving per-entity analysis to a general-purpose processing system.
 
 ## Misuse and limits
 

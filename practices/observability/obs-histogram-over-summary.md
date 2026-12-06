@@ -26,8 +26,8 @@ Use a Prometheus histogram when a latency percentile must represent requests ser
 ## Decision questions
 
 - Is the dashboard or alert supposed to describe one replica or all requests across the service? Look for queries that average the replicas' summary quantiles.
-- Does the query aggregate the histogram rates before calculating the percentile? For a classic histogram, keep the `le` label when summing bucket rates so the query retains the bucket boundaries.
-- Does the histogram resolution near the latency target give enough precision? For classic histograms, check that the bucket boundaries cover the needed range.
+- Does the query aggregate the histogram rates before calculating the percentile? The Claim covers both classic and native Prometheus histograms. For a classic histogram, keep the `le` label when summing bucket rates so the query retains the bucket boundaries; for a native histogram, confirm the aggregation still feeds `histogram_quantile()` after combining replicas.
+- Does the histogram resolution near the latency target give enough precision? For classic histograms, check that the bucket boundaries cover the needed range; for native histograms, check the configured resolution near that target.
 
 ## Misuse and limits
 
