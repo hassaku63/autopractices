@@ -23,7 +23,7 @@ review_interval_days: 180
 
 ## Claim
 
-For a small Node.js command-line tool, use `util.parseArgs()` for options and positionals and `util.styleText()` for terminal color. The former is stable from Node.js 20.0. For the latter, the stability boundary is 22.13 on the 22 line and 23.5 on the 23 line.
+For a Node.js command-line tool that needs typed options, aliases, and positionals without subcommand routing or generated help, use `util.parseArgs()` for those arguments and `util.styleText()` for terminal color. The former is stable from Node.js 20.0. For the latter, the stability boundary is 22.13 on the 22 line and 23.5 on the 23 line.
 
 ## Decision questions
 

@@ -25,8 +25,8 @@ When connecting Node.js streams, await `pipeline()` from `node:stream/promises` 
 
 ## Decision questions
 
-- Can every stage release its resources if another stage fails? Await the pipeline promise at the boundary that handles the operation's success or failure.
-- Does the pipeline include an HTTP request or response on a socket needed for an error reply? Check whether failure can destroy the socket before the reply goes out.
+- Can every stage release its resources if another stage fails? If yes, await the pipeline promise at the boundary that handles the operation's success or failure. If a stage must stay open after another fails, keep that stage out of the pipeline and handle its cleanup separately.
+- Does the pipeline include an HTTP request or response on a socket needed for an error reply? If failure would destroy the socket before the reply goes out, keep that response out of the pipeline.
 
 ## Misuse and limits
 

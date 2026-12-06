@@ -25,7 +25,7 @@ When adding `exports` to an existing Node.js package, map the entry points consu
 
 ## Decision questions
 
-- Which root and subpath imports worked before? Check deep imports, both extension spellings where supported, and package metadata access. Include the supported paths in the map.
+- Which root and subpath imports worked before? Check deep imports, paths with and without a `.js` extension when Node resolves both forms for that package type, and package metadata access such as importing `package.json`. Include the supported paths in the map.
 - Does an entry have multiple conditions? Node.js considers them in object order. Put the most specific applicable conditions first and `default` last.
 - What module system do the package's `.js` files use? Set `type` explicitly, including `commonjs` for a CommonJS package.
 
