@@ -47,7 +47,7 @@ review_interval_days: 90
 
 ## Claim
 
-Check the standard library before adding a post-quantum Go dependency. Go 1.24 adds `crypto/mlkem` and enables hybrid X25519MLKEM768 when TLS uses its default curve preferences. Go 1.26 adds two hybrid groups to that default, and Go 1.27 adds ML-DSA in `crypto/mldsa`, `crypto/x509`, and TLS 1.3. The same releases also tighten RSA key-size and TLS 1.2 signature defaults; GODEBUG settings can restore older behavior for tests or old peers.
+Check the standard library before adding a post-quantum Go dependency. Go 1.24 adds `crypto/mlkem` and enables hybrid X25519MLKEM768 when TLS uses its default curve preferences. Go 1.26 adds two hybrid groups to that default, and Go 1.27 adds ML-DSA in `crypto/mldsa`, `crypto/x509`, and TLS 1.3. Go 1.24 also rejects RSA keys shorter than 1024 bits, and Go 1.25 disables SHA-1 signatures in TLS 1.2 by default; GODEBUG settings can restore older behavior for tests or old peers.
 
 ## Decision questions
 
