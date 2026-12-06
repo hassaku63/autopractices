@@ -29,7 +29,7 @@ review_interval_days: 90
 
 ## Claim
 
-Dependabot waits 3 days after a release before it considers that version for a version update, even when `dependabot.yml` has no `cooldown` key. Do not add `cooldown` to get a wait that already exists, and do not expect a version update pull request on release day unless the dependency is on its `exclude` list. The wait never applies to security updates. Set `cooldown` in an `updates` entry only to change the number of days or the dependencies it covers.
+Dependabot waits 3 days after a release before considering that version for a version update, even with no `cooldown` key. Do not add `cooldown` just for that wait, and do not expect a version-update PR on release day unless `cooldown` settings leave the dependency out of the wait (for example through `exclude`). The wait never applies to security updates. Set `cooldown` only to change the days or which dependencies it covers.
 
 ## Decision questions
 
