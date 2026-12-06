@@ -1,6 +1,6 @@
 # cli
 
-Designing command-line programs: exit status, stdout versus stderr, help and version flags, arguments and flags, machine-readable output modes, and TTY-aware prompting and progress. Parser APIs specific to one language belong to that language's domain (for example typescript-node for util.parseArgs); a changelog for one product's commands belongs to that product's domain (for example kubernetes for Helm); network APIs belong to api-design; full-screen terminal UIs are out of scope. Scope and cap: `practices/domains.yaml`.
+Designing command-line programs: exit status, stdout versus stderr, help and version flags, arguments and flags, machine-readable output modes, and TTY-aware prompting and progress. Includes interface choices that make a CLI safe and efficient for AI coding agents (stable machine-readable output, non-interactive operation, consistent flags), citing provider guidance where it exists. Parser APIs specific to one language belong to that language's domain (for example typescript-node for util.parseArgs); a changelog for one product's commands belongs to that product's domain (for example kubernetes for Helm); network APIs belong to api-design; full-screen terminal UIs are out of scope. Scope and cap: `practices/domains.yaml`.
 
 Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 
@@ -10,4 +10,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`cli-exit-zero-only-on-success`](cli-exit-zero-only-on-success.md) | Exit 0 only on success; treat any non-zero status as failure | anti-pattern | official | active | 2026-12-06 |
 | [`cli-no-required-prompt-without-tty`](cli-no-required-prompt-without-tty.md) | Do not require an interactive prompt; use flags when stdin is not a TTY | anti-pattern | school | active | 2026-12-06 |
 | [`cli-stdout-results-stderr-messages`](cli-stdout-results-stderr-messages.md) | Put primary and machine-readable results on stdout; put messages on stderr | anti-pattern | consensus | active | 2026-12-06 |
+| [`cli-structured-output-for-agents`](cli-structured-output-for-agents.md) | Give every data command a stable machine-readable output mode with one shared flag | anti-pattern | consensus | active | 2026-12-06 |
 <!-- index:end -->
