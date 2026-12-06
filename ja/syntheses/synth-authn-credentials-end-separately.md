@@ -46,7 +46,7 @@
 - HTTP ステータスコード。表示ページが汎用でも。
 - 応答時間。未知の利用者で早期 return し、パスワードのハッシュと lookup を走らせないとき。
 
-`authn-webauthn-signal-api` は四つ目を名指しする。サインイン前にページが Signal API へ渡す内容である。credential ID の全一覧を渡すとアカウントが持つ passkey の数が露わになる。そのためサインイン前は未知の単一 credential ID だけを signal し、全一覧と利用者詳細はサインイン後まで待つ。
+`authn-webauthn-signal-api` は、上記のメッセージ・ステータスコード・応答時間に続く四つ目の開示経路として、サインイン前にページが Signal API へ渡す内容を名指しする。credential ID の全一覧を渡すとアカウントが持つ passkey の数が露わになる。そのためサインイン前は未知の単一 credential ID だけを signal し、全一覧と利用者詳細はサインイン後まで待つ。
 
 二つを合わせると、文言以上のことが数えられる。`authn-generic-auth-responses` はステータスコードと応答時間を開示とみなし、`authn-webauthn-signal-api` は credential の全一覧と利用者詳細をサインイン後まで控える。これらの item は異なる流れを扱う。汎用レスポンスの item はパスワードログイン、パスワードリセット、サインアップを扱う。passkey の item は、ブラウザが `signalUnknownCredential()` を呼べるよう、サインイン endpoint が未知の credential とその他の失敗を区別することを求める。どちらの item も他方の流れは扱わない。
 
@@ -100,7 +100,7 @@ password-policy の item は、アカウントに試行回数制限がある前�
 
 - 引用した item のいずれも、これらの原則を一般形では述べていない。それぞれは配下に列挙した item をまたぐパターンであり、それらの item が示す範囲でのみ成り立つ。
 - 第一の原則は、引用した item が扱う出来事について終わらせよと述べるものを列挙する。item は、リセット以外で利用者がパスワードや MFA 方式を変えたときに何を終わらせるかは述べない。`authn-regenerate-session-id-on-login` は現在の session だけを扱い、`authn-password-reset-token-handling` はリセットと復旧を扱い、`oauth-public-client-refresh-tokens` は refresh token を任意のままにする。この synthesis はその空白を埋めない。
-- 第四の原則配下のどちらの item も、1 文字が何バイトかを述べない。したがってこの synthesis は、72 バイト上限が 64 文字の余地を残すかどうかも述べない。
+- 「パスワードの長さ規則とパスワードハッシュを一緒に選ぶ」原則配下のどちらの item も、1 文字が何バイトかを述べない。したがってこの synthesis は、72 バイト上限が 64 文字の余地を残すかどうかも述べない。
 - 引用した authentication の 9 item のうち 6 が OWASP cheat sheet を引用し、このリポジトリはそれらを tier 3 ソースと数え、5 はそれだけに依拠する。Evidence 表が tier を示す。原則は配下の item より強くはない。
 - 委譲ログイン（OAuth、OIDC、SAML）は `oauth-oidc` に属する。そのドメインから引用した item は refresh token についての 1 件だけであり、原則は残りの item、または `authorization` や `workload-identity` に対しては照合していない。
 - item は各失敗がどれほど頻繁に起きるかは述べない。この synthesis は頻度や、どの仕組みが最も重要かについての主張をしない。
