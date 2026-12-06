@@ -16,12 +16,13 @@ One kind label per issue. The title starts with the kind label, or with the work
 `<label>(<area>[/<id>]): <subject>`
 
 - `<label>`: the kind label (`candidate`, `drift`, `stale`, `content-fix`, `harness`, or `rights`), or the workflow label `observation` or `proposal` for an issue with no kind.
-- `<area>`: required, except in the last two cases of this list. It is a domain name from `practices/domains.yaml`, or one of these:
+- `<area>`: required, except for an `observation` or `proposal` about no single area, and for a `rights` issue until the owner or an agent adds the area. It is a domain name from `practices/domains.yaml`, or one of these:
   - `synthesis`, when the issue is about one synthesis, because a synthesis has no domain and may span several;
-  - for `harness`, a short name of the script, workflow, or document set the issue is about. The set is open. Examples: `fetcher`, `agent`, `audit`, `health`, `issues`, `synthesis` (writing or changing syntheses), `translate` (the `ja/` translation), `writing` (a prose review), `goal` (one long agent run). When the work is about one domain's items, use the domain name.
+  - for `harness`, a short name of the script, workflow, or document set the issue is about. The set is open. Examples: `fetcher`, `agent`, `audit`, `health`, `issues`, `translate` (the `ja/` translation), `writing` (the prose review of #506), `goal` (one long agent run). Name the mechanism even when the work covers one domain's items.
 - `/<id>`: an item or synthesis ID, or a proposed item ID. Required for `content-fix`, `drift`, and `stale`, which are about one item or synthesis. Optional for the other labels.
 - `<subject>`: what the issue is about, in English, with no period at the end.
 - An `observation` or `proposal` about no single area may leave out the parentheses.
+- `harness` is for this repository's own mechanisms, including running one by hand, such as a translation catch-up or a prose review. Items and syntheses are content, not mechanisms. A new synthesis is a `proposal(synthesis)` with no kind, because the weekly agent run writes every `ready` `candidate` as an item, and syntheses are written by hand (ADR 0012). A change to an existing synthesis that is neither `stale` nor `content-fix` is a `proposal(synthesis/<id>)`.
 - A rights holder cannot know the domain names, so the `rights` template asks only for `rights: `. The owner or an agent adds the area when it reads the issue.
 
 | Issue | Title |
@@ -29,7 +30,7 @@ One kind label per issue. The title starts with the kind label, or with the work
 | A statement in an item does not match its source | `content-fix(github-actions/gha-lockfile-over-sha-pinning): effective_from date not stated by the sources` |
 | A candidate | `candidate(cli/cli-exit-zero-only-on-success): exit with 0 only on success` |
 | A defect in the fetcher | `harness(fetcher): robots.txt matching departs from RFC 9309` |
-| Writing a synthesis | `harness(synthesis): principles across the cli items` |
+| Writing a new synthesis | `proposal(synthesis): principles across the cli items` |
 | A proposal for a domain | `proposal(cli): a domain for command-line interface design` |
 
 The issue template for each label sets the label and a title to complete. The jobs that open issues build their titles with `scripts/issue_title.py`:
