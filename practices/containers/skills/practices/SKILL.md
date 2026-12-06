@@ -24,7 +24,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **ctr-compose-no-version-key** [anti-pattern] Leave the obsolete top-level version key out of Compose files (verified 2026-12-05)
 - **ctr-compose-secrets-not-env** [anti-pattern] Give Compose services credentials through secrets, not the environment attribute (verified 2026-12-06)
 - **ctr-dockerfile-build-checks** [version-dependent; buildx >=0.15.0, dockerfile-frontend >=1.8] Run Dockerfile build checks with --check, and pin the syntax version when check=error=true (verified 2026-12-05)
-- **ctr-dockerfile-secret-mounts** [anti-pattern] Pass build-time secrets with RUN --mount=type=secret, never through ARG or ENV (verified 2026-12-05)
+- **ctr-dockerfile-secret-mounts** [anti-pattern] Pass build-time secrets with RUN --mount=type=secret, never through ARG or ENV (verified 2026-12-06)
 - **ctr-dockerignore-root-anchored** [anti-pattern] Prefix .dockerignore patterns with **/ to exclude matches below the context root (verified 2026-12-06)
 - **ctr-exec-form-entrypoint-cmd** [anti-pattern] Write ENTRYPOINT and CMD in exec form, and end entrypoint scripts with exec, so the program gets stop signals (verified 2026-12-06)
 - **ctr-init-for-pid1** [review-lens] Review whether the container's PID 1 can reap children and handle signals, or needs --init (verified 2026-12-06)
