@@ -46,7 +46,10 @@ class PrepareTest(unittest.TestCase):
         self.assertFalse([d for d in ctx["documents"] if d.startswith("practices/") and not d.endswith(("README.md", "excluded.md"))])
         self.assertIn(".github/workflows/audit.yml", ctx["workflows"])
         self.assertTrue(ctx["practice_items"])
-        self.assertTrue(all((ROOT / p).is_file() for p in ctx["documents"] + ctx["workflows"] + ctx["practice_items"]))
+        self.assertTrue(ctx["writing_items"])
+        self.assertTrue([d for d in ctx["documents"] if d.startswith("syntheses/")])
+        files = ctx["documents"] + ctx["workflows"] + ctx["practice_items"] + ctx["writing_items"]
+        self.assertTrue(all((ROOT / p).is_file() for p in files))
         self.assertEqual(ctx["prs"], [".cache/audit/prs/12.md"])
 
 

@@ -14,7 +14,7 @@
         "additionalProperties": false,
         "required": ["rule", "location", "title", "problem", "evidence", "suggestion"],
         "properties": {
-          "rule": { "enum": ["verified-without-fetch", "history-or-plan", "duplicate-fact", "workflow-practice"] },
+          "rule": { "enum": ["verified-without-fetch", "history-or-plan", "duplicate-fact", "workflow-practice", "writing-practice"] },
           "location": { "type": "string", "pattern": "^(#[0-9]+|[A-Za-z0-9._/-]+)$", "maxLength": 200 },
           "title": { "type": "string", "minLength": 1, "maxLength": 100 },
           "problem": { "type": "string", "minLength": 1, "maxLength": 600 },

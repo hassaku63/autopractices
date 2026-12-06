@@ -14,6 +14,10 @@ Closes #
 
 <!-- supports / contradicts / cannot tell, per item. "n/a" if no items changed. -->
 
+## Writing review
+
+<!-- Findings and summary mismatches from agents/writing-reviewer.md, each with your response. "n/a" if no prose for people (AGENTS.md, Writing) changed. -->
+
 ## Not verified
 
 ## Out of scope

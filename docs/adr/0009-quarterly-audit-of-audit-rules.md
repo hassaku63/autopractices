@@ -10,12 +10,13 @@
 ## Decision
 
 - **Workflow.** `.github/workflows/audit.yml` runs on the 3rd of January, April, July, and October in the night window (ADR 0010), and on demand. Model: Sonnet (`AUDIT_MODEL`).
-- **Collect without an LLM.** `scripts/audit.py prepare` lists the merged pull requests of the last 92 days that changed a `verified_at` or `retrieved_at` line in an item, with their bodies and changed lines. It also lists the documents (all Markdown except the items), the workflows, and the `github-actions` items.
-- **Audit.** The auditor (`agents/auditor.md`) has read-only file tools, no shell, and no network tools. It returns findings as JSON (`schema/agent-audit.schema.json`) under four rules:
+- **Collect without an LLM.** `scripts/audit.py prepare` lists the merged pull requests of the last 92 days that changed a `verified_at` or `retrieved_at` line in an item, with their bodies and changed lines. It also lists the documents (the files `documents()` in `scripts/audit.py` lists), the workflows, the `github-actions` items, and the `writing` items.
+- **Audit.** The auditor (`agents/auditor.md`) has read-only file tools, no shell, and no network tools. It returns findings as JSON (`schema/agent-audit.schema.json`) under five rules:
   - `verified-without-fetch`: a changed date whose source the pull request body does not list as opened;
   - `history-or-plan`: a document passage about the past or about later work;
   - `duplicate-fact`: a fact written out in two documents instead of linked;
-  - `workflow-practice`: a workflow that breaks a `github-actions` item.
+  - `workflow-practice`: a workflow that breaks a `github-actions` item;
+  - `writing-practice`: a document passage that breaks a `writing` item that applies to it (owner decision, #506).
 - **Publish without an LLM.** A separate job with `issues: write` opens one `harness` issue per finding, keyed by rule and location (`<!-- autopractices:audit=<rule>:<location> -->`), at most 3 new per run. A finding whose issue is still open is not opened again.
 - **No automatic closing.** An LLM finding can come and go between runs, so the owner closes each issue: fixed, or wrong and why.
 - **Counted.** The monthly health report (ADR 0008) counts the audit issues opened per rule, so an audit rule that never finds anything is questioned like any other check.
