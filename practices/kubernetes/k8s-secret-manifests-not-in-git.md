@@ -21,7 +21,7 @@ review_interval_days: 180
 
 ## Claim
 
-A `kind: Secret` manifest with its values filled in is as sensitive as the values themselves. The base64 in it hides nothing: anyone who can open the file, in a repository, a chat message, or a ticket, can decode the secret. Keep such manifests out of version control and do not pass them around. Get the values into the cluster by a route that never writes them into a shared file.
+A `kind: Secret` manifest with its values filled in is as sensitive as the values themselves. The base64 in it hides nothing: anyone who can open the file can decode the secret, whether the file sits in a repository, a chat message, or a ticket. Keep such manifests out of version control and do not pass them around. Get the values into the cluster by a route that never writes them into a shared file.
 
 ## Decision questions
 
@@ -32,4 +32,4 @@ A `kind: Secret` manifest with its values filled in is as sensitive as the value
 ## Misuse and limits
 
 - The rule concerns manifests that carry the secret data; it does not forbid Secret objects or a manifest without the values.
-- The item names no replacement mechanism. The same page separately tells cluster administrators about keeping confidential data in a third-party store outside the cluster, mounted into Pods by the Secrets Store CSI Driver, but it does not offer that as the answer to Secret manifests.
+- The item names no replacement mechanism. The Kubernetes Secrets good practices page separately tells cluster administrators about keeping confidential data in a third-party store outside the cluster, mounted into Pods by the Secrets Store CSI Driver. It does not offer that as the answer to Secret manifests.

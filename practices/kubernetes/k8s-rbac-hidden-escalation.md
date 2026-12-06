@@ -33,5 +33,5 @@ When reviewing a Role or ClusterRole, ask what each rule makes possible, not onl
 ## Misuse and limits
 
 - Tight roles within a namespace still matter, yet a namespace is the real trust boundary here: anyone able to create workloads in it reaches much of what it holds, so keep workloads of different trust levels in separate namespaces.
-- Where untrusted users can create Pods, the page recommends enforcing the Baseline or Restricted Pod Security Standard, because privileged Pods can lead to node access.
-- The page lists further escalation risks not covered here, such as creating PersistentVolumes and the `escalate`, `bind`, and `impersonate` verbs.
+- Where untrusted users can create Pods, the Kubernetes RBAC good practices page recommends enforcing the Baseline or Restricted Pod Security Standard, because privileged Pods can lead to node access.
+- That page lists further escalation risks not covered here, such as creating PersistentVolumes and the `escalate`, `bind`, and `impersonate` verbs.

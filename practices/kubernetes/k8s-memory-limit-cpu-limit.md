@@ -21,15 +21,15 @@ review_interval_days: 180
 
 ## Claim
 
-Every workload should carry a memory limit, and that limit must not exceed the memory request. A Pod allowed to use more memory than it requested can push the entire node into out-of-memory trouble, not just itself. CPU limits come with a cost the security checklist also names: they throttle the process, which can hurt autoscaling and keep it from using spare CPU. The checklist suggests them in particular for sensitive workloads.
+Every workload should carry a memory limit, and that limit must not exceed the memory request. A Pod allowed to use more memory than it requested can expose the whole node to out-of-memory issues. The security checklist names a cost of CPU limits: they throttle the process, which can hurt autoscaling and keep the process from using spare CPU. The checklist suggests CPU limits in particular for sensitive workloads.
 
 ## Decision questions
 
 - Is `limits.memory` larger than `requests.memory`? Raise the request or lower the limit until they match or the limit is the smaller one.
-- Is there no memory limit at all? Add one, so a malicious or compromised Pod cannot consume a node's memory.
+- Is there no memory limit at all? Add one, so a malicious or compromised Pod cannot exhaust a node's memory.
 - Is a CPU limit being set? Check whether throttling would interfere with the workload's autoscaling or its use of idle CPU, and weigh that against the protection the limit gives.
 
 ## Misuse and limits
 
-- The page argues from security, as protection against denial of service by hostile or breached workloads; it adds that an admission controller can enforce a limits policy.
+- The security checklist page argues from security, as protection against denial of service by hostile or breached workloads; it adds that an admission controller can enforce a limits policy.
 - The page is not uniform on CPU: its prose section recommends limiting both resources, while its checklist line treats CPU limits as a possibility for sensitive workloads. It does not say which workloads are sensitive.
