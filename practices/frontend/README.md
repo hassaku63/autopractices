@@ -12,5 +12,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`fe-strict-csp`](fe-strict-csp.md) | Mitigate XSS with a nonce- or hash-based strict CSP, not an allowlist of script hosts | anti-pattern | official | active | 2026-12-06 |
 | [`fe-vite-env-not-secret`](fe-vite-env-not-secret.md) | Never put API keys or other secrets in Vite's client-exposed VITE_ environment variables | anti-pattern | official | active | 2026-12-06 |
 | [`fe-vite8-rolldown-config`](fe-vite8-rolldown-config.md) | In Vite 8+, configure build.rolldownOptions and oxc instead of rollupOptions and esbuild options | version-dependent | official | active | 2026-12-05 |
-| [`fe-wcag22-review-lens`](fe-wcag22-review-lens.md) | Review UI against the criteria WCAG 2.2 added, not only a 2.1 checklist | review-lens | official | active | 2026-12-05 |
+| [`fe-wcag22-review-lens`](fe-wcag22-review-lens.md) | Review UI against the criteria WCAG 2.2 added, not only a 2.1 checklist | review-lens | official | active | 2026-12-06 |
 <!-- index:end -->
