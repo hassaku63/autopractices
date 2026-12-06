@@ -8,6 +8,8 @@ import sys
 import unittest
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from issue_labels import KINDS, labels_for, prefix_of, run  # noqa: E402
 
@@ -23,9 +25,14 @@ class LabelsForTest(unittest.TestCase):
     def test_rights_title_without_an_area(self) -> None:
         self.assertEqual(labels_for("rights: a quote of mine", []), ["rights"])
 
-    def test_observation_prefix_with_and_without_an_area(self) -> None:
-        self.assertEqual(labels_for("observation(go): x", []), ["observation"])
-        self.assertEqual(labels_for("observation: x", []), ["observation"])
+    def test_a_title_with_no_kind_lands_as_observation(self) -> None:
+        for title in ("cli: a domain for command-line interface design", "synthesis/synth-go-x: add a source", "harness-upkeep/harness-x: y",
+                      "observation(go): an older title", "observation: an older title"):
+            self.assertEqual(labels_for(title, []), ["observation"], title)
+
+    def test_no_domain_is_named_like_a_kind(self) -> None:
+        domains = yaml.safe_load((Path(__file__).resolve().parent.parent / "practices" / "domains.yaml").read_text(encoding="utf-8"))["domains"]
+        self.assertFalse({d["name"] for d in domains} & set(KINDS))
 
     def test_unmatched_titles_land_as_observation(self) -> None:
         for title in ("Feedback skill is confusing", "Fix the thing: details", "proposal(synthesis): x", "", "(go): x", "42: x"):

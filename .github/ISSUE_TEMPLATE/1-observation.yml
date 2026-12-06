@@ -1,6 +1,6 @@
 name: Observation
 description: Record something you noticed.
-title: "observation(<area>): "
+title: "<area>: "
 labels: [observation]
 body:
   - type: input

@@ -1,6 +1,6 @@
-"""Issue titles (ADR 0014): `<label>(<area>[/<id>]): <subject>`.
+"""Issue titles (ADR 0014): `<kind>(<area>[/<id>]): <subject>`.
 
-`<label>` is the label the issue carries: its kind, or `observation` or `proposal` when it has no kind.
+`<kind>` is the kind label the issue carries. An issue with no kind has no prefix; the stage is a label and never in a title.
 `<area>` is a domain name from practices/domains.yaml, `synthesis` for a synthesis, or, for `harness`,
 a component of this repository. `<id>` names one item or synthesis.
 """
