@@ -26,7 +26,7 @@ When a Dockerfile or Compose file relies on the short, default form of an instru
 - whether an init that runs as PID 1 sits ahead of the long-running program;
 - how a credential reaches each step or service that needs it.
 
-The three left out are `ctr-compose-depends-on-healthy`, `ctr-compose-no-version-key`, and `ctr-dockerignore-root-anchored`: none of them bears on these three questions.
+The three left out are `ctr-compose-depends-on-healthy`, `ctr-compose-no-version-key`, and `ctr-dockerignore-root-anchored`: none of them bears on these four questions.
 
 ## Evidence
 
