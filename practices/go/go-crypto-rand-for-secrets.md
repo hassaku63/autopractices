@@ -29,7 +29,7 @@ review_interval_days: 180
 
 ## Claim
 
-Produce keys, tokens, and any other secret from `crypto/rand`, including short-lived ones. `math/rand` and `math/rand/v2` are the wrong tool here: with a time-based seed their output has very little entropy. On Go 1.24 or later, `crypto/rand.Text` returns a secure random string directly, and `crypto/rand.Read` no longer reports errors, so code that checks its error result guards against something that cannot happen.
+Produce keys, tokens, and any other secret from `crypto/rand`, including short-lived ones. `math/rand` and `math/rand/v2` are the wrong tool here: with a time-based seed their output has only a few bits of entropy. On Go 1.24 or later, `crypto/rand.Text` returns a secure random string directly, and `crypto/rand.Read` always returns a nil error, so code that checks its error result has a branch that never runs.
 
 ## Decision questions
 

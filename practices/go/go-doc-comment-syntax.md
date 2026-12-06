@@ -21,7 +21,7 @@ review_interval_days: 180
 
 ## Claim
 
-Go doc comments use a cut-down Markdown, not the full language: paragraphs, `# ` headings, links (`[Name]` for exported identifiers), lists, and code blocks, with no bold, italics, or HTML. Mention a function's parameters by plain name, with no backquotes around them. Indentation carries meaning: an indented run of lines that does not begin a list renders as preformatted code, so an indented second line of a wrapped sentence or list item shows up as a stray code block.
+Go doc comments use a cut-down Markdown: paragraphs, `# ` headings, links (`[Name]` for exported identifiers), lists, and code blocks, with no bold, italics, or HTML. Mention a function's parameters by plain name, with no backquotes around them. Indentation carries meaning: an indented run of lines that does not begin a list renders as preformatted code, so an indented second line of a wrapped sentence or of an unindented list item shows up as a stray code block.
 
 ## Decision questions
 

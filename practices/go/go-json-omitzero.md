@@ -27,7 +27,7 @@ sources:
     pinned: golang/go@98ba8d04f16d421937ffac310e62af4faef1dae3:src/encoding/json/encode.go
     license: BSD-3-Clause
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 related: [go-mod-go-line-is-minimum]
 ---
@@ -46,4 +46,4 @@ related: [go-mod-go-line-is-minimum]
 ## Misuse and limits
 
 - Do not add `omitzero` where a zero value means something to the reader (for example a count of 0); the field disappears just as it does with `omitempty`.
-- With both options set, the field is dropped when it is either empty or zero; do not combine them unless that is what you mean.
+- With both options set, the field is dropped when it is either empty or zero; combine them only when the field should be dropped in either case.

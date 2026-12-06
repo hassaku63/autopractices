@@ -35,14 +35,14 @@ sources:
     quote: "Yield panics if called after it returns false."
     license: BSD-3-Clause
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 related: [go-loopvar-per-iteration, go-mod-go-line-is-minimum]
 ---
 
 ## Claim
 
-From Go 1.23, a function of type `iter.Seq[V]` or `iter.Seq2[K, V]` can be the operand of `for ... range`, and the standard `slices` and `maps` packages produce and consume such sequences. Expose traversal as an iterator instead of a visitor callback, a channel generator, or a freshly built slice. Note that `maps.Keys`/`maps.Values` in the standard library yield a sequence, not a slice; wrap them with `slices.Collect` or `slices.Sorted` when a slice is required.
+From Go 1.23, a function of type `iter.Seq[V]` or `iter.Seq2[K, V]` can be the operand of `for ... range`, and the standard `slices` and `maps` packages produce and consume such sequences. When callers only walk the elements, possibly stopping early, expose traversal as an iterator instead of a visitor callback, a channel generator, or a freshly built slice. `maps.Keys` and `maps.Values` yield a sequence, not a slice; wrap them with `slices.Collect` or `slices.Sorted` when a slice is required.
 
 ## Decision questions
 

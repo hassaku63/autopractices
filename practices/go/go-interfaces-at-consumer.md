@@ -21,7 +21,7 @@ review_interval_days: 180
 
 ## Claim
 
-By default in Go, put an interface in the package whose code accepts it, not beside the type that satisfies it. Constructors should give callers the struct itself or a pointer to it, which keeps adding methods cheap later. An interface that exists only so a type can be faked does not belong in that type's package. Nor does an interface pay off ahead of its first caller: until one exists, there is nothing to shape it against.
+By default in Go, put an interface in the package whose code accepts it, not beside the type that satisfies it. Constructors should give callers the struct itself or a pointer to it, so adding methods later needs no large refactor. An interface that exists only so a type can be faked does not belong in that type's package. Nor does an interface pay off ahead of its first caller: until one exists, there is nothing to shape it against.
 
 ## Decision questions
 
@@ -31,5 +31,5 @@ By default in Go, put an interface in the package whose code accepts it, not bes
 
 ## Misuse and limits
 
-- The page says "generally": treat this as the default for review, not a ban on every interface that an implementing package exports.
+- The Code Review Comments page says "generally": treat this as the default for review, not a ban on every interface that an implementing package exports.
 - The page presents itself as a collection of recurring review remarks and a companion to Effective Go, so read it as review guidance rather than a full rulebook.

@@ -35,14 +35,14 @@ sources:
     license: CC-BY-4.0
     pinned: golang/website@fb9c874ba2fd2728107c0335e337ec3afabc03ce:_content/doc/go1.26.md
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 related: [go-loopvar-per-iteration, go-range-over-func-iterators]
 ---
 
 ## Claim
 
-The `go` directive is not a note about which Go you built with. Toolchains older than it refuse the module, it sets the language version the compiler applies, and every module that depends on yours inherits it as a floor. Raise it only when the code actually needs a newer feature or API. To build your own module with a newer release without forcing that on users, set the `toolchain` line instead.
+The `go` directive is not a note about which Go you built with. Toolchains older than the version it names refuse the module, it sets the language version the compiler applies, and every module that depends on yours inherits it as a floor. Raise it only when the code actually needs a newer feature or API. To build your own module with a newer release without forcing that on users, set the `toolchain` line instead.
 
 ## Decision questions
 
@@ -54,7 +54,7 @@ The `go` directive is not a note about which Go you built with. Toolchains older
 
 ## Misuse and limits
 
-- Do not write `go 1.N` matching the newest release by default in new modules or edits; recent `go mod init` deliberately picks an older version for wider compatibility.
+- In new modules or edits, do not set the `go` line to the newest release only because it is the newest; since Go 1.26, `go mod init` deliberately writes the previous minor version for wider compatibility.
 - Do not lower the `go` line to "support more users" while the code uses newer language features or APIs.
 - A `toolchain` line only matters when working inside that module; it does not choose the compiler for modules that depend on you.
 - Toolchain switching downloads code via the module proxy; offline or locked-down CI may need `GOTOOLCHAIN=local` and a preinstalled release.

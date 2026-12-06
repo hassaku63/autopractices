@@ -26,7 +26,7 @@ sources:
     quote: "The function f must not panic."
     license: BSD-3-Clause
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 related: [go-loopvar-per-iteration]
 ---
@@ -45,5 +45,5 @@ With a `go` line of 1.25 or later, launch each counted task as `wg.Go(func() { .
 
 - Do not also call `wg.Add(1)` for a task started with `Go`; `Go` already adds it.
 - `Go` takes a `func()` with no result. Values the task writes are safe to read after the `Wait` it unblocks returns, because the return from the function synchronizes before that `Wait` returns.
-- Each call starts a new goroutine, so a loop over a large input starts one goroutine per element unless you add a limit.
+- Each call starts a new goroutine, so a loop starts one goroutine per element of its input unless you limit how many run at once.
 - When one WaitGroup waits for several independent sets of tasks, start a new set only after every previous `Wait` has returned.
