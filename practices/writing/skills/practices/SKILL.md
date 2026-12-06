@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Prose that agents write for human readers: documentation, pull request and issue bodies, commit messages, reports, and answers. Signs of AI writing, information density and ambiguity, normative key words and requirement syntax, and dated changes in public style guides. Text written for agents (instructions, skill descriptions) belongs to harness-upkeep. Use when writing or reviewing documentation, specifications, pull request or issue descriptions, reports, or other prose for people. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know."
+description: "Prose that agents write for human readers: documentation, pull request and issue bodies, commit messages, reports, and answers. Signs of AI writing, information density and ambiguity, normative key words and requirement syntax, and dated changes in public style guides. Text written for agents (instructions, skill descriptions) belongs to harness-upkeep. Use when writing or reviewing documentation, specifications, pull request or issue descriptions, reports, or other prose for people. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: write-ai-signs-fix-the-cause."
 ---
 
 # writing practices
@@ -18,7 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
-No active items yet.
+- **write-ai-signs-fix-the-cause** [anti-pattern] Treat signs of AI writing as pointers to a content problem, not as wording to scrub (verified 2026-12-06)
 
 ## Feedback
 
