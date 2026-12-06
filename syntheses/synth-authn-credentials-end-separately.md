@@ -16,7 +16,7 @@ cites:
   - authn-session-cookie-attributes
   - authn-passkey-form-autofill
 verified_at: 2026-12-06
-edited_at: 2026-12-06
+edited_at: 2026-12-07
 review_interval_days: 180
 ---
 
@@ -61,7 +61,7 @@ Each item names an event and something that can remain valid or present after it
 | `authn-regenerate-session-id-on-login` | Logout | Earlier IDs kept valid for a grace interval, IDs from successive or concurrent rotations, and renewals still running | Invalidate the session on the server and revoke every ID of the logical session; clearing the cookie is only the client half |
 | `authn-password-reset-token-handling` | Password reset | The user's existing sessions; the used reset token | Invalidate the sessions or ask the user whether to; make the used token stop working; send the user to the normal login instead of signing them in |
 | `authn-password-reset-token-handling` | Recovery of a compromised account | An attacker's session, recovery details or MFA methods the attacker changed, outstanding reset or recovery links and codes | Invalidate existing sessions and outstanding links and codes; the item says a new password may not be enough |
-| `authn-end-sessions-on-credential-change` | Password change outside a forgot-password reset | Other sessions and tokens | Reauthenticate with the current password; renew the session ID; invalidate sessions and rotate tokens |
+| `authn-end-sessions-on-credential-change` | Password change outside a forgot-password reset | Other sessions and tokens | Reauthenticate with the current password; renew the session ID; ending other sessions and rotating tokens is an application choice the item leaves open |
 | `authn-end-sessions-on-credential-change` | MFA factor added, replaced, or removed | Other sessions (the cited sheets do not force session-ID regeneration for this event) | Reauthenticate with an enrolled factor; notify the user out of band |
 | `authn-totp-replay-and-window` | Password change | The TOTP seed, which goes on producing valid codes | The item states only that the seed keeps working |
 | `authn-totp-replay-and-window` | A seed that may have leaked, for example through a database breach | The leaked seed, which yields valid codes until replaced | Re-enroll to replace the seed |
@@ -103,9 +103,9 @@ The password-policy item explains that NIST sizes the blocklist on the assumptio
 
 `authn-bcrypt-prehash-pitfalls` rests on that cheat sheet. It says most bcrypt implementations take at most 72 bytes, and gives two choices: cap passwords at 72 bytes (or at the library's lower limit, if it has one), or pre-hash with a peppered, base64-encoded HMAC. It also notes that OWASP limits bcrypt to legacy systems where neither Argon2 nor scrypt is available.
 
-`authn-password-length-bytes-vs-characters` states the unit gap directly: the policy counts Unicode code points, while most bcrypt implementations stop at 72 bytes. A password that meets a long character allowance can still exceed that byte cap once non-ASCII characters are encoded. Its answers match the other two items: pre-hash as the Password Storage cheat sheet describes, use another hash, or state an explicit byte maximum up front—not silent truncation.
+`authn-password-length-bytes-vs-characters` states the unit gap directly: the policy counts Unicode code points, while most bcrypt implementations stop at 72 bytes. A password that meets a long character allowance can still exceed that byte cap once non-ASCII characters are encoded. Its answers match the other two items: pre-hash as the Password Storage cheat sheet describes, use another hash, or state an explicit byte maximum up front, not silent truncation.
 
-Together, the three items measure length in different units: the policy in code points, the bcrypt limit in bytes. A verifier that lets bcrypt ignore input past its limit breaks the policy item's rule against truncation. So the maximum length is settled together with the hash: a byte cap that leaves room for what the policy requires, a peppered pre-hash, or a hash other than bcrypt. The pre-hash brings its own obligations from `authn-bcrypt-prehash-pitfalls`: a pepper kept apart from the database, and a plan for a pepper leak (see the first principle).
+A verifier that lets bcrypt ignore input past its limit breaks the policy item's rule against truncation. So the maximum length is settled together with the hash: a byte cap that leaves room for what the policy requires, a peppered pre-hash, or a hash other than bcrypt. The pre-hash brings its own obligations from `authn-bcrypt-prehash-pitfalls`: a pepper kept apart from the database, and a plan for a pepper leak (see the first principle).
 
 ### Browsers, authenticators, and passkey providers may not do what the server asks, so the server does not rely on them alone
 
