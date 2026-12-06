@@ -24,7 +24,7 @@ sources:
     quote: "To fully remediate the vulnerability, you should not use ${{ env.VARNAME }}, since that is still a template expansion."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 enforced_by: [zizmor:template-injection, actionlint:expression]
 ---
@@ -45,4 +45,4 @@ Rewriting the script to `${{ env.TITLE }}` changes nothing: it is still template
 
 - The indirection protects script generation: the value stays in memory as a variable instead of becoming part of the script text. Keep it a variable inside the script as well.
 - Windows runners default to PowerShell, whose variable syntax differs; set `shell: bash` or use PowerShell syntax deliberately.
-- Passing the value to an action as a `with:` input, instead of building an inline script from it, is the other approach the reference recommends.
+- Passing the value to an action as a `with:` input, instead of building an inline script from it, is the other approach the Secure use reference recommends.

@@ -24,7 +24,7 @@ sources:
     quote: "In general, permissions should be declared as minimally as possible, and as close to their usage site as possible."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 enforced_by: [zizmor:excessive-permissions]
 related: [gha-checkout-persist-credentials]
@@ -34,7 +34,7 @@ related: [gha-checkout-persist-credentials]
 
 A workflow with no `permissions:` key inherits whatever the repository or organization default is, which reviewers cannot see from the diff.
 Look for a workflow-level `permissions: {}` (or `contents: read`), then job-level grants that match what each job actually does.
-Any `write` scope should sit on the one job that uses it, ideally with a comment explaining why.
+Any `write` scope should sit only on the job that uses it, ideally with a comment explaining why.
 
 ## Decision questions
 

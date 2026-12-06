@@ -32,5 +32,5 @@ Log redaction in GitHub Actions looks for the exact secret string. A JSON, XML, 
 
 ## Misuse and limits
 
-- The runner does the redacting, so a secret the job never used, or that the runner cannot access, is not hidden. Once a secret has appeared in a log in the clear, removing that log and replacing the secret are the remedies the page gives.
-- Redaction concerns log output. The page separately asks you to review the repository's code and the actions it uses, to check that secrets are not sent to hosts they should not reach.
+- The runner does the redacting, so a secret the job never used, or that the runner cannot access, is not hidden. Once a secret has appeared in a log in the clear, removing that log and replacing the secret are the remedies the Secure use reference gives.
+- Redaction concerns log output. The reference separately asks you to review the repository's code and the actions it uses, to check that secrets are not sent to hosts they should not reach.

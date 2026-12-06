@@ -17,7 +17,7 @@ sources:
     quote: "Unless needed for git operations, actions/checkout should be used with persist-credentials: false."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 enforced_by: [zizmor:artipacked]
 related: [gha-token-permissions-review]
@@ -26,8 +26,8 @@ related: [gha-token-permissions-review]
 ## Claim
 
 Starting with checkout v6, the stored token is kept under the runner temp directory, not inside `.git/config`. That makes accidental leakage through an uploaded workspace less likely.
-It does not remove the token: every later step in the job can still run authenticated `git`. So the move is no reason to delete `persist-credentials: false`.
-Set it unless a later step must push or fetch with the token.
+It does not remove the token: every later step in the job can still run authenticated `git`. So the v6 change is no reason to remove `persist-credentials: false`.
+Set `persist-credentials: false` unless a later step must push or fetch with the token.
 
 ## Decision questions
 

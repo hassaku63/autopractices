@@ -33,4 +33,4 @@ GitHub-hosted runners start each job on a fresh virtual machine; a self-hosted o
 ## Misuse and limits
 
 - Environments with required reviewers control who receives environment secrets, but the job still runs on the same unisolated machine, so they do not remove this risk.
-- Tearing the runner down after every job does not fully solve this: the page notes that nothing guarantees a runner handles only one job, and a secret passed on a command line can be read by another job sharing the machine.
+- Tearing the runner down after every job does not fully solve this: GitHub's Secure use reference notes that nothing guarantees a runner handles only one job, and a secret passed on a command line can be read by another job sharing the machine.
