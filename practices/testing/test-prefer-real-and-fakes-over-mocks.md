@@ -23,7 +23,7 @@ sources:
     quote: "The classical TDD style is to use real objects if possible and a double if it's awkward to use the real thing. So a classical TDDer would use a real warehouse and a double for the mail service. The kind of double doesn't really matter that much. A mockist TDD practitioner, however, will always use a mock for any object with interesting behavior."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
@@ -33,7 +33,7 @@ Practitioners split between classical testing, which uses real collaborators whe
 
 ## Decision questions
 
-- Is the real dependency fast and deterministic, with few dependencies of its own? If so, why not use it directly?
+- Is the real dependency fast and deterministic, with simple dependencies of its own? If so, why not use it directly?
 - If not, does a maintained fake exist, ideally owned and tested by the team that owns the real implementation?
 - Would this test still pass if the production code reached the same result through different calls? If not, it is checking implementation, not behavior.
 - Is the call itself the outcome that matters, for example a side effect such as sending an email or saving a record, or a limit on how many times a slow backend is hit? Only then verify the call.

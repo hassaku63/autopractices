@@ -25,7 +25,7 @@ sources:
     quote: "Production applications should only use Active LTS or Maintenance LTS releases."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -43,7 +43,8 @@ On Node.js 22.18 and later, plain `node file.ts` runs TypeScript by blanking out
 
 ## Misuse and limits
 
-- A `.ts` file that runs under `node` may still have type errors; keep a `tsc` run in CI, since the runtime does no checking. TypeScript 5.8 or newer is the version Node recommends for the suggested settings.
+- A `.ts` file that runs under `node` may still have type errors; keep a `tsc` run in CI, since the runtime does no checking.
+- TypeScript 5.8 or newer is the version Node recommends for the suggested settings.
 - An import of a type without the `type` keyword is treated as a value import and fails at runtime; `verbatimModuleSyntax` makes the compiler enforce the same rule.
 - Do not publish packages that ship `.ts` sources for consumers to strip: Node will not process TypeScript inside `node_modules`. `--experimental-strip-private-modules` lifts this only for packages marked `"private": true`, such as monorepo workspaces, and only for local development.
 - `--experimental-transform-types` was removed in Node 26.0.0, so there is no built-in switch that makes enums or parameter properties run.
