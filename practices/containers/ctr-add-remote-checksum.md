@@ -40,7 +40,7 @@ When a build needs a file from a URL, Docker's best-practices guide prefers `ADD
 - Is the source an HTTP or HTTPS file? Pass its SHA-256 digest as `sha256:<hash>`; no other hash algorithm is accepted.
 - Is the source a Git repository? Pass the commit SHA, either whole or as a prefix of one or more characters. A URL fragment selects a branch, tag, commit, or subdirectory.
 - Is the remote file a tar archive that must be extracted? `ADD` leaves a remote archive packed unless `--unpack=true` is set, which needs Dockerfile 1.17 or later.
-- Is the download only an input for a later step? The guide's example fetches it with `ADD --checksum` in its own stage, so only the result reaches the final stage.
+- Is the download only an input for a later step? Fetch it with `ADD --checksum` in its own stage, as the guide's example does, so only the result reaches the final stage.
 
 ## Misuse and limits
 

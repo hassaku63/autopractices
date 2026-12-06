@@ -34,7 +34,7 @@ sources:
     quote: "The `check` method evaluates build checks without executing the build. The `--check` flag is a convenient shorthand for `--call=check`."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -47,7 +47,7 @@ Every build runs Docker's built-in Dockerfile checks, but a violation is only a 
 - Does the toolchain support checks? They need Dockerfile frontend 1.8 or later and Buildx 0.15.0 or later; in GitHub Actions, `docker/build-push-action` 6.6.0 or later, or `docker/bake-action` 5.6.0 or later.
 - Should CI gate on checks without building? Use `--check`, which fails on violations even without `error=true`. Add `--target` to evaluate a single stage instead of the whole Dockerfile.
 - Should every build fail on a violation? Then set `# check=error=true`, or pass `--build-arg BUILDKIT_DOCKERFILE_CHECK=error=true` from CI so the Dockerfile stays unchanged.
-- Is `error=true` set while `# syntax=` floats on a broad tag? Pin it to a specific version so a frontend release with new checks cannot break builds unannounced, and raise the version as a deliberate change.
+- Is `error=true` set while `# syntax=` names a floating tag such as `docker/dockerfile:1`, which pulls the latest stable syntax before each build? Pin it to a specific version so a frontend release with new checks cannot break builds unannounced, and raise the version as a deliberate change.
 - Does a check not fit this project? Skip it by ID with `skip=` (comma-separated); combine with `error=` using a semicolon.
 
 ## Misuse and limits

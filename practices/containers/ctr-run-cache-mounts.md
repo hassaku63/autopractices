@@ -37,12 +37,11 @@ Give each package-installing `RUN` step `--mount=type=cache` at the package mana
 - Must one writer hold the cache at a time? apt must, so its mounts use `sharing=locked`, which makes a second build wait until the first releases the mount; `sharing=private` instead gives each concurrent writer a separate directory. Without the option, `shared` lets several writers use the cache together.
 - For apt, is the setup step from Docker's example in place? In an earlier `RUN`, it deletes `/etc/apt/apt.conf.d/docker-clean` with `rm -f` and writes `Binary::apt::APT::Keep-Downloaded-Packages "true";` to `/etc/apt/apt.conf.d/keep-cache`.
 - Do two mounts with the same `target` need separate caches? Give them different `id` values; without one, the `target` path is the ID.
-- Does every build get a new builder, for example a CI runner provisioned per job? Then the mounts start empty each time: `--cache-to` leaves them out of the exported cache and `--cache-from` does not bring them back. Docker's reference links a workaround for GitHub Actions.
+- Does every build get a new builder, for example a CI runner provisioned per job? Then the mounts start empty each time. The external cache that Docker suggests for such builders does not help: `--cache-to` leaves the mounts out of the exported cache and `--cache-from` does not bring them back. Docker's reference links a workaround for GitHub Actions.
 
 ## Misuse and limits
 
 - Use the mount only to go faster; no step should rely on what it contains.
 - What the mount holds does not invalidate the instruction cache: layer reuse is still decided by the instruction and its input files.
-- Options differ by package manager, and Docker warns that wrong ones can cause unexpected behavior; apt's need for exclusive access is its example.
-- An external cache (`--cache-to`, `--cache-from`) is what Docker suggests for ephemeral CI builders, but it does not carry cache mounts.
-- Docker's Rust example sets `CARGO_HOME` to the mounted path. That variable also decides where Cargo finds its global settings and credentials, though `.cargo/config.toml` inside a project still applies.
+- Options differ by package manager, and Docker warns that wrong ones can cause unexpected behavior; apt's need for exclusive access is Docker's example.
+- Docker's Rust example sets `CARGO_HOME` to the mounted path. That variable also decides where Cargo finds its global settings and credentials, so Cargo then looks for them in the cache mount; `.cargo/config.toml` inside a project still applies.

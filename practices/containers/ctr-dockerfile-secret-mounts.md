@@ -23,14 +23,14 @@ sources:
     quote: "This mount type allows the build container to access secret values, such as tokens or private keys, without baking them into the image."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 enforced_by: [docker-build-checks:SecretsUsedInArgOrEnv]
 ---
 
 ## Claim
 
-Do not put credentials in `ARG` or `ENV`. Their values stay in the final image, and build arguments also show up in `docker history` and in `max` mode provenance attestations. Use a secret mount instead: it gives one `RUN` instruction access to the secret and does not store it in the image. A secret mount is a file by default. Since Dockerfile v1.10.0, the `env` option can expose it as an environment variable instead of a file, or as both.
+Do not put credentials in `ARG` or `ENV`. Their values stay in the final image, and build arguments also show up in `docker history` and in `max` mode provenance attestations. Use a secret mount instead: it gives one `RUN` instruction access to the secret and does not store it in the image. A secret mount is a file by default. Since Dockerfile v1.10.0, the `env` option can expose it as an environment variable instead of, or alongside, the file.
 
 ## Decision questions
 
