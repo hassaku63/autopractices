@@ -43,9 +43,7 @@ Which Go release each feature needs, and how that is checked against the module'
 
 `go-goroutine-lifetimes` names a harm that does not need a leak: a goroutine that is still running when the caller stops waiting for its result can race on inputs the caller starts changing again. It asks the code or a comment to show what ends each goroutine.
 
-`go-waitgroup-go` describes the other side:
-- a task started with `wg.Go` counts in the group until its function returns;
-- what the task wrote is safe to read once the `Wait` it unblocks has returned.
+`go-waitgroup-go` describes the other side: a task started with `wg.Go` counts in the group until its function returns, and its writes are safe to read only after that `Wait` returns.
 
 Together: the race in `go-goroutine-lifetimes` comes from the caller going on before the goroutine has ended. When the `Wait` that the task unblocks returns, the caller can read the task's writes. So the risky shape is code that stops waiting early, for example a timeout or an early return that leaves while the goroutine still runs. It looks finished to the caller, but it has given up the guarantee `Wait` gives, and the goroutine can go on reading and writing what the caller now uses. Stopping the wait does not stop the goroutine.
 

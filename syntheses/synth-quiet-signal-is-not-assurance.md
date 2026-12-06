@@ -25,7 +25,7 @@ When a check, scan, alert, score, or list reports nothing wrong, what does that 
 - frontend build configuration (`frontend`)
 - vulnerability triage (`secops`)
 
-Two `cspm` items state the third principle directly, and it is labeled `stated`. For the other three, no cited item states the principle in general terms. Each item makes the point about signals in its own domain, so those principles are `inferred`.
+Two `cspm` items state "Hiding a finding is not removing the risk" directly, and it is labeled `stated`. For the other three principles, no cited item states the principle in general terms. Each item makes the point about signals in its own domain, so those principles are `inferred`.
 
 ## Evidence
 
@@ -100,7 +100,7 @@ Each of these items pairs the narrow signal with another one, and each says to k
 - `finops-budget-alerts-not-anomaly`: add anomaly detection per service, tag, or workload. The item says this does not mean deleting budgets, which still serve planning.
 - `secops-prioritize-kev-epss-not-cvss-base`: put KEV entries first and use EPSS alongside severity. The item says this does not mean ignoring CVSS, and notes that FIRST documents EPSS as something to combine with CVSS and KEV.
 
-In these three items, the gap is narrowed by adding a signal that looks at something different, not by trading one blind spot for another. The added signals have limits of their own: Principle 1 lists the blind spots of drift detection's `IN_SYNC` and of the KEV catalog. A second signal is not the whole response either. `finops-budget-alerts-not-anomaly` notes that anomaly alerts are not caps and depend on someone owning the response, and `cspm-iac-scan-misses-drift` says reported drift must be resolved.
+In these three items, the gap is narrowed by adding a signal that looks at something different, not by trading one blind spot for another. The added signals have limits of their own: "A quiet signal is not evidence about what its mechanism does not look at" lists the blind spots of drift detection's `IN_SYNC` and of the KEV catalog. A second signal is not the whole response either. `finops-budget-alerts-not-anomaly` notes that anomaly alerts are not caps and depend on someone owning the response, and `cspm-iac-scan-misses-drift` says reported drift must be resolved.
 
 ## Applying it
 

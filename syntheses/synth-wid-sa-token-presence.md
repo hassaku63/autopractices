@@ -54,7 +54,6 @@ Read as one sequence: need a token → time-bound TokenRequest (or projected vol
 - Which value takes effect for this Pod? Check the Pod spec first, then the ServiceAccount. (`wid-k8s-no-automount-token`)
 - Does the process run inside a Pod and only talk to the API server? Then the default projected token is enough; nothing needs to be created. (`wid-k8s-no-token-secrets`)
 - Does it need another path or audience, or does it run outside the cluster? Prefer TokenRequest or a non-service-account auth path the item names; do not create a long-lived token Secret. (`wid-k8s-no-token-secrets`)
-- If a permanent token is truly unavoidable, who owns it, where is it stored, and how will it be revoked? (`wid-k8s-no-token-secrets`)
 
 ## What cannot be said
 

@@ -60,9 +60,7 @@ Each item ties exposure to what the job, or the workflow, holds:
 - `gha-pull-request-target-blocked-public`: keep `pull_request_target` only for jobs that need secrets or a write token, and split them from any handling of contributor code. The item asks whether the privileged part can run without checking out or executing pull request code.
 - `gha-checkout-unsafe-pr-optout`: if any step after checkout builds, installs, or runs files from the fork, the work moves to a `pull_request` workflow.
 
-Read together, the items do not make untrusted code safe inside a privileged job. They take privilege away from the job, or take the untrusted code out of it:
-- a narrower token, no stored git credential, fewer secrets;
-- or a separate job or workflow, such as a `pull_request` workflow with restricted permissions.
+Read together, the items do not make untrusted code safe inside a privileged job. They either narrow what the job holds (a narrower token, no stored git credential, fewer secrets), or move the untrusted code to a separate job or workflow, such as a `pull_request` workflow with restricted permissions.
 
 ### A job boundary narrows exposure but does not isolate
 

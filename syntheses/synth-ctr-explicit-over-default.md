@@ -19,12 +19,12 @@ review_interval_days: 180
 
 ## Question and scope
 
-When a Dockerfile or Compose file relies on the short, default form of an instruction, what does the build or the container actually do, and what has to be written out instead? This synthesis covers the `containers` domain. It read all twelve active items and cites the nine that bear on three questions:
+When a Dockerfile or Compose file relies on the short, default form of an instruction, what does the build or the container actually do, and what has to be written out instead? This synthesis covers the `containers` domain. Of the twelve active items, nine are cited because they bear on three questions:
 - what keeps an outside input (base image, package index, remote file, Dockerfile frontend version selected by `# syntax=`) fixed or current;
 - which process runs a shell-form instruction;
 - how a credential reaches each step or service that needs it.
 
-`ctr-compose-depends-on-healthy`, `ctr-compose-no-version-key`, and `ctr-dockerignore-root-anchored` were read and are not cited: none of them bears on these three questions.
+The three left out are `ctr-compose-depends-on-healthy`, `ctr-compose-no-version-key`, and `ctr-dockerignore-root-anchored`: none of them bears on these three questions.
 
 ## Evidence
 

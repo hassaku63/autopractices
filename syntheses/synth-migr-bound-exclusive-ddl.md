@@ -64,7 +64,7 @@ Read together: both items split work so the long part does not run under the loc
 ## Applying it
 
 - For each `ALTER TABLE` subcommand: which lock does the reference page name, and does the change rewrite rows or rebuild indexes? Estimate disk for any rebuild.
-- Is `lock_timeout` set in this migration session, shorter than any `statement_timeout`, with a retry plan if the wait aborts?
+- Is `lock_timeout` set in this migration session, with a retry plan if the wait aborts?
 - Is the change an index on a live table that other sessions write to? Prefer `CREATE INDEX CONCURRENTLY` outside a transaction; if a prior attempt left an `INVALID` index, drop it before retrying.
 - Is the change a foreign key, `CHECK`, or not-null constraint on a large or busy table? Add `NOT VALID`, commit, then `VALIDATE CONSTRAINT`. For a large `SET NOT NULL`, can a validated `CHECK (col IS NOT NULL)` let PostgreSQL skip the scan?
 - After splitting long work off the writer-blocking path, what short lock steps remain, and are their waits still bounded?
