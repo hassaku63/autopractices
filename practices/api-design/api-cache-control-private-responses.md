@@ -29,7 +29,7 @@ review_interval_days: 180
 
 ## Claim
 
-A response whose content depends on the caller needs an explicit `Cache-Control`. Without one, a 200 or 404 response to GET is heuristically cacheable, and the only request header that stops a shared cache, such as a CDN, from storing it is `Authorization`. Credentials sent in any other header do not, and a shared cache stores responses for reuse by more than one user. Send `private`, or `no-store` when nothing may store it.
+A response whose content depends on the caller needs an explicit `Cache-Control`. Without one, a 200 or 404 response to GET is heuristically cacheable. Among request headers that carry credentials, only `Authorization` stops a shared cache such as a CDN from storing it by default; a request with `Cache-Control: no-store` also forbids storage. Credentials in any other header do not. Send `private`, or `no-store` when nothing may store it.
 
 ## Decision questions
 
