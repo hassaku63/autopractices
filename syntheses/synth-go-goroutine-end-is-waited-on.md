@@ -41,13 +41,13 @@ Which Go release each feature needs, and how that is checked against the module'
 - Label: inferred
 - Items: `go-goroutine-lifetimes`, `go-waitgroup-go`
 
-`go-goroutine-lifetimes` names a harm that does not need a leak: a goroutine that is still running when the caller stops waiting for its result can race on inputs the caller starts changing again. It asks that each goroutine's exit be easy to see in the code.
+`go-goroutine-lifetimes` names a harm that does not need a leak: a goroutine that is still running when the caller stops waiting for its result can race on inputs the caller starts changing again. It asks the code or a comment to show what ends each goroutine.
 
 `go-waitgroup-go` describes the other side:
 - a task started with `wg.Go` counts in the group until its function returns;
 - what the task wrote is safe to read once the `Wait` it unblocks has returned.
 
-Together: the race in `go-goroutine-lifetimes` comes from the caller going on before the goroutine has ended. A `Wait` that the caller actually reaches is the point where the caller waits, and it is also the moment after which the task's writes may be read. So the risky shape is code that stops waiting early, for example a timeout or an early return that leaves while the goroutine still runs. It looks finished to the caller, but it has given up the guarantee `Wait` gives, and the goroutine can go on reading and writing what the caller now uses. Stopping the wait does not stop the goroutine.
+Together: the race in `go-goroutine-lifetimes` comes from the caller going on before the goroutine has ended. When the `Wait` that the task unblocks returns, the caller can read the task's writes. So the risky shape is code that stops waiting early, for example a timeout or an early return that leaves while the goroutine still runs. It looks finished to the caller, but it has given up the guarantee `Wait` gives, and the goroutine can go on reading and writing what the caller now uses. Stopping the wait does not stop the goroutine.
 
 ### A `synctest` bubble turns the lifetime question into a test result
 
@@ -58,7 +58,7 @@ Together: the race in `go-goroutine-lifetimes` comes from the caller going on be
 
 `go-testing-synctest` says `synctest.Test` waits for every goroutine started in the bubble to exit, so a leaked goroutine makes the test hang or fail, and a bubble whose goroutines are all blocked with no timer left is reported as a deadlock.
 
-So for code a test runs inside a bubble, a goroutine with no end on that path stops being something only a reviewer can spot: the test does not pass. The item also notes limits. Mutex waits, network I/O, and system calls do not count as durably blocked, so the fake clock does not advance past them. Beyond the test hanging or failing, the item does not say how a leak blocked on one of them shows up. Code that talks to a real network has to be given an in-process fake first. The bubble also sees only the paths the test drives. And it catches goroutines that never end, not the harm in the first principle: a goroutine that ends late and races with the caller in the meantime.
+So for code a test runs inside a bubble, a goroutine with no end on that path stops being something only a reviewer can spot: the test does not pass. The item also notes limits. The fake clock advances only when all goroutines in the bubble are blocked on operations the bubble can track, such as channels it owns. Mutex waits, network I/O, and system calls do not meet that condition. Beyond the test hanging or failing, the item does not say how a leak blocked on one of them shows up. Code that talks to a real network has to be given an in-process fake first. The bubble also sees only the paths the test drives. And it catches goroutines that never end, not the harm in the first principle: a goroutine that ends late and races with the caller in the meantime.
 
 ### Where the consumer may stop early, prefer an iterator, whose early stop has a defined rule, to a goroutine-fed channel
 
@@ -80,7 +80,7 @@ Read together: when a channel generator feeds its channel from a goroutine and t
 
 `go-goroutine-lifetimes` warns about goroutines that keep using inputs the caller changes again, and `go-waitgroup-go` gives `Wait` as the point after which a task's writes are safe to read.
 
-So removing `v := v` copies, which `go-loopvar-per-iteration` asks for, settles only the loop variable. Anything else a goroutine started in the loop reads or writes, such as a slice, map, or counter declared before the loop, is still shared with the caller and with the other goroutines. For those, the caller still has to reach `Wait` before it reads or changes them, as the first principle says. `Wait` orders each task with the caller; whether goroutines in the loop may touch the same data as each other is not covered by the cited items.
+A per-iteration variable gives each goroutine its own binding. Review mutable data that the goroutine still shares with the caller, for example a counter kept outside the loop. When the code uses a `WaitGroup` to synchronize these accesses, read task results or change an input the task may still read only after the `Wait` that the task unblocks returns. The cited items do not cover synchronization between goroutines in the loop.
 
 ## Applying it
 
@@ -88,7 +88,7 @@ So removing `v := v` copies, which `go-loopvar-per-iteration` asks for, settles 
 - Does the caller ever stop waiting before the goroutine ends (a timeout, an early return)? If so, which inputs could it change, or which results could it read, while the goroutine still runs?
 - Is the module's `go` line at 1.25 or later? Then can the test of this code run inside `synctest.Test`, so that a goroutine left blocked fails the test? Does the code block only on things the bubble controls, or does it need an in-process fake first?
 - Does the code return a channel that a goroutine fills? Might the consumer stop before the end? If so, would an iterator (Go 1.23 or later) fit, and does its body stop calling `yield` once it returns false?
-- When removing loop-variable copies in a 1.22+ module, what else do the goroutines in the loop touch that was declared outside it?
+- Before removing loop-variable copies, check the module’s `go` line and any file build constraint that changes its language version. What mutable data do the goroutines still share after that change?
 
 ## What cannot be said
 
