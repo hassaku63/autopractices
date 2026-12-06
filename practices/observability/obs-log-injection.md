@@ -40,4 +40,4 @@ When a log event includes untrusted data, use a structured encoder that escapes 
 ## Misuse and limits
 
 - A fixed template with parameters still needs an encoder that handles special characters in the rendered output. Parameterization and output encoding address different problems.
-- For malformed input, omit or replace the affected field and retain the security event with safe context.
+- For malformed input, omit or replace the affected field and retain the log event with safe context.

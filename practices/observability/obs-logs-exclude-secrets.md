@@ -39,5 +39,5 @@ Before recording a log event, omit or redact fields that carry credentials or se
 
 ## Misuse and limits
 
-- Keep the security event and remove or redact the sensitive fields. The logging guidance also describes recording enough context to correlate events and investigate failures.
+- Keep the log event and remove or redact the sensitive fields. The logging guidance also describes recording enough context to correlate events and investigate failures.
 - Treat debugging output as part of the logging surface. A logger that records sensitive data can expose it to readers who lack access to the application's protected data.
