@@ -26,11 +26,13 @@ Full rules: `docs/adr/0003-respect-for-sources.md`.
 
 ## Issue flow
 
-- Use `observation`, `proposal`, and `ready` as workflow labels, in that order. Add `needs-decision` when the owner must decide. Issue kinds are `candidate`, `drift`, `stale`, `harness`, and `rights`. [review]
+- Use `observation`, `proposal`, and `ready` as workflow labels, in that order; a `content-fix` issue may go from `observation` to `ready`. Add `needs-decision` when the owner must decide. Issue kinds are `candidate`, `drift`, `stale`, `content-fix`, `harness`, and `rights`. [review]
+- Open a `content-fix` issue when a statement in an item or synthesis is not stated by the source it cites, overstates the source, contradicts the source, drops a condition of the source, or restates a sentence of the source with only synonyms swapped, and the sources did not change. If a source changed, the kind is `drift` or `stale`. [review]
+- Start every issue title with the prefix for its kind: `Candidate:`, `Freshness:` (kinds `drift` and `stale`), `Content fix:`, `Harness:`, or `Rights:`. An issue with no kind starts with `Observation:` or `Proposal:`. The title forms are in `docs/adr/0014-issue-kinds-and-titles.md`. Open the issue from the template for its kind; the template sets the prefix and the label. [review]
 - Pick a `ready` issue. Skip an issue if any issue named in its `Blocked by #N` lines is still open. Among the remaining issues, choose the oldest with `priority:high`, or the oldest overall if none has that label. The weekly agent run applies the same ordering to `stale` and `drift` issues (ADR 0005). [review]
 - Do not start new work while 3 of your pull requests are open. [review]
 - Open one pull request per issue and link the issue with `Closes #N`. [review]
-- An issue about an existing item carries `<!-- autopractices:item=<id> -->` in its body. Search for the marker before opening a new issue, so one item never has two open issues. [review; automation from P2]
+- An issue about an existing item carries `<!-- autopractices:item=<id> -->` in its body (`<!-- autopractices:synthesis=<id> -->` for a synthesis). Search for the marker before opening a new issue, so one item never has two open issues. [review; automation from P2]
 - An issue that waits for the owner (`needs-decision`, or an issue that needs `ready`) is assigned to the owner; pull requests request the owner's review through `.github/CODEOWNERS`. [review]
 - A rejected idea gets one line in its domain's `excluded.md`, following that file's header: the reason, never a bare "general knowledge", and optionally a "Reconsider when:" condition. [review]
 - When a decision is needed, stop and write a proposal: problem, facts vs assumptions, options with reasons, recommendation, what the owner must decide. [review]

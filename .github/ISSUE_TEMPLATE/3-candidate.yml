@@ -1,5 +1,6 @@
 name: Candidate practice
 description: Propose a new practice item from public sources.
+title: "Candidate: "
 labels: [candidate]
 body:
   - type: input
