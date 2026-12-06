@@ -26,7 +26,7 @@ When a GitHub Actions workflow runs code or content that the repository does not
 The untrusted code and content in these items comes in these forms:
 - third-party actions and reusable workflows;
 - pull request code from forks;
-- event data that contributors write, such as pull request titles, branch names, and issue bodies;
+- event data that contributors write, such as pull request titles and issue titles;
 - artifacts uploaded by a run that a fork triggered;
 - Actions cache entries that another workflow run wrote for the same repository and branch.
 
@@ -89,7 +89,7 @@ The items describe separate controls for separate exposures. Most limit somethin
 | Control | What it limits | What the item says it leaves open |
 |---|---|---|
 | `permissions:` (`gha-token-permissions-review`) | Scopes of `GITHUB_TOKEN` | Secrets passed to the job |
-| `persist-credentials: false` (`gha-checkout-persist-credentials`) | The git credential that checkout stores for later steps | `GITHUB_TOKEN` given to a step through `github.token` or `env`, which `permissions:` scopes |
+| `persist-credentials: false` (`gha-checkout-persist-credentials`) | The git credential that checkout stores for later steps | Not stated in the item |
 | Named secrets instead of `secrets: inherit` or `toJson(secrets)` (`gha-reusable-workflow-named-secrets`) | Which secrets a called workflow or the runner receives | Not stated in the item |
 | Log redaction (`gha-secret-redaction-limits`) | Which secret values appear in the run log, by exact match only | Single fields of a structured secret, derived values that were not registered, secrets the job never used, and secrets sent to other hosts |
 | Environment with required reviewers (`gha-no-self-hosted-runners-public-repo`) | Access to environment secrets | The self-hosted machine the job runs on, which stays unisolated |
@@ -132,7 +132,7 @@ The items also say what the guards do not see:
 - `gha-pull-request-target-blocked-public`: private and internal repositories.
 - `gha-cache-poisoning-release-workflows`: restoring a cache in a high-trust publish workflow; the read-only default reduces one write path and does not make that restore safe.
 
-Contributor content also arrives without any checkout. `gha-untrusted-input-via-env` names pull request titles, branch names, and issue bodies that a `${{ }}` expression pastes into a script.
+Contributor content also arrives without any checkout. `gha-untrusted-input-via-env` names pull request titles and issue titles that a `${{ }}` expression pastes into a script.
 
 When a guard blocks a run, the fix these items give changes where the code runs or how the value flows:
 - move execution to `pull_request`;
