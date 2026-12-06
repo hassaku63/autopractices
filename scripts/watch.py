@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate  # noqa: E402
 import window  # noqa: E402
 import fetcher as fetcher_module  # noqa: E402
+from issue_title import issue_title  # noqa: E402
 from fetcher import Fetcher  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -231,6 +232,10 @@ def triage_finish(state: dict, entries: list[dict], decisions: dict) -> tuple[di
 # candidate issues
 
 
+def candidate_title(candidate: dict) -> str:
+    return issue_title("candidate", candidate["entry"]["domain"], candidate["title"], candidate["item_id"])
+
+
 def candidate_body(candidate: dict, run_url: str | None) -> str:
     entry = candidate["entry"]
     refused = ("\nThe page above is not fetched under the site rules (ADR 0003); triage read its text from the feed. "
@@ -340,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
         chosen, rest = plan_candidates(candidates, existing_source_keys(args.repo))
         for candidate in chosen:
             url = _gh(["issue", "create", "-R", args.repo, "--label", "candidate", "--assignee", args.repo.split("/")[0],
-                       "--title", f"Candidate: {candidate['title']}", "--body-file", "-"], candidate_body(candidate, args.run_url)).strip()
+                       "--title", candidate_title(candidate), "--body-file", "-"], candidate_body(candidate, args.run_url)).strip()
             _gh(["issue", "comment", url, "-R", args.repo, "--body-file", "-"], f"## 日本語の要約\n\n{candidate['summary_ja']}\n")
             print(f"created {url}")
         for candidate in rest:

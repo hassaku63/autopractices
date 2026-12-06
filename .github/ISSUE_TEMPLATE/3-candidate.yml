@@ -1,6 +1,6 @@
 name: Candidate practice
 description: Propose a new practice item from public sources.
-title: "Candidate: "
+title: "candidate(<domain>): "
 labels: [candidate]
 body:
   - type: input

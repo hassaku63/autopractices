@@ -1,6 +1,6 @@
 name: Rights holder contact
 description: You hold rights to a source quoted here and want a quote changed or removed.
-title: "Rights: "
+title: "rights: "
 labels: [rights]
 body:
   - type: markdown

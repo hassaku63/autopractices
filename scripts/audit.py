@@ -22,6 +22,7 @@ import jsonschema
 
 import health
 import window
+from issue_title import issue_title
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(".cache") / "audit"
@@ -174,7 +175,7 @@ def publish(repo: str, result: dict, run_url: str | None) -> str:
     links = {finding_key(f): f"#{existing[finding_key(f)]} (already open)" for f in known}
     links |= {finding_key(f): f"not opened (cap of {MAX_NEW_FINDINGS} new issues per run)" for f in over}
     for f in new:
-        title = f"Audit: {f['title']}"
+        title = issue_title("harness", "audit", f["title"])
         links[finding_key(f)] = _gh(["issue", "create", "-R", repo, "--title", title, "--label", "harness", "--assignee", repo.split("/")[0],
                                      "--body-file", "-"], issue_body(f, run_url)).strip()
     return summary(result, links)

@@ -25,6 +25,8 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from issue_title import issue_title
+
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = Path("audit") / "checks.yaml"
 DATE_ZONE = ZoneInfo("Asia/Tokyo")
@@ -371,7 +373,7 @@ def publish(repo: str, month: str, data: dict, run_url: str | None) -> str:
     open_harness = [i for i in data["issues"] if i["state"] == "open" and "harness" in i["labels"]]
     tracking = next((i for i in open_harness if TRACKING_MARKER in (i.get("body") or "")), None)
     if tracking is None:
-        url = _gh(["issue", "create", "-R", repo, "--title", "Monthly health report", "--label", "harness", "--body-file", "-"],
+        url = _gh(["issue", "create", "-R", repo, "--title", issue_title("harness", "health", "monthly health report"), "--label", "harness", "--body-file", "-"],
                   f"{TRACKING_MARKER}\nOne comment per month from `.github/workflows/health.yml` (ADR 0008). "
                   "Findings get their own issues; this issue stays open.\n").strip()
         number = int(url.rsplit("/", 1)[1])
@@ -396,7 +398,7 @@ def publish(repo: str, month: str, data: dict, run_url: str | None) -> str:
             _gh(["issue", "edit", str(existing[key]["number"]), "-R", repo, "--body-file", "-"], full)
             links[key] = f"#{existing[key]['number']}"
         elif created < MAX_NEW_FINDINGS:
-            url = _gh(["issue", "create", "-R", repo, "--title", title, "--label", "harness", "--assignee", repo.split("/")[0],
+            url = _gh(["issue", "create", "-R", repo, "--title", issue_title("harness", "health", title), "--label", "harness", "--assignee", repo.split("/")[0],
                        "--body-file", "-"], full).strip()
             links[key] = url
             created += 1

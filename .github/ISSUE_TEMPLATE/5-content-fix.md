@@ -1,7 +1,7 @@
 ---
 name: Content fix
 about: A statement in an item or synthesis does not match what it cites, and the sources did not change.
-title: "Content fix: <item-id>: <point>"
+title: "content-fix(<domain>/<item-id>): <point>"
 labels: [observation, content-fix]
 ---
 <!-- autopractices:item=<id> -->

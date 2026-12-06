@@ -29,6 +29,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from issue_title import area_of, issue_title
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate  # noqa: E402
 import window  # noqa: E402
@@ -338,6 +340,11 @@ def issue_label(findings: list[dict]) -> str:
     return "drift" if any(f["kind"] == "quote-missing" for f in findings) else "stale"
 
 
+def issue_subject(findings: list[dict]) -> str:
+    """The finding kinds, in order of first appearance: "overdue, quote missing"."""
+    return ", ".join(dict.fromkeys(f["kind"].replace("-", " ") for f in findings))
+
+
 def fingerprint(findings: list[dict]) -> str:
     canonical = json.dumps(sorted((f["kind"], f.get("source", 0), f["detail"]) for f in findings))
     return hashlib.sha256(canonical.encode()).hexdigest()[:16]
@@ -399,15 +406,17 @@ def plan_sync(report: dict, open_issues: list[dict], run_url: str | None, max_ne
         if findings:
             label = issue_label(findings)
             body = issue_body(item_id, data["path"], findings, report["date"], run_url, synthesis)
+            title = issue_title(label, area_of(data["path"]), issue_subject(findings), item_id)
             if issue is None:
                 if created < max_new:
-                    actions.append({"action": "create", "item": item_id, "title": f"Freshness: {item_id}", "label": label, "body": body})
+                    actions.append({"action": "create", "item": item_id, "title": title, "label": label, "body": body})
                     created += 1
                 continue
             labels = set(issue.get("labels", []))
             old = FINGERPRINT_RE.search(issue.get("body") or "")
-            if old is None or old.group(1) != fingerprint(findings) or label not in labels:
-                actions.append({"action": "update", "item": item_id, "number": issue["number"], "label": label,
+            retitle = issue.get("title") not in (None, title)
+            if old is None or old.group(1) != fingerprint(findings) or label not in labels or retitle:
+                actions.append({"action": "update", "item": item_id, "number": issue["number"], "label": label, "title": title,
                                 "body": body, "remove_label": sorted(({"stale", "drift"} - {label}) & labels)})
         elif issue is not None:
             actions.append({"action": "close", "item": item_id, "number": issue["number"]})
@@ -422,7 +431,7 @@ def list_open_issues(repo: str) -> list[dict]:
     issues: dict[int, dict] = {}
     for label in ("stale", "drift", "content-fix"):
         out = _gh(["api", "--paginate", f"repos/{repo}/issues?state=open&labels={label}&per_page=100",
-                   "--jq", ".[] | select(has(\"pull_request\") | not) | {number, body, labels: [.labels[].name]}"])
+                   "--jq", ".[] | select(has(\"pull_request\") | not) | {number, title, body, labels: [.labels[].name]}"])
         for line in out.splitlines():
             if line.strip():
                 issue = json.loads(line)
@@ -436,7 +445,7 @@ def apply_actions(repo: str, actions: list[dict]) -> None:
             _gh(["issue", "create", "-R", repo, "--title", a["title"], "--label", a["label"], "--assignee", repo.split("/")[0],
                  "--body-file", "-"], a["body"])
         elif a["action"] == "update":
-            args = ["issue", "edit", str(a["number"]), "-R", repo, "--body-file", "-", "--add-label", a["label"]]
+            args = ["issue", "edit", str(a["number"]), "-R", repo, "--body-file", "-", "--add-label", a["label"], "--title", a["title"]]
             for label in a["remove_label"]:
                 args += ["--remove-label", label]
             _gh(args, a["body"])

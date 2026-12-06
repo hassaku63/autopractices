@@ -15,7 +15,7 @@ ADR 0001 principle 8 says the mechanisms themselves go stale. A check that never
   - issues opened and closed by label, median days to close, open now;
   - sources not fetchable in the last 3 freshness runs;
   - LLM usage per workflow step: calls, turns, minutes, and the API-equivalent cost the CLI reports. The agent and evaluate workflows keep these numbers in their artifacts. They keep no model text.
-- **One tracking issue.** Each month adds a comment to the `harness` issue "Monthly health report". The comment holds a machine-readable block of the month's counts. Earlier months are never overwritten.
+- **One tracking issue.** Each month adds a comment to the `harness` issue `harness(health): monthly health report` (title form: ADR 0014). The comment holds a machine-readable block of the month's counts. Earlier months are never overwritten.
 - **One issue per finding**, at most 3 new per run, closed when the finding goes away:
   - a counted check that caught nothing in 6 months: delete it or record why it stays;
   - a source not fetchable in 3 freshness runs in a row;
