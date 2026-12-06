@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Designing command-line programs: exit status, stdout versus stderr, help and version flags, arguments and flags, machine-readable output modes, and TTY-aware prompting and progress. Parser APIs specific to one language belong to that language's domain (for example typescript-node for util.parseArgs); a changelog for one product's commands belongs to that product's domain (for example kubernetes for Helm); network APIs belong to api-design; full-screen terminal UIs are out of scope. Use when designing, implementing, or reviewing a command-line interface: flags, exit codes, stdout/stderr, help text, JSON or plain output, or interactive prompts. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: cli-stdout-results-stderr-messages."
+description: "Designing command-line programs: exit status, stdout versus stderr, help and version flags, arguments and flags, machine-readable output modes, and TTY-aware prompting and progress. Parser APIs specific to one language belong to that language's domain (for example typescript-node for util.parseArgs); a changelog for one product's commands belongs to that product's domain (for example kubernetes for Helm); network APIs belong to api-design; full-screen terminal UIs are out of scope. Use when designing, implementing, or reviewing a command-line interface: flags, exit codes, stdout/stderr, help text, JSON or plain output, or interactive prompts. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: cli-exit-zero-only-on-success, cli-stdout-results-stderr-messages."
 ---
 
 # cli practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **cli-exit-zero-only-on-success** [anti-pattern] Exit 0 only on success; treat any non-zero status as failure (verified 2026-12-06)
 - **cli-stdout-results-stderr-messages** [anti-pattern] Put primary and machine-readable results on stdout; put messages on stderr (verified 2026-12-06)
 
 ## Feedback
