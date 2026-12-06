@@ -4,6 +4,7 @@ title: In React and Vue, trace where values go and which source the framework tr
 status: active
 cites:
   - react-server-functions-untrusted-input
+  - react-server-to-client-props-are-public
   - vue-untrusted-content-as-template
   - fe-vite-env-not-secret
   - vue-ssr-per-request-state
@@ -16,6 +17,7 @@ cites:
   - vue-define-model
   - vue-use-template-ref
   - vue-no-v-if-with-v-for
+  - vue-computed-not-watcher-for-derived-state
 verified_at: 2026-12-06
 edited_at: 2026-12-06
 review_interval_days: 180
@@ -40,6 +42,8 @@ This synthesis answers both questions for the cited items in `react` and `vue`, 
 | [`react-derive-instead-of-effect`](../practices/react/react-derive-instead-of-effect.md) | anti-pattern | official | 0 | 3 | 0 |
 | [`react-refs-not-during-render`](../practices/react/react-refs-not-during-render.md) | anti-pattern | official | 0 | 3 | 0 |
 | [`react-server-functions-untrusted-input`](../practices/react/react-server-functions-untrusted-input.md) | anti-pattern | official | 0 | 2 | 0 |
+| [`react-server-to-client-props-are-public`](../practices/react/react-server-to-client-props-are-public.md) | anti-pattern | official | 0 | 3 | 0 |
+| [`vue-computed-not-watcher-for-derived-state`](../practices/vue/vue-computed-not-watcher-for-derived-state.md) | anti-pattern | official | 0 | 2 | 0 |
 | [`vue-define-model`](../practices/vue/vue-define-model.md) | version-dependent | official | 0 | 2 | 0 |
 | [`vue-no-v-if-with-v-for`](../practices/vue/vue-no-v-if-with-v-for.md) | anti-pattern | official | 0 | 1 | 0 |
 | [`vue-reactive-props-destructure`](../practices/vue/vue-reactive-props-destructure.md) | version-dependent | official | 0 | 2 | 0 |
@@ -47,7 +51,7 @@ This synthesis answers both questions for the cited items in `react` and `vue`, 
 | [`vue-ssr-per-request-state`](../practices/vue/vue-ssr-per-request-state.md) | anti-pattern | official | 0 | 1 | 0 |
 | [`vue-untrusted-content-as-template`](../practices/vue/vue-untrusted-content-as-template.md) | anti-pattern | official | 0 | 1 | 0 |
 | [`vue-use-template-ref`](../practices/vue/vue-use-template-ref.md) | version-dependent | official | 0 | 2 | 0 |
-| 13 items | | | 0 | 22 | 0 |
+| 15 items | | | 0 | 27 | 0 |
 <!-- evidence:end -->
 
 ## Principles
@@ -55,7 +59,7 @@ This synthesis answers both questions for the cited items in `react` and `vue`, 
 ### Treat values received from the browser as client input and values sent to the browser as visible to the recipient
 
 - Label: inferred
-- Items: `react-server-functions-untrusted-input`, `fe-vite-env-not-secret`
+- Items: `react-server-functions-untrusted-input`, `react-server-to-client-props-are-public`, `fe-vite-env-not-secret`
 
 The cited items describe what happens when a value moves between the browser and the server or from the build to the browser:
 
@@ -63,13 +67,15 @@ The cited items describe what happens when a value moves between the browser and
 |---|---|---|---|
 | `react-server-functions-untrusted-input` | Arguments to a `'use server'` function | Browser to server | The client chooses them; validate them, escape them in output, and authorize the caller in each function |
 | `react-server-functions-untrusted-input` | A Server Function's return value | Server to browser | It ends up in the client, so it must not hold data the caller should not see |
+| `react-server-to-client-props-are-public` | Props a Server Component passes to a Client Component | Server to browser | They are serialized for the client boundary, so every field is readable in the browser; pass only the fields that Client Component needs |
 | `fe-vite-env-not-secret` | A `VITE_`-prefixed environment variable | Build to browser | Its value is written into the bundle, so anyone who loads the site can read it |
 
 Check how the code accesses these values:
 - `react-server-functions-untrusted-input`: calling a Server Function like a local function is a convenience, and each call is a request to an endpoint any client code can reach.
+- `react-server-to-client-props-are-public`: handing a whole record across the boundary is the sign private fields travel with it; experimental taint APIs are a backstop, not a substitute for choosing what to pass.
 - `fe-vite-env-not-secret`: a secret given the prefix only so client code can read it is the sign it will leak.
 
-Taken together: before using a value in component code, find which side produced it and which side will receive it. Values arriving from the browser are treated as client input. Values sent to the browser are treated as visible to whoever receives them: anyone who loads the site, in the case of a `VITE_` variable, or the caller for a Server Function's return value.
+Taken together: before using a value in component code, find which side produced it and which side will receive it. Values arriving from the browser are treated as client input. Values sent to the browser are treated as visible to whoever receives them: anyone who loads the site, in the case of a `VITE_` variable; the caller for a Server Function's return value; or the browser for every field in Server-to-Client props.
 
 ### When adding server rendering, recheck state ownership, render output, and template inputs
 
@@ -97,7 +103,7 @@ The forms the items warn against are ordinary code: an exported store at a modul
 ### A value shown in the UI can drift from its tracked source
 
 - Label: inferred
-- Items: `react-derive-instead-of-effect`, `react-refs-not-during-render`, `vue-ref-over-reactive`, `vue-reactive-props-destructure`, `vue-define-model`
+- Items: `react-derive-instead-of-effect`, `react-refs-not-during-render`, `vue-ref-over-reactive`, `vue-reactive-props-destructure`, `vue-define-model`, `vue-computed-not-watcher-for-derived-state`
 
 These examples show how a value can diverge from its inputs or from what another component sees:
 
@@ -108,6 +114,7 @@ These examples show how a value can diverge from its inputs or from what another
 | `vue-ref-over-reactive` | A primitive copied out of a `reactive()` object, or a `reactive()` variable reassigned | The copy is cut off from later changes; reassignment drops tracking of the first object |
 | `vue-reactive-props-destructure` | A destructured prop passed to another function without a getter, or any destructured prop on Vue 3.4 and earlier | The function receives the current value only; on 3.4 and earlier the destructured binding does not track later prop changes |
 | `vue-define-model` | A `defineModel()` default used while the parent's bound variable is undefined | The child shows the default while the parent keeps undefined, and the two drift apart |
+| `vue-computed-not-watcher-for-derived-state` | A separate `ref` filled by a `watch` or `watchEffect` from other reactive state | Two places hold the same idea; the filled ref can disagree with the sources until the watcher runs |
 
 Each item's fix removes the copy or moves the value into the tracked source:
 - `react-derive-instead-of-effect`: compute it during render, or reset with `key`.
@@ -115,13 +122,14 @@ Each item's fix removes the copy or moves the value into the tracked source:
 - `vue-ref-over-reactive`: read through the source object, or hold the value in `ref()`.
 - `vue-reactive-props-destructure`: pass a getter.
 - `vue-define-model`: give the parent's variable an initial value.
+- `vue-computed-not-watcher-for-derived-state`: put the derived value in `computed()` so Vue tracks the dependencies and refreshes the result.
 
 The common question for both frameworks: where does the framework track this value, and is the code reading that place or a copy taken earlier?
 
 ### The same name or code shape means different things in React and Vue
 
 - Label: inferred
-- Items: `react-refs-not-during-render`, `vue-ref-over-reactive`, `vue-use-template-ref`, `react-derive-instead-of-effect`, `vue-reactive-props-destructure`, `vue-no-v-if-with-v-for`
+- Items: `react-refs-not-during-render`, `vue-ref-over-reactive`, `vue-use-template-ref`, `react-derive-instead-of-effect`, `vue-reactive-props-destructure`, `vue-no-v-if-with-v-for`, `vue-computed-not-watcher-for-derived-state`
 
 "Ref" names different things in the two frameworks' items:
 - `react-refs-not-during-render`: a React ref is not tracked for rendering. Values that affect the output belong in state, and refs suit handles to browser APIs or external systems.
@@ -132,25 +140,25 @@ So the rule in one item, "keep values the output depends on out of refs", would 
 
 Derived values follow different forms too:
 - `react-derive-instead-of-effect` recommends a plain variable computed during render for a value that follows from props or state.
-- The Vue items describe plain values copied out of props or `reactive()` state as cut off from later changes, in the cases they name (`vue-ref-over-reactive`, `vue-reactive-props-destructure`).
-- The forms the Vue items use instead are reading through the source, `ref()`, a getter, and `computed`. For example, `vue-no-v-if-with-v-for` filters a list by looping over a computed value, and `vue-reactive-props-destructure` has a composable read its getter inside a computed or watcher.
+- The Vue items describe plain values copied out of props or `reactive()` state as cut off from later changes, in the cases they name (`vue-ref-over-reactive`, `vue-reactive-props-destructure`), and a watcher-filled `ref` as a second place that can drift (`vue-computed-not-watcher-for-derived-state`).
+- The forms the Vue items use instead are reading through the source, `ref()`, a getter, and `computed`. For example, `vue-computed-not-watcher-for-derived-state` puts derived state in `computed()`, `vue-no-v-if-with-v-for` filters a list by looping over a computed value, and `vue-reactive-props-destructure` has a composable read its getter inside a computed or watcher.
 
 Code or advice moved between the frameworks needs to be checked against the target framework's items, not carried over by name or shape.
 
 ## Applying it
 
 - Does this value come from a user and reach the server or a template, such as a Server Function argument, user content placed in a template, or user input inside server-rendered HTML that Vue mounts onto? Then validate it and authorize the caller where it reaches a Server Function, and keep it out of anything Vue compiles as a template.
-- Does this value go to the browser? A `VITE_` variable can be read by anyone who loads the site, so secrets stay in server code. A Server Function's return value reaches the caller, so it must not hold data the caller should not see.
+- Does this value go to the browser? A `VITE_` variable can be read by anyone who loads the site, so secrets stay in server code. A Server Function's return value reaches the caller, so it must not hold data the caller should not see. Props from a Server Component to a Client Component are serialized for the client, so pass only the fields that Client Component needs.
 - Is server rendering being added, or is a browser-only component reused in a server-rendered app? Check for module-level state, components that cannot render on the server (and the `<Suspense>` boundary `use(browser())` needs on React DOM 19.3 and later), and templates built from data.
 - Is Vue app state created separately for each request? Does each response using a nonce-based CSP get a fresh, unpredictable nonce?
-- Is the UI reading a value from the place the framework tracks it, or from a copy: state synced by an Effect, `ref.current` in render, a primitive taken out of `reactive()`, a destructured prop handed to another function, a `defineModel()` default the parent never received?
+- Is the UI reading a value from the place the framework tracks it, or from a copy: state synced by an Effect, `ref.current` in render, a primitive taken out of `reactive()`, a destructured prop handed to another function, a `defineModel()` default the parent never received, or a Vue `ref` filled by a watcher from other reactive state?
 - Is code or advice being moved between React and Vue? Check names such as "ref" and the form used for derived values against the target framework's own items.
 
 ## What cannot be said
 
 - No cited item states these principles in general terms. Each is a pattern across the items listed under it, and holds only as far as those items show.
 - The cited items do not explain why plain copies behave differently in React and Vue, for example how often each framework runs component code. This synthesis does not claim a reason.
-- No cited `react` item covers module-level state on a server shared across requests, and no cited item covers data passed from a React Server Component to a Client Component. The per-request principle rests on `vue-ssr-per-request-state` and `fe-strict-csp`; the server-to-browser direction rests on `fe-vite-env-not-secret` and `react-server-functions-untrusted-input` (return values only).
+- No cited `react` item covers module-level state on a server shared across requests. The per-request principle rests on `vue-ssr-per-request-state` and `fe-strict-csp`. The server-to-browser direction rests on `fe-vite-env-not-secret`, `react-server-functions-untrusted-input` (return values), and `react-server-to-client-props-are-public` (Server-to-Client props).
 - Frameworks built on these libraries, such as Next.js and Nuxt, were not checked.
 - The principles were checked against the active items in `react`, `vue`, and `frontend` only. Other `frontend` items (`fe-aria-role-is-a-promise`, `fe-invoker-commands`, `fe-vite8-rolldown-config`, `fe-wcag22-review-lens`) and the remaining `react` and `vue` items were read and are not cited, because they do not bear on these questions.
 - The items do not say how often these mistakes occur. This synthesis makes no claim about frequency.
