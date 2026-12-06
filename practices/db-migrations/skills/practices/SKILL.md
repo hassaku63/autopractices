@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Changing a live database schema and its data safely: migration tools, expand and contract, online DDL, backfills, and rollback. Use when writing or reviewing a database migration, a backfill, or another change to a live schema. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: migr-create-index-concurrently, migr-lock-timeout, migr-not-valid-then-validate."
+description: "Changing a live database schema and its data safely: migration tools, expand and contract, online DDL, backfills, and rollback. Use when writing or reviewing a database migration, a backfill, or another change to a live schema. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: migr-alter-table-rewrites, migr-create-index-concurrently, migr-lock-timeout, migr-not-valid-then-validate."
 ---
 
 # db-migrations practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **migr-alter-table-rewrites** [review-lens] Check for table rewrites before running PostgreSQL ALTER TABLE (verified 2026-12-06)
 - **migr-create-index-concurrently** [anti-pattern] Index live PostgreSQL tables with CREATE INDEX CONCURRENTLY outside a transaction; drop invalid leftovers (verified 2026-12-05)
 - **migr-lock-timeout** [anti-pattern] Set lock_timeout in the migration session so PostgreSQL DDL does not wait indefinitely for a lock (verified 2026-12-05)
 - **migr-not-valid-then-validate** [anti-pattern] Add PostgreSQL foreign key, CHECK, and not-null constraints as NOT VALID, then validate them separately (verified 2026-12-05)
