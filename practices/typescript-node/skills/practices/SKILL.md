@@ -25,7 +25,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **ts-node-require-esm** [version-dependent; node >=22.12] Load ESM-only packages from CommonJS with require() on Node.js 22.12+ instead of dynamic import() workarounds (verified 2026-12-05)
 - **ts-node-stream-pipeline-over-pipe** [anti-pattern] Use stream pipeline when a failure must tear down a chain of streams (verified 2026-12-06)
 - **ts-node-util-parseargs-styletext** [version-dependent; node >=22.13] Use Node.js built-ins for option parsing and terminal styling in small command-line tools (verified 2026-12-06)
-- **ts-tsconfig-ts7-removed-options** [version-dependent; typescript >=7.0] Remove baseUrl, node10 or classic resolution, target es5, and AMD/UMD module from tsconfig before TypeScript 7 (verified 2026-12-05)
+- **ts-tsconfig-ts7-removed-options** [version-dependent; typescript >=7.0] Remove baseUrl, node10 or classic resolution, target es5, and AMD/UMD module from tsconfig before TypeScript 7 (verified 2026-12-06)
 
 ## Feedback
 

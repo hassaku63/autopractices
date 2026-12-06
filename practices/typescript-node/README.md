@@ -14,5 +14,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`ts-node-require-esm`](ts-node-require-esm.md) | Load ESM-only packages from CommonJS with require() on Node.js 22.12+ instead of dynamic import() workarounds | version-dependent | official | active | 2026-12-05 |
 | [`ts-node-stream-pipeline-over-pipe`](ts-node-stream-pipeline-over-pipe.md) | Use stream pipeline when a failure must tear down a chain of streams | anti-pattern | official | active | 2026-12-06 |
 | [`ts-node-util-parseargs-styletext`](ts-node-util-parseargs-styletext.md) | Use Node.js built-ins for option parsing and terminal styling in small command-line tools | version-dependent | official | active | 2026-12-06 |
-| [`ts-tsconfig-ts7-removed-options`](ts-tsconfig-ts7-removed-options.md) | Remove baseUrl, node10 or classic resolution, target es5, and AMD/UMD module from tsconfig before TypeScript 7 | version-dependent | official | active | 2026-12-05 |
+| [`ts-tsconfig-ts7-removed-options`](ts-tsconfig-ts7-removed-options.md) | Remove baseUrl, node10 or classic resolution, target es5, and AMD/UMD module from tsconfig before TypeScript 7 | version-dependent | official | active | 2026-12-06 |
 <!-- index:end -->
