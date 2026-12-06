@@ -27,7 +27,7 @@ sources:
     license: CC-BY-4.0
     pinned: github/docs@8e7396e5e2e02bac9caba10c8d944f938bcd9b52:content/actions/concepts/security/workflow-dependency-lockfiles.md
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 enforced_by: [zizmor:unpinned-uses]
 related: [gha-checkout-unsafe-pr-optout]
@@ -35,8 +35,8 @@ related: [gha-checkout-unsafe-pr-optout]
 
 ## Claim
 
-For a workflow onboarded to `.github/workflows/actions.lock`, the locked commit, not the `uses:` line, is what runs; workflows can be onboarded one at a time or all at once. Keep readable tags in workflow files, change dependencies, then rerun `gh actions-lock` and commit both files; never edit the lockfile by hand.
-Reusable-workflow calls are outside its scope and still need a full SHA. Repositories without a lockfile keep classic SHA pinning.
+For a workflow onboarded to `.github/workflows/actions.lock`, the locked commit, not the `uses:` line, is what runs. A repository may onboard its workflows gradually or in a single step. Keep readable tags in workflow files, change an action reference, then rerun `gh actions-lock` and commit both files; never edit the lockfile by hand.
+Reusable-workflow calls are outside the lockfile's scope and still need a full SHA. Repositories without a lockfile keep classic SHA pinning.
 
 ## Decision questions
 

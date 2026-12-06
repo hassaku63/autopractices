@@ -31,7 +31,7 @@ related: [gha-token-permissions-review]
 
 ## Claim
 
-When a workflow calls a reusable workflow, list under `secrets:` only the secrets the called workflow needs, one per line, instead of writing `secrets: inherit`. Inside a job, likewise read secrets one at a time, not the whole context through `toJson(secrets)`. Passing secrets wholesale gives the called workflow, or the runner, every secret, and later nobody can tell which secrets a reusable workflow actually received.
+When a workflow calls a reusable workflow, list under `secrets:` only the secrets the called workflow needs, one per line, instead of writing `secrets: inherit`. Inside a job, likewise read secrets one at a time, not the whole context through `toJson(secrets)`. `secrets: inherit` gives the called workflow every secret, and later nobody can tell which secrets it actually received. With `toJson(secrets)`, the runner receives every secret, however few the job uses.
 
 ## Decision questions
 
