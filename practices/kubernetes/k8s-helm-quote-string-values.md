@@ -21,7 +21,7 @@ review_interval_days: 180
 
 ## Claim
 
-In Helm values, put quotes around any value meant as a string and leave other types bare. YAML decides types on its own: unquoted `false` and quoted `"false"` are different values, and a big integer can turn into scientific notation. For integers that must stay intact, Helm suggests a string plus `int` in the template. A `!!string` tag is no lasting fix, since the parser drops it after one pass.
+In Helm values, put quotes around any value meant as a string and leave other types bare. YAML decides types on its own: unquoted `false` and quoted `"false"` are different values, and a large integer such as `12345678` can turn into scientific notation. For integers that must stay intact, Helm suggests a string plus `int` in the template. A `!!string` tag is no lasting fix, since the parser drops it after one pass.
 
 ## Decision questions
 
@@ -31,4 +31,4 @@ In Helm values, put quotes around any value meant as a string and leave other ty
 
 ## Misuse and limits
 
-- This covers what the chart author writes in `values.yaml`. The page lists other places values come from, such as a file passed with `-f` or a `--set` flag at install or upgrade time; this item does not say how those are typed.
+- This covers what the chart author writes in `values.yaml`. The Helm values best practices page lists other places values come from, such as a file passed with `-f` or a `--set` flag at install or upgrade time; this item does not say how those are typed.

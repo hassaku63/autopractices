@@ -23,13 +23,13 @@ sources:
     quote: "The Kubernetes project has no plans to remove Ingress from Kubernetes. The Ingress API is no longer being developed, and will have no further changes or updates made to it."
     license: CC-BY-4.0
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
 ## Claim
 
-Do not write new manifests or charts that depend on the community Ingress NGINX controller. The project was retired in March 2026 and will ship no fixes, including security fixes. Kubernetes now points users to Gateway API; the Ingress API remains stable but frozen. Use Gateway API for new routing, as the Kubernetes project recommends, or, where Ingress is required, target a maintained controller and use only the annotations it documents.
+Do not write new manifests or charts that depend on the community Ingress NGINX controller. The project was retired in March 2026 and will ship no fixes, including security fixes. Kubernetes now points users to Gateway API; the Ingress API remains stable but frozen. Use Gateway API for new routing, or, where Ingress is required, target a maintained controller and use only the annotations it documents.
 
 ## Decision questions
 
@@ -42,4 +42,4 @@ Do not write new manifests or charts that depend on the community Ingress NGINX 
 - Retirement does not switch anything off: existing installations keep serving traffic, and the Helm charts and images stay downloadable. That makes the controller easy to install by habit; availability is not a sign that it is supported.
 - The retirement concerns one controller implementation, not the Ingress API. Ingress objects remain generally available and Kubernetes has no plans to remove them, so replacing a working Ingress with Gateway API is a recommendation, not a forced migration.
 - This item is about the retired Ingress NGINX project only. Many other Ingress controllers exist, created by community groups and by vendors, and the announcement points to them as alternatives; judge each by its own support status.
-- Which annotations work depends on the controller: controllers often configure behavior through annotations, and the Kubernetes documentation says to check your controller's documentation for the ones it expects or supports. When moving to a new controller, do not assume the old controller's annotations still apply.
+- Which annotations work depends on the controller, as the Kubernetes Ingress documentation notes. When moving to a new controller, do not assume the old controller's annotations still apply.
