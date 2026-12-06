@@ -14,15 +14,16 @@ cites:
   - ctr-dockerfile-secret-mounts
   - ctr-compose-secrets-not-env
 verified_at: 2026-12-06
-edited_at: 2026-12-06
+edited_at: 2026-12-07
 review_interval_days: 180
 ---
 
 ## Question and scope
 
-When a Dockerfile or Compose file relies on the short, default form of an instruction, what does the build or the container actually do, and what has to be written out instead? This synthesis covers the `containers` domain. Of the thirteen active items, ten are cited because they bear on three questions:
+When a Dockerfile or Compose file relies on the short, default form of an instruction, what does the build or the container actually do, and what has to be written out instead? This synthesis covers the `containers` domain. Of the thirteen active items, ten are cited because they bear on four questions:
 - what keeps an outside input (base image, package index, remote file, Dockerfile frontend version selected by `# syntax=`) fixed or current;
-- which process wraps the program: the shell for a shell-form instruction, or an init ahead of the program as PID 1;
+- which process runs a shell-form instruction (the default `/bin/sh -c`, or one set by `SHELL`);
+- whether an init that runs as PID 1 sits ahead of the long-running program;
 - how a credential reaches each step or service that needs it.
 
 The three left out are `ctr-compose-depends-on-healthy`, `ctr-compose-no-version-key`, and `ctr-dockerignore-root-anchored`: none of them bears on these three questions.
@@ -95,14 +96,14 @@ Both items describe the same side effects of the way out:
 
 Reading the two together adds one more point. `ctr-run-pipefail` notes that a `SHELL` instruction also changes how later shell-form `CMD` and `ENTRYPOINT` run. `ctr-exec-form-entrypoint-cmd` notes that setting `SHELL` silences the `JSONArgsRecommended` check, while the program still runs as a child of that shell. So a `SHELL ["/bin/bash", "-c"]` added to get `pipefail` does not fix a shell-form `ENTRYPOINT` or `CMD`. It can hide that problem from the check.
 
-### Who is PID 1 decides whether stop signals reach the program
+### A shell can swallow a stop signal; a program as PID 1 still needs to handle it or sit behind an init
 
 - Label: inferred
 - Items: `ctr-exec-form-entrypoint-cmd`, `ctr-init-for-pid1`
 
-Both items turn on which process is PID 1 and how signals reach the long-running program:
-- `ctr-exec-form-entrypoint-cmd`: shell form puts `/bin/sh -c` as PID 1; that shell does not forward signals, so the program never sees `SIGTERM` from `docker stop`. Exec form (or `exec` in a script) makes the program PID 1 so the signal reaches it.
-- `ctr-init-for-pid1`: when the main program is PID 1, Linux ignores signals that have only a default action unless the program handles them, so `SIGTERM` and `SIGINT` do not stop it on their own. Programs that neither handle those signals nor reap exited children can run under `docker run --init` or Compose `init: true`, which places a minimal init ahead of the program as PID 1 to forward signals and reap.
+Both items turn on which process is PID 1 and how stop signals affect the long-running program:
+- `ctr-exec-form-entrypoint-cmd`: shell form puts `/bin/sh -c` as PID 1; that shell does not forward signals, so the program never sees `SIGTERM` from `docker stop`. Exec form (or `exec` in a script) makes the program PID 1 so it receives the signal; receiving it still does not stop the process unless the program handles the signal or an init does.
+- `ctr-init-for-pid1`: when the main program is PID 1, Linux ignores signals that have only a default action unless the program handles them, so `SIGTERM` and `SIGINT` do not stop it on their own. Programs that neither handle those signals nor reap exited children can run under `docker run --init` or Compose `init: true`, which places a minimal init that runs as PID 1 ahead of the program to forward signals and reap.
 
 Reading them together separates two steps. Getting the program to PID 1 (exec form) is not the same as deciding whether that program can fill the init role. `--init` and Compose `init: true` do not replace exec form; without exec form (or `exec` in a script), a shell may still sit between the stop signal and the program.
 
@@ -130,7 +131,7 @@ In both items the delivery is a file by default, and both name a limit on the co
 - Which instructions are in shell form? For each, which shell runs it (the default `/bin/sh -c`, or one set by an earlier `SHELL`), and does that matter here: a pipe in `RUN`, or signal delivery in `ENTRYPOINT` and `CMD`?
 - Is a `SHELL` instruction present? Which later `CMD` and `ENTRYPOINT` does it change, and is it the reason `JSONArgsRecommended` reports nothing?
 - Is every exec-form array valid JSON, with double quotes and escaped backslashes? Does it rely on variable expansion that only a shell would do?
-- Is the long-running program PID 1? If so, does it handle `SIGTERM`/`SIGINT` and reap children itself, or should `docker run --init` or Compose `init: true` place an init ahead of it?
+- Which process sits between a stop signal and the long-running program: a shell from shell-form `ENTRYPOINT`/`CMD`, the program itself as PID 1, or an init from `docker run --init` / Compose `init: true`? Is `--init` being used in place of exec form? If the program is PID 1, does it handle `SIGTERM`/`SIGINT` and reap children itself?
 - For each credential, in which phase is it needed: image build, or container runtime? Is it handed only to the `RUN` step or the services that need it, and does the consumer read it without writing it anywhere else?
 
 ## Disagreements
