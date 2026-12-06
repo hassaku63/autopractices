@@ -91,4 +91,5 @@ In these cases the older form is what the item asks for until the floor is raise
 - The principles rest on six items. Other Node.js or TypeScript built-ins may be gated differently.
 - The options named here for a feature above the support floor (adopt the built-in) or below it (keep the older form, or raise the floor) are the ones the items discuss. The items do not say that no other option exists.
 - Production guidance to stay on Active or Maintenance LTS appears in `ts-node-require-esm` and `ts-node-native-type-stripping` only, and is not generalized beyond those items' decision questions.
+- `ts-node-package-exports-breaking` and `ts-node-stream-pipeline-over-pipe` were considered and are not cited. They address package export surface for consumers and stream teardown (`pipeline` over `.pipe()`), not Node.js or TypeScript release floors, so they sit outside this synthesis's floor question and do not change the principles.
 - This synthesis covers the cited `typescript-node` items only. It was not checked against other languages or domains.
