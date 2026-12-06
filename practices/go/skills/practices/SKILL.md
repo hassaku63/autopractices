@@ -24,7 +24,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **go-doc-comment-syntax** [anti-pattern] Write Go doc comments in Go's reduced Markdown-like syntax, and watch what indentation turns into (verified 2026-12-06)
 - **go-error-wrap-boundary** [review-lens] Wrap an error only when callers may depend on it (verified 2026-12-06)
 - **go-goroutine-lifetimes** [review-lens] For each goroutine a change starts, find out when it stops (verified 2026-12-06)
-- **go-goroutine-stop-signal** [anti-pattern] Put each blocking channel send or receive in a select that also watches cancellation (verified 2026-12-06)
+- **go-goroutine-stop-signal** [anti-pattern] Guard channel sends that may outlive the consumer with a cancellation select (verified 2026-12-06)
 - **go-interfaces-at-consumer** [anti-pattern] Declare Go interfaces where they are used, and return concrete types from the implementing package (verified 2026-12-06)
 - **go-json-omitzero** [version-dependent; go >=1.24] Use omitzero, not omitempty, to drop zero-valued struct and time fields from JSON (verified 2026-12-05)
 - **go-log-or-return-error** [anti-pattern] Let the caller decide whether to log an error you return (verified 2026-12-06)
