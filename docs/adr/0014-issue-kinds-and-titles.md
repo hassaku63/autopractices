@@ -42,6 +42,17 @@ The issue template for each label sets the label and a title to complete. The jo
 
 The rule applies to issues opened after this ADR. No check runs on titles; the owner reads them (owner decision, #679).
 
+### Labels from the title
+
+GitHub drops the labels that a user without push access passes when opening an issue (REST API, "Create an issue", `labels`). An outside agent, or a tool whose token cannot label, opens an issue with a title in the right form and no label. `.github/workflows/label-issues.yml` (`scripts/issue_labels.py`) labels such an issue from its title. It is a fallback, not a check (owner decision, #684):
+
+- It runs when an issue is opened, with `issues: write`, no LLM, and no secrets. It reads the title as data.
+- It does nothing when the issue already carries `observation`, `proposal`, `ready`, or a kind label.
+- The prefix is the text before the first `(` or `:`, in any letter case. `candidate`, `drift`, `stale`, `harness`, and `rights` give their own label. `content-fix` gives `observation` and `content-fix`, as its template does. `observation` gives `observation`.
+- Any other title, including `proposal(...)` and a title in no form, gets `observation` only, the first stage of the flow. The owner moves the issue on from there.
+- It never adds `proposal`, `ready`, `needs-decision`, or `priority:high`. The weekly agent run works `ready` issues, so only people with write access set it.
+- It does not change a title, remove a label, or comment on the issue. It writes one line to the job summary, and a failure to label is a warning. Whether to warn on the issue stays open until the summaries show how often titles miss the form.
+
 ### `content-fix`
 
 - Use it when all three hold:

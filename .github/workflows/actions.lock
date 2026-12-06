@@ -30,6 +30,8 @@ workflows:
         - 'anthropics/claude-code-action@v1.0.290'
     '.github/workflows/health.yml':
         - 'actions/checkout@v7.0.1'
+    '.github/workflows/label-issues.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/translate.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'

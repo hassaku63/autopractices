@@ -1,0 +1,30 @@
+name: label-issues
+
+# Labels an issue from its title prefix when it was opened without a label (ADR 0014, #684). No LLM, no secrets.
+# GitHub drops labels from a user without push access; the title is what arrives. Never changes an issue that has a label.
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  label:
+    name: label from the title prefix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # add labels to the issue that was just opened
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: make label-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }} # data only: read from the environment, never interpolated into a command
+          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}

@@ -1,5 +1,5 @@
 name: Candidate practice
-description: Propose a new practice item from public sources.
+description: Propose a new practice item from public sources. The title may carry the proposed item ID after the domain, as `candidate(<domain>/<item-id>): `; the ID field below is what counts.
 title: "candidate(<domain>): "
 labels: [candidate]
 body:
