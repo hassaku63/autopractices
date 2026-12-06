@@ -33,7 +33,7 @@ A PostgreSQL policy created without `AS RESTRICTIVE` is permissive, and a row is
 
 ## Decision questions
 
-- Is the tenant predicate in a policy created without `AS RESTRICTIVE`? Then a later permissive policy for the same command and role, with a looser expression, lets those users past it.
+- Is the tenant predicate in a policy created without `AS RESTRICTIVE`? Then any other permissive policy for the same command and role with a looser expression lets rows of other tenants through.
 - Does the table carry, or might it gain, extra policies for admins, support staff, or shared rows? Keep the tenant check restrictive so those policies can only grant access within it.
 - Does the table have restrictive policies and nothing else? Then policies give access to no row at all; a permissive policy has to grant the base access.
 
