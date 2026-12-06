@@ -29,11 +29,11 @@ review_interval_days: 90
 
 ## Claim
 
-Before enforcing a preventive policy across the organization, test how it affects workloads that need the actions it can deny. Use a dry run and inspect would-be denials where supported. For an AWS service control policy, test it on an organizational unit and move accounts into that unit in small groups before attaching the policy to the root.
+Before enforcing a preventive policy across the organization, test how it affects workloads that need the actions it can deny. Use a dry run and inspect would-be denials where supported. For an AWS service control policy, test on an organizational unit: move a few accounts first, confirm required actions still work, then move more before attaching the policy to the root. When Google Cloud dry-run is unavailable, stage first on a non-production folder or project.
 
 ## Decision questions
 
-- Does Google Cloud dry-run mode support this constraint? If so, which audit log entries show operations allowed by the live policy that the proposed policy would deny?
+- Does Google Cloud dry-run mode support this constraint? If so, which audit log entries show operations allowed by the live policy that the proposed policy would deny? If dry-run is unavailable, which non-production folder or project will take the policy first?
 - Which AWS accounts will enter the test unit first? Check service last accessed data or CloudTrail for actions those accounts use, then verify that the workloads can still perform the operations they require before moving more accounts.
 
 ## Misuse and limits

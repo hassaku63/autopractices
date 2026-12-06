@@ -22,7 +22,7 @@ related: [test-no-bare-sleeps]
 
 ## Claim
 
-When a test passes and fails with no apparent change to the code, test, or environment, move it to a separate suite so its failures do not undermine trust in the main deployment pipeline. Set a maximum stay or a cap on the number of quarantined tests. Fix the cause before returning the test to the main suite.
+When a test passes and fails with no apparent change to the code, test, or environment, move it to a separate suite so its failures do not fail the main deployment pipeline and that suite's failures stay actionable. Set a maximum stay or a cap on the number of quarantined tests. Fix the cause before returning the test to the main suite.
 
 ## Decision questions
 

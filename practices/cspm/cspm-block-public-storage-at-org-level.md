@@ -37,7 +37,7 @@ review_interval_days: 90
 
 ## Claim
 
-Set public access prevention through an inherited organization policy when most buckets should be private. Before enforcing it, identify workloads that require public buckets and choose a policy scope that preserves those uses without leaving unrelated buckets outside the guardrail.
+Set an inherited organization-level public-access policy when most buckets should be private—for example Google Cloud public access prevention or AWS Organizations S3 policies. Before enforcing it, identify workloads that require public buckets and choose a policy scope that preserves those uses without leaving unrelated buckets outside the guardrail.
 
 ## Decision questions
 

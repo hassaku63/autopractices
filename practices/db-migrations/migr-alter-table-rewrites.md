@@ -22,7 +22,7 @@ related: [migr-lock-timeout, migr-not-valid-then-validate, migr-create-index-con
 
 ## Claim
 
-Before altering a large PostgreSQL table, check whether the operation rewrites rows or rebuilds indexes and which lock it takes. Rebuilding can temporarily require up to twice the disk space, and PostgreSQL takes an `ACCESS EXCLUSIVE` lock unless the documentation lists an exception. A column addition that changes only metadata can still need that lock.
+Before an ALTER whose rewrite or exclusive lock would be costly on this table's size, check whether the operation rewrites rows or rebuilds indexes and which lock it takes. Rebuilding can temporarily require up to twice the disk space, and PostgreSQL takes an `ACCESS EXCLUSIVE` lock unless the documentation lists an exception. A column addition that changes only metadata can still need that lock.
 
 ## Decision questions
 

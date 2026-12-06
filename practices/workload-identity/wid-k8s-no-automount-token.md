@@ -47,5 +47,5 @@ Set `automountServiceAccountToken: false` for a Pod that has no use for its serv
 
 ## Misuse and limits
 
-- An account-level setting is a default. A Pod can override it, and workloads that need a service account token can still mount one.
+- A ServiceAccount-level setting is a default. A Pod can override it, and workloads that need a service account token can still mount one.
 - Use time-bound credentials for workloads that need a token. See `wid-k8s-no-token-secrets` for how to obtain them.
