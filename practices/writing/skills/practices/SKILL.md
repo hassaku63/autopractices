@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Prose that agents write for human readers: documentation, pull request and issue bodies, commit messages, reports, and answers. Signs of AI writing, information density and ambiguity, normative key words and requirement syntax, and dated changes in public style guides. Text written for agents (instructions, skill descriptions) belongs to harness-upkeep. Use when writing or reviewing documentation, specifications, pull request or issue descriptions, reports, or other prose for people. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: write-ai-signs-fix-the-cause, write-ears-requirement-order, write-no-subjective-modifiers, write-normative-keywords-uppercase."
+description: "Prose that agents write for human readers: documentation, pull request and issue bodies, commit messages, reports, and answers. Signs of AI writing, information density and ambiguity, normative key words and requirement syntax, and dated changes in public style guides. Text written for agents (instructions, skill descriptions) belongs to harness-upkeep. Use when writing or reviewing documentation, specifications, pull request or issue descriptions, reports, or other prose for people. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: write-ai-signs-fix-the-cause, write-ears-requirement-order, write-no-subjective-modifiers, write-normative-keywords-uppercase, write-quantity-and-manner-lens."
 ---
 
 # writing practices
@@ -22,6 +22,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **write-ears-requirement-order** [review-lens] Write each requirement with its clauses in a fixed order, one trigger at most, using the EARS patterns (verified 2026-12-06)
 - **write-no-subjective-modifiers** [anti-pattern] Replace words that judge a task, such as simply, easily, or properly, with the concrete step or check (verified 2026-12-06)
 - **write-normative-keywords-uppercase** [anti-pattern] In a document that adopts BCP 14, write MUST and SHOULD in capitals only where the defined meaning is intended (verified 2026-12-06)
+- **write-quantity-and-manner-lens** [review-lens] Review finished prose against Grice's maxims, and remember that readers infer meaning from what is left unsaid (verified 2026-12-06)
 
 ## Feedback
 
