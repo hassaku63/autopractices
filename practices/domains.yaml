@@ -142,3 +142,8 @@ domains:
     cap: 20
     scope: "Prose that agents write for human readers: documentation, pull request and issue bodies, commit messages, reports, and answers. Signs of AI writing, information density and ambiguity, normative key words and requirement syntax, and dated changes in public style guides. Text written for agents (instructions, skill descriptions) belongs to harness-upkeep."
     use_when: "Use when writing or reviewing documentation, specifications, pull request or issue descriptions, reports, or other prose for people."
+  - name: cli
+    prefix: cli
+    cap: 30
+    scope: "Designing command-line programs: exit status, stdout versus stderr, help and version flags, arguments and flags, machine-readable output modes, and TTY-aware prompting and progress. Language-specific parser APIs belong to that language's domain; a single product's CLI changelog belongs to that product's domain; network APIs belong to api-design; full-screen terminal UIs are out of scope."
+    use_when: "Use when designing, implementing, or reviewing a command-line interface: flags, exit codes, stdout/stderr, help text, JSON or plain output, or interactive prompts."
