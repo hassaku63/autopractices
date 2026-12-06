@@ -15,19 +15,19 @@ sources:
     quote: "The effects of SET LOCAL last only till the end of the current transaction, whether committed or not."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
 ## Claim
 
-A plain `SET` (the same as `SET SESSION`) that commits stays in effect until the session ends. When one database session serves several requests, a per-request value such as a tenant ID set this way is still in effect for later requests. `SET LOCAL` lasts only until the current transaction commits or rolls back. Set per-request values with `SET LOCAL` inside the request's transaction. Outside a transaction block, `SET LOCAL` only emits a warning and changes nothing.
+After its transaction commits, a plain `SET` (the same as `SET SESSION`) stays in effect until the session ends. When one database session serves several requests, a per-request value such as a tenant ID set this way is still in effect for later requests. `SET LOCAL` lasts only until the current transaction commits or rolls back. Set per-request values with `SET LOCAL` inside the request's transaction. Outside a transaction block, `SET LOCAL` only emits a warning and changes nothing.
 
 ## Decision questions
 
-- Can the session that receives the value later serve another request or tenant? If so, a session-level `SET` that commits keeps its value until the session ends or another `SET` overrides it.
+- Can the session that receives the value later serve another request or tenant? If so, a session-level `SET` keeps its value after its transaction commits, until the session ends or another `SET` overrides it.
 - Does the code that sets the value run inside an explicit transaction block? If not, `SET LOCAL` has no effect beyond a warning.
-- Does the same transaction also run a plain `SET` for the same parameter? After commit, that session-level value takes effect again once the `SET LOCAL` value ends.
+- Does the same transaction run a plain `SET` for the same parameter before the `SET LOCAL`? If the transaction commits, that `SET` value takes effect once the `SET LOCAL` value ends.
 - Is the value set inside a function that has its own `SET` option for the same parameter? There, `SET LOCAL` is undone at function exit, while a plain `SET` overrides the function's option and persists.
 
 ## Misuse and limits
