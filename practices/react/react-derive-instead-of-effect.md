@@ -46,7 +46,7 @@ Do not write an Effect whose job is to set state from other props or state. A va
 - Can this value be computed from current props or state? Then remove the state variable and its Effect, and compute it in the component body.
 - Is the Effect clearing state because an identifying prop such as a user ID changed? Split out an inner component and pass that prop as its `key`, so React treats each value as a different component and resets all state below it.
 - Does one Effect set state that another Effect watches in order to set more state? Move that whole sequence into the event handler that kicked it off, and turn values that follow from state into plain variables.
-- Does the Effect talk to something outside React, such as a non-React widget or a network request? That is what Effects are for. Even then, avoid setting state synchronously at its start, such as a loading flag: the lint flags that too.
+- Does the Effect talk to something outside React, such as a non-React widget or a network request? That is what Effects are for. Even then, avoid setting state synchronously at its start, such as a loading flag: the `set-state-in-effect` lint rule flags that too.
 
 ## Misuse and limits
 

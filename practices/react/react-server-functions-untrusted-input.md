@@ -40,5 +40,5 @@ A function marked `'use server'` runs on the server, but client code reaches it 
 
 ## Misuse and limits
 
-- Calling it like a local function is a convenience. React turns each client call into a request to a server endpoint, which can be made from anywhere in client code, not only from the form or button in your component.
-- React mentions experimental taint APIs for keeping specific sensitive values or objects from reaching the client. They are experimental and do not replace validating arguments or checking authorization.
+- Calling a Server Function like a local function is a convenience. React turns each client call into a request to a server endpoint, and that request can be made from anywhere in client code, not only from the form or button in your component.
+- React mentions taint APIs for keeping specific sensitive values or objects from reaching the client. They are experimental and do not replace validating arguments or checking authorization.

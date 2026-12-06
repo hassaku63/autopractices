@@ -25,7 +25,7 @@ sources:
     quote: "This will trigger Suspense on the server, but not in the client. During server-side rendering, the nearest Suspense boundary’s fallback will show in the HTML. Once the component is hydrated on the client, use(browser()) does not suspend, allowing the component to continue rendering as normal."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -43,8 +43,8 @@ From React DOM 19.3, a Client Component that cannot produce useful HTML on the s
 
 ## Misuse and limits
 
-- Calling `browser()` without passing its result to `use`, or throwing the value, does nothing useful; only `use(browser())` marks the component.
+- Calling `browser()` without passing its result to `use`, or throwing that result, does nothing useful; only `use(browser())` marks the component.
 - Do not reach for it when the component can render matching HTML on the server. The release post frames browser-only rendering as a rare case, because users see the fallback instead of content until the client renders.
 - It does not apply to Server Components and does not remove the need for a Suspense boundary.
 - Older React versions do not export `browser`; code that must support them still needs another approach.
-- The same value can also be passed as the reason when aborting a server render, which leaves pending boundaries for the browser to finish. That is a separate use from opting a single component out.
+- The value `browser()` returns can also be passed as the reason when aborting a server render, which leaves pending boundaries for the browser to finish. That is a separate use from opting a single component out.

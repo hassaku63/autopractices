@@ -49,5 +49,5 @@ Neither read nor assign `ref.current` while the component body runs. Since a ref
 ## Misuse and limits
 
 - Refs suit values that are not used for rendering, such as handles to browser APIs or external systems. An app whose logic leans heavily on refs is a sign that its design may need another look.
-- The lint partly guesses from names: a `.current` access on something named like a ref is treated as one. If it flags a plain object by mistake, rename the object or move the value into state.
+- The lint partly guesses from names: a `.current` access on something named like a ref is treated as a ref. If it flags a plain object by mistake, rename the object or move the value into state.
 - `refs` is listed in the `recommended` preset on the plugin's overview page, and that page is marked as documentation for a release candidate. Check that the installed plugin version includes the rule before relying on the lint.
