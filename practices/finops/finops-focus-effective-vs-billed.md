@@ -23,14 +23,15 @@ sources:
     quote: "BilledCost MUST be 0 for charges that are fully covered by one or more covering charges"
     license: CC-BY-4.0
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
 ## Claim
 
 In FOCUS cost data, BilledCost is what the invoice issuer charged in a billing period; EffectiveCost is the cost recognized in the charge period.
-A commitment purchase meant to cover other charges carries in BilledCost whatever part of it is invoiced in that billing period, but zero EffectiveCost, while the usage it covers has zero BilledCost and picks up the amortized share in EffectiveCost.
+A commitment purchase meant to cover other charges has zero EffectiveCost, and its BilledCost is whatever part of it is invoiced in that billing period.
+The usage it covers has zero BilledCost and takes the amortized share of the purchase as EffectiveCost.
 Compare and allocate consumption with EffectiveCost; reconcile invoices and plan cash with BilledCost.
 
 ## Decision questions

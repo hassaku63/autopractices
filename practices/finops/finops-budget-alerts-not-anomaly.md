@@ -23,18 +23,18 @@ sources:
     quote: "Setting an alerts-only budget doesn't automatically cap Google Cloud or Google Maps Platform usage or spending."
     license: CC-BY-4.0
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
 ## Claim
 
-An alerts-only budget does not stop spending. It compares spend accumulated over a whole period with a target, and usage reaches billing with a delay, so a spike above normal can stay under every threshold or trip one after the money is spent. The FinOps Framework rates budget alerts instead of anomaly detection, account-level-only detection, and alerts only to a central team as Crawl maturity. Add anomaly detection per service, tag, or workload, alerting the owning team.
+An alerts-only budget does not stop spending. It compares spend accumulated over a whole period with a target, and usage reaches billing with a delay, so a spike above normal can stay under every threshold or trip one after the money is spent. The FinOps Framework rates three practices as Crawl maturity: budget alerts without anomaly detection, account-level-only detection, and alerts only to a central team. Add anomaly detection per service, tag, or workload, alerting the owning team.
 
 ## Decision questions
 
 - What is the budget actually for? Budgets track planned against actual spend for a month, quarter, year, or custom range. That is useful for finance, but a threshold on cumulative period spend says little about a sudden change in daily spend.
-- How big would a runaway workload have to be to trip a threshold? If a team normally spends a small share of a large monthly budget, a spike several times its normal rate can finish the month under 50% and never alert. Anomaly detection compares current usage with past usage instead, so it reacts to the change itself.
+- How big would a runaway workload have to be to trip a threshold? If a team normally spends a small share of a large monthly budget, a spike several times its normal rate can finish the month under a lowest threshold of 50% and never alert. Anomaly detection compares current usage with past usage instead, so it reacts to the change itself.
 - How late does the signal arrive? Google Cloud documents a delay between resource use and costs reaching Cloud Billing. It also documents that a new budget can take several hours to send its first notification, and that a monthly budget keeps counting costs for the first two days of the next month to catch late-reported usage. Google advises setting the budget amount below the funds actually available to allow for this delay.
 - At what granularity does detection run? The framework calls detection at account or project level, without tags or logical groupings, a low-maturity sign. It asks for detection by service, account or project, and cost allocation tag, so the cause and the owner can be found. The framework calls allocation metadata critical to effective anomaly detection.
 - Who receives the alert? Default budget emails go to billing administrators and billing users. The framework's Crawl stage describes alerts that go to a central team, which then routes them by hand. Its Walk stage routes unexpected spend automatically to the responsible teams, with thresholds that fit the context: percentage change, ceilings on single items, and forecast breaches.
