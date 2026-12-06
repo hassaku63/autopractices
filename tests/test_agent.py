@@ -34,6 +34,14 @@ class ChooseTest(unittest.TestCase):
         body = "<!-- autopractices:synthesis=synth-go-x -->\nSynthesis: `syntheses/synth-go-x.md`"
         self.assertEqual(self.pick([issue(6, ["ready", "stale"], body=body)]), [])
 
+    def test_content_fix_is_picked_when_it_names_an_item(self) -> None:
+        picked = self.pick([issue(1, ["ready", "content-fix"]), issue(2, ["content-fix"]), issue(3, ["ready", "content-fix"], body="no marker")])
+        self.assertEqual(picked, [{"issue": 1, "item": "ex-a"}])
+
+    def test_content_fix_on_a_synthesis_is_not_picked(self) -> None:
+        body = "<!-- autopractices:synthesis=synth-go-x -->\nthe synthesis"
+        self.assertEqual(self.pick([issue(6, ["ready", "content-fix"], body=body)]), [])
+
     def test_ready_candidate_uses_proposed_id(self) -> None:
         body = "### Proposed item ID\n\n`go-new-thing`\n\n### Sources\n\n- https://go.dev/doc/x"
         picked = self.pick([issue(4, ["ready", "candidate"], body=body)])
@@ -260,6 +268,38 @@ class NewItemTest(unittest.TestCase):
             self.assertFalse((root / ".cache" / "agent" / "item.md").exists())
 
 
+class ContentFixPublishTest(unittest.TestCase):
+    """publish_one without network: gh calls are recorded."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_root(Path(self._tmp.name))
+        write_item(self.root, copy.deepcopy(VALID_META))
+        self.art = Path(self._tmp.name) / "art"
+        self.art.mkdir()
+        self.calls: list[list[str]] = []
+        self._gh = agent._gh
+        agent._gh = lambda args, stdin=None: (self.calls.append(args) or "")
+
+    def tearDown(self) -> None:
+        agent._gh = self._gh
+        self._tmp.cleanup()
+
+    def publish(self, mode, outcome):
+        files = {"issue.json": {"issue": 5, "title": "t", "body": "b"}, "manifest.json": dict(manifest(), mode=mode),
+                 "proposal.json": {"outcome": outcome, "item_markdown": "", "summary_en": "s", "summary_ja": "s"}}
+        for name, value in files.items():
+            (self.art / name).write_text(json.dumps(value), encoding="utf-8")
+        return agent.publish_one("o/r", self.art, self.root, "2026-12-07", None)
+
+    def test_content_fix_without_a_change_goes_to_the_owner(self) -> None:
+        result = self.publish("content-fix", "unchanged")
+        self.assertIn("needs owner decision", result)
+        self.assertEqual([c[:2] for c in self.calls], [["issue", "comment"], ["issue", "edit"]])
+        self.assertIn("needs-decision", self.calls[1])
+        self.assertFalse(any(c[0] in ("pr", "api") or c[:2] == ["issue", "close"] for c in self.calls))
+
+
 class CheckProposalTest(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -321,6 +361,13 @@ class PrepareAndQuotesTest(unittest.TestCase):
         self.assertEqual(agent.check_quotes(text, m, self.root), [{"source": 1, "status": "found"}])
         self.assertEqual(agent.check_quotes(text.replace("Always do the safe thing.", "Never do it."), m, self.root),
                          [{"source": 1, "status": "missing"}])
+
+    def test_content_fix_mode_is_recorded(self) -> None:
+        f, _ = make_fetcher({"https://example.com/doc": FakeResponse(200, PAGE)})
+        m = agent.prepare(self.root, "ex-sample-item", {"issue": 1, "title": "t", "body": "b"}, f, self.work, fix=True)
+        self.assertEqual((m["mode"], m["path"]), ("content-fix", "practices/example/ex-sample-item.md"))
+        self.assertTrue((self.work / "item.md").exists())
+        self.assertFalse(agent.overdue_only({"labels": ["stale"], "body": "- **overdue** x"}, m))
 
     def test_unfetched_source_is_unavailable(self) -> None:
         m = self.prepare({"https://example.com/doc": FakeResponse(403)})

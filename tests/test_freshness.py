@@ -542,6 +542,19 @@ class SyncPlanTest(unittest.TestCase):
         actions = freshness.plan_sync(self.report([]), [{"number": 7, "body": body, "labels": ["stale"]}], None)
         self.assertEqual(actions, [{"action": "close", "item": "ex-a", "number": 7}])
 
+    def test_open_content_fix_issue_holds_the_scan_back(self) -> None:
+        # ADR 0014: one open issue per item, so the scan opens no Freshness issue while a content-fix issue is open.
+        fix = {"number": 9, "body": "<!-- autopractices:item=ex-a -->\nfinding", "labels": ["observation", "content-fix"]}
+        actions = freshness.plan_sync(self.report([{"kind": "overdue", "detail": "d"}]), [fix], None)
+        self.assertEqual(actions, [{"action": "skip", "item": "ex-a"}])
+        self.assertEqual(freshness.plan_sync(self.report([]), [fix], None), [])
+
+    def test_content_fix_issue_is_never_updated_or_closed(self) -> None:
+        fix = {"number": 9, "body": "<!-- autopractices:item=ex-a -->", "labels": ["content-fix"]}
+        for findings in ([], [{"kind": "quote-missing", "source": 1, "detail": "q"}]):
+            actions = freshness.plan_sync(self.report(findings), [fix], None)
+            self.assertFalse([a for a in actions if a["action"] in ("update", "close", "create")])
+
     def test_new_issue_cap(self) -> None:
         report = {"date": "2026-12-05", "items": {f"ex-{i}": {"path": "p", "findings": [{"kind": "overdue", "detail": "d"}]} for i in range(15)}}
         actions = freshness.plan_sync(report, [], None, max_new=10)

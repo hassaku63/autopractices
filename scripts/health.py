@@ -37,7 +37,7 @@ IDLE_MONTHS = 6
 UNFETCHABLE_RUNS = 3
 OPEN_DAYS = 30
 MAX_NEW_FINDINGS = 3
-ISSUE_LABELS = ("stale", "drift", "candidate", "harness")
+ISSUE_LABELS = ("stale", "drift", "content-fix", "candidate", "harness")
 
 CODE_RE = re.compile(r"\[([a-z]+(?:-[a-z]+)*)\] ")
 MAKE_FAIL_RE = re.compile(r"make: \*\*\* \[(?:Makefile:\d+: )?([a-z-]+)\] Error")

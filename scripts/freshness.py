@@ -376,10 +376,13 @@ def issue_body(item_id: str, path: str, findings: list[dict], date: str, run_url
 def plan_sync(report: dict, open_issues: list[dict], run_url: str | None, max_new: int = MAX_NEW_ISSUES) -> list[dict]:
     """Pure planning step: decide which issues to create, update, or close."""
     by_key: dict[tuple[bool, str], dict] = {}
+    held: set[tuple[bool, str]] = set()  # items with an open content-fix issue (ADR 0014)
     for issue in open_issues:
         for synthesis, regex in ((False, MARKER_RE), (True, SYNTHESIS_MARKER_RE)):
             match = regex.search(issue.get("body") or "")
-            if match:
+            if match and "content-fix" in issue.get("labels", []):
+                held.add((synthesis, match.group(1)))
+            elif match:
                 by_key.setdefault((synthesis, match.group(1)), issue)
     entries = [(False, i, d) for i, d in sorted(report["items"].items())]
     entries += [(True, i, d) for i, d in sorted(report.get("syntheses", {}).items())]
@@ -388,6 +391,11 @@ def plan_sync(report: dict, open_issues: list[dict], run_url: str | None, max_ne
     for synthesis, item_id, data in entries:
         findings = issue_findings(data["findings"])
         issue = by_key.get((synthesis, item_id))
+        if (synthesis, item_id) in held:
+            # One open issue per item (AGENTS.md): the scan looks again after the content-fix issue closes.
+            if findings and issue is None:
+                actions.append({"action": "skip", "item": item_id})
+            continue
         if findings:
             label = issue_label(findings)
             body = issue_body(item_id, data["path"], findings, report["date"], run_url, synthesis)
@@ -412,7 +420,7 @@ def _gh(args: list[str], stdin: str | None = None) -> str:
 
 def list_open_issues(repo: str) -> list[dict]:
     issues: dict[int, dict] = {}
-    for label in ("stale", "drift"):
+    for label in ("stale", "drift", "content-fix"):
         out = _gh(["api", "--paginate", f"repos/{repo}/issues?state=open&labels={label}&per_page=100",
                    "--jq", ".[] | select(has(\"pull_request\") | not) | {number, body, labels: [.labels[].name]}"])
         for line in out.splitlines():

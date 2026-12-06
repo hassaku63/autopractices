@@ -37,6 +37,9 @@ The rule applies to issues opened after this ADR.
   3. A statement must change because of what the source it cites says: the source does not state it, the statement overstates the source, contradicts it, or drops a condition of it, or the statement restates a sentence of the source with only synonyms swapped, outside a quote (ADR 0003, own words).
 - A statement that is only unclear, with no problem against its source, belongs to the prose review, not to `content-fix`.
 - The issue starts as `observation`. The owner may mark it `ready` without a `proposal`: the finding is the proposal.
+- The weekly agent run handles a `ready` `content-fix` issue about an item through the same re-verification and merge steps as a `stale` or `drift` issue (ADR 0005). The writer checks each finding against the fetched sources and rewrites only the statements it names. When the writer makes no change, the run does not close the issue as up to date, which it does for a `stale` or `drift` issue when nothing changes and the verifier passes. The verifier is a separate agent session that checks the item against the sources; it can flag a sentence on one run and pass it on the next, so a pass does not show that the finding was wrong. The issue goes to the owner with `needs-decision`.
+- The agent run skips a `content-fix` issue about a synthesis (ADR 0012); a person fixes the synthesis by hand.
+- An item with an open `content-fix` issue gets no `Freshness:` issue (`AGENTS.md`: one open issue per item). The freshness scan logs the skip in its run output and checks the item again on its next scheduled run after the `content-fix` issue closes.
 
 ## Consequences
 
