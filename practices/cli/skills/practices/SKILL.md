@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Designing command-line programs: exit status, stdout versus stderr, help and version flags, arguments and flags, machine-readable output modes, and TTY-aware prompting and progress. Language-specific parser APIs belong to that language's domain; a single product's CLI changelog belongs to that product's domain; network APIs belong to api-design; full-screen terminal UIs are out of scope. Use when designing, implementing, or reviewing a command-line interface: flags, exit codes, stdout/stderr, help text, JSON or plain output, or interactive prompts. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know."
+description: "Designing command-line programs: exit status, stdout versus stderr, help and version flags, arguments and flags, machine-readable output modes, and TTY-aware prompting and progress. Parser APIs specific to one language belong to that language's domain (for example typescript-node for util.parseArgs); a changelog for one product's commands belongs to that product's domain (for example kubernetes for Helm); network APIs belong to api-design; full-screen terminal UIs are out of scope. Use when designing, implementing, or reviewing a command-line interface: flags, exit codes, stdout/stderr, help text, JSON or plain output, or interactive prompts. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know."
 ---
 
 # cli practices
