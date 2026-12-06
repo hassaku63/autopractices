@@ -23,7 +23,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **fe-strict-csp** [anti-pattern] Mitigate XSS with a nonce- or hash-based strict CSP, not an allowlist of script hosts (verified 2026-12-06)
 - **fe-vite-env-not-secret** [anti-pattern] Never put API keys or other secrets in Vite's client-exposed VITE_ environment variables (verified 2026-12-06)
 - **fe-vite8-rolldown-config** [version-dependent; vite >=8.0] In Vite 8+, configure build.rolldownOptions and oxc instead of rollupOptions and esbuild options (verified 2026-12-05)
-- **fe-wcag22-review-lens** [review-lens] Review UI against the criteria WCAG 2.2 added, not only a 2.1 checklist (verified 2026-12-05)
+- **fe-wcag22-review-lens** [review-lens] Review UI against the criteria WCAG 2.2 added, not only a 2.1 checklist (verified 2026-12-06)
 
 ## Feedback
 

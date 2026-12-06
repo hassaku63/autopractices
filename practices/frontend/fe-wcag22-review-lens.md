@@ -11,7 +11,7 @@ sources:
     publisher: W3C Web Accessibility Initiative (WAI)
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "The 2.0 and 2.1 success criteria are essentially the same in 2.2, with one exception: 4.1.1 Parsing is obsolete and removed from WCAG 2.2."
     license: unknown
   - url: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
@@ -19,10 +19,10 @@ sources:
     publisher: W3C Accessibility Guidelines Working Group (AG WG)
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "The requirement is for targets to be at least 24 by 24 CSS pixels in size. There are five exceptions:"
     license: unknown
-verified_at: 2026-12-05
+verified_at: 2026-12-06
 edited_at: 2026-12-06
 review_interval_days: 180
 ---
@@ -37,7 +37,7 @@ A WCAG 2.1 checklist misses the criteria 2.2 added, including four at level AA. 
 - Do sticky headers, footers, cookie bars, or chat widgets stay on screen while the user tabs? Tab through the page and confirm each focused control shows at least partly.
 - Does any feature work only by dragging: sortable lists, sliders, map panning, file drop zones, kanban boards? Is there a click or tap path (buttons, arrows, a menu, a file picker) that does the same thing?
 - Are icon buttons, close buttons, pagination links, or table row actions smaller than 24 by 24 CSS pixels? If so, does each one have enough empty space around it that a 24 pixel circle centered on it touches no other target or circle?
-- Does sign-in block paste or password managers, force retyping a one-time code by hand, or require a puzzle CAPTCHA with no other route? Allowing paste and autofill, or offering an email link or passkey, removes the cognitive test.
+- Does sign-in block paste or password managers, force retyping a one-time code by hand, or require a puzzle CAPTCHA with no other route? Paste and autofill count as a Mechanism that helps the user complete the cognitive test; an email link or passkey is an Alternative that avoids the test.
 - Does the same site place its help mechanism (contact details, chat, self-help link) in the same relative order on every page (3.2.6, level A)? Does a multi-step flow ask for something the user already entered instead of filling it in or offering it for selection (3.3.7, level A)?
 
 ## Misuse and limits
