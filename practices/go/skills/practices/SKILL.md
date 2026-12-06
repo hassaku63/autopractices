@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: go-benchmark-b-loop, go-context-parameter-not-field, go-crypto-rand-for-secrets, go-doc-comment-syntax, go-goroutine-lifetimes, go-interfaces-at-consumer, go-json-omitzero, go-loopvar-per-iteration, go-mod-go-line-is-minimum, go-mod-tool-directive, go-range-over-func-iterators, go-testing-synctest, go-vet-stdversion, go-waitgroup-go."
+description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: go-benchmark-b-loop, go-context-parameter-not-field, go-crypto-rand-for-secrets, go-doc-comment-syntax, go-goroutine-lifetimes, go-interfaces-at-consumer, go-json-omitzero, go-loopvar-per-iteration, go-mod-go-line-is-minimum, go-mod-tool-directive, go-range-over-func-iterators, go-slog-logvaluer-redaction, go-testing-synctest, go-vet-stdversion, go-waitgroup-go."
 ---
 
 # go practices
@@ -29,6 +29,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **go-mod-go-line-is-minimum** [version-dependent; go >=1.21] Treat the go.mod go line as an enforced minimum and use the toolchain line for build preferences (verified 2026-12-05)
 - **go-mod-tool-directive** [version-dependent; go >=1.24] Track Go-based developer tools with go.mod tool directives instead of a tools.go file (verified 2026-12-05)
 - **go-range-over-func-iterators** [version-dependent; go >=1.23] Use range-over-func iterators and the iter-based slices/maps helpers instead of hand-rolled collection loops (verified 2026-12-05)
+- **go-slog-logvaluer-redaction** [anti-pattern] Give secret values a safe log representation with slog.LogValuer (verified 2026-12-06)
 - **go-testing-synctest** [version-dependent; go >=1.25] Test timeouts and background goroutines with testing/synctest instead of real sleeps (verified 2026-12-05)
 - **go-vet-stdversion** [version-dependent; go >=1.23] Check standard-library calls against the go line with the stdversion vet check (verified 2026-12-06)
 - **go-waitgroup-go** [version-dependent; go >=1.25] Start counted goroutines with sync.WaitGroup.Go instead of Add(1) plus defer Done (verified 2026-12-05)
