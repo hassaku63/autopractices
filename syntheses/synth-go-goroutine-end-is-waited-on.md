@@ -11,7 +11,7 @@ cites:
   - go-goroutine-stop-signal
   - go-errgroup-limit-and-cancel
 verified_at: 2026-12-06
-edited_at: 2026-12-06
+edited_at: 2026-12-07
 review_interval_days: 180
 ---
 
@@ -51,7 +51,7 @@ Which Go release each feature needs, and how that is checked against the module'
 
 Together: the race in `go-goroutine-lifetimes` comes from the caller going on before the goroutine has ended. When the `Wait` that the task unblocks returns, the caller can read the task's writes. So the risky shape is code that stops waiting early, for example a timeout or an early return that leaves while the goroutine still runs. It looks finished to the caller, but it has given up the guarantee `Wait` gives, and the goroutine can go on reading and writing what the caller now uses. Stopping the wait does not stop the goroutine.
 
-### Fan-out of fallible work needs shared cancel, Wait's error, and a concurrency limit
+### Prefer shared cancel, Wait's error, and a concurrency limit for fallible fan-out
 
 - Label: inferred
 - Items: `go-errgroup-limit-and-cancel`, `go-waitgroup-go`, `go-goroutine-lifetimes`
@@ -86,7 +86,7 @@ So for code a test runs inside a bubble, a goroutine with no end on that path st
 
 `go-goroutine-stop-signal` names one send-side pattern those sources leave open: put the send in a `select` that also receives from `ctx.Done()` or a done channel, and cancel or close that signal when the consumer leaves. A bare `ch <- v` stays blocked once nobody receives. Closing `done` or cancelling the context unblocks senders; it does not by itself wait for them.
 
-Read together: when a channel generator feeds its channel from a goroutine and the consumer stops receiving, `go-goroutine-lifetimes` says that goroutine can block for good. The stop-signal item is what ends that send on the early-stop path. The iterator item still prefers returning an iterator for traversal the caller may abandon early: early stop has a defined `yield` rule whose violation is a runtime panic, without a separate goroutine whose end the caller must arrange with a done signal and a wait. No cited item says whether an iterator runs a goroutine of its own. The iterator item adds one limit: a sequence that reads from a stream may be single-use.
+Read together: when a channel generator feeds its channel from a goroutine and the consumer stops receiving, `go-goroutine-lifetimes` says that goroutine can block for good. The stop-signal item is what ends that send on the early-stop path. The iterator item still prefers returning an iterator for traversal the caller may abandon early: early stop has a defined `yield` rule whose violation is a runtime panic. No cited item says whether an iterator runs a goroutine of its own. The iterator item adds one limit: a sequence that reads from a stream may be single-use.
 
 ### In Go 1.22+ code, per-iteration loop variables fix only the loop variable for goroutines started in the loop
 
@@ -97,7 +97,7 @@ Read together: when a channel generator feeds its channel from a goroutine and t
 
 `go-goroutine-lifetimes` warns about goroutines that keep using inputs the caller changes again, and `go-waitgroup-go` gives `Wait` as the point after which a task's writes are safe to read.
 
-A per-iteration variable gives each goroutine its own binding. Review mutable data that the goroutine still shares with the caller, for example a counter kept outside the loop. When the code uses a `WaitGroup` to synchronize these accesses, read task results or change an input the task may still read only after the `Wait` that the task unblocks returns. The cited items do not cover synchronization between goroutines in the loop.
+A per-iteration variable gives each goroutine its own binding. Mutable data the goroutine still shares with the caller, for example a counter kept outside the loop, stays a race risk. When the code uses a `WaitGroup` to synchronize these accesses, read task results or change an input the task may still read only after `Wait` returns. The cited items do not cover synchronization between goroutines in the loop.
 
 ## Applying it
 
