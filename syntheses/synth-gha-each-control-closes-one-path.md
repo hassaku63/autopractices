@@ -36,7 +36,7 @@ The untrusted code and content in these items comes in four forms:
 | [`gha-audit-third-party-action-source`](../practices/github-actions/gha-audit-third-party-action-source.md) | review-lens | official | 0 | 1 | 0 |
 | [`gha-checkout-persist-credentials`](../practices/github-actions/gha-checkout-persist-credentials.md) | version-dependent | official | 0 | 1 | 0 |
 | [`gha-checkout-unsafe-pr-optout`](../practices/github-actions/gha-checkout-unsafe-pr-optout.md) | version-dependent | official | 0 | 2 | 0 |
-| [`gha-lockfile-over-sha-pinning`](../practices/github-actions/gha-lockfile-over-sha-pinning.md) | version-dependent | official | 0 | 2 | 0 |
+| [`gha-lockfile-over-sha-pinning`](../practices/github-actions/gha-lockfile-over-sha-pinning.md) | anti-pattern | official | 0 | 2 | 0 |
 | [`gha-no-self-hosted-runners-public-repo`](../practices/github-actions/gha-no-self-hosted-runners-public-repo.md) | anti-pattern | official | 0 | 1 | 0 |
 | [`gha-pull-request-target-blocked-public`](../practices/github-actions/gha-pull-request-target-blocked-public.md) | version-dependent | official | 0 | 1 | 0 |
 | [`gha-reusable-workflow-named-secrets`](../practices/github-actions/gha-reusable-workflow-named-secrets.md) | anti-pattern | official | 0 | 2 | 0 |

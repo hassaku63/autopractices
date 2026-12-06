@@ -2,10 +2,8 @@
 id: gha-lockfile-over-sha-pinning
 title: In repositories with an actions lockfile, regenerate the lockfile instead of hand-pinning SHAs
 domain: github-actions
-kind: version-dependent
+kind: anti-pattern
 strength: official
-effective_from: 2026-10-28
-platform: github.com
 status: active
 sources:
   - url: https://docs.github.com/api/article/body?pathname=/en/actions/reference/security/secure-use
@@ -13,7 +11,7 @@ sources:
     publisher: GitHub
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "This is the strongest protection available, and supersedes SHA pinning for repositories that adopt it."
     license: CC-BY-4.0
     pinned: github/docs@ecafe7144a016cab7a88e3e77437f38ce1a4ee73:content/actions/reference/security/secure-use.md
@@ -22,11 +20,11 @@ sources:
     publisher: GitHub
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "It doesn't pin calls to reusable workflows (jobs.<job_id>.uses). To pin a reusable workflow, reference it by its full commit SHA."
     license: CC-BY-4.0
     pinned: github/docs@8e7396e5e2e02bac9caba10c8d944f938bcd9b52:content/actions/concepts/security/workflow-dependency-lockfiles.md
-verified_at: 2026-12-05
+verified_at: 2026-12-06
 edited_at: 2026-12-06
 review_interval_days: 90
 enforced_by: [zizmor:unpinned-uses]
@@ -43,10 +41,10 @@ Reusable-workflow calls are outside the lockfile's scope and still need a full S
 - Does the repository already contain `.github/workflows/actions.lock`, and is the workflow you are editing onboarded to it?
 - Did you add or change an action reference? If so, did you regenerate the lockfile in the same change?
 - Is the reference a `jobs.<job_id>.uses` reusable-workflow call? Then pin it by full commit SHA regardless of the lockfile.
-- Is the target GitHub Enterprise Server or another environment where lockfile support is not confirmed? Then fall back to SHA pinning.
+- Is a lockfile unavailable for this repository? Then keep classic SHA pinning of third-party actions in each `uses:` line.
 
 ## Misuse and limits
 
-- Do not run a bulk "pin everything to SHAs" rewrite over a lockfile-managed repository; it adds noise and can drift from the lockfile entries.
+- Do not run a bulk "pin everything to SHAs" rewrite over a lockfile-managed repository; for onboarded workflows, SHA pinning in the workflow file is no longer necessary, and every action dependency must stay recorded in the lockfile instead.
 - A lockfile freezes whatever you locked. It is not a safety review: still read the action before locking or bumping it.
 - Before lockfiles, GitHub's advice was to pin third-party actions by commit SHA in each `uses:` line.
