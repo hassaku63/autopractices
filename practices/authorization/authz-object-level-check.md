@@ -15,7 +15,7 @@ sources:
     quote: "For each and every data access, ensure that the user has sufficient privilege to access the record that is being requested."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -38,4 +38,4 @@ This weakness is CWE-639, often called IDOR.
 - Showing a user only their own identifiers is not a control. CWE's example has the interface list only the user's invoices, yet a crafted request fetches any invoice because the server never checks ownership.
 - CWE also lists keys the user cannot control, encrypted keys, and signed keys as mitigations; encryption and signatures make guessing or tampering harder. Treat them as extra layers: a key that leaks or is shared still works unless the server checks the principal's right to the record.
 - Scope: CWE-639 covers user-controlled keys. CWE notes that OWASP's IDOR term is broader (it also covers path traversal) and that BOLA overlaps without being identical. Tenant isolation design belongs to the multitenancy domain.
-- CWE rates static analysis as able to find some instances. It does not replace a test that requests another user's record and expects a refusal.
+- CWE rates static analysis as able to find some instances. Static analysis does not replace a test that requests another user's record and expects a refusal.

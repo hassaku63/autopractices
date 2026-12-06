@@ -23,7 +23,7 @@ sources:
     quote: "Although the manual mechanism for creating a long-lived ServiceAccount token exists, using TokenRequest to obtain short-lived API access tokens is recommended instead."
     license: CC-BY-4.0
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
@@ -41,8 +41,7 @@ Do not create a `kubernetes.io/service-account-token` Secret to give a workload,
 
 ## Misuse and limits
 
-- The legacy token cleaner does not make token Secrets safe. It only touches tokens that were generated automatically before 1.24 (those listed in the ServiceAccount's `secrets` field), that no Pod mounts, and that went unused for the cleanup period (one year by default). Manually created token Secrets are never cleaned up.
-- Listing a manually created token Secret in the ServiceAccount's `secrets` field makes the cleaner treat it as auto-generated, so it can be invalidated and deleted.
+- The legacy token cleaner does not make token Secrets safe. It only touches tokens that were generated automatically before 1.24 (those listed in the ServiceAccount's `secrets` field), that no Pod mounts, and that went unused for the cleanup period (one year by default). A manually created token Secret is never cleaned up unless it is listed in the ServiceAccount's `secrets` field; then the cleaner treats it as auto-generated, so it can be invalidated and deleted.
 - A short-lived token cannot be revoked one by one: there is no record of issued tokens. To cut one off early, delete the Pod it is bound to, or delete and recreate the ServiceAccount, which invalidates every token issued for it.
 - Short lifetime limits the damage of a leak; it does not replace least-privilege RBAC for the ServiceAccount, or `automountServiceAccountToken: false` for Pods that never call the API.
 - Clusters older than 1.22 still mount a static Secret token into Pods by default; this item assumes a current cluster.

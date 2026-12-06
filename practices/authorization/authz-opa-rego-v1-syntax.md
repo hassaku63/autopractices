@@ -31,7 +31,7 @@ sources:
     retrieved_at: 2026-12-05
     quote: "To make things simpler, OPA v1.0 requires the usage of `if` and `contains` keywords when declaring rules."
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
@@ -41,9 +41,9 @@ Since OPA 1.0, a rule with a body must use `if`, and a multi-value (partial set)
 
 ## Decision questions
 
-- Which OPA version loads the policy? The Rego v1 rules are the default from OPA 1.0. Before 1.0, a module gets the same restrictions when it imports `rego.v1`; OPA before 1.0 also has a `--v1-compatible` flag for producing and consuming Rego v1 bundles, and a bundle's `rego_version` manifest attribute takes precedence over that flag.
+- Which OPA version loads the policy? The Rego v1 rules are the default from OPA 1.0. Before 1.0, a module gets the same restrictions when it imports `rego.v1`; OPA before 1.0 also has a `--v1-compatible` flag for producing and consuming Rego v1 bundles.
 - Is the rule meant to produce a set of values (for example a list of denial messages)? Write `deny contains msg if { ... }`. Is it a single value? Write `allow if { ... }`.
-- Do you control the Rego you load, or does a customer or tenant supply it? Only the second case is what `--v0-compatible` is meant for. Otherwise, migrate.
+- Do you control the Rego you load, or does a customer or tenant supply it? Only the second case is what `--v0-compatible` is meant for: it lets a platform keep running third-party Rego during a longer-term migration. Otherwise, migrate.
 - Migrating existing policies? With an OPA 1.0 or later binary, run `opa check --v0-v1`, then `opa check --v0-v1 --strict`, rewrite with `opa fmt --write --v0-v1`, and finish with `regal lint`.
 - Does the code embed OPA as a Go library? OPA 1.0 deprecates the v0 packages; import the v1 packages, for example `github.com/open-policy-agent/opa/v1/rego`.
 
@@ -52,5 +52,4 @@ Since OPA 1.0, a rule with a body must use `if`, and a multi-value (partial set)
 - Do not just add `if` to an old partial set rule. `deny[msg] if { ... }` builds an object keyed by `msg`, not a set; use `contains` when you mean a set.
 - Constants and rules that only assign a value, such as `p := 1`, need no `if`. A bare reference such as `p.a` with no body and no value is no longer valid; write `p contains "a"` instead.
 - OPA 1.0 rejects duplicate imports and imports that shadow each other, rejects rules or variables named `input` or `data`, and removes deprecated built-ins such as `any`, `all`, and `re_match`. Run `opa check --strict` to find these before upgrading.
-- `--v0-compatible` is not a fix for a team's own policies. It exists for platforms that run third-party Rego while they migrate over a longer period.
-- A bundle built by OPA v0.64.0 or later records a `rego_version` in its manifest, and the consuming OPA follows it. When producers and consumers run different versions, upgrade the producers first.
+- A bundle built by OPA v0.64.0 or later records a `rego_version` in its manifest, and the consuming OPA follows it, even over a `--v1-compatible` flag. When producers and consumers run different versions, upgrade the producers first.
