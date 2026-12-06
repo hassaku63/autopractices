@@ -26,14 +26,14 @@ sources:
     quote: "Time in a bubble only advances when every goroutine in the bubble is durably blocked."
     license: BSD-3-Clause
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 related: [go-waitgroup-go]
 ---
 
 ## Claim
 
-With a `go` line of 1.25 or later, wrap tests of timeouts, tickers, contexts, and background goroutines in `synctest.Test`. Inside that bubble the `time` package runs on a fake clock that jumps forward as soon as every goroutine in the bubble is durably blocked, and `synctest.Wait` returns once the other goroutines have settled. Such tests run instantly and deterministically, unlike tests that call `time.Sleep` on the real clock and hope the code under test has finished.
+With a `go` line of 1.25 or later, wrap tests of timeouts, tickers, contexts, and background goroutines in `synctest.Test`. Inside that bubble the `time` package runs on a fake clock that jumps forward as soon as every goroutine in the bubble is durably blocked, and `synctest.Wait` returns once the other goroutines have settled. Such tests spend no real time waiting and run deterministically, unlike tests that call `time.Sleep` on the real clock and hope the code under test has finished.
 
 ## Decision questions
 

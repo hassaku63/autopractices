@@ -26,14 +26,14 @@ sources:
     quote: "the new semantics will only apply in packages contained in modules that declare go 1.22 or later in their go.mod files."
     license: CC-BY-4.0
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 related: [go-mod-go-line-is-minimum, go-waitgroup-go]
 ---
 
 ## Claim
 
-In a module whose go.mod says `go 1.22` or higher, every pass of a `for` loop gets fresh variables, so closures and goroutines started inside the loop already see their own value. Writing `v := v` or passing the variable as a goroutine argument just to capture it is dead code there. The behavior is keyed to the module's declared language version, not to the toolchain that happens to run the build.
+In a module whose go.mod says `go 1.22` or higher, every pass of a `for` loop gets fresh copies of the variables the `for` statement declares, so closures and goroutines started inside the loop already see their own value. Writing `v := v` or passing the variable as a goroutine argument just to capture it is dead code there. The behavior is keyed to the module's declared language version, not to the toolchain that happens to run the build.
 
 ## Decision questions
 

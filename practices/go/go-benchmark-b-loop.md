@@ -35,21 +35,21 @@ sources:
     quote: "Benchmarks should either use Loop or contain a loop to b.N, but not both."
     license: BSD-3-Clause
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 related: [go-range-over-func-iterators]
 ---
 
 ## Claim
 
-On Go 1.24+, the default shape of a benchmark is setup, then `for b.Loop() { ... }`. The function body runs once per measurement, so setup is not repeated, the timer is managed automatically, and values used in the loop are kept alive so the compiler cannot delete the work. That removes the usual `b.ResetTimer()` call and package-level "sink" variables. Before Go 1.26, `b.Loop` blocked inlining in the loop body, which could skew results.
+On Go 1.24+, the default shape of a benchmark is setup, then `for b.Loop() { ... }`. The benchmark function runs only once per measurement, so setup is not repeated, the timer is managed automatically, and values used in the loop are kept alive so the compiler cannot delete the work. That removes the usual `b.ResetTimer()` call and package-level "sink" variables. Before Go 1.26, `b.Loop` blocked inlining in the loop body, which could skew results.
 
 ## Decision questions
 
 - Does the module's `go` line allow 1.24? Is the benchmark sensitive to inlining, so that 1.26+ is needed for representative numbers?
 - Is there expensive setup before the loop that the old style reran (and then hid with `b.ResetTimer`)? That is the strongest reason to convert.
 - Does the existing benchmark use a global sink or `runtime.KeepAlive` only to defeat dead-code elimination? With `b.Loop` it can usually go.
-- Does the benchmark still contain a loop to `b.N`? Use either `b.Loop` or a `b.N` loop, never both. Reading `b.N` after `b.Loop` returns false, to report averages, is allowed.
+- Does the benchmark still contain a loop to `b.N`? Remove it when converting; reading `b.N` after `b.Loop` returns false, to report averages, is allowed.
 
 ## Misuse and limits
 
