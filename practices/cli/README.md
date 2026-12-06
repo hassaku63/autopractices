@@ -8,5 +8,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`cli-exit-zero-only-on-success`](cli-exit-zero-only-on-success.md) | Exit 0 only on success; treat any non-zero status as failure | anti-pattern | official | active | 2026-12-06 |
+| [`cli-no-required-prompt-without-tty`](cli-no-required-prompt-without-tty.md) | Do not require an interactive prompt; use flags when stdin is not a TTY | anti-pattern | school | active | 2026-12-06 |
 | [`cli-stdout-results-stderr-messages`](cli-stdout-results-stderr-messages.md) | Put primary and machine-readable results on stdout; put messages on stderr | anti-pattern | consensus | active | 2026-12-06 |
 <!-- index:end -->
