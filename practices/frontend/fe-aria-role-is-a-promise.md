@@ -25,11 +25,11 @@ Writing `role="button"` on a `div` tells screen reader users they can operate it
 
 ## Decision questions
 
-- Does an element get a role such as `button` or `menuitem`? Check that it also responds to the keyboard as the guide defines for that role.
+- Does an element get a role such as `button` or `menuitem`? Check that it also responds to the keyboard as the ARIA Authoring Practices Guide (APG) defines for that role.
 - Is a role going on a generic element where an HTML input element would serve? Using the element spares you from writing the keyboard handling yourself.
 - Does a role or `aria-label` replace what the element already conveys, such as a list, table, or link text? Confirm that hiding the original meaning is intended.
 
 ## Misuse and limits
 
-- The guide's examples show ARIA working in reverse too: a role can override an element's own semantics, so a `ul` given `role="navigation"` is no longer perceived as a list.
+- The guide's examples also show that a role can override an element's own semantics, so a `ul` given `role="navigation"` is no longer perceived as a list.
 - Code from the guide shows correct ARIA 1.2, not fixes for browsers or screen readers that implement it incompletely; check how it behaves with real assistive technology before production.

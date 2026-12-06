@@ -25,7 +25,7 @@ sources:
     quote: "This feature is well established and works across many devices and browser versions."
     license: CC-BY-SA-2.5
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -36,7 +36,7 @@ To open or close a `<dialog>` or popover from a `<button>`, set `commandfor` to 
 ## Decision questions
 
 - Is the button's only job to show, hide, or toggle a dialog or popover? Then the built-in commands replace an `onclick` that calls `showModal()`, `close()`, or `togglePopover()`, along with any hand-written open/closed state or a modal library pulled in just for that.
-- Does the supported browser list include older browser versions? MDN marks the feature Baseline only since December 2025 and warns that it might not work in older browsers. Feature-detect (for example, check for `commandForElement` on `HTMLButtonElement.prototype`) and attach a script fallback, or, for a popover, use `popovertarget`, which has been widely available since April 2024.
+- Does the supported browser list include browser versions from before the API became Baseline? Feature-detect (for example, check for `commandForElement` on `HTMLButtonElement.prototype`) and attach a script fallback, or, for a popover, use `popovertarget`.
 - Does the button need behavior beyond the built-in actions? A custom command value (MDN's example uses `--rotate-left`) makes the browser fire a `command` event on the controlled element; handle it there with a listener and read `event.command`, rather than wiring a click listener on every button.
 - Should the content be modal and block the rest of the page? Use a `<dialog>` with `show-modal`. For non-modal overlays that close when the user clicks outside or presses Esc, use a popover in the `auto` state.
 

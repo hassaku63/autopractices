@@ -21,7 +21,7 @@ review_interval_days: 180
 
 ## Claim
 
-When a CSP is meant to limit XSS, let scripts run because they carry the right nonce or hash, not because of where they come from. Pair that with `object-src 'none'` and `base-uri 'none'`. A host list tends to include some host an attacker can still load code from, and third-party scripts can swell it beyond what anyone can keep accurate. A nonce must be fresh and unguessable per response, so its page cannot be static HTML.
+When a CSP is meant to limit XSS, let scripts run because they carry the right nonce or hash, not because of where they come from. Pair that with `object-src 'none'` and `base-uri 'none'`. A host list tends to include some host an attacker can still load code from, and third-party scripts can swell it beyond what anyone can keep accurate. A nonce must be fresh and unguessable per response, so a static page served unchanged cannot carry one.
 
 ## Decision questions
 
