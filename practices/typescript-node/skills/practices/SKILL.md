@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "The TypeScript language and tsconfig, the Node.js runtime, and package management (npm and similar). Not browser-side code. Use when writing or reviewing TypeScript, tsconfig, Node.js code, package.json, or npm dependencies. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ts-node-env-file-over-dotenv, ts-node-native-type-stripping, ts-node-require-esm, ts-node-stream-pipeline-over-pipe, ts-tsconfig-ts7-removed-options."
+description: "The TypeScript language and tsconfig, the Node.js runtime, and package management (npm and similar). Not browser-side code. Use when writing or reviewing TypeScript, tsconfig, Node.js code, package.json, or npm dependencies. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ts-node-env-file-over-dotenv, ts-node-import-meta-dirname, ts-node-native-type-stripping, ts-node-require-esm, ts-node-stream-pipeline-over-pipe, ts-tsconfig-ts7-removed-options."
 ---
 
 # typescript-node practices
@@ -19,6 +19,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 ## Index
 
 - **ts-node-env-file-over-dotenv** [version-dependent; node >=24.10] Use Node.js built-in .env loading when the supported LTS versions have stabilized it (verified 2026-12-06)
+- **ts-node-import-meta-dirname** [version-dependent; node >=24.0] Use import.meta.dirname and import.meta.filename in file-backed Node.js ES modules (verified 2026-12-06)
 - **ts-node-native-type-stripping** [version-dependent; node >=22.18] Run TypeScript with Node's built-in type stripping, writing only erasable syntax, instead of adding a loader (verified 2026-12-05)
 - **ts-node-require-esm** [version-dependent; node >=22.12] Load ESM-only packages from CommonJS with require() on Node.js 22.12+ instead of dynamic import() workarounds (verified 2026-12-05)
 - **ts-node-stream-pipeline-over-pipe** [anti-pattern] Use stream pipeline when a failure must tear down a chain of streams (verified 2026-12-06)
