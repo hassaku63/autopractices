@@ -57,12 +57,12 @@ The untrusted code and content in these items comes in these forms:
 - Items: `gha-checkout-persist-credentials`, `gha-token-permissions-review`, `gha-audit-third-party-action-source`, `gha-pull-request-target-blocked-public`, `gha-checkout-unsafe-pr-optout`, `gha-cache-poisoning-release-workflows`
 
 Each item ties exposure to what the job, or the workflow, holds:
-- `gha-checkout-persist-credentials`: the token that checkout stores lets every later step in the job run authenticated `git`, including third-party actions and code that is not fully trusted.
+- `gha-checkout-persist-credentials`: the git credential that checkout stores is available to later steps that run authenticated `git`.
 - `gha-token-permissions-review`: each `write` scope belongs on the one job that uses it, not on the whole workflow for the sake of one publishing job. The item asks whether third-party actions run in a job that holds write scopes they do not need.
 - `gha-audit-third-party-action-source`: a compromised action puts the repository's secrets and the token's write access in an attacker's reach. The item asks which secrets and write scopes the job that runs the action can reach.
 - `gha-pull-request-target-blocked-public`: keep `pull_request_target` only for jobs that need secrets or a write token, and split them from any handling of contributor code. The item asks whether the privileged part can run without checking out or executing pull request code.
 - `gha-checkout-unsafe-pr-optout`: if any step after checkout builds, installs, or runs files from the fork, the work moves to a `pull_request` workflow.
-- `gha-cache-poisoning-release-workflows`: a restored Actions cache is content the job is given. Caches are not scoped to one workflow, so a less trusted run on the same branch can poison an entry that a high-trust publish job later restores. Set `cache-mode: none` on release and other high-trust publish workflows so they neither restore nor save caches. Do not leave caching enabled in a job that publishes artifacts or holds elevated write scopes used to publish.
+- `gha-cache-poisoning-release-workflows`: a restored Actions cache is content the job is given. Caches are not scoped to one workflow, so a less trusted run on the same branch can poison an entry that a high-trust publish job later restores. Set `cache-mode: none` on release and other high-trust publish workflows so they neither restore nor save caches. Do not leave caching enabled in a job that publishes release artifacts or holds elevated write scopes used to publish.
 
 Read together, the items do not make untrusted code safe inside a privileged job. They either narrow what the job holds (a narrower token, no stored git credential, fewer secrets, no restored cache), or move the untrusted code to a separate job or workflow, such as a `pull_request` workflow with restricted permissions.
 
@@ -123,13 +123,13 @@ Each item describes a guard or fix with a narrow scope, and a change it rejects 
 | Item | What the guard or fix covers | Change the item rejects |
 |---|---|---|
 | `gha-checkout-unsafe-pr-optout` | checkout v7+ refuses fork pull request head and merge refs under `pull_request_target` and PR-triggered `workflow_run` | Fetching the same code with `git fetch` or `gh pr checkout`; the opt-out when the fetched files are run |
-| `gha-pull-request-target-blocked-public` | From 2026-12-02, `pull_request_target` does not run in public github.com repositories unless an administrator allows it | Editing triggers in YAML; moving to `workflow_run` or `issue_comment` as a blanket workaround |
+| `gha-pull-request-target-blocked-public` | GitHub's default Actions event policy for public repositories blocks `pull_request_target`; from 2026-12-02 GitHub enforces that for repositories that used the default policy before general availability | Expecting a YAML edit alone to make `pull_request_target` itself run after enforcement without an allowing Actions event policy; moving to `workflow_run` or `issue_comment` as a blanket workaround |
 | `gha-untrusted-input-via-env` | Binding the value in `env:` keeps it out of the script text | Writing `${{ env.NAME }}` in the script, which is still template substitution |
 | `gha-cache-poisoning-release-workflows` | GitHub's read-only cache default for many low-trust default-branch triggers, unless a write-capable `cache-mode` is set | Treating that default as enough for a release workflow that still restores caches; declaring `cache-mode: write` or `write-only` on a low-trust trigger, which reopens a write path into the default branch's cache scope |
 
 The items also say what the guards do not see:
 - `gha-checkout-unsafe-pr-optout`: pull request code that arrives through `git`, `gh`, or downloaded artifacts; a third-party repository checked out under a privileged event; fork code fetched and run by workflows triggered by `issue_comment` or other privileged events.
-- `gha-pull-request-target-blocked-public`: private and internal repositories.
+- `gha-pull-request-target-blocked-public`: private and internal repositories; public repositories outside that default-policy enforcement path, or with an Actions event policy that allows the event.
 - `gha-cache-poisoning-release-workflows`: restoring a cache in a high-trust publish workflow; the read-only default reduces one write path and does not make that restore safe.
 
 Contributor content also arrives without any checkout. `gha-untrusted-input-via-env` names pull request titles and issue titles that a `${{ }}` expression pastes into a script.
@@ -161,5 +161,5 @@ For the cache path, the fix is to disable restore and save on the high-trust sid
 - The controls, guards, and channels between jobs are the ones the eleven items describe. The items do not say these lists are complete, and this synthesis does not claim they are.
 - The items do not rank the paths by risk or say how often each is exploited.
 - `gha-reusable-workflow-named-secrets` records a disagreement between its sources about environment secrets in reusable workflows. This synthesis does not resolve it.
-- Several details depend on versions and platform as the items record them: checkout v6 and v7, zizmor 1.17.0, the 2026-12-02 block on github.com, and lockfile support, which `gha-lockfile-over-sha-pinning` does not confirm for GitHub Enterprise Server.
+- Several details depend on versions and platform as the items record them: checkout v6 and v7, zizmor 1.17.0, and the 2026-12-02 enforcement of GitHub's default `pull_request_target` block on github.com for repositories that used that default policy before general availability.
 - The principles cover GitHub Actions only. They were not checked against other CI systems.
