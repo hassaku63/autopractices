@@ -57,6 +57,7 @@ checks:
   - {id: "audit:history-or-plan", counted: audit, prevents: "Documents that keep history or plans instead of the current state."}
   - {id: "audit:duplicate-fact", counted: audit, prevents: "A fact written out in two documents, which then drift apart."}
   - {id: "audit:workflow-practice", counted: audit, prevents: "This repository's workflows not following its own github-actions items."}
+  - {id: "audit:writing-practice", counted: audit, prevents: "This repository's documents not following its own writing items."}
   # not counted by the health report
   - {id: verifier-evaluation, counted: none, prevents: "A verifier that misses defects or fails correct items (ADR 0007); each evaluation is its own issue."}
   - {id: ruleset, counted: none, prevents: "Changes reaching main without a pull request and a passing check (docs/repository-settings.md)."}

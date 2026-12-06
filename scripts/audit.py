@@ -31,7 +31,7 @@ DATE_ZONE = ZoneInfo("Asia/Tokyo")
 WINDOW_DAYS = 92
 MAX_PATCH_CHARS = 20000
 MAX_NEW_FINDINGS = 3
-RULES = ("verified-without-fetch", "history-or-plan", "duplicate-fact", "workflow-practice")
+RULES = ("verified-without-fetch", "history-or-plan", "duplicate-fact", "workflow-practice", "writing-practice")
 DATE_LINE_RE = re.compile(r"^[+-]\s*(?:-\s+)?(?:verified_at|retrieved_at):", re.M)
 MARKER = "<!-- autopractices:audit={key} -->"
 MARKER_RE = re.compile(r"<!-- autopractices:audit=(\S+) -->")
@@ -66,6 +66,7 @@ def documents(root: Path) -> list[str]:
     found = [root / "AGENTS.md", root / "README.md", root / ".github" / "pull_request_template.md"]
     found += sorted((root / "docs").rglob("*.md")) + sorted((root / "agents").glob("*.md"))
     found += sorted((root / "practices").glob("*/README.md")) + sorted((root / "practices").glob("*/excluded.md"))
+    found += sorted((root / "syntheses").glob("*.md"))
     return [str(p.relative_to(root)) for p in found if p.is_file()]
 
 
@@ -76,6 +77,7 @@ def context(root: Path, since: dt.date, until: dt.date, prs: list[int]) -> dict:
         "documents": documents(root),
         "workflows": [str(p.relative_to(root)) for p in sorted((root / ".github" / "workflows").glob("*.yml"))],
         "practice_items": [str(p.relative_to(root)) for p in sorted((root / "practices" / "github-actions").glob("gha-*.md"))],
+        "writing_items": [str(p.relative_to(root)) for p in sorted((root / "practices" / "writing").glob("write-*.md"))],
     }
 
 
@@ -206,7 +208,8 @@ def main(argv: list[str] | None = None) -> int:
         until = dt.datetime.now(DATE_ZONE).date()
         ctx = prepare(args.repo, ROOT, until - dt.timedelta(days=WINDOW_DAYS), until)
         print(f"{len(ctx['prs'])} pull requests, {len(ctx['documents'])} documents, "
-              f"{len(ctx['workflows'])} workflows, {len(ctx['practice_items'])} items")
+              f"{len(ctx['workflows'])} workflows, {len(ctx['practice_items'])} github-actions items, "
+              f"{len(ctx['writing_items'])} writing items")
         return 0
 
     if args.command == "save":

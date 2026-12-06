@@ -52,6 +52,7 @@ Full rules: `docs/adr/0004-agents-on-github-actions.md`.
 
 - Documents describe the current state only. History belongs in issues and pull requests; plans belong in issues; decisions belong in ADRs. [review; audit]
 - State each fact in one place and link to it. [review; audit]
+- Prose for people (the files `documents()` in `scripts/audit.py` lists) follows the `practices/writing` items that apply to it. Before opening a pull request that changes it, have a separate subagent review the changed text with `agents/writing-reviewer.md`, and record its findings, summary mismatches, and your responses in the pull request's "Writing review" section. [review; audit]
 - Prefer deleting an unused rule, check, or document over keeping it. [audit]
 
 ## Commands
