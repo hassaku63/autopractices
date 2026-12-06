@@ -15,7 +15,7 @@ sources:
     quote: "In order to avoid these issues, clients SHOULD NOT use the implicit grant (response type token) or other response types issuing access tokens in the authorization response, unless access token injection in the authorization response is prevented and the aforementioned token leakage vectors are mitigated."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
@@ -32,7 +32,7 @@ New OAuth clients should not use the implicit grant (`response_type=token`) or a
 
 ## Misuse and limits
 
-- The implicit grant rule is a SHOULD NOT with a stated exception: it applies unless access token injection is prevented and the token leakage routes the RFC describes are mitigated. The password grant rule is a MUST NOT with no exception.
+- The implicit grant rule is a SHOULD NOT with a stated exception: it applies unless access token injection is prevented and the ways tokens can leak that the RFC describes are mitigated. The password grant rule is a MUST NOT with no exception.
 - The rule is about access tokens in the authorization response. A hybrid response type such as `code id_token` returns no access token there, so this rule does not cover it; judge it on its own terms.
 - Besides exposing the password, the password grant does not fit multi-step login such as two-factor authentication, and cryptographic credentials such as WebAuthn may be impossible to use with it.
 - Switching to the code flow does not finish the job: the other RFC 9700 measures (redirect URI matching, token replay protection, short token lifetimes) still apply.
