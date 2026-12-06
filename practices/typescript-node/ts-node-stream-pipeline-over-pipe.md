@@ -31,4 +31,4 @@ When connecting Node.js streams, await `pipeline()` from `node:stream/promises` 
 ## Misuse and limits
 
 - Pipeline teardown skips readable streams that already emitted `end` or `close` and writable streams that already emitted `finish` or `close`.
-- A failed pipeline can leave listeners attached. Treat its streams as single-use unless you account for those listeners before reusing them.
+- A failed pipeline can leave listeners attached. Treat its streams as single-use, or remove the leftover listeners before reuse.
