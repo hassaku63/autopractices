@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt. Use when writing or reviewing Vue 3 components, Vue Router routes, or Pinia stores. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: vue-define-model, vue-no-v-if-with-v-for, vue-reactive-props-destructure, vue-ref-over-reactive, vue-router-builtin-file-routing, vue-ssr-per-request-state, vue-untrusted-content-as-template, vue-use-template-ref."
+description: "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt. Use when writing or reviewing Vue 3 components, Vue Router routes, or Pinia stores. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: vue-computed-not-watcher-for-derived-state, vue-define-model, vue-no-v-if-with-v-for, vue-reactive-props-destructure, vue-ref-over-reactive, vue-router-builtin-file-routing, vue-ssr-per-request-state, vue-untrusted-content-as-template, vue-use-template-ref."
 ---
 
 # vue practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **vue-computed-not-watcher-for-derived-state** [anti-pattern] Put Vue values derived from reactive state in computed(), not in a watcher-filled ref (verified 2026-12-06)
 - **vue-define-model** [version-dependent; vue >=3.4] On Vue 3.4+, implement component v-model with defineModel() instead of a hand-wired prop and emit (verified 2026-12-06)
 - **vue-no-v-if-with-v-for** [anti-pattern] Do not combine v-if and v-for on one element; filter with a computed list or move the condition (verified 2026-12-06)
 - **vue-reactive-props-destructure** [version-dependent; vue >=3.5] On Vue 3.5+, destructure defineProps with JS defaults instead of withDefaults; pass destructured props as getters (verified 2026-12-05)
