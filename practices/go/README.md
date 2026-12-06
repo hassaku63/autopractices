@@ -15,6 +15,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`go-goroutine-lifetimes`](go-goroutine-lifetimes.md) | For each goroutine a change starts, find out when it stops | review-lens | consensus | active | 2026-12-06 |
 | [`go-interfaces-at-consumer`](go-interfaces-at-consumer.md) | Declare Go interfaces where they are used, and return concrete types from the implementing package | anti-pattern | consensus | active | 2026-12-06 |
 | [`go-json-omitzero`](go-json-omitzero.md) | Use omitzero, not omitempty, to drop zero-valued struct and time fields from JSON | version-dependent | official | active | 2026-12-05 |
+| [`go-log-or-return-error`](go-log-or-return-error.md) | Let the caller decide whether to log an error you return | anti-pattern | school | active | 2026-12-06 |
 | [`go-loopvar-per-iteration`](go-loopvar-per-iteration.md) | Drop per-iteration copies of loop variables only when go.mod declares go 1.22 or later | version-dependent | official | active | 2026-12-05 |
 | [`go-mod-go-line-is-minimum`](go-mod-go-line-is-minimum.md) | Treat the go.mod go line as an enforced minimum and use the toolchain line for build preferences | version-dependent | official | active | 2026-12-05 |
 | [`go-mod-tool-directive`](go-mod-tool-directive.md) | Track Go-based developer tools with go.mod tool directives instead of a tools.go file | version-dependent | official | active | 2026-12-05 |
