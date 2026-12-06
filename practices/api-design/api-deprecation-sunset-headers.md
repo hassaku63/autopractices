@@ -48,7 +48,7 @@ review_interval_days: 180
 
 ## Claim
 
-Announce that an HTTP resource is or will be deprecated with the `Deprecation` response header (RFC 9745, Standards Track, March 2025). Its value must be a Structured Field Date: `@` followed by seconds since 1970-01-01T00:00:00Z, such as `@1688169599`, in the past or the future. Link documentation with `rel="deprecation"`. Add `Sunset` (RFC 8594) only for the time the resource is expected to stop responding, as an HTTP-date no earlier than the deprecation date.
+Announce that an HTTP resource is or will be deprecated with the `Deprecation` response header (RFC 9745, Standards Track, March 2025). Its value must be a Structured Field Date: `@` followed by seconds since 1970-01-01T00:00:00Z, such as `@1688169599`, in the past or the future. Link documentation with `rel="deprecation"`. Add `Sunset` (RFC 8594) only when you know the time the resource is expected to stop responding, and give that time as an HTTP-date no earlier than the deprecation date.
 
 ## Decision questions
 

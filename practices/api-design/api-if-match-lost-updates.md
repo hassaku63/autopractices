@@ -43,12 +43,12 @@ A weak `W/` tag never matches in `If-Match`, because RFC 9110 requires strong co
 
 ## Decision questions
 
-- Can the resource produce a strong validator? RFC 9110 requires an entity tag to be marked weak with `W/` when its generation does not meet every property of a strong validator. Two ways it names: give every change its own revision identifier, or hash the representation data with a collision-resistant function. The hash qualifies only if the data exists before the response headers go out and the hash is not redone on each validation request.
+- Can the resource produce a strong validator? RFC 9110 requires an entity tag to be marked weak with `W/` when its generation does not meet every property of a strong validator. RFC 9110 names two ways to generate one: give every change its own revision identifier, or hash the representation data with a collision-resistant function. The hash qualifies only if the data exists before the response headers go out and the hash is not redone on each validation request.
 - Is the same tag sent for a gzip-coded representation and an uncoded one? RFC 9110 counts that tag as weak, so it cannot guard updates.
 - Where does the client get the tag? From the `ETag` of a GET response, and from the `ETag` of a 201 (Created) response, which RFC 9110 describes as usable in later conditional requests to prevent lost updates.
 - Should a successful PUT return the new `ETag`? Only when the server saved the request content without any transformation and the tag reflects the new representation; otherwise RFC 9110 forbids validator fields such as `ETag` in that response. For PATCH, the success response in RFC 5789's example carries the `ETag` of the patched resource.
 - Must every update be conditional? A server that requires it can answer a request without a precondition with 428 (Precondition Required) from RFC 6585. That response should explain how to resend the request successfully; RFC 6585's example tells the client to try `If-Match`.
-- Does the PATCH format need a known base state? RFC 5789 says clients should then send a conditional request. Formats that need no base point, such as appending lines to a log file, do not need the same care.
+- Does the PATCH format need a known base point? RFC 5789 says clients should then send a conditional request. Formats that need no base point, such as appending lines to a log file, do not need the conditional request.
 
 ## Misuse and limits
 
