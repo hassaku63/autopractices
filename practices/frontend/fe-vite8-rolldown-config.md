@@ -25,7 +25,7 @@ sources:
     quote: "We built a compatibility layer that auto-converts existing esbuild and rollupOptions configuration to their Rolldown and Oxc equivalents, so many projects will work without any config changes."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -44,6 +44,6 @@ Vite 8 bundles with Rolldown and uses Oxc to transform and minify JavaScript, in
 ## Misuse and limits
 
 - Do not treat "the build still passes" as proof the config is current: the compatibility layer hides deprecated names until they are removed. Check the resolved values in a `configResolved` hook if unsure.
-- Not every esbuild setting has an Oxc counterpart. `esbuild.supported` is unsupported, `esbuild.banner` and `esbuild.footer` need a small transform plugin, and Oxc does not yet lower native decorators (Babel or SWC can do that for now).
+- Not every esbuild setting has an Oxc counterpart. `esbuild.supported` is unsupported, `esbuild.banner` and `esbuild.footer` need a transform plugin, and Oxc does not yet lower native decorators (Babel or SWC can do that for now).
 - `build.commonjsOptions` is now a no-op; removing it is cleanup, not a behavior change. The new CommonJS default-import handling is a separate breaking change covered by the migration guide.
 - This item covers configuration names. Output differences between the esbuild and Oxc minifiers, and Rollup features Rolldown lacks (such as `system` and `amd` output formats), are out of scope.

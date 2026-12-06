@@ -23,13 +23,13 @@ sources:
     quote: "The requirement is for targets to be at least 24 by 24 CSS pixels in size. There are five exceptions:"
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
 ## Claim
 
-A WCAG 2.1 checklist misses the four AA criteria that 2.2 added. Check that keyboard focus never lands on a component that sticky or overlay content hides completely (2.4.11); anything done by dragging also works with single clicks or taps (2.5.7); pointer targets are at least 24 by 24 CSS pixels or spaced so they qualify (2.5.8); and login needs no memory or puzzle test without an alternative or aid (3.3.8). Stop citing 4.1.1 Parsing; 2.2 removed it.
+A WCAG 2.1 checklist misses the criteria 2.2 added, including four at level AA. Check that keyboard focus never lands on a component that sticky or overlay content hides completely (2.4.11); anything done by dragging also works with single clicks or taps (2.5.7); pointer targets are at least 24 by 24 CSS pixels or spaced so they qualify (2.5.8); and login avoids memory or puzzle tests unless an alternative or aid exists (3.3.8). Stop citing 4.1.1 Parsing; 2.2 removed it.
 
 ## Decision questions
 
@@ -42,9 +42,9 @@ A WCAG 2.1 checklist misses the four AA criteria that 2.2 added. Check that keyb
 
 ## Misuse and limits
 
-- These are minimums. Passing 2.5.8 with tiny but well-spaced targets is still hard to use; the Understanding document encourages meeting the size itself, and 44 by 44 pixels for important controls (2.5.5 Target Size (Enhanced)).
+- The 2.2 criteria are minimums. A target smaller than 24 by 24 CSS pixels that passes 2.5.8 only through spacing is still harder to hit; the Understanding document encourages meeting the 24 by 24 size itself, and 44 by 44 pixels for important controls (2.5.5 Target Size (Enhanced)).
 - 2.5.8 does not cover links inside running text, controls whose size the browser sets and the author left alone, or cases where a particular size or position is essential (map pins, dense charts) or legally required. Do not flag those as failures.
 - The target size is measured in CSS pixels at the default zoom. Claiming users can zoom in does not satisfy it.
-- 2.4.11 fails only when the focused component is entirely hidden by author content. Partial overlap passes AA; full visibility is the AAA criterion 2.4.12. Content the user opened, which they can dismiss without moving focus, does not count.
+- 2.4.11 fails only when the focused component is entirely hidden by author content. Partial overlap passes AA; full visibility is the AAA criterion 2.4.12. Content the user opened, which they can dismiss without moving focus, does not count as hiding focus.
 - Dragging may stay the only method when it is essential to the task, or when the browser provides the behavior and the author did not change it.
 - 3.3.8 does not ban passwords. A password field passes when password managers and paste work; recognizing objects or content the user supplied is allowed at AA (not at AAA, 3.3.9).
