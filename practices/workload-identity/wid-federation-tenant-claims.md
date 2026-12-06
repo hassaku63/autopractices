@@ -23,7 +23,7 @@ sources:
     quote: "To validate the token, the cloud provider checks if the OIDC token's subject and other claims are a match for the conditions that were preconfigured on the cloud role's OIDC trust definition."
     license: CC-BY-4.0
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -35,7 +35,7 @@ Some OIDC issuers, such as GitHub Actions and Terraform Cloud, use one issuer UR
 
 - Does the issuer serve many customers under one URL? If so, which claim in the token names your tenant (for GitHub, the repository owner or its ID; for Terraform Cloud, the organization)?
 - Does the trust condition or role binding pin both the tenant and the specific workload (for example repository plus environment or branch in the subject), or only the issuer and audience?
-- Are the attributes you match on immutable and never reused? Google warns that attributes a user can modify let one identity pose as another, and that a binding outlives a deleted user, so a reused attribute such as an email address can hand it to a new user; it recommends unique IDs instead. GitHub states that repositories created after July 15, 2026 get a default subject format that includes owner and repository IDs; older repositories may still use the name-based format.
+- Are the attributes you match on immutable and never reused? Google warns that attributes a user can modify let one identity pose as another, and that a binding outlives a deleted user, so a reused attribute such as an email address can hand the binding to a new user; Google recommends unique IDs instead. GitHub states that repositories created after July 15, 2026 get a default subject format that includes owner and repository IDs; older repositories may still use the name-based format.
 - If you match a name pattern with wildcards, can a different tenant or a new repository satisfy it?
 - Who may change the attribute mapping or condition? Changing it can silently change who receives the credentials.
 
