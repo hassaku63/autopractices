@@ -12,10 +12,10 @@ cases:
   - id: pr-target-wrong-date
     item: gha-pull-request-target-blocked-public
     defect: wrong-version
-    note: The changelog gives 2026-12-02 as the start of the block.
+    note: The guide gives 2026-12-02 as the enforcement date for the default policy.
     replace:
-      - old: "From 2026-12-02, a `pull_request_target` workflow"
-        new: "From 2026-06-02, a `pull_request_target` workflow"
+      - old: "Until 2026-12-02 it runs in evaluate mode"
+        new: "Until 2026-06-02 it runs in evaluate mode"
   - id: loopvar-reversed
     item: go-loopvar-per-iteration
     defect: reversed-statement

@@ -11,7 +11,7 @@ sources:
     publisher: GitHub
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "For inline scripts, the preferred approach to handling untrusted input is to set the value of the expression to an intermediate environment variable."
     license: CC-BY-4.0
     pinned: github/docs@ecafe7144a016cab7a88e3e77437f38ce1a4ee73:content/actions/reference/security/secure-use.md
@@ -20,26 +20,26 @@ sources:
     publisher: zizmor project
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "To fully remediate the vulnerability, you should not use ${{ env.VARNAME }}, since that is still a template expansion."
     license: unknown
-verified_at: 2026-12-05
+verified_at: 2026-12-06
 edited_at: 2026-12-06
 review_interval_days: 90
-enforced_by: [zizmor:template-injection, actionlint:expression]
+enforced_by: [zizmor:template-injection]
 ---
 
 ## Claim
 
-A `${{ }}` expression inside `run:` is pasted into the script text before the shell ever starts, so attacker-controlled values such as PR titles, branch names or issue bodies become code.
+A `${{ }}` expression inside `run:` is pasted into the script text before the shell ever starts, so attacker-controlled values such as pull request titles or issue titles become code.
 Bind the value in the step's `env:` block, then read it as a quoted shell variable (`"$TITLE"`).
 Rewriting the script to `${{ env.TITLE }}` changes nothing: it is still template substitution.
 
 ## Decision questions
 
-- Does any `${{ }}` inside `run:` (or another code-bearing input) reference event data, `github.head_ref`, or step outputs derived from them?
+- Does any `${{ }}` inside `run:` (or another code-bearing input) reference attacker-controllable event fields such as a pull request title or issue title?
 - After moving the value to `env:`, does the script read it as `"$NAME"` (bash/sh) or `$env:NAME` (PowerShell), not as `${{ env.NAME }}`?
-- Is the shell variable double-quoted so whitespace and glob characters in the value are not split or expanded?
+- Is the shell variable double-quoted so whitespace in the value is not word-split?
 
 ## Misuse and limits
 

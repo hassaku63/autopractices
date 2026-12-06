@@ -24,11 +24,11 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **gha-checkout-unsafe-pr-optout** [version-dependent; actions/checkout >=2] When actions/checkout refuses fork PR code, restructure the workflow instead of bypassing the check (verified 2026-12-05)
 - **gha-lockfile-over-sha-pinning** [anti-pattern] In repositories with an actions lockfile, regenerate the lockfile instead of hand-pinning SHAs (verified 2026-12-06)
 - **gha-no-self-hosted-runners-public-repo** [anti-pattern] Almost never attach self-hosted GitHub Actions runners to public repositories (verified 2026-12-06)
-- **gha-pull-request-target-blocked-public** [version-dependent; github.com from 2026-12-02] Do not build new public-repository workflows on pull_request_target (verified 2026-12-05)
+- **gha-pull-request-target-blocked-public** [version-dependent; github.com from 2026-12-02] Do not build new public-repository workflows on pull_request_target (verified 2026-12-06)
 - **gha-reusable-workflow-named-secrets** [anti-pattern] Pass each secret by name to a reusable workflow instead of secrets inherit (verified 2026-12-06)
 - **gha-secret-redaction-limits** [anti-pattern] GitHub Actions log redaction relies on exact matches; store one value per secret and register derived values (verified 2026-12-06)
 - **gha-token-permissions-review** [review-lens] In review, require an explicit empty or read-only token default and justify every write scope per job (verified 2026-12-06)
-- **gha-untrusted-input-via-env** [anti-pattern] Pass untrusted context values to run scripts through env and expand them with shell syntax (verified 2026-12-05)
+- **gha-untrusted-input-via-env** [anti-pattern] Pass untrusted context values to run scripts through env and expand them with shell syntax (verified 2026-12-06)
 
 ## Feedback
 
