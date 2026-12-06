@@ -4,19 +4,19 @@ Closes #
 
 ## Items touched
 
-<!-- Item IDs, or "none". -->
+<!-- List the IDs of any practice items changed. Write "none" if none changed. -->
 
 ## Sources opened
 
-<!-- URL and retrieval date for each source you opened. "none" if no items changed. -->
+<!-- List each source you opened and give its URL and retrieval date. Write "none" if you opened no sources. -->
 
 ## Verifier result
 
-<!-- supports / contradicts / cannot tell, per item. "n/a" if no items changed. -->
+<!-- For each changed practice item, report the verifier’s `pass` or `fail` verdict and explain any failures. If no practice items changed, write "n/a". -->
 
 ## Writing review
 
-<!-- Findings and summary mismatches from agents/writing-reviewer.md, each with your response. "n/a" if no prose for people (AGENTS.md, Writing) changed. -->
+<!-- List the findings from agents/writing-reviewer.md and any differences between the reviewer's summaries and what you intended. For each, say what you changed or why you left the text as it was. Write "n/a" if no prose covered by the Writing section of AGENTS.md changed. -->
 
 ## Not verified
 

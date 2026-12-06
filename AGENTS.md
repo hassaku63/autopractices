@@ -1,12 +1,12 @@
 # AGENTS.md
 
-Instructions for every agent and human working in this repository. This file is a map: it points to the decisions instead of repeating them. Keep it under the budget in `tools/line-budgets`.
+Instructions for every agent and human working in this repository. Follow the linked ADRs for the decisions behind these rules. Keep it under the budget in `tools/line-budgets`.
 
 Each rule names what enforces it: `[check]` is `make check`, `[audit]` is the scheduled self-audit (roadmap #1, P5), `[review]` is pull request review. A rule with none of these does not belong here (ADR 0001).
 
 ## What this repository is
 
-Upstream raw material for AI coding harnesses: practice items pinned to public sources, re-verified on a schedule. Scope and principles: `docs/adr/0001-scope-and-principles.md`. Plan: issue #1.
+This repository publishes practice items for AI coding harnesses. Each item cites public sources and is re-verified on a schedule. See `docs/adr/0001-scope-and-principles.md` for the scope and issue #1 for the roadmap.
 
 ## Language
 
@@ -20,16 +20,16 @@ Full rules: `docs/adr/0003-respect-for-sources.md`.
 
 - Do not write a claim without opening its source. Do not update a verification date without opening the source. [review; audit]
 - Read AWS documentation only through the AWS Documentation MCP server: `.mcp.json` in a session, the fetcher in Actions (ADR 0003). [check]
-- Public sources only. Never work around a fetch refusal (401, 403, login, paywall, bot challenge); record it as "not fetchable". [review]
+- Use only public sources. If a source refuses a fetch (401, 403, login, paywall, or bot challenge), record it as "not fetchable". Do not work around the refusal. [review]
 - Write claims in your own words. Keep quotes within the limits of ADR 0003. [check, from P1]
 - If you are unsure whether quoting is fair, do not quote: summarize, link, and ask the owner with `needs-decision`. [review]
 
 ## Issue flow
 
-- Labels: `observation` -> `proposal` (add `needs-decision` when the owner must decide) -> `ready`. Kinds: `candidate`, `drift`, `stale`, `harness`, `rights`. [review]
-- Pick work by rule, not by judgment (the weekly agent run, ADR 0005, applies the same rule to `stale` and `drift`): `ready` issues, `priority:high` first, then the oldest. Skip issues with an open `Blocked by #N`. [review]
+- Use `observation`, `proposal`, and `ready` as workflow labels, in that order. Add `needs-decision` when the owner must decide. Issue kinds are `candidate`, `drift`, `stale`, `harness`, and `rights`. [review]
+- Pick a `ready` issue. Skip an issue if any issue named in its `Blocked by #N` lines is still open. Among the remaining issues, choose the oldest with `priority:high`, or the oldest overall if none has that label. The weekly agent run applies the same ordering to `stale` and `drift` issues (ADR 0005). [review]
 - Do not start new work while 3 of your pull requests are open. [review]
-- One pull request per issue. Link it with `Closes #N`. [review]
+- Open one pull request per issue and link the issue with `Closes #N`. [review]
 - An issue about an existing item carries `<!-- autopractices:item=<id> -->` in its body. Search for the marker before opening a new issue, so one item never has two open issues. [review; automation from P2]
 - An issue that waits for the owner (`needs-decision`, or an issue that needs `ready`) is assigned to the owner; pull requests request the owner's review through `.github/CODEOWNERS`. [review]
 - A rejected idea gets one line in its domain's `excluded.md`, following that file's header: the reason, never a bare "general knowledge", and optionally a "Reconsider when:" condition. [review]
@@ -37,7 +37,7 @@ Full rules: `docs/adr/0003-respect-for-sources.md`.
 
 ## Pull requests
 
-- The body states: what changed, sources opened with retrieval dates, verifier result (when items change), what was not verified, out of scope. [review]
+- In the pull request body, say what changed, which sources you opened and when, what you did not verify, and what was out of scope. If any practice items changed, include the verifier results. [review]
 - Do not say "done" until `make check` passes. CI runs only `make check`; do not add checks to CI that `make check` does not run. [check]
 
 ## Workflows and security
@@ -50,7 +50,7 @@ Full rules: `docs/adr/0004-agents-on-github-actions.md`.
 
 ## Writing
 
-- Documents describe the current state only. History belongs in issues and pull requests; plans belong in issues; decisions belong in ADRs. [review; audit]
+- Document the current state. Record history in issues and pull requests, plans in issues, and decisions in ADRs. [review; audit]
 - State each fact in one place and link to it. [review; audit]
 - Prose for people (the files `documents()` in `scripts/audit.py` lists) follows the `practices/writing` items that apply to it. Before opening a pull request that changes it, have a separate subagent review the changed text with `agents/writing-reviewer.md`, and record its findings, summary mismatches, and your responses in the pull request's "Writing review" section. [review; audit]
 - Prefer deleting an unused rule, check, or document over keeping it. [audit]
