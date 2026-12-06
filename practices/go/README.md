@@ -18,6 +18,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`go-mod-go-line-is-minimum`](go-mod-go-line-is-minimum.md) | Treat the go.mod go line as an enforced minimum and use the toolchain line for build preferences | version-dependent | official | active | 2026-12-05 |
 | [`go-mod-tool-directive`](go-mod-tool-directive.md) | Track Go-based developer tools with go.mod tool directives instead of a tools.go file | version-dependent | official | active | 2026-12-05 |
 | [`go-range-over-func-iterators`](go-range-over-func-iterators.md) | Use range-over-func iterators and the iter-based slices/maps helpers instead of hand-rolled collection loops | version-dependent | official | active | 2026-12-05 |
+| [`go-slog-logvaluer-redaction`](go-slog-logvaluer-redaction.md) | Give secret values a safe log representation with slog.LogValuer | anti-pattern | official | active | 2026-12-06 |
 | [`go-testing-synctest`](go-testing-synctest.md) | Test timeouts and background goroutines with testing/synctest instead of real sleeps | version-dependent | official | active | 2026-12-05 |
 | [`go-vet-stdversion`](go-vet-stdversion.md) | Check standard-library calls against the go line with the stdversion vet check | version-dependent | official | active | 2026-12-06 |
 | [`go-waitgroup-go`](go-waitgroup-go.md) | Start counted goroutines with sync.WaitGroup.Go instead of Add(1) plus defer Done | version-dependent | official | active | 2026-12-05 |
