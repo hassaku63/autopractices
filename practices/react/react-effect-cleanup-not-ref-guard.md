@@ -29,7 +29,7 @@ review_interval_days: 180
 
 ## Claim
 
-When an Effect sets something up, return a cleanup that reverses it: disconnect a connection, remove a listener, and for a fetch, flip a flag so that a late, outdated response is dropped instead of replacing a newer one. In development, React mounts each component a second time to expose Effects without cleanup. Do not suppress that second run with a ref that lets the Effect run only once; write the cleanup instead.
+When an Effect sets something up, return a cleanup that reverses it: disconnect a connection, remove a listener, and for a fetch, flip a flag so that a late, outdated response is dropped instead of replacing a newer one. In development under Strict Mode, React mounts each component a second time to expose Effects without cleanup. Do not suppress that second run with a ref that lets the Effect run only once; write the cleanup instead.
 
 ## Decision questions
 
@@ -42,5 +42,5 @@ When an Effect sets something up, return a cleanup that reverses it: disconnect 
 
 - A ref guard only silences the development symptom. Each time the component leaves the screen, its connection stays open, and each return opens another one.
 - Some Effects need no cleanup: running them twice with the same input changes nothing, such as setting a map widget's zoom level.
-- An `AbortController` may be added to cancel requests nobody needs any more, but it does not replace the flag. Any asynchronous work after the fetch can still try to set state, so check the flag right before that update. In production, the request goes out once.
-- The development remount comes from Strict Mode. React advises against disabling it to make the double run go away, since that remount is what reveals missing cleanups.
+- An `AbortController` may be added to cancel requests nobody needs any more, but it does not replace the flag. Any asynchronous work after the fetch can still try to set state, so check the flag right before that update.
+- The development remount comes from Strict Mode. React advises against disabling it to make the double run go away, since that remount is what reveals missing cleanups. In production there is no remount, so a fetch Effect sends its request once.

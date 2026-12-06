@@ -25,20 +25,20 @@ sources:
     quote: "For existing code, we recommend either leaving existing memoization in place (removing it can change compilation output) or carefully testing before removing the memoization."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
 ## Claim
 
-When React Compiler 1.0 or later builds a project, it memoizes components and hooks on its own. In new code, write plain values and functions, and reach for `useMemo` or `useCallback` only when you need exact control, such as a stable Effect dependency. Keep memoization already in the code unless removal is tested, since removal can change compiled output. Without solid end-to-end tests, pin the compiler to an exact version: upgrades may memoize differently.
+When React Compiler 1.0 or later builds a project, it memoizes components and hooks on its own. In new code, write plain values and functions, and reach for `useMemo` or `useCallback` only when you need exact control, such as a stable Effect dependency. Keep memoization already in the code unless removal is tested, since removal can change compiled output. Unless end-to-end tests would catch changed renders or Effect timing, pin an exact compiler version: upgrades may memoize differently.
 
 ## Decision questions
 
 - Is the compiler actually enabled in this build (Babel plugin, Vite or Next.js setting, or an Expo SDK 54+ default)? Without it, nothing memoizes automatically and the old manual advice still applies.
 - Does a value feed an Effect's dependency list, where an Effect firing again on an equal but new value would be wrong? That is the case the React team names for keeping `useMemo` or `useCallback` as an escape hatch.
 - Is this a clean-up that deletes existing `useMemo`, `useCallback`, or `React.memo`? Only do it with tests that would catch a changed render or Effect timing.
-- Does `package.json` give the compiler a caret or tilde range? If end-to-end coverage is weak, switch to an exact version (`--save-exact` with npm or pnpm, `--exact` with yarn) and upgrade by hand.
+- Does `package.json` give the compiler a caret or tilde range? If end-to-end tests would not catch a changed render or Effect timing, switch to an exact version (`--save-exact` with npm or pnpm, `--exact` with yarn) and upgrade by hand.
 - Is the expensive work in a plain helper used by many components? The compiler only memoizes inside components and hooks and does not share results between them, so such a helper may need its own cache, after profiling shows it matters.
 
 ## Misuse and limits
