@@ -23,7 +23,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **vue-no-v-if-with-v-for** [anti-pattern] Do not combine v-if and v-for on one element; filter with a computed list or move the condition (verified 2026-12-06)
 - **vue-reactive-props-destructure** [version-dependent; vue >=3.5] On Vue 3.5+, destructure defineProps with JS defaults instead of withDefaults; pass destructured props as getters (verified 2026-12-05)
 - **vue-ref-over-reactive** [anti-pattern] Declare Vue state with ref() by default; values copied out of a reactive() object, or a replaced one, stop being tracked (verified 2026-12-06)
-- **vue-router-builtin-file-routing** [version-dependent; vue-router >=5] On Vue Router 5, use the built-in file-based routing from vue-router/vite instead of unplugin-vue-router (verified 2026-12-05)
+- **vue-router-builtin-file-routing** [version-dependent; vue-router >=5] On Vue Router 5, use the built-in file-based routing from vue-router/vite instead of unplugin-vue-router (verified 2026-12-06)
 - **vue-ssr-per-request-state** [anti-pattern] In Vue SSR, create the app and its stores per request instead of sharing module-level state (verified 2026-12-06)
 - **vue-untrusted-content-as-template** [anti-pattern] Never let user content become a Vue template, including by mounting Vue over server-rendered user content (verified 2026-12-06)
 - **vue-use-template-ref** [version-dependent; vue >=3.5] On Vue 3.5+, get template refs with useTemplateRef('key'), not a ref() named after the ref attribute (verified 2026-12-05)

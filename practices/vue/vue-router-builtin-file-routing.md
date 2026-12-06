@@ -13,7 +13,7 @@ sources:
     publisher: Vue Router team
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "If you were using unplugin-vue-router for file-based routing, migration is mostly import path changes."
     license: unknown
   - url: https://router.vuejs.org/file-based-routing.md
@@ -21,10 +21,10 @@ sources:
     publisher: Vue Router team
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-05
+    retrieved_at: 2026-12-06
     quote: "Vue Router includes a built-in file-based routing plugin."
     license: unknown
-verified_at: 2026-12-05
+verified_at: 2026-12-06
 edited_at: 2026-12-06
 review_interval_days: 90
 ---
@@ -45,7 +45,7 @@ Vue Router 5 ships the file-based routing and typed routes that used to live in 
 ## Misuse and limits
 
 - Do not rewrite a working Router 4 app that has no file-based routing: the upgrade needs only the dependency bump. The one exception the guide names is the IIFE build, which no longer bundles `@vue/devtools-api`.
-- Do not present data loaders (`defineBasicLoader`, `DataLoaderPlugin`, the Pinia Colada loader) as stable because they moved into the core package; their import path is `vue-router/experimental`.
+- Do not present data loaders as stable because they moved into the core package. `defineBasicLoader` and `DataLoaderPlugin` import from `vue-router/experimental`; the Pinia Colada loader (`defineColadaLoader`) imports from `vue-router/experimental/pinia-colada`.
 - Routes changed at runtime by other plugins are not reflected in the generated types.
 - The migration guide calls Router 5 a transition release and says Router 6 will be ESM-only and remove deprecated APIs, so recheck this item when 6 is released.
-- Nuxt has its own routing layer and is out of scope for this domain.
+- Nuxt apps are out of scope for this domain.
