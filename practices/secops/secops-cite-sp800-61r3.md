@@ -17,7 +17,7 @@ sources:
     quote: "Date Published: April 2025 Supersedes: SP 800-61 Rev. 2 (08/06/2012)"
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -27,7 +27,7 @@ NIST's current incident response guidance is SP 800-61 Rev. 3, published in Apri
 
 ## Decision questions
 
-- Does the incident response plan, policy, or runbook cite "NIST SP 800-61" without a revision, or cite Rev. 2? Name Rev. 3 and check that the structure still matches what the document is mapped to.
+- Does the incident response plan, policy, or runbook cite "NIST SP 800-61" without a revision, or cite Rev. 2? Name Rev. 3, then check that the document's phases and roles still match Rev. 3 and CSF 2.0.
 - Is the organization already using CSF 2.0 for its risk management program? Rev. 3 is written as a CSF 2.0 profile, so incident response work can be mapped to the same framework instead of kept as a separate model.
 - Does an auditor, customer contract, or regulation require a specific revision? A requirement written against Rev. 2 may still need to be met as written until it is updated; record which revision each obligation refers to.
 - Does the plan cover only what happens after detection? Rev. 3 also expects preparation and work that lowers how often incidents happen and how much damage they do.

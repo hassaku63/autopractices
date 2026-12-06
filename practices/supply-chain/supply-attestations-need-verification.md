@@ -45,7 +45,7 @@ An artifact attestation protects nothing until someone verifies it: GitHub says 
 - Is the artifact worth attesting? GitHub aims attestations at what you ship to others, which they then verify: executables, downloadable packages, and manifests that carry content hashes. It advises against attesting test-only builds that run often, or single files within a project.
 - What does the producing workflow need? A step that uses the `attest` action, and the permissions `id-token: write`, `contents: read`, and `attestations: write`; container images also need `packages: write`.
 - When does verification happen, and what happens when it fails? SLSA v1.0 leaves this to each ecosystem or organization, together with how expected provenance is defined and how provenance is distributed.
-- Which SLSA level is the goal? GitHub places attestations alone at SLSA v1.0 Build Level 2. For Build Level 3, GitHub suggests building in a reusable workflow shared across the organization, which can isolate the build from the calling workflow. SLSA v1.0 itself makes checking that the provenance is genuine, on the consumer side, one of the Build L2 requirements.
+- Which SLSA level is the goal? GitHub places attestations alone at SLSA v1.0 Build Level 2. For Build Level 3, GitHub suggests building in a reusable workflow shared across the organization, which can isolate the build from the calling workflow. SLSA v1.0 leaves the mechanics of verification to each ecosystem or organization, but its Build L2 requires that the consumer's verification check that the provenance is genuine.
 
 ## Misuse and limits
 
