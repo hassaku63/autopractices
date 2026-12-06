@@ -12,7 +12,7 @@ review_interval_days: 180
 
 ## Question and scope
 
-What keeps the suite that blocks deployment trustworthy when tests involve time or intermittent failures? This synthesis cites two `testing` items: waits that do not guess with bare sleeps, and quarantine of flakes with a limit and a return path. Coverage targets and mock-versus-fake choices are out of scope; those items were not pulled into these principles. No cited item states the principles below in general terms, so both are `inferred`.
+What keeps the suite that blocks deployment trustworthy when tests involve time or intermittent failures? This synthesis cites two `testing` items: waits that do not guess with bare sleeps, and quarantine of flakes with a limit and a return path. Coverage targets and mock-versus-fake choices are out of scope; those items were not pulled into these principles. The wait-versus-rerun reading is `inferred`. Quarantine with a cap and restore-after-fix is `stated`: both cited items say it in substance.
 
 ## Evidence
 
@@ -39,7 +39,7 @@ Read together: waits address timing flakes by making completion observable; quar
 
 ### Quarantine flakes with a cap, and restore them only after the cause is fixed
 
-- Label: inferred
+- Label: stated
 - Items: `test-quarantine-flaky-tests`, `test-no-bare-sleeps`
 
 `test-quarantine-flaky-tests` says that when a test passes and fails with no apparent change to the code, test, or environment, move it to a separate suite so its failures do not undermine trust in the main deployment pipeline. Cap how long a test may stay quarantined or how many tests may sit there. Fix the cause before returning the test to the main suite. A quarantined test outside the deployment pipeline cannot block a regression there, so keep quarantine temporary.
@@ -58,6 +58,7 @@ Together: quarantine protects the gate; the cap and the restore-after-fix rule p
 
 ## What cannot be said
 
+- The wait-versus-rerun principle is a pattern across the two items; neither item states that pairing as a general rule. The quarantine-with-cap principle is stated by both items in substance.
 - The items do not say that every asynchronous test must use polling, or that quarantine is preferable to fixing the wait in place when a signal is available.
 - No cited item gives a numeric flake rate, quarantine size, or timeout value.
 - Coverage thresholds and the choice between real collaborators, fakes, and mocks are not part of these principles; they were left out on purpose.
