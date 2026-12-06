@@ -124,6 +124,7 @@ class TriageTest(unittest.TestCase):
         self.assertEqual(watch.SOURCE_MARKER_RE.findall(body), [watch.source_key("https://go.dev/blog/1")])
         self.assertEqual(agent.PROPOSED_ID_RE.search(body).group(1), "go-x1")
         self.assertEqual(agent.candidate_urls(body), ["https://go.dev/blog/1"])
+        self.assertTrue(watch.candidate_title(candidates[0]).startswith(f"candidate({candidates[0]['entry']['domain']}/go-x1): "))
 
 
 class RegistryTest(unittest.TestCase):

@@ -522,6 +522,7 @@ class SyncPlanTest(unittest.TestCase):
         self.assertEqual([a["action"] for a in actions], ["create"])
         self.assertIn("<!-- autopractices:item=ex-a -->", actions[0]["body"])
         self.assertEqual(actions[0]["label"], "stale")
+        self.assertEqual(actions[0]["title"], "stale(example/ex-a): overdue")
 
     def test_existing_issue_is_not_duplicated(self) -> None:
         findings = [{"kind": "overdue", "detail": "d"}]
@@ -536,6 +537,16 @@ class SyncPlanTest(unittest.TestCase):
         self.assertEqual(actions[0]["action"], "update")
         self.assertEqual(actions[0]["label"], "drift")
         self.assertEqual(actions[0]["remove_label"], ["stale"])
+        self.assertEqual(actions[0]["title"], "drift(example/ex-a): quote missing")
+
+    def test_title_in_the_old_form_is_updated(self) -> None:
+        # ADR 0014: the scan brings the title in line even when the findings did not change.
+        findings = [{"kind": "overdue", "detail": "d"}]
+        body = freshness.issue_body("ex-a", "practices/example/ex-a.md", findings, "2026-12-01", None)
+        current = {"number": 7, "body": body, "labels": ["stale"], "title": "stale(example/ex-a): overdue"}
+        self.assertEqual(freshness.plan_sync(self.report(findings), [current], None), [])
+        actions = freshness.plan_sync(self.report(findings), [dict(current, title="Freshness: ex-a")], None)
+        self.assertEqual([(a["action"], a["title"]) for a in actions], [("update", "stale(example/ex-a): overdue")])
 
     def test_resolved_issue_is_closed(self) -> None:
         body = freshness.issue_body("ex-a", "p", [{"kind": "overdue", "detail": "d"}], "2026-12-01", None)
@@ -556,7 +567,7 @@ class SyncPlanTest(unittest.TestCase):
             self.assertFalse([a for a in actions if a["action"] in ("update", "close", "create")])
 
     def test_new_issue_cap(self) -> None:
-        report = {"date": "2026-12-05", "items": {f"ex-{i}": {"path": "p", "findings": [{"kind": "overdue", "detail": "d"}]} for i in range(15)}}
+        report = {"date": "2026-12-05", "items": {f"ex-{i}": {"path": f"practices/example/ex-{i}.md", "findings": [{"kind": "overdue", "detail": "d"}]} for i in range(15)}}
         actions = freshness.plan_sync(report, [], None, max_new=10)
         self.assertEqual(len(actions), 10)
 
@@ -567,6 +578,7 @@ class SyncPlanTest(unittest.TestCase):
         actions = freshness.plan_sync(report, [], None)
         self.assertEqual([a["action"] for a in actions], ["create"])
         self.assertIn("<!-- autopractices:synthesis=synth-a -->", actions[0]["body"])
+        self.assertEqual(actions[0]["title"], "stale(synthesis/synth-a): cited changed")
         self.assertNotIn("autopractices:item=", actions[0]["body"])
         self.assertEqual(actions[0]["label"], "stale")
         open_issue = {"number": 8, "body": actions[0]["body"], "labels": ["stale"]}
@@ -576,8 +588,8 @@ class SyncPlanTest(unittest.TestCase):
 
     def test_item_and_synthesis_with_one_id_do_not_share_an_issue(self) -> None:
         item_body = freshness.issue_body("x", "p", [{"kind": "overdue", "detail": "d"}], "2026-12-01", None)
-        report = {"date": "2026-12-05", "items": {"x": {"path": "p", "findings": [{"kind": "overdue", "detail": "d"}]}},
-                  "syntheses": {"x": {"path": "s", "findings": [{"kind": "overdue", "detail": "d"}]}}}
+        report = {"date": "2026-12-05", "items": {"x": {"path": "practices/example/x.md", "findings": [{"kind": "overdue", "detail": "d"}]}},
+                  "syntheses": {"x": {"path": "syntheses/x.md", "findings": [{"kind": "overdue", "detail": "d"}]}}}
         actions = freshness.plan_sync(report, [{"number": 7, "body": item_body, "labels": ["stale"]}], None)
         self.assertEqual([a["action"] for a in actions], ["create"])
         self.assertIn("autopractices:synthesis=x", actions[0]["body"])
