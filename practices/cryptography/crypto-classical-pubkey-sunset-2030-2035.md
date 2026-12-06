@@ -14,7 +14,7 @@ sources:
     kind: official-doc
     tier: 2
     retrieved_at: 2026-12-06
-    quote: "NIST’s long-term cryptographic algorithm transition plans are outlined in SP 800-57pt1 (Part 1) [SP80057]. These guidelines had projected that NIST would disallow public-key schemes that provide 112 bits of security on January 1, 2031. However, based on the need to migrate to quantum-resistant algorithms during this time frame, NIST will instead deprecate all quantum-vulnerable digital signature algorithms after 2030 and disallow their use under NIST standards and guidelines after 2035."
+    quote: "NIST’s long-term cryptographic algorithm transition plans are outlined in SP 800-57pt1 (Part 1) [SP80057]. These guidelines had projected that NIST would disallow public-key schemes that provide 112 bits of security on January 1, 2031."
     license: unknown
   - url: https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
     title: "NIST IR 8547: Transition to Post-Quantum Cryptography Standards"
@@ -22,7 +22,7 @@ sources:
     kind: official-doc
     tier: 2
     retrieved_at: 2026-12-06
-    quote: "Similar to the transition for digital signature algorithms, NIST will deprecate all quantum-vulnerable cryptography after 2030 and disallow its use under NIST standards and guidelines after 2035."
+    quote: "NIST will deprecate all quantum-vulnerable cryptography after 2030 and disallow its use under NIST standards and guidelines after 2035."
     license: unknown
   - url: https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
     title: "NIST IR 8547: Transition to Post-Quantum Cryptography Standards"
@@ -30,7 +30,7 @@ sources:
     kind: official-doc
     tier: 2
     retrieved_at: 2026-12-06
-    quote: "As discussed in Sec. 4.1.3, the existing algorithm standards for symmetric cryptography are less vulnerable to attacks by quantum computers. NIST does not expect to need to transition away from these standards as part of the PQC migration."
+    quote: "NIST does not expect to need to transition away from these standards as part of the PQC migration."
     license: unknown
   - url: https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
     title: "NIST IR 8547: Transition to Post-Quantum Cryptography Standards"
@@ -38,7 +38,7 @@ sources:
     kind: official-doc
     tier: 2
     retrieved_at: 2026-12-06
-    quote: "NIST has a few symmetric cryptography standards at the 112-bit security level, which will be disallowed in 2030. Applications should move away from these when transitioning to post-quantum cryptography (see SP 800-131A)."
+    quote: "NIST has a few symmetric cryptography standards at the 112-bit security level, which will be disallowed in 2030."
     license: unknown
   - url: https://csrc.nist.gov/pubs/ir/8547/final
     title: "IR 8547, Transition to Post-Quantum Cryptography Standards"
