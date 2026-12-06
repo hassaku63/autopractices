@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check fetch tools lint-workflows line-budgets test validate index freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report audit-prepare audit-save audit-publish translate-plan translate-save translate-publish doctor
+.PHONY: check fetch tools lint-workflows line-budgets test validate index freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue audit-prepare audit-save audit-publish translate-plan translate-save translate-publish doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -87,6 +87,10 @@ health-usage: tools
 ## health-report: monthly health report and check ledger counts (GitHub API; ADR 0008).
 health-report: tools
 	$(UV) python scripts/health.py report --repo "$$GITHUB_REPOSITORY" --month "$$MONTH" --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
+
+## label-issue: label the issue in $REPO/$NUMBER from its title prefix when it has no label (ADR 0014). Reads $TITLE and $LABELS.
+label-issue: tools
+	$(UV) python scripts/issue_labels.py
 
 ## audit-prepare, audit-save, audit-publish: quarterly LLM audit of the [audit] rules (ADR 0009).
 audit-prepare: tools

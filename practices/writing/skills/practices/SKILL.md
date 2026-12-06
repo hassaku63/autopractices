@@ -27,7 +27,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Feedback
 
-Search for an open issue first: `gh issue list --repo hassaku63/autopractices --state open --search "autopractices:item=<id>"`. Comment on it if one exists; otherwise run `gh issue create --repo hassaku63/autopractices --label observation` with a body that starts with `<!-- autopractices:item=<id> -->`. Write in English. Describe the mismatch in general terms; do not include private details of the user's repository. If `gh` is not available, draft the issue for the user.
+Search for an open issue first: `gh issue list --repo hassaku63/autopractices --state open --search "autopractices:item=<id>"`. Comment on it if one exists; otherwise run `gh issue create --repo hassaku63/autopractices` with a body that starts with `<!-- autopractices:item=<id> -->` and a title in this form: `content-fix(writing/<id>): <what does not match>` when a statement in the item is not what its source says, or `observation(writing/<id>): <what you saw>` for anything else. Do not pass `--label`: GitHub drops labels from users without push access, and a workflow adds the label from the title. Write in English. Describe the mismatch in general terms; do not include private details of the user's repository. If `gh` is not available, draft the issue for the user.
 
 ## Licenses
 
