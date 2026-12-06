@@ -139,6 +139,11 @@
       "name": "cryptography",
       "source": "./practices/cryptography",
       "description": "Choosing, configuring, and migrating cryptographic algorithms and keys in software and infrastructure: TLS and SSH key exchange and signature settings, key types, sizes, and lifetimes, the move to post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA, and hybrids), deprecation schedules, and the ability to change algorithms. Passwords, passkeys, and sessions belong to authentication; token flows belong to oauth-oidc; artifact signing and provenance tooling belong to supply-chain; the API of one language's crypto library belongs to that language's domain."
+    },
+    {
+      "name": "writing",
+      "source": "./practices/writing",
+      "description": "Prose that agents write for human readers: documentation, pull request and issue bodies, commit messages, reports, and answers. Signs of AI writing, information density and ambiguity, normative key words and requirement syntax, and dated changes in public style guides. Text written for agents (instructions, skill descriptions) belongs to harness-upkeep."
     }
   ]
 }
