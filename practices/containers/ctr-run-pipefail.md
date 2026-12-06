@@ -41,5 +41,4 @@ On Linux, a shell-form `RUN` runs under `/bin/sh -c`, and only the last command 
 ## Misuse and limits
 
 - Write the exec form as a JSON array with double quotes around every element. A line that is not valid JSON, for example because of single quotes or a lone backslash, is not run as exec form: Docker falls back to shell form, and the step may break in ways that are hard to predict.
-- A `SHELL` instruction also changes how later shell-form `CMD` and `ENTRYPOINT` run, not only `RUN`.
 - This item is about Linux images. On Windows the default shell is `["cmd", "/S", "/C"]`, and Docker's best-practices page does not discuss pipes there.

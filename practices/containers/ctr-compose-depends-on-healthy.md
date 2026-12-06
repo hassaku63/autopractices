@@ -43,6 +43,6 @@ A plain `depends_on` list only sets the order: Compose starts the dependency fir
 ## Misuse and limits
 
 - `service_healthy` means the dependency's `healthcheck` passed, so the wait is only as good as what that check tests.
-- Ordering that comes from `links`, `volumes_from`, or `network_mode: "service:..."` does not wait for readiness either. The way Docker documents to detect a ready dependency is `condition`, which only the long `depends_on` syntax offers.
+- Ordering that comes from `links`, `volumes_from`, or `network_mode: "service:..."` does not wait for readiness either. Docker documents `condition` as the way to detect a ready dependency, and only the long `depends_on` syntax offers it.
 - A service can list only other services under `depends_on`, never a Compose job. Jobs differ: they may wait on services or on other jobs, and a scheduled job started by Docker Engine has its `depends_on` ignored.
-- The same dependency order applies when Compose removes services: the dependent goes first.
+- When Compose removes services, it removes the dependent before its dependencies.

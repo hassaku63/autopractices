@@ -47,7 +47,7 @@ Use the JSON array (exec) form for `ENTRYPOINT` and `CMD`. In shell form, Docker
 - Should `docker run <image> <args>` pass arguments to the entrypoint? Only an exec-form `ENTRYPOINT` appends them; a shell-form `ENTRYPOINT` ignores both `CMD` and the `docker run` arguments.
 - Does startup need variable expansion, pipes, or `&&`, `||`, `;` chaining? Exec form has none of them. Put the steps in a script that an exec-form `ENTRYPOINT` runs, and finish the script with `exec "$@"` (Docker's Postgres example uses `exec gosu postgres "$@"` to switch user first).
 - Must `ENTRYPOINT` stay in shell form? Then begin the long-running command with `exec`, as in `ENTRYPOINT exec top -b`, so it runs as PID 1 and `docker stop` reaches it.
-- Does shutdown need cleanup, or does the container coordinate more than one program? Then the script itself may need to receive the signals, pass them on, and do the extra work; the Dockerfile reference shows this with `trap`.
+- Does shutdown need cleanup, or does the container coordinate more than one program? Then the script itself may need to receive the signals, pass them on, and do the cleanup or coordination itself; the Dockerfile reference shows this with `trap`.
 
 ## Misuse and limits
 

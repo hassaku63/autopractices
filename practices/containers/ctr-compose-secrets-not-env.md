@@ -37,7 +37,7 @@ Keep passwords, API keys, and similar credentials out of a Compose service's `en
 - Does some service's `environment` carry a password, API key, or certificate value directly? Docker's secrets page counts such data as secrets.
 - Which services really need each secret? Compose hands out access service by service: a service can read a secret only when its own `secrets` list names it.
 - Where does the value come from? The top-level `secrets` entry names its origin: a `file` in Docker's runtime examples, or an `environment` variable, as the page's build example does with `NPM_TOKEN`.
-- Does the image read a `_FILE` form of the variable, as the `db` (mysql image) and `wordpress` services do in Docker's example with `MYSQL_PASSWORD_FILE` and `WORDPRESS_DB_PASSWORD_FILE`? Then set that variable to the path under `/run/secrets/` rather than to the value itself.
+- Does the image read a `_FILE` form of the variable? Then set that variable to the path under `/run/secrets/` rather than to the value itself, as Docker's example does for the `db` (mysql image) and `wordpress` services with `MYSQL_PASSWORD_FILE` and `WORDPRESS_DB_PASSWORD_FILE`.
 - Do you need finer access control inside one service container? Docker says secrets allow that through ordinary filesystem permissions.
 
 ## Misuse and limits

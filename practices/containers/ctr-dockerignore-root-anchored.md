@@ -36,7 +36,7 @@ Docker matches each `.dockerignore` pattern against paths counted from the build
 - Should a name be excluded wherever it occurs in the context, not just at the top? Write it as `**/<name>`: Docker's `**` stands for any number of directories, zero included, so the top-level copy is covered too.
 - Was the `.dockerignore` adapted from a `.gitignore`? Slash-free patterns that git applied at every depth now reach only the context root in Docker; add `**/` where nested matches were intended.
 - Is a pattern meant for one fixed path? Docker disregards leading and trailing slashes, so `/foo/bar`, `foo/bar/`, and `foo/bar` all name `bar` inside the top-level `foo`.
-- Does the file use `!` exceptions? Read it bottom-up for each file: a later line that matches excludes the file again, and a later exception re-includes it even if an earlier line names it explicitly.
+- Does the file use `!` exceptions? For each file, the last line that matches it decides: a plain pattern excludes the file and a `!` pattern includes it, whatever earlier lines say, even a line that names the file explicitly.
 - Do several Dockerfiles need different exclusions? Docker reads an ignore file named after the Dockerfile (for example `build.Dockerfile.dockerignore`) placed next to it, and that file takes precedence over the root `.dockerignore` when both exist, so check which one a given build uses.
 
 ## Misuse and limits
