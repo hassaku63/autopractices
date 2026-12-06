@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems. Instrumentation and telemetry design belong to observability; security-specific detection and response belong to secops. Use when designing alerts, SLOs, on-call, incident response, or postmortems. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: sre-alertmanager-grouping-inhibition, sre-incident-command-roles, sre-multiwindow-burn-rate-alerts."
+description: "Site reliability engineering with a focus on alerting and incident handling: SLO-based alerting, reducing alert noise and alert storms, on-call, incident response, and postmortems. Instrumentation and telemetry design belong to observability; security-specific detection and response belong to secops. Use when designing alerts, SLOs, on-call, incident response, or postmortems. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: sre-alert-on-symptoms, sre-alertmanager-grouping-inhibition, sre-incident-command-roles, sre-multiwindow-burn-rate-alerts."
 ---
 
 # sre practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **sre-alert-on-symptoms** [anti-pattern] Page on user-visible symptoms that require action (verified 2026-12-06)
 - **sre-alertmanager-grouping-inhibition** [anti-pattern] Contain alert storms with Alertmanager grouping and inhibition, and scope inhibit rules with equal (verified 2026-12-05)
 - **sre-incident-command-roles** [review-lens] Run incidents with separate roles and one place of command, and declare incidents early (verified 2026-12-05)
 - **sre-multiwindow-burn-rate-alerts** [anti-pattern] Page on SLO error-budget burn rate over a long and a short window, not on a raw error-rate threshold (verified 2026-12-05)
