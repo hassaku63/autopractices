@@ -19,7 +19,7 @@ cites:
   - vue-no-v-if-with-v-for
   - vue-computed-not-watcher-for-derived-state
 verified_at: 2026-12-06
-edited_at: 2026-12-06
+edited_at: 2026-12-07
 review_interval_days: 180
 ---
 
@@ -114,7 +114,7 @@ These examples show how a value can diverge from its inputs or from what another
 | `vue-ref-over-reactive` | A primitive copied out of a `reactive()` object, or a `reactive()` variable reassigned | The copy is cut off from later changes; reassignment drops tracking of the first object |
 | `vue-reactive-props-destructure` | A destructured prop passed to another function without a getter, or any destructured prop on Vue 3.4 and earlier | The function receives the current value only; on 3.4 and earlier the destructured binding does not track later prop changes |
 | `vue-define-model` | A `defineModel()` default used while the parent's bound variable is undefined | The child shows the default while the parent keeps undefined, and the two drift apart |
-| `vue-computed-not-watcher-for-derived-state` | A separate `ref` filled by a `watch` or `watchEffect` from other reactive state | Two places hold the same idea; the filled ref can disagree with the sources until the watcher runs |
+| `vue-computed-not-watcher-for-derived-state` | A separate `ref` filled by a `watch` or `watchEffect` from other reactive state | Two places hold the same idea |
 
 Each item's fix removes the copy or moves the value into the tracked source:
 - `react-derive-instead-of-effect`: compute it during render, or reset with `key`.
@@ -140,7 +140,7 @@ So the rule in one item, "keep values the output depends on out of refs", would 
 
 Derived values follow different forms too:
 - `react-derive-instead-of-effect` recommends a plain variable computed during render for a value that follows from props or state.
-- The Vue items describe plain values copied out of props or `reactive()` state as cut off from later changes, in the cases they name (`vue-ref-over-reactive`, `vue-reactive-props-destructure`), and a watcher-filled `ref` as a second place that can drift (`vue-computed-not-watcher-for-derived-state`).
+- The Vue items describe plain values copied out of props or `reactive()` state as cut off from later changes, in the cases they name (`vue-ref-over-reactive`, `vue-reactive-props-destructure`), and a watcher-filled `ref` as a second place that holds the same idea (`vue-computed-not-watcher-for-derived-state`).
 - The forms the Vue items use instead are reading through the source, `ref()`, a getter, and `computed`. For example, `vue-computed-not-watcher-for-derived-state` puts derived state in `computed()`, `vue-no-v-if-with-v-for` filters a list by looping over a computed value, and `vue-reactive-props-destructure` has a composable read its getter inside a computed or watcher.
 
 Code or advice moved between the frameworks needs to be checked against the target framework's items, not carried over by name or shape.
