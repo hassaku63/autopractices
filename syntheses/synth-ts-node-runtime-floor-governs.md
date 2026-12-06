@@ -10,7 +10,7 @@ cites:
   - ts-node-util-parseargs-styletext
   - ts-tsconfig-ts7-removed-options
 verified_at: 2026-12-06
-edited_at: 2026-12-06
+edited_at: 2026-12-07
 review_interval_days: 180
 ---
 
@@ -41,7 +41,7 @@ In a TypeScript or Node.js repository, what decides whether a piece of version-g
 
 Each of these items asks which release the code must still run or build on before it recommends a built-in. `ts-node-import-meta-dirname` asks for the minimum Node.js version consumers run, and keeps the existing `import.meta.url` conversion when that floor is below the stable API. `ts-node-require-esm` asks which Node.js versions the code must run on, and only then prefers plain `require()` of an ESM-only package over `import()` workarounds. `ts-node-native-type-stripping` asks whether every runtime on a supported LTS line is at a version where type stripping is on by default. `ts-tsconfig-ts7-removed-options` asks which TypeScript version builds the project, because under 6.0 the deprecated options produce deprecation errors that `"ignoreDeprecations": "6.0"` can silence, while under 7.0 they are hard errors.
 
-Taken together, the choose/stop decision is not "is the feature available on some current Node or TypeScript?" It is "does every release this repository still supports sit at or above the feature's floor?" If any required runtime or compiler is below that floor, the built-in advice does not apply yet.
+Taken together, whether to adopt the built-in is not "is the feature available on some current Node or TypeScript?" It is "does every release this repository still supports sit at or above the feature's floor?" If any required runtime or compiler is below that floor, the built-in advice does not apply yet.
 
 ### Each built-in has its own point-release floor on an LTS line
 
