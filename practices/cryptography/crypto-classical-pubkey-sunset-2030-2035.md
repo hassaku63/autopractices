@@ -84,6 +84,6 @@ Under NIST IR 8547 (published October 2026), every quantum-vulnerable public-key
 ## Misuse and limits
 
 - Do not treat RSA-3072 or P-384 as a way to postpone post-quantum work past 2030 under the final IR 8547 timeline. The report replaces the earlier plan that singled out 112-bit schemes for disallowance on 2031-01-01.
-- Do not read the public-key sunset as a call to replace AES-128 and above. IR 8547 says existing symmetric standards are less vulnerable to quantum attacks and that NIST does not expect to transition away from them as part of the PQC migration; the few symmetric standards at the 112-bit security level are still disallowed in 2030 (see SP 800-131A).
+- Do not read the public-key sunset as a call to replace AES-128 and above. IR 8547 says NIST does not expect to transition away from existing symmetric standards as part of the PQC migration; the few symmetric standards at the 112-bit security level are still disallowed in 2030.
 - "Deprecated after 2030" still allows continued use during migration under NIST standards until disallowance after 2035, except where earlier agency deadlines apply.
 - NCSC notes a small set of rarely used technologies may struggle to finish by 2035; that exception is not a reason to skip planning for ordinary systems.
