@@ -22,7 +22,7 @@ related: [sre-multiwindow-burn-rate-alerts]
 
 ## Claim
 
-Page the on-call responder when users are experiencing errors or slow requests that call for intervention. Measure the symptom near the user-facing end of the stack, and link to dashboards that help identify the responsible component. Use component metrics for diagnosis when the service-level alert already covers their effect.
+Page the on-call responder when users are experiencing errors or slow requests that call for intervention. Measure the symptom near the user-facing end of the stack, and link to dashboards that help identify the responsible component. Do not page on component metrics when a service-level alert already covers their effect; use those metrics for diagnosis.
 
 ## Decision questions
 
@@ -34,4 +34,4 @@ Page the on-call responder when users are experiencing errors or slow requests t
 ## Misuse and limits
 
 - Page on a failure without immediate user impact if it still needs intervention, such as a service approaching its capacity limit.
-- For offline processing or batch jobs, check when a delay or missed run starts to affect users. Request latency is an online-service example.
+- For offline processing or batch jobs, check when a delay or missed run starts to affect users. For an online service, request latency is an example of a user-visible symptom.

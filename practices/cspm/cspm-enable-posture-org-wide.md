@@ -43,7 +43,7 @@ Use organization-level activation or centrally managed configuration when postur
 
 - Does a Google Cloud Security Command Center deployment cover the organization or one project? Check for detection services that need data outside the project before relying on project-level findings.
 - Which existing and future AWS accounts are covered by the Security Hub CSPM configuration? Check the policy association at the root or organizational unit, then check exceptions for accounts that are self-managed or use another policy.
-- Are the AWS Regions in use included among the home and linked Regions? For an opt-in Region, check that the account has activated it.
+- Under central configuration, are the AWS Regions in use included among the home and linked Regions? For an opt-in Region, check that the account has activated it. Under local auto-enablement, check each Region where accounts run.
 - Does AWS Config record the resource types required by the Security Hub CSPM standards and controls you enabled?
 
 ## Misuse and limits
