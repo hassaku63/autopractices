@@ -16,6 +16,7 @@ This repository does not use the works below as sources, and no item cites them.
 | ID | Title | Kind | Strength | Status | Verified |
 |---|---|---|---|---|---|
 | [`write-ai-signs-fix-the-cause`](write-ai-signs-fix-the-cause.md) | Treat signs of AI writing as pointers to a content problem, not as wording to scrub | anti-pattern | school | active | 2026-12-06 |
+| [`write-ears-requirement-order`](write-ears-requirement-order.md) | Write each requirement with its clauses in a fixed order, one trigger at most, using the EARS patterns | review-lens | school | active | 2026-12-06 |
 | [`write-no-subjective-modifiers`](write-no-subjective-modifiers.md) | Replace words that judge a task, such as simply, easily, or properly, with the concrete step or check | anti-pattern | official | active | 2026-12-06 |
 | [`write-normative-keywords-uppercase`](write-normative-keywords-uppercase.md) | In a document that adopts BCP 14, write MUST and SHOULD in capitals only where the defined meaning is intended | anti-pattern | official | active | 2026-12-06 |
 <!-- index:end -->
