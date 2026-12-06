@@ -20,7 +20,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 - **cspm-block-public-storage-at-org-level** [anti-pattern] Enforce object storage public access prevention at the highest level that fits (verified 2026-12-06)
 - **cspm-enable-posture-org-wide** [review-lens] Enable posture checks centrally and verify account, region, and data coverage (verified 2026-12-06)
-- **cspm-iac-scan-misses-drift** [anti-pattern] Do not treat IaC scanning as posture management; also check the live accounts, where changes made outside IaC appear (verified 2026-12-05)
+- **cspm-iac-scan-misses-drift** [anti-pattern] Do not treat IaC scanning as posture management; also check the live accounts, where changes made outside IaC appear (verified 2026-12-06)
 - **cspm-prioritize-by-exposure** [review-lens] Triage posture findings by attack paths to critical resources, not by count or severity alone (verified 2026-12-05)
 - **cspm-stage-preventive-guardrails** [anti-pattern] Test preventive organization policies before enforcing them broadly (verified 2026-12-06)
 - **cspm-suppress-with-expiry** [anti-pattern] Suppress a posture or IaC finding with a stated reason and an expiry date, not by disabling the check (verified 2026-12-05)
