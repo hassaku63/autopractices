@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Writing infrastructure code belongs to iac; detection of attacks and security incident response belong to secops. Practice that holds across providers; a provider's own service is cited only as an example. Use when checking or fixing cloud configuration for security, writing policy-as-code for infrastructure, or triaging posture findings. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: cspm-enable-posture-org-wide, cspm-iac-scan-misses-drift, cspm-prioritize-by-exposure, cspm-suppress-with-expiry."
+description: "Cloud security posture management: finding and fixing misconfiguration across cloud accounts, posture benchmarks and controls, policy-as-code checks of infrastructure definitions, and triaging posture findings. Writing infrastructure code belongs to iac; detection of attacks and security incident response belong to secops. Practice that holds across providers; a provider's own service is cited only as an example. Use when checking or fixing cloud configuration for security, writing policy-as-code for infrastructure, or triaging posture findings. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: cspm-block-public-storage-at-org-level, cspm-enable-posture-org-wide, cspm-iac-scan-misses-drift, cspm-prioritize-by-exposure, cspm-suppress-with-expiry."
 ---
 
 # cspm practices
@@ -18,6 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
+- **cspm-block-public-storage-at-org-level** [anti-pattern] Enforce object storage public access prevention at the highest level that fits (verified 2026-12-06)
 - **cspm-enable-posture-org-wide** [review-lens] Enable posture checks centrally and verify account, region, and data coverage (verified 2026-12-06)
 - **cspm-iac-scan-misses-drift** [anti-pattern] Do not treat IaC scanning as posture management; also check the live accounts, where changes made outside IaC appear (verified 2026-12-05)
 - **cspm-prioritize-by-exposure** [review-lens] Triage posture findings by attack paths to critical resources, not by count or severity alone (verified 2026-12-05)
