@@ -27,10 +27,10 @@ An agent asked to evaluate its own work tends to praise it, even when the result
 ## Decision questions
 
 - Is the same agent producing the work and deciding that it is good enough? Its own approval is weak evidence: in the source's experiments, self-grading came out consistently favorable.
-- Does the evaluator exercise the result the way a user would, rather than only reading it? In the source, the evaluator drove the running application through the Playwright MCP as a user would, checking the interface, the backend, and the stored data.
+- Does the evaluator exercise the result the way a user would, rather than only reading it? In the source, the evaluator drove the running application through the Playwright MCP, checking the interface, the backend, and the stored data.
 - Are the criteria explicit, with a threshold whose failure sends specific feedback back to the generator? In the source, every criterion carried a minimum; missing any one sent the sprint back to the generator with feedback.
 - Is the task beyond what the current model does reliably on its own? Inside that boundary, the source's evaluator added cost without improving results; on the parts the model still struggled with, it kept improving them.
-- After a model upgrade, is the evaluator still earning its cost? With a more capable model, the source found the boundary moved outward and reduced the evaluator to a single pass at the end of the run.
+- After a model upgrade, is the evaluator still earning its cost? With a more capable model, the source found that the boundary had moved outward, and reduced the evaluator to a single pass at the end of the run.
 
 ## Misuse and limits
 

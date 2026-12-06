@@ -23,13 +23,13 @@ sources:
     quote: "Codex only copies ignored files that match `.worktreeinclude`; it doesn't copy other local files that Git doesn't track."
     license: unknown
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
 ## Claim
 
-An agent worktree is a new checkout of tracked files only: `.env`, installed dependencies, and build output from the main checkout are absent. Run the project's setup in each new worktree, and list the gitignored files it needs in `.worktreeinclude`, which Claude Code and the Codex desktop app both read. Before removing a worktree, copy out ignored files you want to keep: Claude Code ignores them when it decides a worktree is clean.
+An agent worktree is a new checkout of tracked files only: `.env`, installed dependencies, and build output from the main checkout are absent. Run the project's setup in each new worktree, and list the gitignored files it needs in `.worktreeinclude`, which Claude Code and the Codex desktop app both read. Before removing a worktree, copy out gitignored files you want to keep: Claude Code does not count them when it decides whether a worktree is clean.
 
 ## Decision questions
 
@@ -44,4 +44,4 @@ An agent worktree is a new checkout of tracked files only: `.env`, installed dep
 - `.worktreeinclude` copies only files that match a pattern and are also gitignored; tracked files are never copied. It is for small local files, not a substitute for installing dependencies: Claude Code's docs say to install them in the worktree, and Codex offers local environment setup scripts.
 - In Claude Code, `.worktreeinclude` applies to worktrees it creates with git (`--worktree`, subagent worktrees, desktop parallel sessions). With a `WorktreeCreate` hook it is not processed; copy the files in the hook instead.
 - In Codex, `.worktreeinclude` applies to local managed worktrees in the desktop app, not to remote worktrees or worktrees you create yourself with git. It skips symlinks and does not overwrite files already present.
-- Claude Code's exit check and its periodic sweep of subagent and background-session worktrees both treat gitignored files as no work, so a worktree holding only ignored files can be removed.
+- Neither Claude Code's exit check nor its periodic sweep of subagent and background-session worktrees counts gitignored files as work, so a worktree holding only ignored files can be removed.
