@@ -42,7 +42,7 @@ Props a Server Component passes to a Client Component are serialized for the cli
 
 ## Decision questions
 
-- Does a Server Component pass a database row, user record, or similar object into a Client Component as a prop? Select the fields the client needs instead of the whole object; the taint guidance says Client Components should not accept objects that carry sensitive data, and that fetching should not expose data the current user should not see.
+- Does a Server Component pass a database row, user record, or similar object into a Client Component as a prop? Pick only the fields that UI needs on the client and keep the rest on the server; the taint docs treat choosing those fields as the main control, and use tainting only as a backstop when a sensitive object is passed through unchanged.
 - Would any field in that prop be harmful if a user read it in the browser? Then keep it on the server and pass a narrower value.
 - Are you relying on `experimental_taintObjectReference` or `experimental_taintUniqueValue` as the only control? Those APIs are experimental, protect mainly against passing the tainted value unchanged, and the pages say not to rely on tainting alone for security.
 - Is the sensitive value a Server Function argument or return value instead of a Server-to-Client prop? That path is covered by `react-server-functions-untrusted-input`.
