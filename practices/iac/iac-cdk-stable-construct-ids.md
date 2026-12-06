@@ -42,8 +42,8 @@ The CDK derives every CloudFormation logical ID from the construct's path in the
 ## Decision questions
 
 - Does a change rename or re-parent a construct that holds data? Run `cdk diff` and look for a replacement before deploying.
-- Is a flat stack being reorganized into higher-level constructs? Give the new wrapper the construct ID the resource had, and the resource the ID `Default`; a scope can have only one such child.
-- Would losing the resource's contents be harmless, say for a cache? Then a replacement is tolerable. If not, place it where renames are unlikely; the guide gives this as one more reason for a dedicated stack of stateful resources.
+- Is a flat stack being reorganized into higher-level constructs? Use the `Default` ID as the claim describes; a scope can have only one child with that ID.
+- Would losing the resource's contents be harmless, say for a cache? Then a replacement is tolerable. If not, keep it in a dedicated stack of stateful resources, where renames are unlikely; the guide gives this as one more reason for such a stack.
 
 ## Misuse and limits
 

@@ -45,8 +45,7 @@ Since Terraform 1.11 and OpenTofu 1.10, the S3 backend can keep the state lock i
 ## Decision questions
 
 - Does a new Terraform S3 backend block use `dynamodb_table`? Use `use_lockfile = true` instead; the AWS guide pairs it with `required_version = ">= 1.11"`. In OpenTofu either works, with the S3 lock preferred.
-- Is an existing backend being moved off DynamoDB? Add `use_lockfile = true` next to `dynamodb_table` first, and remove the table setting in a later change.
-- Is the same backend configuration run from several places that may not all update at the same moment? Leave both locks on until each of them uses the new block; OpenTofu warns that a one-step switch can let an outdated and an updated copy access the state concurrently.
+- Is an existing backend being moved off DynamoDB, from several places that may not all update at the same moment? Add `use_lockfile = true` next to `dynamodb_table`, and remove the table setting only after each place uses the new block; OpenTofu warns that a one-step switch can let an outdated and an updated copy access the state concurrently.
 - In OpenTofu, does an S3 backend block set neither option? Its docs list both as optional and say locking is off when `dynamodb_table` is not configured, so set `use_lockfile`.
 
 ## Misuse and limits

@@ -15,13 +15,13 @@ sources:
     quote: "The operations team should be the only group modifying the system during an incident."
     license: CC-BY-NC-ND-4.0
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
 ## Claim
 
-Give each incident responder one role instead of letting everyone fix things at once. An incident commander holds the overall state, delegates, and keeps the live incident document; an operations lead's team is the only group that changes the system; a communication lead sends periodic updates to responders and stakeholders; a planning role files bugs, arranges handoffs, and tracks deviations to revert. Set clear conditions for declaring an incident, and declare early.
+Give each incident responder one role instead of letting everyone fix things at once. An incident commander holds the overall state, delegates, and keeps the live incident document; an operations lead's team is the only group that changes the system; a communication lead sends periodic updates to responders and stakeholders; a planning lead files bugs, arranges handoffs, and tracks deviations to revert. Set clear conditions for declaring an incident, and declare early.
 
 ## Decision questions
 

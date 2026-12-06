@@ -29,7 +29,7 @@ review_interval_days: 180
 
 ## Claim
 
-OpenTofu ties each object in state to its address, and the AWS guide warns of the same destroy-and-recreate outcome for Terraform. Renaming a resource or module call, or moving a resource across a module boundary, gives it a new address, which by default plans a destroy and a fresh create. Write a `moved` block for each such change rather than running `terraform state mv`: it is reviewed with the code, and the resulting plan is a move, not a replacement.
+OpenTofu ties each object in state to its address. Renaming a resource or module call, or moving a resource across a module boundary, gives it a new address, which by default plans a destroy and a fresh create; the AWS guide warns of the same outcome for Terraform. Write a `moved` block for each such change rather than running `terraform state mv`: it is reviewed with the code, and the resulting plan is a move, not a replacement.
 
 ## Decision questions
 
@@ -41,5 +41,6 @@ OpenTofu ties each object in state to its address, and the AWS guide warns of th
 ## Misuse and limits
 
 - `moved` blocks need Terraform 1.1 or later, according to the AWS guide.
-- The OpenTofu page says removing old `moved` blocks can be safe in a private module once every user has applied the version with the move, but still urges caution. Some changes cannot be recorded at all, such as turning a managed resource into a data resource.
+- The OpenTofu page says removing old `moved` blocks can be safe in a private module once every user has applied the version with the move, but still urges caution.
+- Some changes cannot be expressed with a `moved` block at all, such as turning a managed resource into a data resource.
 - To move an object twice, chain the blocks so each new one starts where the previous one ended.
