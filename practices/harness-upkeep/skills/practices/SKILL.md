@@ -21,7 +21,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **harness-descriptions-are-triggers** [review-lens] Write skill and subagent descriptions as triggers, use case and user terms first, and test triggering on its own (verified 2026-12-06)
 - **harness-hard-rules-outside-prompts** [anti-pattern] Enforce rules with zero exceptions in hooks, deny rules, or linters, not in emphasized instruction text (verified 2026-12-05)
 - **harness-instructions-map-not-manual** [anti-pattern] Keep always-loaded agent instructions short and point to deeper docs instead of inlining them (verified 2026-12-05)
-- **harness-prove-checks-fail** [anti-pattern] Show a new hook, check, or grader both catching a seeded failure and passing a valid case before trusting it (verified 2026-12-05)
+- **harness-prove-checks-fail** [anti-pattern] Show a new hook, check, or grader both catching a seeded failure and passing a valid case before trusting it (verified 2026-12-06)
 - **harness-review-stale-assumptions** [review-lens] On each model upgrade and on a fixed cadence, review harness parts for assumptions that no longer hold (verified 2026-12-05)
 - **harness-skill-references-one-level** [anti-pattern] Keep SKILL.md a short overview that links every reference file itself, not through another reference file (verified 2026-12-06)
 - **harness-validate-config-frontmatter** [anti-pattern] Machine-check Claude Code skill, rule, and subagent frontmatter and hook matchers; a broken one can still seem to work (verified 2026-12-06)
