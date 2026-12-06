@@ -36,5 +36,5 @@ An agent asked to evaluate its own work tends to praise it, even when the result
 
 - Separation reduces the leniency but does not remove it, since the evaluator is itself a model that tends to go easy on model output. Do not treat its approval as proof.
 - An evaluator used without tuning makes a poor QA agent. The source saw it find real issues, talk itself out of them, approve the work, and test superficially. The fix was to read its logs, find where its judgment differed from the human's, and update its prompt, over several rounds.
-- Even after tuning, it let through minor visual defects, awkward interactions, and bugs in features it had not tested deeply. Its approval says nothing about what it did not exercise.
+- Even after tuning, it let through minor visual defects, awkward interactions, and bugs in deeply nested features. Its approval says nothing about what it did not exercise.
 - The evidence is one vendor's experiments with its own harness on a few applications.
