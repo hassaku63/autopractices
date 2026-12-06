@@ -11,15 +11,17 @@ cites:
   - go-benchmark-b-loop
   - go-testing-synctest
   - go-waitgroup-go
-verified_at: 2026-12-05
-edited_at: 2026-12-05
+  - go-vet-stdversion
+verified_at: 2026-12-06
+edited_at: 2026-12-06
 review_interval_days: 180
 ---
 
 ## Question and scope
 
-In a Go module, what decides whether a piece of version-gated advice applies? This synthesis covers the eight cited items in the `go` domain, all `version-dependent`:
+In a Go module, what decides whether a piece of version-gated advice applies? This synthesis covers the nine cited items in the `go` domain, all `version-dependent`:
 - `go-mod-go-line-is-minimum` describes what the `go` line does.
+- `go-vet-stdversion` checks standard-library symbols against that declared version (or a file build constraint).
 - The other seven each tie an idiom to the Go release the item requires for it.
 
 ## Evidence
@@ -34,8 +36,9 @@ In a Go module, what decides whether a piece of version-gated advice applies? Th
 | [`go-mod-tool-directive`](../practices/go/go-mod-tool-directive.md) | version-dependent | official | 0 | 2 | 0 |
 | [`go-range-over-func-iterators`](../practices/go/go-range-over-func-iterators.md) | version-dependent | official | 0 | 3 | 0 |
 | [`go-testing-synctest`](../practices/go/go-testing-synctest.md) | version-dependent | official | 0 | 2 | 0 |
+| [`go-vet-stdversion`](../practices/go/go-vet-stdversion.md) | version-dependent | official | 0 | 3 | 0 |
 | [`go-waitgroup-go`](../practices/go/go-waitgroup-go.md) | version-dependent | official | 0 | 2 | 0 |
-| 8 items | | | 0 | 19 | 0 |
+| 9 items | | | 0 | 22 | 0 |
 <!-- evidence:end -->
 
 ## Principles
@@ -99,22 +102,33 @@ In these cases, the older form below the threshold is what the item asks for, no
 
 So in a library, when an idiom's release is above the module's `go` line, `go-mod-go-line-is-minimum` treats adopting the idiom as a reason to raise the floor for everyone who depends on the module. Before that, `go-mod-go-line-is-minimum` asks which feature or API in the change needs the new value, and `go-mod-tool-directive` asks whether raising the line is acceptable for the consumers.
 
+### Declared-version checks need a toolchain that actually runs them; silence is not proof
+
+- Label: inferred
+- Items: `go-mod-go-line-is-minimum`, `go-vet-stdversion`
+
+`go-mod-go-line-is-minimum` makes the declared version the floor for language and API advice. `go-vet-stdversion` turns that floor into a mechanical check for standard-library symbols: the file's effective version is the `go` line, or a `//go:build go1.X` constraint when present. `go vet` reports symbols newer than that version from Go 1.23 (stdversion analyzer), and `go test` runs the same check by default from Go 1.27.
+
+Together: adopting a newer stdlib API, or raising the `go` line so that API is allowed, stays unverified for declared-version safety unless CI runs a toolchain that actually executes stdversion. With older toolchains, neither `go vet` nor `go test` runs this check. A clean run also does not prove compatibility when the module's `go` line is older than `go1.21`: the analyzer stays silent for those modules. Fields and methods are exempt from stdversion diagnostics when their type is also newer than the file's version, and the check covers the standard library only.
+
 ## Applying it
 
 - Which `go` line does the module containing this file declare? For loop-variable semantics, does the file carry a `//go:build go1.N` constraint? Answer this before applying any of the cited items.
 - Is the idiom's release at or below that line? If not, the module either stays below the threshold or raises the line on purpose (see the question on raising the `go` line). Staying below means keeping the older form only where the item says to: `go-loopvar-per-iteration`, `go-mod-tool-directive`, `go-benchmark-b-loop`, and `go-waitgroup-go`. The other items name no form to keep.
 - Does the item name a later release for the same idiom? Examples: 1.26 for `b.Loop` benchmarks that are sensitive to inlining, and 1.27 for the `synctest.Sleep` helper.
-- Is a change raising the `go` line? Then check three things:
+- Is a change raising the `go` line or adding a newer standard-library symbol? Then check three things:
   - Is the module a library or an application?
   - Which feature or API in the change requires the new value?
   - Would the `toolchain` line express what is actually wanted?
+- Does CI run `go vet` with Go 1.23 or later, or `go test` with Go 1.27 or later, so stdversion can fire? If the `go` line is older than `go1.21`, treat a quiet stdversion result as non-assurance.
 - Is code being copied from another module? If the two modules declare different `go` lines, the same loop can behave differently.
 - After `go get` or `go mod tidy`, did the `go` or `toolchain` line change without anyone intending it? Tool requirements added with the `tool` directive also join version selection, and can raise versions of libraries the code also imports.
 
 ## What cannot be said
 
 - The cited items state that loop-variable semantics follow the declared version. For the other idioms, they give the releases involved and ask whether the module allows them. They do not say what a toolchain does when such an idiom is used in a module whose `go` line is lower, and this synthesis does not claim it.
-- The principles rest on eight items. Other changes in Go may be gated differently.
+- The principles rest on nine items. Other changes in Go may be gated differently.
 - The options named here for an idiom above the `go` line (keep the older form, or raise the line) are the ones the items discuss. The items do not say that no other option exists.
 - Toolchain switching (`GOTOOLCHAIN`, downloads through the module proxy) is described only in `go-mod-go-line-is-minimum`, and it is not generalized here.
+- `go-vet-stdversion` does not cover APIs of other modules. This synthesis does not extend the check beyond the standard library.
 - This synthesis covers Go only. It was not checked against other languages or tools.
