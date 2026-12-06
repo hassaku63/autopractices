@@ -13,7 +13,7 @@ review_interval_days: 180
 
 ## Question and scope
 
-When posture checks or preventive policies are meant to cover a cloud organization, what decides whether the attachment is enough? This synthesis covers three `cspm` items about organization-level enablement, public-access prevention, and staged preventive policies. How to read a quiet finding list is the subject of `synth-quiet-signal-is-not-assurance` (`cspm-enable-posture-org-wide` is also cited there). No cited item states any of the principles below in general terms, so all are `inferred`.
+When posture checks or preventive policies are meant to cover a cloud organization, what decides whether the attachment is enough? This synthesis covers three `cspm` items about organization-level enablement, public-access prevention, and staged preventive policies. How to read a quiet finding list is the subject of `synth-quiet-signal-is-not-assurance` (`cspm-enable-posture-org-wide` is also cited there). Attachment-versus-coverage and hierarchy scope are `inferred`. Staging before organization-root enforcement is `stated` by `cspm-stage-preventive-guardrails`.
 
 ## Evidence
 
@@ -39,16 +39,23 @@ When posture checks or preventive policies are meant to cover a cloud organizati
 
 Together: choose org-level or central attachment when the goal is org-wide. Stop treating the attachment itself as proof that every account, region, or bucket is covered. Verify inheritance and data prerequisites.
 
-### Before broad prevention, identify exceptions and stage the enforcement
+### Before broad prevention, identify workloads that need exceptions
 
 - Label: inferred
 - Items: `cspm-block-public-storage-at-org-level`, `cspm-stage-preventive-guardrails`
 
 `cspm-block-public-storage-at-org-level` says to identify workloads that require public buckets before enforcing prevention, and to choose a policy scope that preserves those uses without leaving unrelated buckets outside the guardrail. In Google Cloud, identify the project that needs the exception. In AWS, plan which accounts or organizational units the S3 policy should cover, or consolidate public buckets into dedicated accounts.
 
-`cspm-stage-preventive-guardrails` says to test how a preventive policy affects workloads that need the actions it can deny before enforcing it across the organization. Use a dry run and inspect would-be denials where supported. For an AWS service control policy, test it on an organizational unit and move accounts into that unit in small groups before attaching the policy to the root.
+`cspm-stage-preventive-guardrails` says to test how a preventive policy affects workloads that need the actions it can deny before enforcing it across the organization. Decision questions ask which accounts enter a test unit first and whether those workloads can still perform the operations they require.
 
-Together: stop attaching broad deny policies to the organization root without exception planning and staged proof. Choose dedicated exception scope first, then dry-run or OU staging, then widen.
+Together: stop attaching broad deny policies without first naming the workloads that need the denied actions or public exceptions, and place those uses in a dedicated scope where the items say to.
+
+### Prove preventive enforcement in stages before the organization root
+
+- Label: stated
+- Items: `cspm-stage-preventive-guardrails`
+
+`cspm-stage-preventive-guardrails` says to use a dry run and inspect would-be denials where supported, and for an AWS service control policy to test it on an organizational unit and move accounts into that unit in small groups before attaching the policy to the root. Do not treat organization-root attachment as the first proof step.
 
 ### A narrow fix or narrow activation does not answer for the hierarchy
 
