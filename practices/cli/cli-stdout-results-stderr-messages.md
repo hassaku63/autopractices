@@ -29,7 +29,7 @@ review_interval_days: 180
 
 ## Claim
 
-Send the command's primary result, and any machine-readable output, on stdout so a pipe receives that stream by default. Send logs, errors, and similar messaging on stderr so they stay visible and do not enter the next program in the pipe. Separately, when a POSIX.1-2024 utility's STDERR section limits standard error to diagnostic messages, those diagnostics go there on an error exit; that limit applies only to that POSIX wording for standard utilities, not to the general logs-on-stderr rule.
+Send the command's primary result, and any machine-readable output, on stdout so a pipe receives that stream by default. Send logs, errors, and similar messaging on stderr so they stay visible and do not enter the next program in the pipe.
 
 ## Decision questions
 
@@ -40,5 +40,5 @@ Send the command's primary result, and any machine-readable output, on stdout so
 ## Misuse and limits
 
 - Mixing progress or error text into stdout breaks consumers that parse or pipe the primary result; the guidelines put that messaging on stderr for that reason.
-- The POSIX quote above is the default meaning of one STDERR wording for standard utilities. It does not by itself require every custom CLI to copy POSIX utility sections, and it ties those diagnostics to an error exit unless the utility says otherwise.
+- When a POSIX.1-2024 utility's STDERR section limits standard error to diagnostic messages, those diagnostics go there on an error exit. That limit applies only to that POSIX wording for standard utilities, not to the general logs-on-stderr rule, and does not by itself require every custom CLI to copy POSIX utility sections.
 - Full-screen terminal programs are outside this domain's scope.
