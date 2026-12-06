@@ -9,6 +9,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 |---|---|---|---|---|---|
 | [`obs-histogram-over-summary`](obs-histogram-over-summary.md) | Use Prometheus histograms for latency percentiles across replicas | anti-pattern | official | active | 2026-12-06 |
 | [`obs-log-injection`](obs-log-injection.md) | Encode untrusted values as structured log fields | anti-pattern | school | active | 2026-12-06 |
+| [`obs-log-retention-and-disposal`](obs-log-retention-and-disposal.md) | Apply the required log retention period to debug logs and copies | review-lens | school | active | 2026-12-06 |
 | [`obs-logs-exclude-secrets`](obs-logs-exclude-secrets.md) | Keep credentials and sensitive fields out of logs | anti-pattern | school | active | 2026-12-06 |
 | [`obs-metric-label-cardinality`](obs-metric-label-cardinality.md) | Keep unbounded values out of Prometheus metric labels | anti-pattern | official | active | 2026-12-06 |
 | [`obs-metric-unit-naming`](obs-metric-unit-naming.md) | Follow metric unit conventions at instrumentation and exposition | contested | official | active | 2026-12-06 |
