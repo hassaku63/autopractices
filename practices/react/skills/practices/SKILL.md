@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "React and its official companions (React DOM, Server Components). Not Next.js. Use when writing or reviewing React components, hooks, or Server Components. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: react-browser-only-rendering, react-compiler-manual-memoization, react-derive-instead-of-effect, react-effect-cleanup-not-ref-guard, react-no-nested-component-definitions, react-refs-not-during-render, react-server-functions-untrusted-input, react-use-effect-event."
+description: "React and its official companions (React DOM, Server Components). Not Next.js. Use when writing or reviewing React components, hooks, or Server Components. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: react-browser-only-rendering, react-compiler-manual-memoization, react-derive-instead-of-effect, react-effect-cleanup-not-ref-guard, react-no-nested-component-definitions, react-refs-not-during-render, react-server-functions-untrusted-input, react-server-to-client-props-are-public, react-use-effect-event."
 ---
 
 # react practices
@@ -25,6 +25,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **react-no-nested-component-definitions** [anti-pattern] Define components at module level, never inside another component or during render (verified 2026-12-06)
 - **react-refs-not-during-render** [anti-pattern] Keep ref.current out of rendering and hold values the output depends on in state (verified 2026-12-06)
 - **react-server-functions-untrusted-input** [anti-pattern] Validate the arguments and authorize the caller in every Server Function (verified 2026-12-06)
+- **react-server-to-client-props-are-public** [anti-pattern] Pass only the Client Component fields you mean the browser to see (verified 2026-12-06)
 - **react-use-effect-event** [version-dependent; react >=19.2] On React 19.2+, move event-like logic out of Effects with useEffectEvent instead of disabling exhaustive-deps (verified 2026-12-05)
 
 ## Feedback
