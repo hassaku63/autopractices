@@ -416,3 +416,29 @@ sites:
     terms: https://www.hashicorp.com/terms-of-service
     checked_at: "2026-12-06"
     decided: "#369"
+
+  # CLI domain sources (#626).
+  - host: www.gnu.org
+    verdict: allowed
+    paths: ['^/prep/standards/']
+    reason: GNU Coding Standards (GFDL); owner allows only /prep/standards/ for the cli domain (#626)
+    checked_at: "2026-12-06"
+    decided: "#626"
+  - host: pubs.opengroup.org
+    verdict: allowed
+    paths: ['^/onlinepubs/']
+    reason: POSIX.1 text under /onlinepubs/; owner allows only that path tree (#626)
+    checked_at: "2026-12-06"
+    decided: "#626"
+  - host: clig.dev
+    verdict: allowed
+    paths: ['^/llms\.txt$']
+    reason: Command Line Interface Guidelines; owner allows only /llms.txt; license CC BY-SA 4.0; sole support yields strength school (#626)
+    llms_txt_terms: none
+    checked_at: "2026-12-06"
+    decided: "#626"
+  - host: devcenter.heroku.com
+    verdict: refused
+    reason: held under the cli domain proposal; do not fetch or cite until the owner reopens it (#626)
+    checked_at: "2026-12-06"
+    decided: "#626"

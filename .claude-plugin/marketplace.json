@@ -144,6 +144,11 @@
       "name": "writing",
       "source": "./practices/writing",
       "description": "Prose that agents write for human readers: documentation, pull request and issue bodies, commit messages, reports, and answers. Signs of AI writing, information density and ambiguity, normative key words and requirement syntax, and dated changes in public style guides. Text written for agents (instructions, skill descriptions) belongs to harness-upkeep."
+    },
+    {
+      "name": "cli",
+      "source": "./practices/cli",
+      "description": "Designing command-line programs: exit status, stdout versus stderr, help and version flags, arguments and flags, machine-readable output modes, and TTY-aware prompting and progress. Parser APIs specific to one language belong to that language's domain (for example typescript-node for util.parseArgs); a changelog for one product's commands belongs to that product's domain (for example kubernetes for Helm); network APIs belong to api-design; full-screen terminal UIs are out of scope."
     }
   ]
 }
