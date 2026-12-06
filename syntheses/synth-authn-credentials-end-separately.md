@@ -5,12 +5,14 @@ status: active
 cites:
   - authn-regenerate-session-id-on-login
   - authn-password-reset-token-handling
+  - authn-end-sessions-on-credential-change
   - authn-totp-replay-and-window
   - authn-bcrypt-prehash-pitfalls
   - authn-webauthn-signal-api
   - oauth-public-client-refresh-tokens
   - authn-generic-auth-responses
   - authn-password-policy-length-not-composition
+  - authn-password-length-bytes-vs-characters
   - authn-session-cookie-attributes
   - authn-passkey-form-autofill
 verified_at: 2026-12-06
@@ -20,9 +22,9 @@ review_interval_days: 180
 
 ## Question and scope
 
-When an application verifies who a user is, which decisions span more than one of its credentials, sessions, and endpoints? This synthesis covers all nine active items in the `authentication` domain, and one `oauth-oidc` item, `oauth-public-client-refresh-tokens`, for what it says about revoking refresh tokens.
+When an application verifies who a user is, which decisions span more than one of its credentials, sessions, and endpoints? This synthesis covers all eleven active items in the `authentication` domain, and one `oauth-oidc` item, `oauth-public-client-refresh-tokens`, for what it says about revoking refresh tokens.
 
-Each item covers one mechanism: a session ID, a reset token, a TOTP seed, a password hash, a password policy, a passkey, a refresh token, a response, or a cookie. No cited item states any of the principles below in general terms, so all of them are `inferred`.
+Each item covers one mechanism: a session ID, a reset token, a logged-in password or MFA change, a TOTP seed, a password hash, a password policy, a password-length unit boundary, a passkey, a refresh token, a response, or a cookie. No cited item states any of the principles below in general terms, so all of them are `inferred`.
 
 ## Evidence
 
@@ -30,8 +32,10 @@ Each item covers one mechanism: a session ID, a reset token, a TOTP seed, a pass
 | Item | Kind | Strength | Tier 1 sources | Tier 2 sources | Tier 3 sources |
 |---|---|---|---|---|---|
 | [`authn-bcrypt-prehash-pitfalls`](../practices/authentication/authn-bcrypt-prehash-pitfalls.md) | anti-pattern | school | 0 | 0 | 1 |
+| [`authn-end-sessions-on-credential-change`](../practices/authentication/authn-end-sessions-on-credential-change.md) | review-lens | school | 0 | 0 | 4 |
 | [`authn-generic-auth-responses`](../practices/authentication/authn-generic-auth-responses.md) | anti-pattern | school | 0 | 0 | 1 |
 | [`authn-passkey-form-autofill`](../practices/authentication/authn-passkey-form-autofill.md) | anti-pattern | official | 0 | 1 | 0 |
+| [`authn-password-length-bytes-vs-characters`](../practices/authentication/authn-password-length-bytes-vs-characters.md) | anti-pattern | official | 0 | 1 | 2 |
 | [`authn-password-policy-length-not-composition`](../practices/authentication/authn-password-policy-length-not-composition.md) | anti-pattern | official | 0 | 1 | 1 |
 | [`authn-password-reset-token-handling`](../practices/authentication/authn-password-reset-token-handling.md) | review-lens | school | 0 | 0 | 1 |
 | [`authn-regenerate-session-id-on-login`](../practices/authentication/authn-regenerate-session-id-on-login.md) | anti-pattern | school | 0 | 0 | 1 |
@@ -39,7 +43,7 @@ Each item covers one mechanism: a session ID, a reset token, a TOTP seed, a pass
 | [`authn-totp-replay-and-window`](../practices/authentication/authn-totp-replay-and-window.md) | anti-pattern | school | 0 | 0 | 1 |
 | [`authn-webauthn-signal-api`](../practices/authentication/authn-webauthn-signal-api.md) | version-dependent | official | 0 | 2 | 0 |
 | [`oauth-public-client-refresh-tokens`](../practices/oauth-oidc/oauth-public-client-refresh-tokens.md) | anti-pattern | official | 0 | 2 | 0 |
-| 10 items | | | 0 | 8 | 6 |
+| 12 items | | | 0 | 9 | 12 |
 <!-- evidence:end -->
 
 ## Principles
@@ -47,7 +51,7 @@ Each item covers one mechanism: a session ID, a reset token, a TOTP seed, a pass
 ### A credential, privilege, or session change can leave other credentials or sessions valid or stale provider records visible
 
 - Label: inferred
-- Items: `authn-regenerate-session-id-on-login`, `authn-password-reset-token-handling`, `authn-totp-replay-and-window`, `authn-bcrypt-prehash-pitfalls`, `authn-webauthn-signal-api`, `oauth-public-client-refresh-tokens`
+- Items: `authn-regenerate-session-id-on-login`, `authn-password-reset-token-handling`, `authn-end-sessions-on-credential-change`, `authn-totp-replay-and-window`, `authn-bcrypt-prehash-pitfalls`, `authn-webauthn-signal-api`, `oauth-public-client-refresh-tokens`
 
 Each item names an event and something that can remain valid or present after it. Some prescribe a response and others identify a decision:
 
@@ -57,6 +61,8 @@ Each item names an event and something that can remain valid or present after it
 | `authn-regenerate-session-id-on-login` | Logout | Earlier IDs kept valid for a grace interval, IDs from successive or concurrent rotations, and renewals still running | Invalidate the session on the server and revoke every ID of the logical session; clearing the cookie is only the client half |
 | `authn-password-reset-token-handling` | Password reset | The user's existing sessions; the used reset token | Invalidate the sessions or ask the user whether to; make the used token stop working; send the user to the normal login instead of signing them in |
 | `authn-password-reset-token-handling` | Recovery of a compromised account | An attacker's session, recovery details or MFA methods the attacker changed, outstanding reset or recovery links and codes | Invalidate existing sessions and outstanding links and codes; the item says a new password may not be enough |
+| `authn-end-sessions-on-credential-change` | Password change outside a forgot-password reset | Other sessions and tokens | Reauthenticate with the current password; renew the session ID; invalidate sessions and rotate tokens |
+| `authn-end-sessions-on-credential-change` | MFA factor added, replaced, or removed | Other sessions (the cited sheets do not force session-ID regeneration for this event) | Reauthenticate with an enrolled factor; notify the user out of band |
 | `authn-totp-replay-and-window` | Password change | The TOTP seed, which goes on producing valid codes | The item states only that the seed keeps working |
 | `authn-totp-replay-and-window` | A seed that may have leaked, for example through a database breach | The leaked seed, which yields valid codes until replaced | Re-enroll to replace the seed |
 | `authn-bcrypt-prehash-pitfalls` | Leak of the pepper | Peppered hashes, which cannot be re-peppered without the plaintext passwords | Every affected user chooses a new password |
@@ -91,13 +97,15 @@ The password-policy item explains that NIST sizes the blocklist on the assumptio
 ### Choose the password length rules and the password hash together
 
 - Label: inferred
-- Items: `authn-password-policy-length-not-composition`, `authn-bcrypt-prehash-pitfalls`
+- Items: `authn-password-policy-length-not-composition`, `authn-bcrypt-prehash-pitfalls`, `authn-password-length-bytes-vs-characters`
 
 `authn-password-policy-length-not-composition` asks to allow passwords of at least 64 characters, to count each Unicode code point as one character, and to verify the whole password without truncating it. One of its decision questions is whether the hashing can handle the maximum length, and it points to OWASP's Password Storage Cheat Sheet for passwords longer than the maximum, instead of silent truncation.
 
 `authn-bcrypt-prehash-pitfalls` rests on that cheat sheet. It says most bcrypt implementations take at most 72 bytes, and gives two choices: cap passwords at 72 bytes (or at the library's lower limit, if it has one), or pre-hash with a peppered, base64-encoded HMAC. It also notes that OWASP limits bcrypt to legacy systems where neither Argon2 nor scrypt is available.
 
-Together, the two items measure length in different units: the policy in code points, the bcrypt limit in bytes. A verifier that lets bcrypt ignore input past its limit breaks the policy item's rule against truncation. So the maximum length is settled together with the hash: a byte cap that leaves room for what the policy requires, a peppered pre-hash, or a hash other than bcrypt. The pre-hash brings its own obligations from `authn-bcrypt-prehash-pitfalls`: a pepper kept apart from the database, and a plan for a pepper leak (see the first principle).
+`authn-password-length-bytes-vs-characters` states the unit gap directly: the policy counts Unicode code points, while most bcrypt implementations stop at 72 bytes. A password that meets a long character allowance can still exceed that byte cap once non-ASCII characters are encoded. Its answers match the other two items: pre-hash as the Password Storage cheat sheet describes, use another hash, or state an explicit byte maximum up front—not silent truncation.
+
+Together, the three items measure length in different units: the policy in code points, the bcrypt limit in bytes. A verifier that lets bcrypt ignore input past its limit breaks the policy item's rule against truncation. So the maximum length is settled together with the hash: a byte cap that leaves room for what the policy requires, a peppered pre-hash, or a hash other than bcrypt. The pre-hash brings its own obligations from `authn-bcrypt-prehash-pitfalls`: a pepper kept apart from the database, and a plan for a pepper leak (see the first principle).
 
 ### Browsers, authenticators, and passkey providers may not do what the server asks, so the server does not rely on them alone
 
@@ -114,18 +122,18 @@ The server's part differs by item: it keeps sending the cookie attributes and ke
 
 ## Applying it
 
-- When a credential changes or is lost (a password change or reset, recovery of a compromised account, a deleted passkey, a leaked seed or pepper), when privilege changes (a login, a switch to an administrator role), or at logout, what else does the account have? Examples from the items: session IDs, including rotated and grace-period IDs; TOTP seeds; outstanding reset or recovery links and codes; refresh tokens; passkeys held in a provider. For each, which cited item says what to do, and where is the choice left open?
+- When a credential changes or is lost (a password change or reset, recovery of a compromised account, a deleted passkey, a leaked seed or pepper), when privilege changes (a login, a switch to an administrator role), or at logout, what else does the account have? Examples from the items: session IDs, including rotated and grace-period IDs; TOTP seeds; outstanding reset or recovery links and codes; refresh tokens; passkeys held in a provider. For each, which cited item says what to do, and where is the choice left open? For a logged-in password or MFA change outside reset, `authn-end-sessions-on-credential-change` also asks whether reauthentication happened, whether the session ID was renewed on password change, and whether MFA changes were notified out of band.
 - For a server-side secret that may leak (TOTP seeds, the pepper), is the remedy the item names, re-enrollment or a new password for every affected user, planned before the leak?
 - For password login and reset, do responses keep the same message and status code, and take approximately the same time across account states? Would a generic sign-up response help prevent account enumeration? Before sign-in, does the page pass the Signal API only the single unknown credential ID? For a failed passkey sign-in, can the browser distinguish an unknown credential so it can send the signal?
 - For each flow that accepts a secret someone could guess (a password, a TOTP code, a reset token): where is its attempt limit? For the reset flow, `authn-password-reset-token-handling` adds: does the limit avoid lockout that a stranger who knows the username could trigger?
-- Before setting the maximum password length: which hash stores the password, in what unit is its input limit, and does the policy's required length fit under it? If not, is the answer a pre-hash or a different hash, rather than truncation?
+- Before setting the maximum password length: which hash stores the password, in what unit is its input limit, and does the policy's required length fit under it once encoded? If not, is the answer a pre-hash or a different hash, rather than truncation? `authn-password-length-bytes-vs-characters` separates the policy's character count from the hash's byte limit.
 - For each protection expected from a browser, an authenticator, or a passkey provider (cookie attributes and prefixes, ending a session on close, acting on a signal, user verification): what does the server do when the client does not provide it?
 
 ## What cannot be said
 
 - No cited item states any of these principles in general terms. Each is a pattern across the items listed under it and holds only as far as those items show.
-- The first principle lists what the cited items say to end for the events they cover. The items do not say what to end when a user changes their password or MFA methods outside a reset: `authn-regenerate-session-id-on-login` covers the current session only, `authn-password-reset-token-handling` covers resets and recovery, and `oauth-public-client-refresh-tokens` leaves refresh tokens optional. This synthesis does not fill that in.
-- Neither item under "Choose the password length rules and the password hash together" says how many bytes a character takes, so this synthesis does not say whether a 72-byte cap leaves room for 64 characters.
-- Six of the nine cited authentication items cite OWASP cheat sheets, which this repository counts as tier 3 sources, and five rest on them alone; the Evidence table shows the tiers. The principles are no stronger than the items under them.
+- The first principle lists what the cited items say to end for the events they cover. `authn-end-sessions-on-credential-change` covers password and MFA changes outside reset, but leaves whether every password change must end other sessions as an application choice, and the cited sheets do not force session-ID regeneration when only MFA factors change. `oauth-public-client-refresh-tokens` still leaves refresh-token revocation optional.
+- None of the items under "Choose the password length rules and the password hash together" gives a bytes-per-character conversion, so this synthesis does not claim a fixed character count that always fits under 72 bytes. `authn-password-length-bytes-vs-characters` only states that a password meeting the character policy can still exceed the byte cap once non-ASCII characters are encoded.
+- Eight of the eleven cited authentication items cite OWASP cheat sheets, which this repository counts as tier 3 sources, and six rest on them alone; the Evidence table shows the tiers. The principles are no stronger than the items under them.
 - Delegated login (OAuth, OIDC, SAML) belongs to `oauth-oidc`. Only one item from that domain is cited, for refresh tokens, and the principles were not checked against the rest of it, or against `authorization` or `workload-identity`.
 - The items do not say how often each failure happens. This synthesis makes no claim about frequency or about which mechanism matters most.
