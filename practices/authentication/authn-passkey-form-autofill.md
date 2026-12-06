@@ -15,7 +15,7 @@ sources:
     quote: "To initiate passkey authentication using form autofill, make a conditional WebAuthn get call when the sign-in page loads. This call to navigator.credentials.get() includes the mediation: 'conditional' option."
     license: CC-BY-4.0
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -35,6 +35,6 @@ When a sign-in page accepts both passwords and passkeys, start a conditional Web
 ## Misuse and limits
 
 - The conditional call shows no UI on its own and may stay pending forever when the user picks a password or ignores the field. Do not await it in a way that blocks the normal password submit path.
-- Feature detection through `getClientCapabilities()` needs fairly recent browsers; older browsers that support WebAuthn but not this method fall back to the password form unless the page offers another path.
+- Feature detection through `getClientCapabilities()` needs a browser that implements that method; browsers that support WebAuthn but lack it fall back to the password form unless the page offers another path.
 - With `userVerification: "preferred"` the authenticator may skip verification. The server must read the UV flag in the authenticator data and decide whether that is enough.
 - This item covers presenting passkeys at sign-in. Server-side signature verification, creating passkeys after a password sign-in, and the Signal API are separate concerns on the same page.

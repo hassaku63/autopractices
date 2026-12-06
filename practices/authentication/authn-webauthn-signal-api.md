@@ -25,7 +25,7 @@ sources:
     quote: "This feature is not Baseline because it does not work in some of the most widely-used browsers."
     license: CC-BY-SA-2.5
 verified_at: 2026-12-05
-edited_at: 2026-12-05
+edited_at: 2026-12-06
 review_interval_days: 90
 ---
 
@@ -35,7 +35,7 @@ When a passkey sign-in fails because the server no longer knows the credential, 
 
 ## Decision questions
 
-- Can the user delete a passkey, or change their username or display name, on the server? Without a signal, the password manager keeps offering the deleted passkey, and every attempt with it fails, or it keeps showing the old name.
+- Can the user delete a passkey, or change their username or display name, on the server? Without a signal, the password manager keeps offering a deleted passkey, and every sign-in attempt with it fails. After a rename, it keeps showing the old name.
 - Does the sign-in endpoint tell the browser that the credential was not found (for example with a 404), as distinct from other failures? `signalUnknownCredential()` needs that distinction and the credential ID that came back from `navigator.credentials.get()`.
 - Is the user signed in at the moment of the call? Only then send the full credential list or the user details; before sign-in, send only the single unknown credential ID.
 - Does the browser expose the method? The API is not Baseline, so check that each static method exists before calling it, and fall back to asking the user to remove the passkey from their password manager by hand.
@@ -45,4 +45,4 @@ When a passkey sign-in fails because the server no longer knows the credential, 
 - Do not pass an incomplete or empty list to `signalAllAcceptedCredentials()`: the provider hides every passkey that is not on the list, so a bug or a failed database query can lock users out of passkey sign-in. Hidden passkeys can come back on a later call that includes their IDs, but not every provider supports that.
 - A signal is a request, not a command. Each provider decides how to handle it; Chrome extension-based providers may ignore it, and Google Password Manager keeps a name the user edited there even if the relying party later sends a different one.
 - The signals only clean up the client side. Deleting or renaming the credential on the server is still the source of truth, and authentication must not depend on whether a provider acted on a signal.
-- Calling `signalUnknownCredential()` for a credential the server merely failed to verify for another reason (a network error, a bad signature) can remove a passkey that still works; call it only when the credential is truly absent.
+- Calling `signalUnknownCredential()` for a credential the server merely failed to verify for another reason (a network error, a bad signature) can remove a passkey that still works; call it only when the server has no record of the credential ID.
