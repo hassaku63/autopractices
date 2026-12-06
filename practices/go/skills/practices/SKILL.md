@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: go-benchmark-b-loop, go-context-parameter-not-field, go-crypto-rand-for-secrets, go-doc-comment-syntax, go-error-wrap-boundary, go-goroutine-lifetimes, go-goroutine-stop-signal, go-interfaces-at-consumer, go-json-omitzero, go-log-or-return-error, go-loopvar-per-iteration, go-mod-go-line-is-minimum, go-mod-tool-directive, go-pq-in-stdlib-not-godebug-optouts, go-range-over-func-iterators, go-slog-logvaluer-redaction, go-testing-synctest, go-vet-stdversion, go-waitgroup-go."
+description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: go-benchmark-b-loop, go-context-parameter-not-field, go-crypto-rand-for-secrets, go-doc-comment-syntax, go-errgroup-limit-and-cancel, go-error-wrap-boundary, go-goroutine-lifetimes, go-goroutine-stop-signal, go-interfaces-at-consumer, go-json-omitzero, go-log-or-return-error, go-loopvar-per-iteration, go-mod-go-line-is-minimum, go-mod-tool-directive, go-pq-in-stdlib-not-godebug-optouts, go-range-over-func-iterators, go-slog-logvaluer-redaction, go-testing-synctest, go-vet-stdversion, go-waitgroup-go."
 ---
 
 # go practices
@@ -22,6 +22,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **go-context-parameter-not-field** [anti-pattern] Pass context.Context down as a parameter, usually the first, instead of storing it in a struct (verified 2026-12-06)
 - **go-crypto-rand-for-secrets** [anti-pattern] Make keys and tokens with crypto/rand, never math/rand; on Go 1.24+ use rand.Text and drop the Read error handling (verified 2026-12-06)
 - **go-doc-comment-syntax** [anti-pattern] Write Go doc comments in Go's reduced Markdown-like syntax, and watch what indentation turns into (verified 2026-12-06)
+- **go-errgroup-limit-and-cancel** [anti-pattern] Fan out fallible work with errgroup for shared cancel, Wait's error, and SetLimit (verified 2026-12-06)
 - **go-error-wrap-boundary** [review-lens] Wrap an error only when callers may depend on it (verified 2026-12-06)
 - **go-goroutine-lifetimes** [review-lens] For each goroutine a change starts, find out when it stops (verified 2026-12-06)
 - **go-goroutine-stop-signal** [anti-pattern] Guard channel sends that may outlive the consumer with a cancellation select (verified 2026-12-06)
