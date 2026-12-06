@@ -1,6 +1,6 @@
 ---
 id: go-goroutine-stop-signal
-title: Put each blocking channel send or receive in a select that also watches cancellation
+title: Guard channel sends that may outlive the consumer with a cancellation select
 domain: go
 kind: anti-pattern
 strength: official
@@ -25,22 +25,22 @@ sources:
 verified_at: 2026-12-06
 edited_at: 2026-12-06
 review_interval_days: 180
-related: [go-goroutine-lifetimes, go-range-over-func-iterators, go-waitgroup-go]
+related: [go-goroutine-lifetimes, go-waitgroup-go]
 ---
 
 ## Claim
 
-Give every goroutine that can block on a channel send or receive a way to stop. Put each such operation in a `select` that also receives from `ctx.Done()` or a done channel, and cancel or close that signal when the consumer stops. A bare send or receive with no cancellation case stays blocked once the other side leaves, and the runtime does not collect that goroutine.
+When a goroutine sends on a channel and the receiver may stop early, put that send in a `select` that also receives from `ctx.Done()` or a done channel, and cancel or close that signal when the consumer leaves. A bare `ch <- v` with no cancellation case stays blocked once nobody receives, and the runtime does not collect that goroutine.
 
 ## Decision questions
 
-- Does a channel generator or pipeline stage send with a bare `ch <- v`, or receive with no other case, while a consumer may return early? Then replace that operation with a `select` that also watches a done signal, as the pipelines post does with `done` and as the `context` package example does with `ctx.Done()`.
-- Who closes or cancels that signal? The pipelines post closes a shared `done` channel (often with `defer`) so every stage returns; the `context` example calls the `CancelFunc` from `WithCancel` once the caller finishes consuming.
-- Is the signal a done channel or a `context.Context`? Either works when every blocking case also selects on it; `context` is the form the package documentation shows for request-scoped cancellation across call boundaries.
-- Could the consumer stop before all values are sent? Prefer an iterator when that fits (`go-range-over-func-iterators`); when a goroutine-fed channel remains, it still needs the cancellation select above.
+- Does a channel generator or pipeline stage send with a bare `ch <- v` while a consumer may return before every value is taken? Then replace that send with a `select` that also watches a done signal, as the pipelines post does with `done` and as the `context` package example does with `ctx.Done()`.
+- Who closes or cancels that signal? The pipelines post closes a shared `done` channel (often with `defer`) so upstream stages can return; the `context` example calls the `CancelFunc` from `WithCancel` once the caller finishes consuming.
+- Is the signal a done channel or a `context.Context`? Either works for the send-side select; `context` is the form the package documentation shows for request-scoped cancellation across call boundaries.
+- After senders are unblocked, does a stage still receive on an inbound channel? The pipelines post keeps receiving until that channel is closed, or returns early from its send loop once `done` fires; it does not require every receive to sit in a cancellation `select`.
 
 ## Misuse and limits
 
-- Buffering the outbound channel only delays the leak; the pipelines post presents it as a temporary fix when the buffer holds every value that will be sent, not as a substitute for cancellation.
+- The pipelines post also allows a buffer large enough to hold every value that will be sent, so those sends complete without a cancellation signal. That is an alternative when the total is known and fits, not a partial delay of the same leak. A smaller buffer does not fix a consumer that leaves early.
 - Closing `done` or cancelling the context unblocks senders; it does not by itself wait for them. Pair this item with waiting on the goroutine (`go-waitgroup-go`) when the caller must see that work finished.
-- `go-goroutine-lifetimes` asks when each goroutine ends and notes that its source gives no single ending pattern; this item names the cancellation select those two sources show.
+- `go-goroutine-lifetimes` asks when each goroutine ends and notes that its source gives no single ending pattern; this item names the send-side cancellation select those two sources show.
