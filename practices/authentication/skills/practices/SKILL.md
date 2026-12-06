@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Verifying who a user is: passwords, passkeys and WebAuthn, multi-factor authentication, sessions, and account recovery. Delegated login through OAuth, OIDC, or SAML belongs to oauth-oidc. Use when building or reviewing login, passwords, passkeys, multi-factor authentication, sessions, or account recovery. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: authn-bcrypt-prehash-pitfalls, authn-generic-auth-responses, authn-passkey-form-autofill, authn-password-policy-length-not-composition, authn-password-reset-token-handling, authn-regenerate-session-id-on-login, authn-session-cookie-attributes, authn-totp-replay-and-window, authn-webauthn-signal-api."
+description: "Verifying who a user is: passwords, passkeys and WebAuthn, multi-factor authentication, sessions, and account recovery. Delegated login through OAuth, OIDC, or SAML belongs to oauth-oidc. Use when building or reviewing login, passwords, passkeys, multi-factor authentication, sessions, or account recovery. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: authn-bcrypt-prehash-pitfalls, authn-end-sessions-on-credential-change, authn-generic-auth-responses, authn-passkey-form-autofill, authn-password-policy-length-not-composition, authn-password-reset-token-handling, authn-regenerate-session-id-on-login, authn-session-cookie-attributes, authn-totp-replay-and-window, authn-webauthn-signal-api."
 ---
 
 # authentication practices
@@ -19,6 +19,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 ## Index
 
 - **authn-bcrypt-prehash-pitfalls** [anti-pattern] Cap bcrypt input at 72 bytes or pre-hash with a peppered, base64-encoded HMAC, never with a raw fast hash (verified 2026-12-06)
+- **authn-end-sessions-on-credential-change** [review-lens] On password or MFA changes outside reset, reauthenticate and decide what else ends (verified 2026-12-06)
 - **authn-generic-auth-responses** [anti-pattern] Answer login, password reset, and sign-up failures with one generic message, status code, and code path (verified 2026-12-06)
 - **authn-passkey-form-autofill** [anti-pattern] Offer passkeys in the sign-in form's autofill with conditional mediation, not only behind a separate button (verified 2026-12-05)
 - **authn-password-policy-length-not-composition** [anti-pattern] Require password length and a blocklist check; do not impose character-type rules or scheduled changes (verified 2026-12-06)
