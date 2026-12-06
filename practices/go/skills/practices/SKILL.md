@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: go-benchmark-b-loop, go-context-parameter-not-field, go-crypto-rand-for-secrets, go-doc-comment-syntax, go-error-wrap-boundary, go-goroutine-lifetimes, go-interfaces-at-consumer, go-json-omitzero, go-log-or-return-error, go-loopvar-per-iteration, go-mod-go-line-is-minimum, go-mod-tool-directive, go-pq-in-stdlib-not-godebug-optouts, go-range-over-func-iterators, go-slog-logvaluer-redaction, go-testing-synctest, go-vet-stdversion, go-waitgroup-go."
+description: "The Go language, standard library, and toolchain. Use when writing, reviewing, or upgrading Go code, go.mod, Go tests, or Go tooling. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: go-benchmark-b-loop, go-context-parameter-not-field, go-crypto-rand-for-secrets, go-doc-comment-syntax, go-error-wrap-boundary, go-goroutine-lifetimes, go-goroutine-stop-signal, go-interfaces-at-consumer, go-json-omitzero, go-log-or-return-error, go-loopvar-per-iteration, go-mod-go-line-is-minimum, go-mod-tool-directive, go-pq-in-stdlib-not-godebug-optouts, go-range-over-func-iterators, go-slog-logvaluer-redaction, go-testing-synctest, go-vet-stdversion, go-waitgroup-go."
 ---
 
 # go practices
@@ -24,6 +24,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **go-doc-comment-syntax** [anti-pattern] Write Go doc comments in Go's reduced Markdown-like syntax, and watch what indentation turns into (verified 2026-12-06)
 - **go-error-wrap-boundary** [review-lens] Wrap an error only when callers may depend on it (verified 2026-12-06)
 - **go-goroutine-lifetimes** [review-lens] For each goroutine a change starts, find out when it stops (verified 2026-12-06)
+- **go-goroutine-stop-signal** [anti-pattern] Put each blocking channel send or receive in a select that also watches cancellation (verified 2026-12-06)
 - **go-interfaces-at-consumer** [anti-pattern] Declare Go interfaces where they are used, and return concrete types from the implementing package (verified 2026-12-06)
 - **go-json-omitzero** [version-dependent; go >=1.24] Use omitzero, not omitempty, to drop zero-valued struct and time fields from JSON (verified 2026-12-05)
 - **go-log-or-return-error** [anti-pattern] Let the caller decide whether to log an error you return (verified 2026-12-06)
