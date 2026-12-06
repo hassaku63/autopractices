@@ -22,7 +22,7 @@ related: [finops-budget-alerts-not-anomaly]
 
 ## Claim
 
-Give every quantity a client controls a maximum that the server enforces: records per page, operations in one request (such as GraphQL batching), string length, array length, and upload size. Validate the record-count parameter on the server. A rate limit on calls to the API is not enough: also throttle each single operation per client, and set spending limits on every service provider and API integration. Missing limits lead to denial of service and higher operating costs.
+Give every quantity a client controls a maximum that the server enforces: records per page, operations in one request (such as GraphQL batching), string length, array length, and upload size. A rate limit on calls to the API is not enough: also throttle each single operation per client, and set spending limits on every service provider and API integration. Missing limits lead to denial of service and higher operating costs.
 
 ## Decision questions
 
