@@ -92,7 +92,7 @@ jobs:
       - id: writer
         name: Writer (read-only tools, no network tools; skipped when the issue is overdue only, ADR 0010)
         if: steps.prepare.outputs.skip_writer != 'true'
-        uses: anthropics/claude-code-action@v1.0.290
+        uses: anthropics/claude-code-action@v1.0.294
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
@@ -122,7 +122,7 @@ jobs:
       - id: writer_retry
         name: Writer, second attempt (only when the first proposal fails the repository's checks)
         if: steps.proposal.outputs.valid == 'false'
-        uses: anthropics/claude-code-action@v1.0.290
+        uses: anthropics/claude-code-action@v1.0.294
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
@@ -152,7 +152,7 @@ jobs:
       - id: verifier
         name: Verifier (new session; sees only the proposed item and the sources)
         if: (steps.proposal_retry.outputs.outcome || steps.proposal.outputs.outcome) != 'needs-owner'
-        uses: anthropics/claude-code-action@v1.0.290
+        uses: anthropics/claude-code-action@v1.0.294
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
@@ -224,7 +224,7 @@ jobs:
       - id: triage
         name: Triage (read-only tools, no network tools)
         if: steps.prepare.outputs.count != '0'
-        uses: anthropics/claude-code-action@v1.0.290
+        uses: anthropics/claude-code-action@v1.0.294
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
