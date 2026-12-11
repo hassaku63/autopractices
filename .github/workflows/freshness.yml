@@ -76,7 +76,7 @@ jobs:
       - id: channel
         name: Read the pages with WebFetch (only the listed Anthropic hosts; no write tools, no shell)
         if: steps.plan.outputs.count != '0'
-        uses: anthropics/claude-code-action@v1.0.290
+        uses: anthropics/claude-code-action@v1.0.294
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
