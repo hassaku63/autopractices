@@ -11,19 +11,19 @@ sources:
     publisher: Aanand Prasad, Ben Firshman, Carl Tashian, and Eva Parish
     kind: individual
     tier: 3
-    retrieved_at: 2026-12-06
-    quote: "The primary output for your command should go to `stdout`. Anything that is machine readable should also go to `stdout`—this is where piping sends things by default. Log messages, errors, and so on should all be sent to `stderr`. This means that when commands are piped together, these messages are displayed to the user and not fed into the next command."
+    retrieved_at: 2026-12-16
+    quote: "The primary output for your command should go to `stdout`. Anything that is machine readable should also go to `stdout`—this is where piping sends things by default. **Send messaging to `stderr`.** Log messages, errors, and so on should all be sent to `stderr`. This means that when commands are piped together, these messages are displayed to the user and not fed into the next command."
     license: CC-BY-SA-4.0
   - url: https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/utilities/V3_chap01.html
     title: "POSIX.1-2024: Utility Description Defaults"
     publisher: The Open Group
     kind: standard
     tier: 1
-    retrieved_at: 2026-12-06
+    retrieved_at: 2026-12-16
     quote: "When this section is listed as \"The standard error shall be used only for diagnostic messages.\", it means that, unless otherwise stated, the diagnostic messages shall be sent to the standard error only when the exit status indicates that an error occurred and the utility is used as described by this volume of POSIX.1-2024."
     license: unknown
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-16
+edited_at: 2026-12-16
 review_interval_days: 180
 ---
 

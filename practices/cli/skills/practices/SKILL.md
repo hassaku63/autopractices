@@ -22,7 +22,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **cli-exit-zero-only-on-success** [anti-pattern] Exit 0 only on success; treat any non-zero status as failure (verified 2026-12-16)
 - **cli-no-blocking-pager-or-prompt** [anti-pattern] Do not block non-interactive callers on a pager or a confirmation prompt (verified 2026-12-06)
 - **cli-no-required-prompt-without-tty** [anti-pattern] Do not require an interactive prompt; use flags when stdin is not a TTY (verified 2026-12-16)
-- **cli-stdout-results-stderr-messages** [anti-pattern] Put primary and machine-readable results on stdout; put messages on stderr (verified 2026-12-06)
+- **cli-stdout-results-stderr-messages** [anti-pattern] Put primary and machine-readable results on stdout; put messages on stderr (verified 2026-12-16)
 - **cli-structured-output-for-agents** [anti-pattern] Give every data command a stable machine-readable output mode with one shared flag (verified 2026-12-06)
 
 ## Feedback
