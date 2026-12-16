@@ -18,7 +18,7 @@ ADR 0001 lists "write syntheses across items" as part of the scope without sayin
 
 ### Frontmatter
 
-`id` (never changes; starts with `synth-`), `title`, `status` (`draft` | `active` | `retired`), `cites` (item IDs), `verified_at` (when the principles were last checked against the cited items), `edited_at`, `review_interval_days`. The dates are kept apart as ADR 0001 principle 4 requires. Schema: `schema/synthesis.schema.json`.
+`id` (never changes; starts with `synth-`), `title`, `status` (`draft` | `active` | `retired`), `cites` (item IDs), `verified_at` (when the principles were last checked against the cited items), `edited_at`, `review_interval_days`, and optionally `cited_hashes` (each cited item ID mapped to the content hash of that item at verification). `cited_hashes` is optional until every existing synthesis has been migrated to carry it; then the schema will require it. The dates are kept apart as ADR 0001 principle 4 requires. Schema: `schema/synthesis.schema.json`.
 
 ### Sections
 
@@ -45,7 +45,8 @@ There is no "changes since the last version" section: documents hold the current
 
 ### Staleness
 
-- A synthesis is stale when a cited item has a later `edited_at` than the synthesis's `verified_at`, when a cited item is no longer `active`, or when `review_interval_days` has passed. The freshness job opens one `stale` issue per stale synthesis, as it does for items. [check, from the first synthesis]
+- A synthesis is stale when a cited item's content hash no longer matches the hash recorded in `cited_hashes`, when a cited item is no longer `active`, or when `review_interval_days` has passed. The hash is of the item's text with date fields (`verified_at`, `edited_at`, and each source's `retrieved_at`) removed, so a date-only change does not make the synthesis stale. Until every synthesis carries `cited_hashes`, a synthesis without that field falls back to the date rule: stale when a cited item's `edited_at` is later than the synthesis's `verified_at`. The freshness job opens one `stale` issue per stale synthesis, as it does for items. [check]
+- `cited_hashes` is set by `make synthesis-hashes` (or `scripts/synthesis.py set-hashes`), not by `make index`. The author runs that command after checking the principles against the cited items, so the stored hashes match the content that was checked; generating hashes with the index would let them be written without that check. Updating `verified_at` still requires opening the cited items (ADR 0001, principle 1). [check]
 - A gap found while writing a synthesis becomes a `candidate` issue. It is not filled in the synthesis.
 
 ### No new automation yet

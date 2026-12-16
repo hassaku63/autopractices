@@ -8,7 +8,7 @@
 Anthropic sources are read only through Claude Code's own WebFetch (ADR 0003, #256): `scan` lists them, `claude-code-plan`
 writes the work for that job, and `sync` folds the job's result into the findings before it plans issues.
 `sync` reads the report and opens, updates, or closes one issue per item, and one per synthesis, through the GitHub CLI.
-A synthesis is stale when it is overdue or when a cited item changed or is no longer active; that part needs no network.
+A synthesis is stale when it is overdue or when a cited item changed (by content hash, or by date when `cited_hashes` is absent) or is no longer active; that part needs no network.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ from pathlib import Path
 from issue_title import area_of, issue_title
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import synthesis as synthesis_mod  # noqa: E402
 import validate  # noqa: E402
 import window  # noqa: E402
 from fetcher import Fetcher, FetchResult  # noqa: E402
@@ -249,11 +250,20 @@ def scan_syntheses(root: Path, today: dt.date, items: list) -> dict:
         late = overdue(meta, today)
         if late:
             findings.append({"kind": "overdue", "detail": late})
+        recorded = meta.get("cited_hashes")
         for cited in meta.get("cites", []):
             item = by_id.get(cited)
             status = item.meta.get("status") if item else "missing"
             if status != "active":
                 findings.append({"kind": "cited-inactive", "detail": f"`{cited}` is {status}"})
+            elif recorded is not None:
+                expected = recorded.get(cited)
+                current = synthesis_mod.item_content_hash(item.path)
+                if expected != current:
+                    findings.append({
+                        "kind": "cited-changed",
+                        "detail": f"`{cited}` content hash {current}, synthesis recorded {expected or 'none'}",
+                    })
             elif item.meta["edited_at"] > meta["verified_at"]:
                 findings.append({"kind": "cited-changed",
                                  "detail": f"`{cited}` edited {item.meta['edited_at']}, after the synthesis was verified {meta['verified_at']}"})

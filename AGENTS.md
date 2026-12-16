@@ -63,6 +63,7 @@ Full rules: `docs/adr/0004-agents-on-github-actions.md`.
 
 - `make check`: everything CI requires.
 - `make index`: regenerate the item index in each domain README, the plugin skill of each domain with the marketplace (ADR 0013), and the evidence table in each synthesis.
+- `make synthesis-hashes [SYNTHS="<id> …"]`: write `cited_hashes` in synthesis frontmatter (ADR 0012); not part of `make index`.
 - `make doctor`: platform and tool versions.
 - `make fetch URL="<url> ..." [OUT=<dir>]`: open sources the way ADR 0003 requires; the text is saved outside the repository.
 - New item: start from `docs/item-template.md`. New synthesis: ADR 0012.
