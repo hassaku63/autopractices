@@ -11,7 +11,7 @@ sources:
     publisher: The Go Authors
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-06
+    retrieved_at: 2026-12-16
     quote: "This is a resource leak: goroutines consume memory and runtime resources, and heap references in goroutine stacks keep data from being garbage collected. Goroutines are not garbage collected; they must exit on their own."
     license: CC-BY-4.0
   - url: https://pkg.go.dev/context
@@ -19,11 +19,11 @@ sources:
     publisher: The Go Authors
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-06
-    quote: "The callers of gen need to cancel the context once they are done consuming generated integers not to leak the internal goroutine started by gen."
+    retrieved_at: 2026-12-16
+    quote: "The callers of gen need to cancel the context once // they are done consuming generated integers not to leak // the internal goroutine started by gen."
     license: BSD-3-Clause
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-16
+edited_at: 2026-12-16
 review_interval_days: 180
 related: [go-goroutine-lifetimes, go-waitgroup-go]
 ---

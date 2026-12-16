@@ -14,7 +14,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`go-errgroup-limit-and-cancel`](go-errgroup-limit-and-cancel.md) | Fan out fallible work with errgroup for shared cancel, Wait's error, and SetLimit | anti-pattern | official | active | 2026-12-06 |
 | [`go-error-wrap-boundary`](go-error-wrap-boundary.md) | Wrap an error only when callers may depend on it | review-lens | official | active | 2026-12-06 |
 | [`go-goroutine-lifetimes`](go-goroutine-lifetimes.md) | For each goroutine a change starts, find out when it stops | review-lens | consensus | active | 2026-12-06 |
-| [`go-goroutine-stop-signal`](go-goroutine-stop-signal.md) | Guard channel sends that may outlive the consumer with a cancellation select | anti-pattern | official | active | 2026-12-06 |
+| [`go-goroutine-stop-signal`](go-goroutine-stop-signal.md) | Guard channel sends that may outlive the consumer with a cancellation select | anti-pattern | official | active | 2026-12-16 |
 | [`go-interfaces-at-consumer`](go-interfaces-at-consumer.md) | Declare Go interfaces where they are used, and return concrete types from the implementing package | anti-pattern | consensus | active | 2026-12-06 |
 | [`go-json-omitzero`](go-json-omitzero.md) | Use omitzero, not omitempty, to drop zero-valued struct and time fields from JSON | version-dependent | official | active | 2026-12-05 |
 | [`go-log-or-return-error`](go-log-or-return-error.md) | Let the caller decide whether to log an error you return | anti-pattern | school | active | 2026-12-06 |

@@ -25,7 +25,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **go-errgroup-limit-and-cancel** [anti-pattern] Fan out fallible work with errgroup for shared cancel, Wait's error, and SetLimit (verified 2026-12-06)
 - **go-error-wrap-boundary** [review-lens] Wrap an error only when callers may depend on it (verified 2026-12-06)
 - **go-goroutine-lifetimes** [review-lens] For each goroutine a change starts, find out when it stops (verified 2026-12-06)
-- **go-goroutine-stop-signal** [anti-pattern] Guard channel sends that may outlive the consumer with a cancellation select (verified 2026-12-06)
+- **go-goroutine-stop-signal** [anti-pattern] Guard channel sends that may outlive the consumer with a cancellation select (verified 2026-12-16)
 - **go-interfaces-at-consumer** [anti-pattern] Declare Go interfaces where they are used, and return concrete types from the implementing package (verified 2026-12-06)
 - **go-json-omitzero** [version-dependent; go >=1.24] Use omitzero, not omitempty, to drop zero-valued struct and time fields from JSON (verified 2026-12-05)
 - **go-log-or-return-error** [anti-pattern] Let the caller decide whether to log an error you return (verified 2026-12-06)
