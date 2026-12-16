@@ -11,7 +11,7 @@ sources:
     publisher: The Open Group
     kind: standard
     tier: 1
-    retrieved_at: 2026-12-06
+    retrieved_at: 2026-12-16
     quote: "Usually, utilities return zero for successful completion and values greater than zero for various error conditions. If specific numeric values are listed in this section, the system shall use those values for the errors described. In some cases, status values are listed more loosely, such as >0. A strictly conforming application shall not rely on any specific value in the range shown and shall be prepared to receive any value in the range."
     license: unknown
   - url: https://clig.dev/llms.txt
@@ -19,11 +19,11 @@ sources:
     publisher: Aanand Prasad, Ben Firshman, Carl Tashian, and Eva Parish
     kind: individual
     tier: 3
-    retrieved_at: 2026-12-06
-    quote: "Return zero exit code on success, non-zero on failure. Exit codes are how scripts determine whether a program succeeded or failed, so you should report this correctly. Map the non-zero exit codes to the most important failure modes."
+    retrieved_at: 2026-12-16
+    quote: "Return zero exit code on success, non-zero on failure.** Exit codes are how scripts determine whether a program succeeded or failed, so you should report this correctly. Map the non-zero exit codes to the most important failure modes."
     license: CC-BY-SA-4.0
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-16
+edited_at: 2026-12-16
 review_interval_days: 180
 ---
 
