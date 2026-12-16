@@ -10,7 +10,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`cli-consistent-verbs-and-flags`](cli-consistent-verbs-and-flags.md) | Keep verb and flag names consistent across the whole command tree | review-lens | consensus | active | 2026-12-06 |
 | [`cli-exit-zero-only-on-success`](cli-exit-zero-only-on-success.md) | Exit 0 only on success; treat any non-zero status as failure | anti-pattern | official | active | 2026-12-16 |
 | [`cli-no-blocking-pager-or-prompt`](cli-no-blocking-pager-or-prompt.md) | Do not block non-interactive callers on a pager or a confirmation prompt | anti-pattern | official | active | 2026-12-06 |
-| [`cli-no-required-prompt-without-tty`](cli-no-required-prompt-without-tty.md) | Do not require an interactive prompt; use flags when stdin is not a TTY | anti-pattern | school | active | 2026-12-06 |
+| [`cli-no-required-prompt-without-tty`](cli-no-required-prompt-without-tty.md) | Do not require an interactive prompt; use flags when stdin is not a TTY | anti-pattern | school | active | 2026-12-16 |
 | [`cli-stdout-results-stderr-messages`](cli-stdout-results-stderr-messages.md) | Put primary and machine-readable results on stdout; put messages on stderr | anti-pattern | consensus | active | 2026-12-06 |
 | [`cli-structured-output-for-agents`](cli-structured-output-for-agents.md) | Give every data command a stable machine-readable output mode with one shared flag | anti-pattern | consensus | active | 2026-12-06 |
 <!-- index:end -->

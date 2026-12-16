@@ -11,17 +11,17 @@ sources:
     publisher: Aanand Prasad, Ben Firshman, Carl Tashian, and Eva Parish
     kind: individual
     tier: 3
-    retrieved_at: 2026-12-06
-    quote: "Never _require_ a prompt. Always provide a way of passing input with flags or arguments. If `stdin` is not an interactive terminal, skip prompting and just require those flags/args. If `--no-input` is passed, don’t prompt or do anything interactive. This allows users an explicit way to disable all prompts in commands. If the command requires input, fail and tell the user how to pass the information as a flag."
+    retrieved_at: 2026-12-16
+    quote: "Never _require_ a prompt.** Always provide a way of passing input with flags or arguments. If `stdin` is not an interactive terminal, skip prompting and just require those flags/args."
     license: CC-BY-SA-4.0
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-16
+edited_at: 2026-12-16
 review_interval_days: 180
 ---
 
 ## Claim
 
-Never make an interactive prompt the only way to supply required input: always accept the same information through flags or arguments. When stdin is not an interactive terminal, skip prompts and require those flags or arguments instead. When the CLI offers a no-input mode such as `--no-input`, honor it by skipping prompts and interactive behavior, and if input is still required, fail with guidance on which flag to pass.
+Never make an interactive prompt the only way to supply required input: always accept the same information through flags or arguments. On a non-TTY stdin, do not prompt; take the value from those flags or arguments only. When the CLI offers a no-input mode such as `--no-input`, honor it by skipping prompts and interactive behavior, and if input is still required, fail with guidance on which flag to pass.
 
 ## Decision questions
 
