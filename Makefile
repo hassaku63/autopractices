@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check fetch tools lint-workflows line-budgets test validate index freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue audit-prepare audit-save audit-publish translate-plan translate-save translate-publish doctor
+.PHONY: check fetch tools lint-workflows line-budgets test validate index synthesis-hashes freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue audit-prepare audit-save audit-publish translate-plan translate-save translate-publish doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -29,6 +29,10 @@ fetch: tools
 ## index: regenerate the item index in each domain README, the plugin skills and marketplace (ADR 0013), and the evidence table in each synthesis.
 index: tools
 	$(UV) python scripts/validate.py --write-index --base ''
+
+## synthesis-hashes: write cited_hashes in synthesis frontmatter from current cited items (ADR 0012; not part of make index).
+synthesis-hashes: tools
+	$(UV) python scripts/synthesis.py set-hashes $(SYNTHS)
 
 ## freshness-scan: fetch sources politely and write findings to .cache/freshness/report.json (network).
 freshness-scan: tools

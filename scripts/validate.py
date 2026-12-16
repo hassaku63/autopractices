@@ -241,6 +241,13 @@ def check_synthesis(synth: Item, schema_validator, items: dict[str, Item], today
             report.error(rel, "synthesis-cites", f"cites '{cited}', which is not an item")
         elif items[cited].meta.get("status") != "active":
             report.error(rel, "synthesis-cites", f"cites '{cited}', whose status is '{items[cited].meta.get('status')}', not 'active'")
+    if "cited_hashes" in meta:
+        hash_ids = set(meta["cited_hashes"])
+        cite_ids = set(cites)
+        for missing in sorted(cite_ids - hash_ids):
+            report.error(rel, "synthesis-cited-hashes", f"cited_hashes is missing '{missing}', which is in cites")
+        for extra in sorted(hash_ids - cite_ids):
+            report.error(rel, "synthesis-cited-hashes", f"cited_hashes has '{extra}', which is not in cites")
 
     found = principles(synth.body)
     if not found:

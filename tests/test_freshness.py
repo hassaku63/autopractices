@@ -617,8 +617,41 @@ class SynthesisScanTest(unittest.TestCase):
         self.assertEqual(self.findings(), [])
 
     def test_cited_item_edited_later(self) -> None:
+        # Date fallback when cited_hashes is absent (#731).
         write_item(self.root, dict(VALID_META, id="ex-b", edited_at="2026-12-06"))
         self.assertEqual(self.findings(), ["cited-changed"])
+
+    def test_same_day_content_change_with_hashes(self) -> None:
+        # Hash path catches a content edit on the same day as verified_at.
+        import synthesis as synthesis_mod
+
+        hashes = {
+            "ex-a": synthesis_mod.item_content_hash(self.root / "practices/example/ex-a.md"),
+            "ex-b": synthesis_mod.item_content_hash(self.root / "practices/example/ex-b.md"),
+        }
+        write_item(self.root, dict(VALID_META, id="ex-b", edited_at="2026-12-05"), body="## Claim\n\nChanged claim text for the hash test.\n")
+        self.assertEqual(self.findings(cited_hashes=hashes), ["cited-changed"])
+
+    def test_date_only_edit_with_hashes_stays_fresh(self) -> None:
+        import synthesis as synthesis_mod
+
+        hashes = {
+            "ex-a": synthesis_mod.item_content_hash(self.root / "practices/example/ex-a.md"),
+            "ex-b": synthesis_mod.item_content_hash(self.root / "practices/example/ex-b.md"),
+        }
+        write_item(self.root, dict(VALID_META, id="ex-b", edited_at="2026-12-06", verified_at="2026-12-06",
+                                   sources=[dict(VALID_META["sources"][0], retrieved_at="2026-12-06")]))
+        self.assertEqual(self.findings(cited_hashes=hashes), [])
+
+    def test_matching_hashes_ignore_later_edited_at(self) -> None:
+        import synthesis as synthesis_mod
+
+        write_item(self.root, dict(VALID_META, id="ex-b", edited_at="2026-12-06"))
+        hashes = {
+            "ex-a": synthesis_mod.item_content_hash(self.root / "practices/example/ex-a.md"),
+            "ex-b": synthesis_mod.item_content_hash(self.root / "practices/example/ex-b.md"),
+        }
+        self.assertEqual(self.findings(cited_hashes=hashes), [])
 
     def test_cited_item_not_active_or_missing(self) -> None:
         write_item(self.root, dict(VALID_META, id="ex-b", status="retired"))

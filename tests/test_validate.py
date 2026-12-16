@@ -476,6 +476,28 @@ class SynthesisTest(unittest.TestCase):
         body = SYNTH_BODY.replace("## Applying it", "## Disagreements\n\n- None.\n\n## Applying it")
         self.assert_fails("sections must appear in this order", body=body)
 
+    def test_cited_hashes_optional_and_matching_passes(self) -> None:
+        import synthesis as synthesis_mod
+
+        write_item(self.root, dict(copy.deepcopy(VALID_META), id="ex-a"))
+        write_item(self.root, dict(copy.deepcopy(VALID_META), id="ex-b"))
+        hashes = {
+            "ex-a": synthesis_mod.item_content_hash(self.root / "practices/example/ex-a.md"),
+            "ex-b": synthesis_mod.item_content_hash(self.root / "practices/example/ex-b.md"),
+        }
+        write_synthesis(self.root, dict(SYNTH_META, cited_hashes=hashes))
+        self.assertEqual(run(self.root), [])
+
+    def test_cited_hashes_must_match_cites(self) -> None:
+        self.assert_fails(
+            "cited_hashes is missing 'ex-b'",
+            dict(SYNTH_META, cited_hashes={"ex-a": "0123456789abcdef"}),
+        )
+        self.assert_fails(
+            "cited_hashes has 'ex-extra'",
+            dict(SYNTH_META, cited_hashes={"ex-a": "0123456789abcdef", "ex-b": "0123456789abcdef", "ex-extra": "0123456789abcdef"}),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
