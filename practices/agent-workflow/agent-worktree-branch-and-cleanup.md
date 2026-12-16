@@ -6,12 +6,12 @@ kind: anti-pattern
 strength: official
 status: active
 sources:
-  - url: https://mirrors.edge.kernel.org/pub/software/scm/git/docs/git-worktree.html
+  - url: https://www.kernel.org/pub/software/scm/git/docs/git-worktree.html
     title: git-worktree(1) Manual Page
     publisher: The Git Project
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-06
+    retrieved_at: 2026-12-16
     quote: "Only clean worktrees (no untracked files and no modification in tracked files) can be removed."
     license: unknown
   - url: https://learn.chatgpt.com/docs/environments/git-worktrees.md
@@ -31,7 +31,7 @@ sources:
     quote: "To clean up a worktree that the sweep keeps, run `git worktree remove`, adding `--force` if the worktree has uncommitted changes or untracked files."
     license: unknown
 verified_at: 2026-12-06
-edited_at: 2026-12-06
+edited_at: 2026-12-16
 review_interval_days: 90
 ---
 
