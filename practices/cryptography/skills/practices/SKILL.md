@@ -22,7 +22,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **crypto-classical-pubkey-sunset-2030-2035** [version-dependent; nist.gov from 2026-10] Treat every quantum-vulnerable public-key algorithm as deprecated after 2030 and disallowed after 2035 (verified 2026-12-06)
 - **crypto-explicit-group-list-drops-pq** [anti-pattern; go >=1.24, openssl >=3.5] Do not pin TLS key exchange groups to a classical list; it turns off the default hybrid X25519MLKEM768 (verified 2026-12-06)
 - **crypto-hybrid-kex-not-pure** [contested] For TLS and SSH key exchange, negotiate a standardized ML-KEM plus elliptic-curve hybrid, not either one alone (verified 2026-12-06)
-- **crypto-signature-keys-outlive-migration** [review-lens] When creating a long-lived signing key, ask how long verifiers will trust it and how it will be replaced (verified 2026-12-06)
+- **crypto-signature-keys-outlive-migration** [review-lens] When creating a long-lived signing key, ask how long verifiers will trust it and how it will be replaced (verified 2026-12-16)
 - **crypto-ssh-pq-kex-warning-fix-server** [version-dependent; openssh >=10.1] Fix OpenSSH's non-post-quantum key exchange warning at the server; silence it only for named hosts (verified 2026-12-06)
 - **crypto-symmetric-keep-not-migrate** [anti-pattern] Do not double AES key sizes for quantum resistance; migrate public-key key exchange and signatures instead (verified 2026-12-06)
 
