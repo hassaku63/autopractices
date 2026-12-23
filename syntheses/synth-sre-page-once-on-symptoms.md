@@ -6,9 +6,13 @@ cites:
   - sre-alert-on-symptoms
   - sre-multiwindow-burn-rate-alerts
   - sre-alertmanager-grouping-inhibition
-verified_at: 2026-12-06
+verified_at: 2026-12-23
 edited_at: 2026-12-06
 review_interval_days: 180
+cited_hashes:
+  sre-alert-on-symptoms: 922af639ab3bfd5a
+  sre-multiwindow-burn-rate-alerts: f7c5e440df690a56
+  sre-alertmanager-grouping-inhibition: e477c98fa74d0ab5
 ---
 
 ## Question and scope

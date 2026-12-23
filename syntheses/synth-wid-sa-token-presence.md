@@ -5,9 +5,12 @@ status: active
 cites:
   - wid-k8s-no-automount-token
   - wid-k8s-no-token-secrets
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  wid-k8s-no-automount-token: 2ab1455f820b9de0
+  wid-k8s-no-token-secrets: 38a5f870f16d9f03
 ---
 
 ## Question and scope
@@ -44,7 +47,7 @@ Presence of a token is a separate question from how a needed token is minted. Wo
 
 `wid-k8s-no-automount-token` says workloads that need a token should use time-bound credentials, and points to `wid-k8s-no-token-secrets` for how to obtain them. An account-level automount setting is only a default; a Pod that needs a token can still mount one.
 
-`wid-k8s-no-token-secrets` forbids creating a `kubernetes.io/service-account-token` Secret for a workload, CI job, or external tool: such a token never expires and is never rotated, so a leak stays useful until the Secret is deleted. Since 1.22, a Pod that only talks to the API server from inside the cluster already receives a projected token the kubelet fetches through TokenRequest and refreshes when a mount is appropriate; nothing extra needs to be created for that case. For other audiences, paths, or out-of-cluster use, request a short-lived token through TokenRequest (for example `kubectl create token`), or use another auth path the item lists when a service account token is not required.
+`wid-k8s-no-token-secrets` forbids creating a `kubernetes.io/service-account-token` Secret for a workload, CI job, or external tool: such a token never expires and is never rotated, so a leak stays useful until the Secret is deleted. Since Kubernetes 1.22, a Pod that only talks to the API server from inside the cluster already receives a projected token the kubelet fetches through TokenRequest and refreshes on its own; nothing extra needs to be created for that case. For other audiences, paths, or out-of-cluster use, request a short-lived token through TokenRequest (for example `kubectl create token`), or use another auth path the item lists when a service account token is not required.
 
 Read as one sequence: need a token → time-bound TokenRequest (or projected volume / equivalent request); do not keep a permanent Secret token around as the answer to "something needs API access".
 

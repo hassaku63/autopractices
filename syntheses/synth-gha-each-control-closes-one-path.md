@@ -14,9 +14,21 @@ cites:
   - gha-secret-redaction-limits
   - gha-token-permissions-review
   - gha-untrusted-input-via-env
-verified_at: 2026-12-06
-edited_at: 2026-12-07
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  gha-audit-third-party-action-source: 1467aef4f8b7c4c8
+  gha-cache-poisoning-release-workflows: 7d807333f439fd46
+  gha-checkout-persist-credentials: 5b4c4b6345db4bb0
+  gha-checkout-unsafe-pr-optout: def6f580e8d1d91f
+  gha-lockfile-over-sha-pinning: 0091ca2b819dba96
+  gha-no-self-hosted-runners-public-repo: 6b0b916839d54f16
+  gha-pull-request-target-blocked-public: 43362e85a12e59f9
+  gha-reusable-workflow-named-secrets: b2dac9713d7740f8
+  gha-secret-redaction-limits: 58a63e998bf2252e
+  gha-token-permissions-review: c7cbe4a75861ea7a
+  gha-untrusted-input-via-env: 14aad69dbb6f8fc3
 ---
 
 ## Question and scope
@@ -74,7 +86,7 @@ Read together, the items do not make untrusted code safe inside a privileged job
 Four items name ways that one job, or one run, can reach another:
 - `gha-audit-third-party-action-source`: jobs in one workflow can affect each other, for example through environment variables, a shared directory, or the Docker socket.
 - `gha-no-self-hosted-runners-public-repo`: a self-hosted runner can stay compromised after the job ends, nothing guarantees it runs only one job, and another job sharing the machine can read a secret passed on a command line. A runner registered at organization or enterprise level may serve several repositories.
-- `gha-pull-request-target-blocked-public`: a `workflow_run` workflow treats artifacts uploaded by the run that triggered it as untrusted data, since a fork can control their contents.
+- `gha-pull-request-target-blocked-public`: a `workflow_run` workflow should treat artifacts uploaded by the run that triggered it as untrusted data, since a fork can control their contents.
 - `gha-cache-poisoning-release-workflows`: Actions caches are shared across workflow runs for the same repository and branch, so a separate workflow boundary does not isolate a publish job from a cache another run wrote.
 
 If you move untrusted code to a separate job, check what the jobs still share. The items give examples: a shared machine or workspace, artifacts passed between runs, and Actions caches on the same branch.
@@ -103,13 +115,13 @@ Review each exposure that exists in the job. For example, a read-only `GITHUB_TO
 - Label: inferred
 - Items: `gha-lockfile-over-sha-pinning`, `gha-audit-third-party-action-source`, `gha-token-permissions-review`, `gha-checkout-persist-credentials`, `gha-reusable-workflow-named-secrets`
 
-`gha-lockfile-over-sha-pinning` and `gha-audit-third-party-action-source` both say a lockfile or SHA pin fixes which code runs and is not a review of that code. The other three items each limit what third-party code can reach once it runs. Across the five items, the steps differ between actions and reusable workflows:
+`gha-lockfile-over-sha-pinning` and `gha-audit-third-party-action-source` `gha-audit-third-party-action-source` says a lockfile or SHA pin fixes which code runs; `gha-lockfile-over-sha-pinning` says a lockfile is not a safety review. `gha-token-permissions-review` limits what a third-party action in the job can reach; the other two items limit what any code in the job can reach, which includes an action or called workflow when one runs there. Across the five items, the steps differ between actions and reusable workflows:
 
 | Step | Action in a step | Reusable workflow (`jobs.<job_id>.uses`) |
 |---|---|---|
 | Fix which code runs | Lockfile entry, regenerated with `gh actions-lock`; classic SHA pinning where there is no lockfile (`gha-lockfile-over-sha-pinning`) | Full commit SHA, because the lockfile does not cover these calls (`gha-lockfile-over-sha-pinning`) |
 | Read what it does | The source at the commit that will run, again whenever the reference moves to another commit or tag (`gha-audit-third-party-action-source`) | The same review, for a reusable workflow from another owner (`gha-audit-third-party-action-source`) |
-| Limit what it reaches | No write scopes it does not need in that job (`gha-token-permissions-review`); no stored git credential left for it (`gha-checkout-persist-credentials`) | Only the secrets it needs, passed by name (`gha-reusable-workflow-named-secrets`) |
+| Limit what it reaches | No write scopes it does not need in that job (`gha-token-permissions-review`); no stored git credential left in the job (`gha-checkout-persist-credentials`, which applies to any code in the job) | Only the secrets the called workflow needs, passed by name (`gha-reusable-workflow-named-secrets`, which does not say the workflow comes from another owner) |
 
 No step stands in for another. A locked action that was never read is still unread. A read action in a job with broad write scopes still holds them. `gha-lockfile-over-sha-pinning` says to read the action before locking or bumping it, so a dependency update also calls for a review.
 

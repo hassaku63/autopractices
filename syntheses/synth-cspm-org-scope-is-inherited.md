@@ -6,9 +6,13 @@ cites:
   - cspm-enable-posture-org-wide
   - cspm-block-public-storage-at-org-level
   - cspm-stage-preventive-guardrails
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  cspm-enable-posture-org-wide: e19c66e4122d9607
+  cspm-block-public-storage-at-org-level: 4b73c3a8d1c565e1
+  cspm-stage-preventive-guardrails: 809952f45f7b5fc8
 ---
 
 ## Question and scope
@@ -48,7 +52,7 @@ Together: choose org-level or central attachment when the goal is org-wide. Stop
 
 `cspm-stage-preventive-guardrails` says to test how a preventive policy affects workloads that need the actions it can deny before enforcing it across the organization. Decision questions ask which accounts enter a test unit first and whether those workloads can still perform the operations they require.
 
-Together: stop attaching broad deny policies without first naming the workloads that need the denied actions or public exceptions, and place those uses in a dedicated scope where the items say to.
+Together: stop attaching broad deny policies without first naming the workloads that need the denied actions or public exceptions, and, where an item says so, consolidate public buckets into dedicated accounts.
 
 ### Prove preventive enforcement in stages before the organization root
 
@@ -62,17 +66,17 @@ Together: stop attaching broad deny policies without first naming the workloads 
 - Label: inferred
 - Items: `cspm-block-public-storage-at-org-level`, `cspm-enable-posture-org-wide`
 
-`cspm-block-public-storage-at-org-level` says a fix at one bucket can address the immediate exposure, and to check the inherited policy before concluding that other buckets are protected. Turning public access prevention off can make existing public grants effective again.
+`cspm-block-public-storage-at-org-level` says a fix at one bucket can address the immediate exposure, and to check the inherited policy before concluding that other buckets are protected. In Google Cloud, turning public access prevention off can make existing public grants effective again.
 
 `cspm-enable-posture-org-wide` says project-level activation limits access to that project, and that local auto-enablement does not settle existing accounts or other Regions.
 
-Together: stop treating a single-bucket Block Public Access change, or project-level posture activation, as organization done. Ask what the rest of the hierarchy inherits and which accounts remain outside.
+Together: stop treating a single-bucket fix, or project-level posture activation, as organization done. Ask what the rest of the hierarchy inherits and which accounts remain outside.
 
 ## Applying it
 
 - Is the goal organization-wide posture or prevention? Prefer org-level activation or inherited organization policy over project-only or single-bucket fixes.
 - Which accounts, regions, and resource-data prerequisites does the configuration actually cover? Inspect effective policy and Config recording where those products apply.
-- Which workloads need an exception (for example public buckets)? Place them in a dedicated project, account, or OU before widening deny.
+- Which workloads need an exception (for example public buckets)? In Google Cloud, identify the project that needs the exception; in AWS, plan which accounts or OUs the policy should cover, or consolidate public buckets into dedicated accounts, before widening deny.
 - Before attaching a preventive policy to the organization root, has a dry run or OU staging shown the would-be denials, and have accounts been moved in small groups?
 
 ## What cannot be said

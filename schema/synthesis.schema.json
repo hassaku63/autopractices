@@ -4,7 +4,7 @@
   "title": "Synthesis frontmatter (ADR 0012)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "status", "cites", "verified_at", "edited_at", "review_interval_days"],
+  "required": ["id", "title", "status", "cites", "verified_at", "edited_at", "review_interval_days", "cited_hashes"],
   "properties": {
     "id": {
       "type": "string",
@@ -29,7 +29,7 @@
     "review_interval_days": { "type": "integer", "minimum": 7, "maximum": 730 },
     "cited_hashes": {
       "type": "object",
-      "description": "Map of each cited item ID to the content hash of that item when the principles were last checked (ADR 0012). Optional until every synthesis is migrated (#731).",
+      "description": "Map of each cited item ID to the content hash of that item when the principles were last checked (ADR 0012).",
       "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{16}$" }
     }
   }

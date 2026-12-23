@@ -11,9 +11,18 @@ cites:
   - cspm-prioritize-by-exposure
   - cspm-suppress-with-expiry
   - cspm-enable-posture-org-wide
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  cspm-iac-scan-misses-drift: 90dae2245df07b37
+  harness-prove-checks-fail: 09493587b99e7ae4
+  finops-budget-alerts-not-anomaly: b33602dd80068e21
+  fe-vite8-rolldown-config: c1c07b50ade600c5
+  secops-prioritize-kev-epss-not-cvss-base: 1b298cb16881027f
+  cspm-prioritize-by-exposure: a7d531a882b4e075
+  cspm-suppress-with-expiry: 69beda6ab833c395
+  cspm-enable-posture-org-wide: e19c66e4122d9607
 ---
 
 ## Question and scope
@@ -69,7 +78,7 @@ The question to ask before treating silence as assurance: what does the signal l
 - Label: inferred
 - Items: `harness-prove-checks-fail`, `cspm-iac-scan-misses-drift`, `cspm-enable-posture-org-wide`
 
-`harness-prove-checks-fail` says a check that has never been seen to fire gives false confidence. Of a check that has never blocked or flagged anything, it asks how we know it runs at all; a wrong matcher, for example, looks like "no problems". It asks for one run on a deliberately broken case and one on a correct case before the check is relied on.
+`harness-prove-checks-fail` says a check that has never been seen to fire gives false confidence. Of a check that has never blocked or flagged anything, it asks how we know it runs at all. It asks for one run on a deliberately broken case and one on a correct case before the check is relied on.
 
 `cspm-iac-scan-misses-drift` gives two concrete ways a scan can be quiet because it did not look:
 - Trivy's `image`, `fs`, and `repo` subcommands skip misconfiguration checks unless `--scanners misconfig` is passed.

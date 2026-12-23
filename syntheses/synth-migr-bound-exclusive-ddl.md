@@ -7,9 +7,14 @@ cites:
   - migr-create-index-concurrently
   - migr-lock-timeout
   - migr-not-valid-then-validate
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  migr-alter-table-rewrites: 7ffb5cb8f30fe3bd
+  migr-create-index-concurrently: f23c86ac096c9717
+  migr-lock-timeout: 8fbea2df6c56a513
+  migr-not-valid-then-validate: 0b250ef3896f4147
 ---
 
 ## Question and scope
@@ -55,7 +60,7 @@ After you know the lock (previous principle), bound the wait for it as this item
 - Label: inferred
 - Items: `migr-create-index-concurrently`, `migr-not-valid-then-validate`
 
-`migr-create-index-concurrently` says a plain `CREATE INDEX` blocks inserts, updates, and deletes until the build finishes, which can take hours on very large tables. Use `CREATE INDEX CONCURRENTLY` instead, outside a transaction block. A failed concurrent build leaves an invalid index that still costs writes; drop it and rebuild. Concurrent builds take longer and more I/O than a plain build, but they do not hold the exclusive write block for the whole build.
+`migr-create-index-concurrently` says a plain `CREATE INDEX` blocks inserts, updates, and deletes until the build finishes, which can take hours on very large tables. Use `CREATE INDEX CONCURRENTLY` instead, outside a transaction block. A failed concurrent build leaves an invalid index that still costs writes; drop it and rebuild. The item says a concurrent build takes significantly longer than a plain one and that its extra CPU and I/O can slow other work.
 
 `migr-not-valid-then-validate` says adding a foreign key, `CHECK`, or not-null constraint normally scans the whole table while other writes wait. Add the constraint with `NOT VALID` so the scan is skipped and new rows still obey the rule, then run `VALIDATE CONSTRAINT` separately under `SHARE UPDATE EXCLUSIVE`. Validate only after the add has committed; validating in the same transaction brings the long lock back. The first step is still short exclusive (or `SHARE ROW EXCLUSIVE` for a foreign key), not lock-free.
 
@@ -74,5 +79,6 @@ Read together: both items split work so the long part does not run under the loc
 - No cited item states the lock-and-rewrite inspection or the writer-blocking split as a single "budget" rule; those are patterns across the items listed under them. The wait-cap principle is stated by `migr-lock-timeout` alone.
 - The items do not say how large a table must be before concurrent indexing or `NOT VALID` is required, or how to choose a numeric `lock_timeout`.
 - `migr-not-valid-then-validate` does not apply `NOT VALID` to `UNIQUE` or `PRIMARY KEY`; for those it points at `CREATE UNIQUE INDEX CONCURRENTLY` then `USING INDEX`, which this synthesis does not expand beyond that pointer.
+- `migr-create-index-concurrently` states that a plain build blocks writes and to use `CONCURRENTLY` instead; it does not spell out what a concurrent build lets writers do. That a concurrent build leaves writers unblocked is this synthesis's reading of the contrast.
 - Concurrent builds and `VALIDATE CONSTRAINT` still take locks and can slow other work; the items do not claim they are free.
 - This synthesis covers live PostgreSQL DDL as the four items describe it. It was not checked against other engines or against offline maintenance windows where blocking locks are acceptable for the whole operation.
