@@ -13,9 +13,20 @@ cites:
   - ctr-run-pipefail
   - ctr-dockerfile-secret-mounts
   - ctr-compose-secrets-not-env
-verified_at: 2026-12-06
-edited_at: 2026-12-07
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  ctr-apt-get-update-same-run: 30c1f49fe4ed8700
+  ctr-pin-base-image-digest: aabb1627be3ecc2c
+  ctr-run-cache-mounts: 9fc5bcb99dc76408
+  ctr-add-remote-checksum: be20774644045094
+  ctr-dockerfile-build-checks: a458bbf93a3f1a90
+  ctr-exec-form-entrypoint-cmd: 264b0a6004fb26fa
+  ctr-init-for-pid1: ed55be82e935f676
+  ctr-run-pipefail: db042a7a836d7630
+  ctr-dockerfile-secret-mounts: 33f2386bcde2811a
+  ctr-compose-secrets-not-env: 11a91502f2ce6652
 ---
 
 ## Question and scope
@@ -102,7 +113,7 @@ Reading the two together adds one more point. `ctr-run-pipefail` notes that a `S
 - Items: `ctr-exec-form-entrypoint-cmd`, `ctr-init-for-pid1`
 
 Both items turn on which process is PID 1 and how stop signals affect the long-running program:
-- `ctr-exec-form-entrypoint-cmd`: shell form puts `/bin/sh -c` as PID 1; that shell does not forward signals, so the program never sees `SIGTERM` from `docker stop`. Exec form (or `exec` in a script) makes the program PID 1 so it receives the signal; receiving it still does not stop the process unless the program handles the signal or an init does.
+- `ctr-exec-form-entrypoint-cmd`: shell form puts `/bin/sh -c` as PID 1; that shell does not forward signals, so the program never sees `SIGTERM` from `docker stop`. Exec form (or `exec` in a script) makes the program PID 1 so it receives the signal.
 - `ctr-init-for-pid1`: when the main program is PID 1, Linux ignores signals that have only a default action unless the program handles them, so `SIGTERM` and `SIGINT` do not stop it on their own. Programs that neither handle those signals nor reap exited children can run under `docker run --init` or Compose `init: true`, which places a minimal init that runs as PID 1 ahead of the program to forward signals and reap.
 
 Reading them together separates two steps. Getting the program to PID 1 (exec form) is not the same as deciding whether that program can fill the init role. `--init` and Compose `init: true` do not replace exec form; without exec form (or `exec` in a script), a shell may still sit between the stop signal and the program.

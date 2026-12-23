@@ -5,14 +5,17 @@ status: active
 cites:
   - test-no-bare-sleeps
   - test-quarantine-flaky-tests
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  test-no-bare-sleeps: 9d1a0e4b690db05d
+  test-quarantine-flaky-tests: 6faa1a6fd6a811c2
 ---
 
 ## Question and scope
 
-What keeps the suite that blocks deployment trustworthy when tests involve time or intermittent failures? This synthesis cites two `testing` items: waits that do not guess with bare sleeps, and quarantine of flakes with a limit and a return path. Coverage targets and mock-versus-fake choices are out of scope; those items were not pulled into these principles. The wait-versus-rerun reading is `inferred`. Quarantine with a cap and restore-after-fix is `stated`: both cited items say it in substance.
+What keeps the suite that blocks deployment trustworthy when tests involve time or intermittent failures? This synthesis cites two `testing` items: waits that do not guess with bare sleeps, and quarantine of flakes with a limit and a return path. Coverage targets and mock-versus-fake choices are out of scope; those items were not pulled into these principles. The wait-versus-rerun reading is `inferred`. Quarantine with a limit on how long tests stay is `stated`: both cited items say it in substance. Restoring a test only after its cause is fixed comes from `test-quarantine-flaky-tests` alone.
 
 ## Evidence
 
@@ -35,14 +38,14 @@ What keeps the suite that blocks deployment trustworthy when tests involve time 
 
 `test-quarantine-flaky-tests` says that repeatedly rerunning a failing suite can make the build pass while leaving the cause of the flake in place.
 
-Read together: waits address timing flakes by making completion observable; quarantine addresses tests that are already non-deterministic. Reruns that green the pipeline without changing the wait are the failure mode the quarantine item warns about—the build looks healthy while the non-determinism remains.
+Read together: waits address timing flakes by making completion observable; quarantine addresses tests that are already non-deterministic. Reruns that green the pipeline without changing the wait are the failure mode the quarantine item warns about—the build looks healthy while the non-determinism remains. `test-no-bare-sleeps` allows automatic reruns as a stopgap at very low flake rates, and asks that rerun counts be tracked.
 
-### Quarantine flakes with a cap, and restore them only after the cause is fixed
+### Quarantine flakes with a limit on how long they stay
 
 - Label: stated
 - Items: `test-quarantine-flaky-tests`, `test-no-bare-sleeps`
 
-`test-quarantine-flaky-tests` says that when a test passes and fails with no apparent change to the code, test, or environment, move it to a separate suite so its failures do not undermine trust in the main deployment pipeline. Cap how long a test may stay quarantined or how many tests may sit there. Fix the cause before returning the test to the main suite. A quarantined test outside the deployment pipeline cannot block a regression there, so keep quarantine temporary.
+`test-quarantine-flaky-tests` says that when a test passes and fails with no apparent change to the code, test, or environment, move it to a separate suite so its failures do not fail the main deployment pipeline and that suite's failures stay actionable. Cap how long a test may stay quarantined or how many tests may sit there. Fix the cause before returning the test to the main suite; this restore rule is stated by this item only. A quarantined test outside the deployment pipeline cannot block a regression there, so keep quarantine temporary.
 
 `test-no-bare-sleeps` makes the same move for an already flaky test: put it in a separate quarantine suite so the healthy suite stays trusted, and put a limit (a count or a time) on how long tests may stay there before they are fixed. Quarantine without a deadline lets tests be forgotten and quietly removes regression coverage.
 
@@ -58,7 +61,7 @@ Together: quarantine protects the gate; the cap and the restore-after-fix rule p
 
 ## What cannot be said
 
-- The wait-versus-rerun principle is a pattern across the two items; neither item states that pairing as a general rule. The quarantine-with-cap principle is stated by both items in substance.
+- The wait-versus-rerun principle puts two things under one heading. `test-no-bare-sleeps` states both the wait and the rerun halves; `test-quarantine-flaky-tests` states only the rerun warning. Combining them is this synthesis's reading. The quarantine-with-limit principle is stated by both items in substance.
 - The items do not say that every asynchronous test must use polling, or that quarantine is preferable to fixing the wait in place when a signal is available.
 - No cited item gives a numeric flake rate, quarantine size, or timeout value.
 - Coverage thresholds and the choice between real collaborators, fakes, and mocks are not part of these principles; they were left out on purpose.

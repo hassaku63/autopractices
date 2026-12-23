@@ -10,9 +10,17 @@ cites:
   - go-loopvar-per-iteration
   - go-goroutine-stop-signal
   - go-errgroup-limit-and-cancel
-verified_at: 2026-12-06
-edited_at: 2026-12-07
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  go-goroutine-lifetimes: f3938218c56e6829
+  go-waitgroup-go: 5a7e86eb052aab8d
+  go-testing-synctest: 53b09f884281fd18
+  go-range-over-func-iterators: 541a19e4e897e2ae
+  go-loopvar-per-iteration: 63139654be07c916
+  go-goroutine-stop-signal: 8eebbe83d4395bf0
+  go-errgroup-limit-and-cancel: 6bfc17daa6790c52
 ---
 
 ## Question and scope
@@ -21,7 +29,7 @@ When Go code starts a goroutine, how do the items say its end should be made vis
 - `go-goroutine-lifetimes` is the review question: what ends each goroutine, and what can it damage while it lingers.
 - `go-waitgroup-go`, `go-errgroup-limit-and-cancel`, `go-goroutine-stop-signal`, `go-testing-synctest`, `go-range-over-func-iterators`, and `go-loopvar-per-iteration` each describe a language or library feature that answers part of that question.
 
-Which Go release each feature needs, and how that is checked against the module's `go` line, is the subject of `synth-go-declared-version-governs`. The releases are named below only where a question depends on them. No cited item states any of the principles below in general terms, so all are `inferred`.
+Which Go release each feature needs, and how that is checked against the module's `go` line, is the subject of `synth-go-declared-version-governs`. The releases are named below only where a question depends on them. No single cited item states principles 1, 3, and 5 below in general terms. For principles 2 and 4 only one cited item states the practice (`go-errgroup-limit-and-cancel`; `go-goroutine-stop-signal`), and the others add the part it leaves out, so all are `inferred`.
 
 ## Evidence
 
@@ -47,7 +55,7 @@ Which Go release each feature needs, and how that is checked against the module'
 
 `go-goroutine-lifetimes` names a harm that does not need a leak: a goroutine that is still running when the caller stops waiting for its result can race on inputs the caller starts changing again. It asks the code or a comment to show what ends each goroutine.
 
-`go-waitgroup-go` describes the other side: a task started with `wg.Go` counts in the group until its function returns, and its writes are safe to read only after that `Wait` returns.
+`go-waitgroup-go` describes the other side: a task started with `wg.Go` counts in the group until its function returns, and its writes are safe to read after that `Wait` returns.
 
 Together: the race in `go-goroutine-lifetimes` comes from the caller going on before the goroutine has ended. When the `Wait` that the task unblocks returns, the caller can read the task's writes. So the risky shape is code that stops waiting early, for example a timeout or an early return that leaves while the goroutine still runs. It looks finished to the caller, but it has given up the guarantee `Wait` gives, and the goroutine can go on reading and writing what the caller now uses. Stopping the wait does not stop the goroutine.
 
@@ -56,7 +64,7 @@ Together: the race in `go-goroutine-lifetimes` comes from the caller going on be
 - Label: inferred
 - Items: `go-errgroup-limit-and-cancel`, `go-waitgroup-go`, `go-goroutine-lifetimes`
 
-`go-waitgroup-go` counts each task until its function returns and makes a task's writes safe to read only after `Wait` returns. Each `Go` starts a new goroutine, so a loop over a large input starts one per element unless a limit is added. The function passed to `Go` has no result, so a WaitGroup has no error of its own to return.
+`go-waitgroup-go` counts each task until its function returns and makes a task's writes safe to read after the `Wait` it unblocks returns. Each `Go` starts a new goroutine, so a loop over a large input starts one per element unless a limit is added. The function passed to `Go` has no result, so a WaitGroup has no error of its own to return.
 
 `go-errgroup-limit-and-cancel` says that when a loop fans out tasks that can fail, prefer `golang.org/x/sync/errgroup`: `WithContext` cancels a shared context on the first error so peers can stop, `Wait` returns that error, and `SetLimit` bounds how many goroutines run at once. Cancel alone does not stop work that never checks the context. A zero Group does not cancel on error and has no limit; those behaviors need `WithContext` and `SetLimit`.
 

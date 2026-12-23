@@ -18,9 +18,25 @@ cites:
   - vue-use-template-ref
   - vue-no-v-if-with-v-for
   - vue-computed-not-watcher-for-derived-state
-verified_at: 2026-12-06
+verified_at: 2026-12-23
 edited_at: 2026-12-07
 review_interval_days: 180
+cited_hashes:
+  react-server-functions-untrusted-input: 5ae5161723403774
+  react-server-to-client-props-are-public: 72660364b07da9cd
+  vue-untrusted-content-as-template: b6f23c61c3e5b1e1
+  fe-vite-env-not-secret: 30232860c13cdc61
+  vue-ssr-per-request-state: 4c13de161f2aecfa
+  react-browser-only-rendering: e1db18d8ecdebf01
+  fe-strict-csp: 19cae5bfb9e2600c
+  react-derive-instead-of-effect: 4e23a9e8a55dfd7b
+  react-refs-not-during-render: ae3d6b1912b69542
+  vue-ref-over-reactive: c9d09f5a6475480b
+  vue-reactive-props-destructure: 148af02874fadfab
+  vue-define-model: a50b49f5fcdc97b8
+  vue-use-template-ref: 2fa0afadd665c2ff
+  vue-no-v-if-with-v-for: 597ab4d94a17ce22
+  vue-computed-not-watcher-for-derived-state: b63287a00591d737
 ---
 
 ## Question and scope

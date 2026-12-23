@@ -9,14 +9,21 @@ cites:
   - cli-no-blocking-pager-or-prompt
   - cli-structured-output-for-agents
   - cli-consistent-verbs-and-flags
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  cli-stdout-results-stderr-messages: 6d5f2733d349705a
+  cli-exit-zero-only-on-success: 5e0558e24d6b758d
+  cli-no-required-prompt-without-tty: 2515668dfdd95a48
+  cli-no-blocking-pager-or-prompt: 51b8066fe47e9143
+  cli-structured-output-for-agents: 3a4aae871f4a84ae
+  cli-consistent-verbs-and-flags: b7dca318f9efa290
 ---
 
 ## Question and scope
 
-What must a CLI expose so a script or an AI coding agent can run a command, tell success from failure, and parse the result without answering a prompt or scraping human-formatted text? This synthesis covers all six active items in the `cli` domain. No cited item states the principles below in general terms, so all of them are `inferred`.
+What must a CLI expose so a script or an AI coding agent can run a command, tell success from failure, and parse the result without answering a prompt or scraping human-formatted text? This synthesis covers all six active items in the `cli` domain. No single cited item states principle 1 below in general terms. Principles 2 and 3 are close to one item's Claim (`cli-no-blocking-pager-or-prompt` and `cli-consistent-verbs-and-flags`); they are `inferred` because each combines two items that cover different parts.
 
 ## Evidence
 
@@ -78,7 +85,7 @@ Read together: agents and scripts learn the surface once. Inside one CLI, mixing
 
 ## What cannot be said
 
-- No cited item states these principles in general terms. Each is a pattern across the items listed under it, and holds only as far as those items show.
+- Principle 1 is a pattern across its items that no one item states. Principles 2 and 3 each combine two items, and only part of each (the pager half of principle 2, the verbs-and-`--force` half of principle 3) comes from a single item. Each holds only as far as the items listed under it show.
 - The items do not require every vendor CLI to adopt one shared vocabulary across products (for example renaming `gcloud --format` to `--json`). Consistency is inside one CLI.
 - Full-screen terminal UIs, language-specific parser APIs, and one product's changelog remain outside this domain as the items and domain scope state.
 - Sole-source school strength on `cli-no-required-prompt-without-tty` is unchanged; this synthesis does not raise that item's strength.

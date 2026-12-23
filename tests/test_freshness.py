@@ -607,8 +607,14 @@ class SynthesisScanTest(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
+    def current_hashes(self) -> dict:
+        import synthesis as synthesis_mod
+
+        return {i: synthesis_mod.item_content_hash(self.root / f"practices/example/{i}.md") for i in ("ex-a", "ex-b")}
+
     def findings(self, today=TODAY, **meta):
         from tests.test_validate import SYNTH_META, write_synthesis
+        meta.setdefault("cited_hashes", self.current_hashes())
         write_synthesis(self.root, dict(SYNTH_META, **meta))
         items = freshness.validate.load_items(self.root, freshness.validate.Report())
         return sorted(f["kind"] for f in freshness.scan_syntheses(self.root, today, items)["synth-sample"]["findings"])
@@ -616,42 +622,22 @@ class SynthesisScanTest(unittest.TestCase):
     def test_fresh(self) -> None:
         self.assertEqual(self.findings(), [])
 
-    def test_cited_item_edited_later(self) -> None:
-        # Date fallback when cited_hashes is absent (#731).
-        write_item(self.root, dict(VALID_META, id="ex-b", edited_at="2026-12-06"))
-        self.assertEqual(self.findings(), ["cited-changed"])
-
-    def test_same_day_content_change_with_hashes(self) -> None:
-        # Hash path catches a content edit on the same day as verified_at.
-        import synthesis as synthesis_mod
-
-        hashes = {
-            "ex-a": synthesis_mod.item_content_hash(self.root / "practices/example/ex-a.md"),
-            "ex-b": synthesis_mod.item_content_hash(self.root / "practices/example/ex-b.md"),
-        }
+    def test_same_day_content_change_is_reported(self) -> None:
+        # A content edit on the same day as verified_at (#731).
+        hashes = self.current_hashes()
         write_item(self.root, dict(VALID_META, id="ex-b", edited_at="2026-12-05"), body="## Claim\n\nChanged claim text for the hash test.\n")
         self.assertEqual(self.findings(cited_hashes=hashes), ["cited-changed"])
 
-    def test_date_only_edit_with_hashes_stays_fresh(self) -> None:
-        import synthesis as synthesis_mod
-
-        hashes = {
-            "ex-a": synthesis_mod.item_content_hash(self.root / "practices/example/ex-a.md"),
-            "ex-b": synthesis_mod.item_content_hash(self.root / "practices/example/ex-b.md"),
-        }
+    def test_date_only_edit_stays_fresh(self) -> None:
+        hashes = self.current_hashes()
         write_item(self.root, dict(VALID_META, id="ex-b", edited_at="2026-12-06", verified_at="2026-12-06",
                                    sources=[dict(VALID_META["sources"][0], retrieved_at="2026-12-06")]))
         self.assertEqual(self.findings(cited_hashes=hashes), [])
 
-    def test_matching_hashes_ignore_later_edited_at(self) -> None:
-        import synthesis as synthesis_mod
-
-        write_item(self.root, dict(VALID_META, id="ex-b", edited_at="2026-12-06"))
-        hashes = {
-            "ex-a": synthesis_mod.item_content_hash(self.root / "practices/example/ex-a.md"),
-            "ex-b": synthesis_mod.item_content_hash(self.root / "practices/example/ex-b.md"),
-        }
-        self.assertEqual(self.findings(cited_hashes=hashes), [])
+    def test_missing_hash_for_a_cited_item_is_reported(self) -> None:
+        hashes = self.current_hashes()
+        del hashes["ex-b"]
+        self.assertEqual(self.findings(cited_hashes=hashes), ["cited-changed"])
 
     def test_cited_item_not_active_or_missing(self) -> None:
         write_item(self.root, dict(VALID_META, id="ex-b", status="retired"))

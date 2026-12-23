@@ -56,11 +56,24 @@ def hashes_for_cites(root: Path, cites: list[str], by_id: dict[str, validate.Ite
 
 
 def write_cited_hashes(path: Path, cited_hashes: dict[str, str]) -> None:
+    """Replace or append the `cited_hashes` block as text, so the rest of the frontmatter keeps its formatting."""
     text = path.read_text(encoding="utf-8")
-    meta, body = validate.split_frontmatter(text)
-    meta["cited_hashes"] = {k: cited_hashes[k] for k in meta["cites"]}
-    dumped = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True)
-    path.write_text(f"---\n{dumped}---\n{body}", encoding="utf-8")
+    meta, _ = validate.split_frontmatter(text)
+    end = text.index("\n---\n", 4)
+    head, rest = text[:end], text[end:]
+    lines = head.split("\n")
+    kept: list[str] = []
+    skipping = False
+    for line in lines:
+        if line.startswith("cited_hashes:"):
+            skipping = True
+            continue
+        if skipping and (line.startswith(" ") or not line.strip()):
+            continue
+        skipping = False
+        kept.append(line)
+    block = ["cited_hashes:"] + [f"  {k}: {cited_hashes[k]}" for k in meta["cites"]]
+    path.write_text("\n".join(kept + block) + rest, encoding="utf-8")
 
 
 def set_hashes(root: Path, synthesis_ids: list[str] | None) -> int:

@@ -52,6 +52,17 @@ class SynthesisHashTest(unittest.TestCase):
         self.assertEqual(meta["cited_hashes"]["ex-a"], synthesis.item_content_hash(self.root / "practices/example/ex-a.md"))
         self.assertEqual(meta["verified_at"], SYNTH_META["verified_at"])
 
+    def test_set_hashes_keeps_other_frontmatter_text_and_is_idempotent(self) -> None:
+        path = write_synthesis(self.root, dict(SYNTH_META))
+        before = path.read_text(encoding="utf-8")
+        self.assertEqual(synthesis.set_hashes(self.root, ["synth-sample"]), 0)
+        once = path.read_text(encoding="utf-8")
+        self.assertEqual(synthesis.set_hashes(self.root, ["synth-sample"]), 0)
+        self.assertEqual(path.read_text(encoding="utf-8"), once)
+        head_before = before.split("\ncited_hashes:")[0]
+        self.assertTrue(once.startswith(head_before))
+        self.assertEqual(once.count("cited_hashes:"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
