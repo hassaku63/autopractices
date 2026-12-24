@@ -417,6 +417,16 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(self.kinds(findings), ["not-fetchable"])
         self.assertEqual(freshness.issue_findings(findings), [])
 
+    def test_issue_findings_names_the_findings_that_open_an_issue(self) -> None:
+        self.assertEqual(
+            freshness.ISSUE_FINDINGS,
+            {"overdue", "broken", "moved", "quote-missing", "cited-changed", "cited-inactive"},
+        )
+        self.assertFalse(hasattr(freshness, "ISSUE_KINDS"))
+        for kind in freshness.ISSUE_FINDINGS:
+            findings = [{"kind": kind, "detail": "d"}]
+            self.assertEqual(freshness.issue_findings(findings), findings)
+
 
 CC_URL = "https://code.claude.com/docs/en/memory.md"
 CC_QUOTE = "Keep each instruction concrete enough to check."

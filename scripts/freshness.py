@@ -47,7 +47,7 @@ SCANNED_SYNTHESIS_STATUSES = {"draft", "active"}
 MAX_NEW_ISSUES = 10
 SPREAD_WEEKS = 4  # due dates fall in one of 4 weekly slots per item (ADR 0010)
 SCANNED_STATUSES = {"draft", "active", "deprecated"}
-ISSUE_KINDS = {"overdue", "broken", "moved", "quote-missing", "cited-changed", "cited-inactive"}
+ISSUE_FINDINGS = {"overdue", "broken", "moved", "quote-missing", "cited-changed", "cited-inactive"}
 # Anthropic sources are read through Claude Code's WebFetch, never by the fetcher (owner decision, #252 and #256).
 CLAUDE_CODE_DOMAINS = ("anthropic.com", "claude.com")
 LOCATOR_WORDS = 4
@@ -341,7 +341,7 @@ def merge_claude_code(report: dict, result: dict | None) -> dict:
 def issue_findings(findings: list[dict]) -> list[dict]:
     """Findings that justify an issue. not-fetchable and pinned-changed only accompany an overdue item."""
     kinds = {f["kind"] for f in findings}
-    if not kinds & ISSUE_KINDS:
+    if not kinds & ISSUE_FINDINGS:
         return []
     return findings
 
@@ -351,7 +351,7 @@ def issue_label(findings: list[dict]) -> str:
 
 
 def issue_subject(findings: list[dict]) -> str:
-    """The finding kinds, in order of first appearance: "overdue, quote missing"."""
+    """The findings, in order of first appearance: "overdue, quote missing"."""
     return ", ".join(dict.fromkeys(f["kind"].replace("-", " ") for f in findings))
 
 
