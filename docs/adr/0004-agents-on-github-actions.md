@@ -33,8 +33,8 @@ Superseded by ADR 0005: runs use the owner's Claude subscription, and its usage 
 ### Dependabot updates
 
 - Dependabot (`.github/dependabot.yml`) proposes updates of actions and Python packages once a week, seven days after a release at the earliest.
-- `scripts/dependencies.py` merges a Dependabot pull request without the owner when it changes only `uv.lock`, CI passed, and each changed package keeps its source and its major version (below 1.0, also its minor version). It runs daily in `.github/workflows/watch.yml`, reads the pull request through the GitHub API, and never runs its code.
-- The owner merges every other Dependabot pull request, including all updates of actions. Actions run in jobs that hold secrets, and the job's `GITHUB_TOKEN` cannot change workflow files.
+- `scripts/dependencies.py` merges a Dependabot pull request without the owner when every commit is a verified Dependabot commit, it changes only `uv.lock`, CI passed, no package is added or removed, and each changed package keeps its source and its major version (below 1.0, also its minor version). It runs daily in `.github/workflows/watch.yml`, reads the pull request through the GitHub API, and never runs its code.
+- The owner merges every other Dependabot pull request, including all updates of actions, because actions run in jobs that hold secrets, and because the `GITHUB_TOKEN` of the merge job cannot change workflow files.
 
 ## Consequences
 
