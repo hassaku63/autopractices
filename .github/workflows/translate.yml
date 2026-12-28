@@ -1,7 +1,7 @@
 name: translate
 
 # Nightly Japanese translation of changed documents into ja/ (ADR 0002, ADR 0011), in the night window (ADR 0010).
-# translate (plan without LLM; translator with read-only tools, no network tools) -> publish (no LLM; ja/-only pull request).
+# translate (plan without LLM; translator and checker with read-only tools, no network tools) -> publish (no LLM; ja/-only pull request).
 
 on:
   schedule:
@@ -16,6 +16,8 @@ concurrency:
 
 env:
   TRANSLATE_MODEL: claude-sonnet-5-5
+  # The verifier's model (owner decision, #803). Must equal VERIFIER_MODEL in agent.yml (tests/test_translate.py).
+  CHECK_MODEL: claude-opus-5-5
 
 jobs:
   translate:
@@ -38,6 +40,7 @@ jobs:
         run: |
           make translate-plan
           echo "schema=$(jq -c 'del(."$schema")' schema/agent-translation.schema.json)" >> "$GITHUB_OUTPUT"
+          echo "check_schema=$(jq -c 'del(."$schema")' schema/agent-translation-check.schema.json)" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
@@ -56,12 +59,38 @@ jobs:
             --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
             --max-turns 40
             --json-schema '${{ steps.plan.outputs.schema }}'
-      - name: Check and save the translation
-        if: steps.plan.outputs.count != '0'
-        run: make translate-save
+      - id: draft
+        name: Save the drafts for the checker
+        if: steps.plan.outputs.translate != '0' && steps.plan.outputs.translate != ''
+        run: |
+          # Every claude-code-action step writes the same execution file, so keep a copy per step.
+          if [ -n "$EXEC" ]; then cp "$EXEC" .cache/translate/exec-translator.json; fi
+          make translate-draft
         env:
           TRANSLATION: ${{ steps.translator.outputs.structured_output }}
-          EXEC_TRANSLATOR: ${{ steps.translator.outputs.execution_file }}
+          EXEC: ${{ steps.translator.outputs.execution_file }}
+      - id: checker
+        name: Checker (new session; read-only tools, no network tools)
+        if: steps.draft.outputs.count != '0' && steps.draft.outputs.count != ''
+        uses: anthropics/claude-code-action@v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Follow the instructions in agents/translation-checker.md.
+          claude_args: >-
+            --model ${{ env.CHECK_MODEL }}
+            --permission-mode default
+            --allowedTools Read,Grep,Glob
+            --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
+            --max-turns 40
+            --json-schema '${{ steps.plan.outputs.check_schema }}'
+      - name: Apply the corrections, compare, and save the translation
+        if: steps.plan.outputs.count != '0' && steps.plan.outputs.count != ''
+        run: make translate-save
+        env:
+          CHECK: ${{ steps.checker.outputs.structured_output }}
+          EXEC_TRANSLATOR: .cache/translate/exec-translator.json
+          EXEC_CHECKER: ${{ steps.checker.outputs.execution_file }}
       - if: steps.plan.outputs.count != '0'
         uses: actions/upload-artifact@v7.0.2
         with:

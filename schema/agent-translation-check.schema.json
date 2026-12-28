@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Translation checker output (agents/translation-checker.md)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["documents"],
+  "properties": {
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "corrections"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+\\.md$", "maxLength": 200 },
+          "corrections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["old", "new", "kind", "reason"],
+              "properties": {
+                "old": { "type": "string", "minLength": 1, "maxLength": 4000 },
+                "new": { "type": "string", "maxLength": 4000 },
+                "kind": { "enum": ["meaning", "wording"] },
+                "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
