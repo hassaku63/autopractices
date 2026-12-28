@@ -5,8 +5,8 @@ status: active
 cites:
   - wid-k8s-no-automount-token
   - wid-k8s-no-token-secrets
-verified_at: 2026-12-23
-edited_at: 2026-12-23
+verified_at: 2026-12-28
+edited_at: 2026-12-28
 review_interval_days: 180
 cited_hashes:
   wid-k8s-no-automount-token: 2ab1455f820b9de0
@@ -38,7 +38,7 @@ Does this Kubernetes workload need a service account token, and if so how should
 
 `wid-k8s-no-token-secrets` says short lifetime does not replace `automountServiceAccountToken: false` for Pods that never call the API.
 
-Presence of a token is a separate question from how a needed token is minted. Workloads that never use the API should not carry one.
+Presence of a token is a separate question from how a needed token is obtained. A Pod with no use for the token should not have one mounted.
 
 ### When a token is needed, obtain a time-bound TokenRequest credential, not a long-lived token Secret
 
@@ -47,19 +47,20 @@ Presence of a token is a separate question from how a needed token is minted. Wo
 
 `wid-k8s-no-automount-token` says workloads that need a token should use time-bound credentials, and points to `wid-k8s-no-token-secrets` for how to obtain them. An account-level automount setting is only a default; a Pod that needs a token can still mount one.
 
-`wid-k8s-no-token-secrets` forbids creating a `kubernetes.io/service-account-token` Secret for a workload, CI job, or external tool: such a token never expires and is never rotated, so a leak stays useful until the Secret is deleted. Since Kubernetes 1.22, a Pod that only talks to the API server from inside the cluster already receives a projected token the kubelet fetches through TokenRequest and refreshes on its own; nothing extra needs to be created for that case. For other audiences, paths, or out-of-cluster use, request a short-lived token through TokenRequest (for example `kubectl create token`), or use another auth path the item lists when a service account token is not required.
+`wid-k8s-no-token-secrets` says not to create a `kubernetes.io/service-account-token` Secret for a workload, CI job, or external tool unless a permanent token is truly unavoidable; then it asks who owns it, where it is stored, and how it is revoked. Such a token never expires and is never rotated, so a leak stays useful until the Secret is deleted. Since Kubernetes 1.22, Pods already receive a projected token the kubelet fetches through TokenRequest and refreshes on its own; for a Pod that only talks to the API server, nothing extra needs to be created. For anything else, the item says to request a time-bound token through TokenRequest, for example with `kubectl create token`. It treats a token at a different path or for another audience, and a process outside the cluster, as two separate cases; Applying it lists both.
 
-Read as one sequence: need a token → time-bound TokenRequest (or projected volume / equivalent request); do not keep a permanent Secret token around as the answer to "something needs API access".
+Read together: if a Pod needs a token, obtain a time-bound one through TokenRequest; do not keep a permanent Secret token around as the answer to "something needs API access" unless one is truly unavoidable.
 
 ## Applying it
 
 - Does anything in the Pod use the service account token? If not, set `automountServiceAccountToken: false` on the ServiceAccount or the Pod. (`wid-k8s-no-automount-token`)
-- Which value takes effect for this Pod? Check the Pod spec first, then the ServiceAccount. (`wid-k8s-no-automount-token`)
+- Which `automountServiceAccountToken` value takes effect for this Pod? Check the Pod spec first, then the ServiceAccount if the Pod leaves the field unset. (`wid-k8s-no-automount-token`)
 - Does the process run inside a Pod and only talk to the API server? Then the default projected token is enough; nothing needs to be created. (`wid-k8s-no-token-secrets`)
-- Does it need another path or audience, or does it run outside the cluster? Prefer TokenRequest or a non-service-account auth path the item names; do not create a long-lived token Secret. (`wid-k8s-no-token-secrets`)
+- Does it need the token at a different path, or for an audience other than the API server? Use a `serviceAccountToken` projected volume source, or call TokenRequest from the application. (`wid-k8s-no-token-secrets`)
+- Does it run outside the cluster? Look first at the ways `wid-k8s-no-token-secrets` lists to authenticate without a service account token: OIDC tokens from an identity provider, accounts from an external IAM service, or client certificates issued through the CertificateSigningRequest API. If a service account token is still needed, request a short-lived one each time instead of storing a permanent one. (`wid-k8s-no-token-secrets`)
 
 ## What cannot be said
 
 - Neither item states this two-step sequence as a general rule; the sequence is a pattern across them.
-- The items assume a current cluster (projected tokens since 1.22). They do not prescribe RBAC scopes beyond noting that short lifetime does not replace least-privilege RBAC.
+- `wid-k8s-no-token-secrets` assumes a current cluster: it says clusters older than 1.22 still mount a static Secret token into Pods by default. Neither item prescribes RBAC scopes; `wid-k8s-no-token-secrets` notes only that short lifetime does not replace least-privilege RBAC.
 - Other workload-identity mechanisms (cloud IAM federation, projected volume details beyond what the items say) were not checked here.
