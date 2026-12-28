@@ -3,7 +3,7 @@
 
 # multitenancy
 
-多数のテナントにサービスを提供するシステムの設計。データ、コンピュート、アイデンティティにおけるテナント分離（分離に使う row-level security を含む）、テナントコンテキストの伝播、noisy-neighbor の制限を扱う。特定のクラウドプロバイダーに固有のプラクティスは扱わない。範囲と上限は `practices/domains.yaml` にある。
+多数のテナントにサービスを提供するシステムの設計。データ、コンピュート、アイデンティティにおけるテナント分離（分離に使う row-level security を含む）、テナントコンテキストの伝播、noisy-neighbor の制限を扱う。特定のクラウドプロバイダーに固有の practice は扱わない。範囲と上限は `practices/domains.yaml` にある。
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 

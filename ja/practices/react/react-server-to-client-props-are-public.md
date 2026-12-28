@@ -5,19 +5,19 @@
 
 ## Claim
 
-Server Component が Client Component に渡す props は、client 境界向けにシリアライズされる。したがって、その中のすべてのフィールドをブラウザで読めるものとして扱う。Client Component が必要とする値だけを渡す。secrets や private フィールドを含むレコード全体を渡さない。React の experimental な taint API は、その境界を越えてはならないオブジェクトや一意の secret に印を付けられる。ただし experimental であり、何を渡すかの選択の代わりにはならない。
+Server Component が Client Component に渡す props は、client 境界向けにシリアライズされる。したがって、その中のすべてのフィールドをブラウザで読めるものとして扱う。Client Component が必要とする値だけを渡す。シークレットや private フィールドを含むレコード全体を渡さない。React の experimental な taint API は、その境界を越えてはならないオブジェクトや一意のシークレットに印を付けられる。ただし experimental であり、何を渡すかの選択の代わりにはならない。
 
 ## Decision questions
 
-- Server Component が、データベースの行、ユーザーレコード、または類似のオブジェクトを Client Component に prop として渡していないか。クライアント上の UI が必要とするフィールドだけを選び、残りはサーバーに残す。taint のドキュメントは、それらのフィールドを選ぶことを主たる制御とし、tainting は、機密オブジェクトがそのまま渡されてしまった場合に備える安全策としてだけ使うとしている。
+- Server Component が、データベースの行、ユーザーレコード、または類似のオブジェクトを Client Component に prop として渡していないか。クライアント上の UI が必要とするフィールドだけを選び、残りはサーバーに残す。taint のドキュメントは、それらのフィールドを選ぶことを主な対策とし、tainting は、機密オブジェクトがそのまま渡されてしまった場合に備える安全策としてだけ使うとしている。
 - その prop 内のフィールドをユーザーがブラウザで読んだら有害か。有害ならサーバーに残し、より狭い値を渡す。
-- `experimental_taintObjectReference` または `experimental_taintUniqueValue` だけを制御として頼っていないか。これらの API は experimental であり、主に taint された値がそのまま渡されることを防ぎ、ドキュメントはセキュリティのために tainting だけに頼らないよう述べている。
+- `experimental_taintObjectReference` または `experimental_taintUniqueValue` だけを対策として頼っていないか。これらの API は experimental であり、主に taint された値がそのまま渡されることを防ぎ、ドキュメントはセキュリティのために tainting だけに頼らないよう述べている。
 - 機密の値が Server-to-Client の prop ではなく、Server Function の引数または戻り値か。その経路は `react-server-functions-untrusted-input` が扱う。
 
 ## Misuse and limits
 
 - `'use client'` ページのシリアライズ規則は、どの prop 型が境界を越えられるかを定める。シリアライズ可能な値がすべてユーザーに見せて安全だとはしない。
-- taint されたオブジェクトのクローンや派生は、secret をなお保持する untainted な値を生みうる。taint のページは、派生値とクローンが自動的には保護されないと警告している。
+- taint されたオブジェクトのクローンや派生は、シークレットをなお保持する untainted な値を生みうる。taint のページは、派生値とクローンが自動的には保護されないと警告している。
 - Taint API は、experimental な React ビルド上の React Server Components でのみ利用可能であり、まだ stable release にはない。
 
 ## Sources

@@ -3,7 +3,7 @@
 
 # agent-workflow
 
-開発で AI コーディングエージェントを動かすこと。git worktree で隔離した並列セッション、sandbox と permission mode、エージェントへのタスクの引き渡し、その出力のレビューとマージを扱う。エージェントと無関係な git の実践は範囲外である。指示、skill、hook、チェックの内容は harness-upkeep に属する。範囲と上限: `practices/domains.yaml`。
+開発で AI コーディングエージェントを動かすこと。git worktree で隔離した並列セッション、sandbox と permission mode、エージェントへのタスクの引き渡し、その出力のレビューとマージを扱う。エージェントと無関係な git のプラクティスは範囲外である。指示、skill、hook、チェックの内容は harness-upkeep に属する。範囲と上限: `practices/domains.yaml`。
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 

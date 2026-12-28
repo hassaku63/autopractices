@@ -52,7 +52,7 @@ kind のない issue のタイトルは `<area>[/<id>]: <subject>`、単一の a
 
 GitHub は、push 権限のないユーザーが issue を開くときに渡したラベルを落とす（REST API、「Create an issue」、`labels`：https://docs.github.com/en/rest/issues/issues#create-an-issue）。このリポジトリ外の agent、またはラベルできないトークンを持つツールは、上記の形式のタイトルだけでラベルなしの issue を開く。`.github/workflows/label-issues.yml`（`scripts/issue_labels.py`）は、そのような issue にタイトルからラベルを付ける。これはフォールバックであり、チェックではない（owner の決定、#684）：
 
-- issue が開かれたときに実行され、`issues: write` を持ち、LLM も secrets もない。タイトルは環境変数からデータとしてのみ読む。
+- issue が開かれたときに実行され、`issues: write` を持ち、LLM もシークレットもない。タイトルは環境変数からデータとしてのみ読む。
 - issue がすでに段階ラベル（`observation`、`proposal`、または `ready`）または kind ラベルを持つときは何もしない。
 - 接頭辞は、最初の `(` または `:` より前のテキストであり、大文字小文字は問わない。`candidate`、`drift`、`stale`、`harness`、`rights` は自身のラベルのみを付ける。`content-fix` は、そのテンプレートと同様に `observation` と `content-fix` を付ける。
 - それ以外のタイトルは `observation` のみを得る。これは `AGENTS.md` のフローにおける最初の段階ラベルである。kind のないタイトル（`cli: ...` など）、形式のないタイトル、および `observation(` または `proposal(` で始まるタイトルが対象である。段階はタイトルから読まれない。owner はラベルを変えて issue を `proposal` または `ready` に進める。

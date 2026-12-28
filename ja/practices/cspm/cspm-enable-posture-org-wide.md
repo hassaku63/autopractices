@@ -12,12 +12,12 @@
 - Google Cloud Security Command Center のデプロイは組織をカバーするか、ひとつのプロジェクトか。プロジェクトレベルの finding に頼る前に、プロジェクト外のデータを要する検出サービスがないか確認する。
 - 既存および将来のどの AWS アカウントが Security Hub CSPM の構成にカバーされるか。ルートまたは organizational unit でのポリシー関連付けを確認し、そのあと self-managed や別ポリシーを使うアカウントの例外を確認する。
 - 中央構成の下で、利用中の AWS Regions は home と linked Regions に含まれるか。opt-in Region では、アカウントがその Region を有効化したか確認する。local auto-enablement の下では、アカウントが動く各 Region を確認する。
-- AWS Config は、有効にした Security Hub CSPM の standards と controls が要するリソースタイプを記録しているか。
+- AWS Config は、有効にした Security Hub CSPM の標準とコントロールが要するリソースタイプを記録しているか。
 
 ## Misuse and limits
 
 - AWS Security Hub CSPM の local auto-enablement は、現在の Region の新規アカウントをカバーする。それを使うなら、既存アカウントと他の Region は別に確認する。
-- 中央での有効化だけでは、各 finding 種別が生成できることにはならない。カバレッジを判断する前に、controls のデータ前提条件を確認する。
+- 中央での有効化だけでは、各 finding 種別が生成できることにはならない。カバレッジを判断する前に、コントロールのデータ前提条件を確認する。
 
 ## Sources
 

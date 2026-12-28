@@ -28,8 +28,8 @@ GitHub Actions の workflow が、repository の管理下にないコードや�
 どの item も、危険の大きさを job や workflow が保持するものに結び付けている。
 - `gha-checkout-persist-credentials`: checkout が保存する git の認証情報は、認証付きの `git` を実行する後続の step から使える。
 - `gha-token-permissions-review`: 各 `write` スコープは、それを使う 1 つの job に付ける。公開を担う job が 1 つあるからといって、workflow 全体に付けない。この item は、サードパーティの action が、必要のない write スコープを持つ job で動いていないかを問う。
-- `gha-audit-third-party-action-source`: action が侵害されると、攻撃者が repository の secret とトークンの書き込み権限を使えるようになる。この item は、その action を実行する job がどの secret と write スコープを使えるかを問う。
-- `gha-pull-request-target-blocked-public`: `pull_request_target` は、secret や書き込み可能なトークンが必要な job にだけ残す。そしてコントリビューターのコードを扱う処理とは分離する。この item は、特権が必要な部分を、pull request のコードを checkout も実行もせずに動かせるかを問う。
+- `gha-audit-third-party-action-source`: action が侵害されると、攻撃者が repository のシークレットとトークンの書き込み権限を使えるようになる。この item は、その action を実行する job がどのシークレットと write スコープを使えるかを問う。
+- `gha-pull-request-target-blocked-public`: `pull_request_target` は、シークレットや書き込み可能なトークンが必要な job にだけ残す。そしてコントリビューターのコードを扱う処理とは分離する。この item は、特権が必要な部分を、pull request のコードを checkout も実行もせずに動かせるかを問う。
 - `gha-checkout-unsafe-pr-optout`: checkout より後の step が fork のファイルをビルド、インストール、実行するなら、その作業は `pull_request` workflow に移す。
 - `gha-cache-poisoning-release-workflows`: 復元した Actions cache は、job に与えられるコンテンツである。cache は 1 つの workflow に限定されない。そのため、同じ branch の信頼度の低い実行がエントリを汚染し、信頼度の高い公開用 job が後でそれを復元することがある。release やその他の信頼度の高い公開用 workflow には `cache-mode: none` を設定し、cache の復元も保存もしないようにする。release の artifact を公開する job や、公開に使う強い write スコープを持つ job では、キャッシュを有効にしたままにしない。
 
@@ -42,7 +42,7 @@ GitHub Actions の workflow が、repository の管理下にないコードや�
 
 4 件の item が、ある job や実行が別の job や実行に影響を及ぼす経路を挙げている。
 - `gha-audit-third-party-action-source`: 同じ workflow 内の job は互いに影響しうる。たとえば環境変数、共有ディレクトリ、Docker socket を通じてである。
-- `gha-no-self-hosted-runners-public-repo`: self-hosted runner は、job の終了後も侵害されたままになりうる。1 つの job しか実行しないという保証はない。同じマシンを共有する別の job が、コマンドラインで渡された secret を読める。organization や enterprise のレベルで登録した runner は、複数の repository に使われることがある。
+- `gha-no-self-hosted-runners-public-repo`: self-hosted runner は、job の終了後も侵害されたままになりうる。1 つの job しか実行しないという保証はない。同じマシンを共有する別の job が、コマンドラインで渡されたシークレットを読める。organization や enterprise のレベルで登録した runner は、複数の repository に使われることがある。
 - `gha-pull-request-target-blocked-public`: `workflow_run` workflow は、それを起動した実行がアップロードした artifact を信頼できないデータとして扱うべきである。その内容は fork が制御できるからである。
 - `gha-cache-poisoning-release-workflows`: Actions cache は、同じ repository と branch の workflow 実行の間で共有される。そのため、workflow を分けても、別の実行が書き込んだ cache から公開用 job は隔離されない。
 
@@ -53,32 +53,32 @@ GitHub Actions の workflow が、repository の管理下にないコードや�
 - Label: inferred
 - Items: `gha-token-permissions-review`, `gha-checkout-persist-credentials`, `gha-reusable-workflow-named-secrets`, `gha-secret-redaction-limits`, `gha-no-self-hosted-runners-public-repo`, `gha-cache-poisoning-release-workflows`
 
-これらの item は、別々の危険に対する別々の対策を述べている。ほとんどは job が保持するものを制限する。一方、ログの伏せ字化は、どの secret の値が実行ログに出るかを制限する。
+これらの item は、別々の危険に対する別々の対策を述べている。ほとんどは job が保持するものを制限する。一方、ログの伏せ字化は、どのシークレットの値が実行ログに出るかを制限する。
 
 | 対策 | 制限するもの | item が対象外と述べているもの |
 |---|---|---|
-| `permissions:` (`gha-token-permissions-review`) | `GITHUB_TOKEN` のスコープ | job に渡された secret |
+| `permissions:` (`gha-token-permissions-review`) | `GITHUB_TOKEN` のスコープ | job に渡されたシークレット |
 | `persist-credentials: false` (`gha-checkout-persist-credentials`) | checkout が後続の step のために保存する git の認証情報 | item には記載がない |
-| `secrets: inherit` や `toJson(secrets)` の代わりに名前を指定した secret (`gha-reusable-workflow-named-secrets`) | 呼び出された workflow や runner が受け取る secret | item には記載がない |
-| ログの伏せ字化 (`gha-secret-redaction-limits`) | 実行ログに現れる secret の値（完全一致するものを伏せる） | 構造化された secret の個々のフィールド、登録されていない派生値、job が一度も使わなかった secret、他のホストに送られる secret |
-| required reviewers を設定した environment (`gha-no-self-hosted-runners-public-repo`) | environment の secret へのアクセス | job が動く self-hosted のマシン。これは隔離されないままである |
+| `secrets: inherit` や `toJson(secrets)` の代わりに名前を指定したシークレット (`gha-reusable-workflow-named-secrets`) | 呼び出された workflow や runner が受け取るシークレット | item には記載がない |
+| ログの伏せ字化 (`gha-secret-redaction-limits`) | 実行ログに現れるシークレットの値（完全一致するものを伏せる） | 構造化されたシークレットの個々のフィールド、登録されていない派生値、job が一度も使わなかったシークレット、他のホストに送られるシークレット |
+| required reviewers を設定した environment (`gha-no-self-hosted-runners-public-repo`) | environment のシークレットへのアクセス | job が動く self-hosted のマシン。これは隔離されないままである |
 | GitHub-hosted runner (`gha-no-self-hosted-runners-public-repo`) | job の終了後も続く侵害。各 job は新しい仮想マシンで始まるためである | item には記載がない |
 | `cache-mode: none` (`gha-cache-poisoning-release-workflows`) | その job や workflow の Actions cache の復元と保存 | artifact や workspace など、その他の共有経路 |
 
-job に存在する危険を 1 つずつ確認する。たとえば、読み取り専用の `GITHUB_TOKEN` では repository への書き込みは認可されないが、job 内のコードは渡された secret を依然として読める。また、トークンのスコープを絞り、GitHub-hosted runner を使っても、公開用 job が汚染された cache を復元する問題への対策にはならない。
+job に存在する危険を 1 つずつ確認する。たとえば、読み取り専用の `GITHUB_TOKEN` では repository への書き込みは認可されないが、job 内のコードは渡されたシークレットを依然として読める。また、トークンのスコープを絞り、GitHub-hosted runner を使っても、公開用 job が汚染された cache を復元する問題への対策にはならない。
 
 ### For third-party code, fixing the version, reading the source, and limiting its reach are separate steps
 
 - Label: inferred
 - Items: `gha-lockfile-over-sha-pinning`, `gha-audit-third-party-action-source`, `gha-token-permissions-review`, `gha-checkout-persist-credentials`, `gha-reusable-workflow-named-secrets`
 
-`gha-audit-third-party-action-source` は、lockfile や SHA pin はどのコードが実行されるかを固定すると述べる。`gha-lockfile-over-sha-pinning` は、lockfile は安全性のレビューではないと述べる。`gha-token-permissions-review` は、サードパーティの action が、必要のない write スコープを持つ job で動いていないかを問う。残る 2 件の item は、サードパーティのコードについて書かれたものではない。`gha-checkout-persist-credentials` は、後続の step が認証付きの `git` を必要としない限り、checkout の認証情報を保存したままにしないよう述べる。`gha-reusable-workflow-named-secrets` は、呼び出された workflow が受け取る secret を制限する。5 件の item を通して見ると、手順は action と reusable workflow で異なる。
+`gha-audit-third-party-action-source` は、lockfile や SHA pin はどのコードが実行されるかを固定すると述べる。`gha-lockfile-over-sha-pinning` は、lockfile は安全性のレビューではないと述べる。`gha-token-permissions-review` は、サードパーティの action が、必要のない write スコープを持つ job で動いていないかを問う。残る 2 件の item は、サードパーティのコードについて書かれたものではない。`gha-checkout-persist-credentials` は、後続の step が認証付きの `git` を必要としない限り、checkout の認証情報を保存したままにしないよう述べる。`gha-reusable-workflow-named-secrets` は、呼び出された workflow が受け取るシークレットを制限する。5 件の item を通して見ると、手順は action と reusable workflow で異なる。
 
 | 手順 | step で使う action | reusable workflow (`jobs.<job_id>.uses`) |
 |---|---|---|
 | 実行するコードを固定する | `gh actions-lock` で再生成する lockfile のエントリ。lockfile がない場合は従来の SHA pinning (`gha-lockfile-over-sha-pinning`) | 完全な commit SHA。lockfile はこれらの呼び出しを対象としないためである (`gha-lockfile-over-sha-pinning`) |
 | 何をするかを読む | 実行される commit のソースコード。参照先が別の commit や tag に移るたびに読み直す (`gha-audit-third-party-action-source`) | 別の owner の reusable workflow には同じレビューを行う (`gha-audit-third-party-action-source`) |
-| アクセスできる範囲を制限する | その job に必要のない write スコープを持たせない (`gha-token-permissions-review`)。保存した git の認証情報を job に残さない (`gha-checkout-persist-credentials`) | 呼び出される workflow が必要とする secret だけを名前で渡す (`gha-reusable-workflow-named-secrets`。この item は、その workflow が別の owner のものだとは述べていない) |
+| アクセスできる範囲を制限する | その job に必要のない write スコープを持たせない (`gha-token-permissions-review`)。保存した git の認証情報を job に残さない (`gha-checkout-persist-credentials`) | 呼び出される workflow が必要とするシークレットだけを名前で渡す (`gha-reusable-workflow-named-secrets`。この item は、その workflow が別の owner のものだとは述べていない) |
 
 どの手順も、他の手順の代わりにはならない。固定しただけで一度も読んでいない action は、未読のままである。読んだ action でも、広い write スコープを持つ job で動けば、そのスコープを持つ。`gha-lockfile-over-sha-pinning` は、固定や更新の前に action を読むよう述べる。したがって、依存関係の更新でもレビューが必要である。
 
@@ -112,16 +112,16 @@ cache の経路に対する修正は、信頼度の高い側で復元と保存�
 
 ## Applying it
 
-- この job は何を保持しているか。トークンのスコープ、保存された git の認証情報、secret、Actions cache を復元するかどうかを列挙する。self-hosted runner なら、マシン上に何があるかも列挙する。各 step と各サードパーティ action が実際に必要とするのはどれか。
+- この job は何を保持しているか。トークンのスコープ、保存された git の認証情報、シークレット、Actions cache を復元するかどうかを列挙する。self-hosted runner なら、マシン上に何があるかも列挙する。各 step と各サードパーティ action が実際に必要とするのはどれか。
 - この workflow は、release の artifact を公開するか、公開に使う強い write スコープを持つか。そうであれば `cache-mode: none` を設定し、cache の復元も保存もしないようにする (`gha-cache-poisoning-release-workflows`)。
 - コントリビューターやサードパーティが制御するコードを実行したり、コンテンツを読んだりする step はあるか。あるなら、その作業を、保持するものがより少ない別の job や workflow に移せるか。step がビルド、インストール、実行する fork のファイルについては、`gha-checkout-unsafe-pr-optout` が作業を `pull_request` workflow に移す。`gha-pull-request-target-blocked-public` は、特権が必要な部分を、pull request のコードを checkout も実行もせずに動かせるかを問う。
 - 分離した後、何がまだ job 同士をつないでいるか。環境変数、共有ディレクトリや Docker socket、実行の間の artifact、同じ branch の Actions cache、共有の self-hosted runner を調べる。
-- job が保持するそれぞれのものは、どの対策で制限されるか。トークンは `permissions:`、git の認証情報は `persist-credentials`、secret は名前指定の secret、Actions cache は `cache-mode`、マシンは runner の種類を確認する。ある対象への対策は、他の対象への対策にはならない。
+- job が保持するそれぞれのものは、どの対策で制限されるか。トークンは `permissions:`、git の認証情報は `persist-credentials`、シークレットは名前指定のシークレット、Actions cache は `cache-mode`、マシンは runner の種類を確認する。ある対象への対策は、他の対象への対策にはならない。
 - サードパーティの action や reusable workflow を追加するか、別の commit や tag に移すか。その場合は 3 つの手順をすべて確認する。
   - バージョンは固定されているか。lockfile、lockfile がない場合は従来の SHA pinning、`jobs.<job_id>.uses` は完全な SHA による。
   - その commit のソースコードを読んだか。
   - job 内でアクセスできる範囲は制限されているか。
-- secret から派生したものを出力、エンコード、署名する step はあるか。伏せ字化は文字列の完全一致で行われる (`gha-secret-redaction-limits`)。
+- シークレットから派生したものを出力、エンコード、署名する step はあるか。伏せ字化は文字列の完全一致で行われる (`gha-secret-redaction-limits`)。
 - ガードや check が実行をブロックしたか。それが守る経路を特定する。そのうえで、提案された変更が、同じ流れを守られていない経路に移すものではないかを問う。たとえば、別の取得コマンド、別の trigger、別の式の構文、信頼度の高い公開用 workflow での cache の復元である（default branch 上で実行される多くの低信頼の trigger で cache がデフォルトで読み取り専用になっても、その復元は安全にならない）。
 
 ## What cannot be said
@@ -129,6 +129,6 @@ cache の経路に対する修正は、信頼度の高い側で復元と保存�
 - 引用した item のいずれも、これらの原則を一般的な形では述べていない。各原則は、その下に挙げた item に共通する傾向であり、それらの item が示す範囲でのみ成り立つ。
 - ここでの対策、ガード、job 間の経路は、11 件の item が述べるものである。item はこれらの一覧が網羅的だとは述べておらず、この synthesis もそうは主張しない。
 - item は、経路を危険の大きさで順位付けしておらず、それぞれがどのくらいの頻度で悪用されるかも述べていない。
-- `gha-reusable-workflow-named-secrets` は、reusable workflow における environment の secret について、source 間の食い違いを記録している。この synthesis はそれを解決しない。
+- `gha-reusable-workflow-named-secrets` は、reusable workflow における environment のシークレットについて、source 間の食い違いを記録している。この synthesis はそれを解決しない。
 - いくつかの詳細は、item が記録するバージョンとプラットフォームに依存する。checkout v6 と v7、zizmor 1.17.0、そして github.com で 2026-12-02 に始まる、GitHub のデフォルトの `pull_request_target` ブロックの強制である。この強制は、一般提供前にそのデフォルトのポリシーを使っていた repository が対象である。
 - これらの原則は GitHub Actions だけを対象とする。他の CI システムに当てはまるかは確認していない。

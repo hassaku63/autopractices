@@ -15,8 +15,8 @@
 
 ## Misuse and limits
 
-- Histogram の percentile は推定値である。クエリ時に percentile と lookback window を選び、バケットがもたらす誤差を考慮する。
-- 単一インスタンスについては、設定された quantile と時間窓が要件を満たすなら summary が有用な場合がある。observation の sum と count は、平均を計算するために集約できる。
+- Histogram の percentile は推定値である。クエリ時に percentile とルックバックウィンドウを選び、バケットがもたらす誤差を考慮する。
+- 単一インスタンスについては、設定された quantile と時間ウィンドウが要件を満たすなら summary が有用な場合がある。observation の sum と count は、平均を計算するために集約できる。
 
 ## Sources
 

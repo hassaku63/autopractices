@@ -11,7 +11,7 @@ agentのworktreeは追跡ファイルだけの新しいcheckoutである。main 
 
 - このリポジトリの新規cloneは、テストやアプリ起動の前に何が必要か（依存のインストール、生成コード、ローカル設定）？ それはagentが実行できる一つのsetup手順として書かれているか？
 - すべてのworktreeに必要なgitignore対象ファイルは何か。リポジトリルートの `.worktreeinclude` に列挙されているか？
-- agentのworktreeにそれらのファイルを見せるべきか？ コピーしたsecretsファイルは、そこで働くagentが読める。
+- agentのworktreeにそれらのファイルを見せるべきか？ コピーしたシークレットファイルは、そこで働くagentが読める。
 - worktreeでのagent実行が欠けたファイルやmoduleで失敗したとき、原因は変更対象のコードではなく環境か？
 - worktreeは、削除や掃除の前に保存すべき無視されたローカルファイル（メモ、ローカルDB、`.env` の編集）を持っているか？
 

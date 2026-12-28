@@ -9,17 +9,17 @@
 
 ## Decision questions
 
-- あるサービスの `environment` がパスワード、API キー、または証明書の値を直接持っているか。Docker の secrets ページはそのようなデータを secret とみなしている。
-- どのサービスが各 secret を本当に必要とするか。Compose はサービスごとにアクセスを渡す。サービスは、自身の `secrets` リストがその名前を挙げるときだけ secret を読める。
+- あるサービスの `environment` がパスワード、API キー、または証明書の値を直接持っているか。Docker のシークレットページはそのようなデータをシークレットとみなしている。
+- どのサービスが各シークレットを本当に必要とするか。Compose はサービスごとにアクセスを渡す。サービスは、自身の `secrets` リストがその名前を挙げるときだけシークレットを読める。
 - 値はどこから来るか。トップレベルの `secrets` エントリがその出所を名指しする。Docker の実行時の例では `file`、またはページの build の例が `NPM_TOKEN` でするように `environment` 変数である。
 - イメージは変数の `_FILE` 形式を読むか。そのときは、値そのものではなく `/run/secrets/` 配下のパスをその変数に設定する。Docker の例は、`db`（mysql イメージ）と `wordpress` のサービスで、`MYSQL_PASSWORD_FILE` と `WORDPRESS_DB_PASSWORD_FILE` をこのように設定している。
-- 一つのサービスコンテナ内でより細かいアクセス制御が必要か。Docker は、secrets なら通常のファイルシステムのパーミッションでそれが可能だと述べる。
+- 一つのサービスコンテナ内でより細かいアクセス制御が必要か。Docker は、シークレットなら通常のファイルシステムのパーミッションでそれが可能だと述べる。
 
 ## Misuse and limits
 
-- Linux コンテナ向けに計画する。Windows コンテナはディレクトリは bind-mount するが単一ファイルはしない。Compose が secrets を渡すのは単一ファイルなので、Docker はこの機能を Linux コンテナだけでサポートする。
+- Linux コンテナ向けに計画する。Windows コンテナはディレクトリは bind-mount するが単一ファイルはしない。Compose がシークレットを渡すのは単一ファイルなので、Docker はこの機能を Linux コンテナだけでサポートする。
 - `_FILE` 変数が役立つのは、それを読むイメージに限る。Docker によれば、それはイメージ側の習慣であり、すべてのイメージがサポートするわけではない。公式の mysql と postgres イメージが例である。
-- この item はコンテナが実行時に受け取るものを扱う。イメージのビルド中に必要な secrets はサービスの `build.secrets` の下に置く。Dockerfile の内側については `ctr-dockerfile-secret-mounts` を見よ。
+- この item はコンテナが実行時に受け取るものを扱う。イメージのビルド中に必要なシークレットはサービスの `build.secrets` の下に置く。Dockerfile の内側については `ctr-dockerfile-secret-mounts` を見よ。
 
 ## Sources
 

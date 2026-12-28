@@ -62,7 +62,7 @@ posture の check や予防的な policy でクラウドの organization をカ�
 
 ## What cannot be said
 
-- これらの item は Google Cloud と AWS の仕組みを説明している。この synthesis は、他のクラウドに同じ control があるとは主張しない。
+- これらの item は Google Cloud と AWS の仕組みを説明している。この synthesis は、他のクラウドに同じ対策があるとは主張しない。
 - organization レベルのアタッチが実際にどれくらいの頻度で欠けているかは、引用しているどの item も述べていない。
 - ミュートと抑制の挙動はここではなく、`synth-quiet-signal-is-not-assurance` で扱う。
 - この synthesis は、引用している item 以外の、アイデンティティやネットワークに関する organization policy とは照合していない。

@@ -10,7 +10,7 @@
 ## Decision questions
 
 - クライアントは `response_type=token` を送っているか。あるいは `id_token token` のように、リダイレクトでアクセストークンを返す別の response type を送っているか。`response_type=code` に切り替え、code はトークンエンドポイントで引き換える。
-- クライアントは public（secret を持たないブラウザーアプリやネイティブアプリ）か。RFC 9700 は、public クライアントには PKCE を必須とし、confidential クライアントには推奨している。
+- クライアントは public（シークレットを持たないブラウザーアプリやネイティブアプリ）か。RFC 9700 は、public クライアントには PKCE を必須とし、confidential クライアントには推奨している。
 - ユーザーのユーザー名とパスワードを付けて `grant_type=password` を送るコードパスはあるか。認可サーバーへのリダイレクトに置き換える。
 - チュートリアル、SDK のサンプル、古いライブラリのデフォルトが、どちらかの grant へ誘導していないか。写す前に、その日付を RFC 9700（2025年1月）と照らして確認する。
 

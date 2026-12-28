@@ -20,7 +20,7 @@
 
 `sre-alert-on-symptoms` は、ユーザーが介入を要するエラーや遅いリクエストを見たときに page する。症状はスタックのユーザー向け末端の近くで測り、コンポーネントメトリクスは、サービスレベルの alert がすでにその影響をカバーしている場合の診断用に残す。
 
-`sre-multiwindow-burn-rate-alerts` は、生の短窓エラー率が SLO の許容率を超えたときではなく、長い窓と短い窓の両方で SLO の error budget が速く消費されるときに page する。月次 budget にかろうじて触れる程度の閾値でも、SLO が満たされているあいだに何度も page しうる。burn rate は page を budget への影響に結びつける。
+`sre-multiwindow-burn-rate-alerts` は、短いウィンドウの生のエラー率が SLO の許容率を超えたときではなく、長いウィンドウと短いウィンドウの両方で SLO の error budget が速く消費されるときに page する。月次 budget にかろうじて触れる程度の閾値でも、SLO が満たされているあいだに何度も page しうる。burn rate は page を budget への影響に結びつける。
 
 合わせて言うと、page が答えるのは「ユーザーに悪影響が出ているか、または budget が減っているか」であり、「このコンポーネントが失敗したか」ではない。`sre-alert-on-symptoms` は、例えばサービスが容量上限に近づいているときのように、即時のユーザー影響が無くても介入が必要な場合にはなお page する。
 
@@ -47,7 +47,7 @@
 item は、誰かを起こすことと、大量の alert を説明し抑えることを分ける。
 
 - `sre-alert-on-symptoms` は、どのコンポーネントが失敗しているかを示す dashboard へのリンクを page に付け、サービスレベルの alert が影響をカバーしたあとにコンポーネントメトリクスを診断に使う。また、介入不要な短いスパイクを閾値や duration が許容できるかも問う。
-- `sre-multiwindow-burn-rate-alerts` は、数時間または数日以内に budget が尽きるときに page し、より遅い burn には ticket を開く。短い窓は、回復後まもなく page を終わらせる。
+- `sre-multiwindow-burn-rate-alerts` は、数時間または数日以内に budget が尽きるときに page し、より遅い burn には ticket を開く。短いウィンドウは、回復後まもなく page を終わらせる。
 - `sre-alertmanager-grouping-inhibition` は、関連する alert を一つの通知に group し、「cluster unreachable」のような親が発火しているあいだ子の alert を inhibit する。共有 label 上の `equal` でスコープする。
 
 影響が page、ticket、または通知なしを決める。grouping、inhibition、dashboard は、同じ問題を page を増やさずにどう提示するかを決める。
@@ -55,7 +55,7 @@ item は、誰かを起こすことと、大量の alert を説明し抑える�
 ## Applying it
 
 - この alert が発火したとき、ユーザーは何に気づき、responder は何ができるか。（`sre-alert-on-symptoms`）
-- ルールは、長い窓と短い窓での error budget の burn で page するか、生のエラー率閾値で page するか。（`sre-multiwindow-burn-rate-alerts`）
+- ルールは、長いウィンドウと短いウィンドウでの error budget の burn で page するか、生のエラー率閾値で page するか。（`sre-multiwindow-burn-rate-alerts`）
 - 別レイヤの alert が同じ latency またはエラーで page するか。両方同じ問題を述べるときは page を一つに保つ。（`sre-alert-on-symptoms`）
 - 複数の burn-rate 条件が同時に真になりうるなら、重複は抑制されているか。（`sre-multiwindow-burn-rate-alerts`）
 - 一つの通知に値する一つの問題を述べる label はどれか。それらは `group_by` にあり、inhibit ルールは共有 label を `equal` に列挙しているか。（`sre-alertmanager-grouping-inhibition`）

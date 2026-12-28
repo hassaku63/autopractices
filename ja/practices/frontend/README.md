@@ -3,7 +3,7 @@
 
 # frontend
 
-フレームワークに依存しないブラウザ側の作業。HTML、CSS、Web API、アクセシビリティ、Vite などのビルドツール。React や Vue に固有のプラクティスは含まない。範囲と上限: `practices/domains.yaml`。
+フレームワークに依存しないブラウザ側の作業。HTML、CSS、Web API、アクセシビリティ、Vite などのビルドツール。React や Vue に固有の practice は含まない。範囲と上限: `practices/domains.yaml`。
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 

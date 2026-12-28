@@ -39,7 +39,7 @@
 | Environment | Deployment branches | Secrets | 使用元 |
 |---|---|---|---|
 | `agent` | `main` のみ | `CLAUDE_CODE_OAUTH_TOKEN`（`claude setup-token` で取得、オーナーのサブスクリプション。ADR 0005） | `agent.yml` のジョブ `work` と `triage`、`evaluate.yml` のジョブ `run`、`audit.yml` のジョブ `audit`、`translate.yml` のジョブ `translate` |
-| `publish` | `main` のみ | 公開用 GitHub App の `PUBLISH_APP_PRIVATE_KEY`（secret）と `PUBLISH_APP_CLIENT_ID`（variable） | `agent.yml` のジョブ `publish`、`translate.yml` のジョブ `publish`。variable がない場合、これらのジョブは代わりに `GITHUB_TOKEN` を使い、CI はオーナーの承認を待つ |
+| `publish` | `main` のみ | 公開用 GitHub App の `PUBLISH_APP_PRIVATE_KEY`（シークレット）と `PUBLISH_APP_CLIENT_ID`（variable） | `agent.yml` のジョブ `publish`、`translate.yml` のジョブ `publish`。variable がない場合、これらのジョブは代わりに `GITHUB_TOKEN` を使い、CI はオーナーの承認を待つ |
 
 ## Publishing GitHub App
 
@@ -51,9 +51,9 @@ publish ジョブは、この App の installation token で pull request を開
 2. Repository permissions: Contents: Read and write; Pull requests: Read and write; Issues: Read and write; Metadata: Read-only (default)。ほかは付けない。Where can it be installed: only this account。
 3. App を `hassaku63/autopractices` だけにインストールする。
 4. App の設定ページで private key を生成する。GitHub が（RSA の）鍵を作り、ブラウザが `<app>.<date>.private-key.pem` をダウンロードする。
-5. `bash tools/publish-app-key.sh` を実行する（`.pem` のパスを渡してもよい）。`gh` が App の Client ID を読めない場合は、スクリプトが入力を求める。スクリプトは、短命の JWT を使って、鍵と Client ID がその App のものであること、オーナーが `hassaku63` であること、App がここにインストールされていることを確かめる。そのうえで、environment `publish`（`main` のみ）を作り、variable `PUBLISH_APP_CLIENT_ID` と secret `PUBLISH_APP_PRIVATE_KEY` を設定し、ローカルの鍵を削除するかを尋ねる。
+5. `bash tools/publish-app-key.sh` を実行する（`.pem` のパスを渡してもよい）。`gh` が App の Client ID を読めない場合は、スクリプトが入力を求める。スクリプトは、短命の JWT を使って、鍵と Client ID がその App のものであること、オーナーが `hassaku63` であること、App がここにインストールされていることを確かめる。そのうえで、environment `publish`（`main` のみ）を作り、variable `PUBLISH_APP_CLIENT_ID` とシークレット `PUBLISH_APP_PRIVATE_KEY` を設定し、ローカルの鍵を削除するかを尋ねる。
 
-鍵のローテーションは 180 日ごと、漏えいが疑われるときは直ちに行う。新しい鍵を生成し（手順 4）、それを使って手順 5 を実行し、その後 App の設定ページで古い鍵を削除する。スクリプトは日付をリポジトリ variable `PUBLISH_APP_KEY_SET_AT` に記録する。鍵が 180 日経つと、月次ヘルスレポートがオーナーに割り当てた issue を開く。GitHub には App の鍵を作成・削除する API がないため、この 2 つのクリックは手作業のままである。App は最大 25 個の鍵を持てるので、その間に止まることはない。鍵は RSA で、通信は耐量子ではない（GitHub はどちらも選べない）。そのため、ローテーションは、記録された通信から後で分かることを限定する。installation token は 1 時間で失効する。
+鍵のローテーションは 180 日ごと、漏えいが疑われるときは直ちに行う。新しい鍵を生成し（手順 4）、それを使って手順 5 を実行し、その後 App の設定ページで古い鍵を削除する。スクリプトは日付をリポジトリ variable `PUBLISH_APP_KEY_SET_AT` に記録する。鍵が 180 日経つと、月次ヘルスレポートがオーナーに割り当てた issue を開く。GitHub には App の鍵を作成・削除する API がないため、この 2 つのクリックは手作業のままである。App は最大 25 個の鍵を持てるので、その間に止まることはない。鍵は RSA で、通信は耐量子ではない（GitHub はどちらも選べない）。そのため、ローテーションは、記録された通信から後で分かることを限定する。installation token は 1 時間で期限切れになる。
 
 失効させるには、App の設定で private key を削除するか、App をアンインストールする。variable を削除すると、ジョブは `GITHUB_TOKEN` に戻る。
 

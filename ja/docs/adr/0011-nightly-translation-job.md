@@ -8,11 +8,11 @@
 
 ## Context
 
-ADR 0002 は英語を唯一の source とし、owner 向けの日本語を `ja/` の下に書く translation job を求めている。ADR 0010 は、すべての LLM job を夜間の時間帯に少量ずつ実行するよう求めている。owner は翻訳を P6 (roadmap #1) の一部にしたいと考えている。
+ADR 0002 は英語を唯一の source とし、owner 向けの日本語を `ja/` の下に書く translation job を求めている。ADR 0010 は、すべての LLM job を夜間ウィンドウに少量ずつ実行するよう求めている。owner は翻訳を P6 (roadmap #1) の一部にしたいと考えている。
 
 ## Decision
 
-- **Workflow.** `.github/workflows/translate.yml` は、夜間の時間帯 (ADR 0010) に多くとも一晩に 1 回、および on demand で翻訳する。Model: Sonnet (`TRANSLATE_MODEL`)。以前の翻訳 pull request がまだ open の間は、LLM の作業を行わない。
+- **Workflow.** `.github/workflows/translate.yml` は、夜間ウィンドウ (ADR 0010) に多くとも一晩に 1 回、および on demand で翻訳する。Model: Sonnet (`TRANSLATE_MODEL`)。以前の翻訳 pull request がまだ open の間は、LLM の作業を行わない。
 - **What is translated.** `ja/`、`.github/`、`CLAUDE.md` を除く、追跡されているすべての Markdown file。item は frontmatter を除いた title と本文として翻訳するので、引用が翻訳されることはない (ADR 0003)。その後 job は、翻訳した本文の後に item の出典を、frontmatter から LLM を使わずに列挙する。各出典の title、URL、publisher を書かれたとおりに載せ、引用と日付は載せない (owner の決定, #239)。domain の README は生成された index を除いて翻訳する。そのため、日付だけの更新で新たな翻訳は起きない。
 - **What changed.** 各 `ja/` file は `<!-- autopractices:translation source=<path> hash=<16 hex> commit=<sha> -->` で始まる。hash は翻訳対象のテキスト (item の場合は出典の list も) に対して取る。そのため、出典が変わると item は再び翻訳されるが、日付が動いただけでは翻訳されない。文書は、この hash が異なる場合にのみ再び翻訳される。
 - **How much per night.** source テキストで最大 20,000 文字。順序は固定 (README と AGENTS.md、次に `docs/`、`agents/`、`practices/`) で、上限を超える文書は飛ばす。最初の文書は、上限より大きくても取り上げる。残りは次の夜に回すので、最初の全体翻訳には数晩かかる。
