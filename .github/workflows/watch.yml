@@ -2,6 +2,7 @@ name: watch
 
 # Daily scan of sources/registry.yaml (P4, issue #43). No LLM. Feeds such as the GitHub changelog
 # keep only a few days of entries, so the scan runs daily; the weekly agent run triages the queue.
+# A second, separate job merges Dependabot's compatible Python updates (ADR 0004). No LLM, no secrets.
 
 on:
   schedule:
@@ -32,3 +33,23 @@ jobs:
           key: watch-state-${{ github.run_id }}
           restore-keys: watch-state-
       - run: make watch-scan
+
+  dependencies:
+    name: merge compatible Python updates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # merge
+      pull-requests: write # merge
+      checks: read # see whether CI passed
+    concurrency:
+      group: dependencies
+      cancel-in-progress: false
+    steps:
+      # main only: the job never checks out or runs the code of the pull request (ADR 0004).
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: make dependencies-merge
+        env:
+          GH_TOKEN: ${{ github.token }}

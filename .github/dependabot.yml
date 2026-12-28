@@ -18,3 +18,7 @@ updates:
     groups:
       python:
         patterns: ["*"]
+        # Updates that the owner merges get their own pull request, so they do not hold back those that merge by themselves
+        # (ADR 0004): major versions, and the AWS server, which pyproject.toml pins to an exact version.
+        exclude-patterns: ["awslabs*"]
+        update-types: [minor, patch]
