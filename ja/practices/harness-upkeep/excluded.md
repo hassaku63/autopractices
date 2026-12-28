@@ -7,7 +7,7 @@
 
 - エージェントがたどった経路ではなく、作り出した成果を評価する (demystifying-evals): eval の設計に関する指針であり、harness upkeep ではない。harness-prove-checks-fail の limits に統合した。(#14)
 - 実際の失敗から取った 20-50 個のタスクで eval スイートを始める (demystifying-evals): eval スイートの作り方に関するもので、このドメインの範囲外である。「実際の失敗を使う」部分は harness-prove-checks-fail に統合した。(#14)
-- 強制する hook と deny ルールの数を少なく保つ (best-practices): 別の item にはせず、harness-hard-rules-outside-prompts の limits に統合した。(#14)
+- 強制するフックと deny ルールの数を少なく保つ (best-practices): 別の item にはせず、harness-hard-rules-outside-prompts の limits に統合した。(#14)
 - "think harder" や "don't be lazy"、過度なコンテキストウィンドウ管理など、プロンプトの古い習慣をやめる (best-practices "What you can stop doing"): Claude 固有でバージョンに依存する製品のアドバイスである。一般的な教訓は harness-review-stale-assumptions がカバーしている。(#14)
 - /doctor prompt-audit を使って、古くなった指示や矛盾する指示を見つける (best-practices): 単一の製品機能である。それが実装しているレビューの視点は harness-review-stale-assumptions がカバーしている。(#14)
 - 個人の好みは CLAUDE.local.md に書き、gitignore に入れる: Claude Code の memory ページはこれをセットアップの選択肢として示しており、エージェントがする間違いは挙げていない。このリポジトリでは、エージェントが個人の好みを共有の指示にコミットしている事例は観察されていない。Reconsider when: source または観察されたエージェントの実行が、その間違いを示したとき。(#14, #242)

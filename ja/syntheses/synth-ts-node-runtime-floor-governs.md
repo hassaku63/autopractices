@@ -9,7 +9,7 @@ TypeScript や Node.js のリポジトリでは、バージョンに条件付け
 
 ## Evidence
 
-（根拠の表は英語版の synthesis にある。）
+（evidence の表は英語版の synthesis にある。）
 
 ## Principles
 
@@ -18,7 +18,7 @@ TypeScript や Node.js のリポジトリでは、バージョンに条件付け
 - Label: inferred
 - Items: `ts-node-import-meta-dirname`, `ts-node-require-esm`, `ts-node-native-type-stripping`, `ts-tsconfig-ts7-removed-options`
 
-これらの item はそれぞれ、組み込み機能を勧める前、または tsconfig の item ではオプションの削除を勧める前に、コードがまだどのリリースで実行またはビルドできなければならないかを問う。`ts-node-import-meta-dirname` は、利用者が実行する Node.js の最小バージョンを問う。安定した API が必要で、より前のリリースをまだサポートしている場合は、既存の `import.meta.url` からの変換を保つ。`ts-node-require-esm` は、コードがどの Node.js バージョンで実行されなければならないかを問い、そのうえで初めて、ESM 専用パッケージに対して `import()` の回避策より素の `require()` を優先する。`ts-node-native-type-stripping` は、サポート中の LTS ライン上のすべてのランタイムが、type stripping がデフォルトで有効なバージョンにあるかを問う。`ts-tsconfig-ts7-removed-options` は、どの TypeScript バージョンがプロジェクトをビルドするかを問う。6.0 では非推奨オプションは非推奨エラーになり、`"ignoreDeprecations": "6.0"` で抑制できるが、7.0 ではハードエラーになるからである。
+これらの item はそれぞれ、組み込み機能を勧める前、または tsconfig の item ではオプションの削除を勧める前に、コードがまだどのリリースで実行またはビルドできなければならないかを問う。`ts-node-import-meta-dirname` は、利用者が実行する Node.js の最小バージョンを問う。安定した API が必要で、より前のリリースをまだサポートしている場合は、既存の `import.meta.url` からの変換を保つ。`ts-node-require-esm` は、コードがどの Node.js バージョンで実行されなければならないかを問い、そのうえで初めて、ESM 専用パッケージに対して `import()` の回避策より素の `require()` を優先する。`ts-node-native-type-stripping` は、サポート中の LTS 系統上のすべてのランタイムが、type stripping がデフォルトで有効なバージョンにあるかを問う。`ts-tsconfig-ts7-removed-options` は、どの TypeScript バージョンがプロジェクトをビルドするかを問う。6.0 では非推奨オプションは非推奨エラーになり、`"ignoreDeprecations": "6.0"` で抑制できるが、7.0 ではハードエラーになるからである。
 
 `ts-node-import-meta-dirname`、`ts-node-require-esm`、`ts-node-native-type-stripping` をまとめると、組み込み機能を採用するかどうかの問いは「その機能は現行のどれかの Node で使えるか」ではない。「このリポジトリがまだサポートしているすべてのリリースが、その機能の下限以上にあるか」である。必要なランタイムが1つでもその下限より下にある場合、組み込み機能の助言はまだ適用されない。`ts-tsconfig-ts7-removed-options` では、TypeScript バージョンが決めるのは整理の緊急度であり、適用されるかどうかではない。6.0 では非推奨エラー、7.0 ではハードエラーである。
 
@@ -60,7 +60,7 @@ Node.js の5件の item は、1つのしきい値を共有しない。それぞ�
 - リポジトリがまだ出荷対象にしている各リリースラインで、サポートする最小の Node.js リリースは何か。また、どの TypeScript バージョンがビルドするか。引用した item を適用する前に、これに答える。
 - 目の前の変更では、どの組み込み機能を検討しているか。また、使用中のリリースラインで、その item はどのポイントリリースを下限に挙げているか。リポジトリの下限がそのリリースより下なら、そこで止める。item が古い形を挙げている場合はそれを保つ（安定した API が必要な場合の `ts-node-import-meta-dirname`）。または、組み込み機能を採用する前に、意図してサポートの下限を上げる。
 - 1つの変更で2つの組み込み機能を採用するか。下限はそれぞれ個別に確認する。下限が Node.js 22.18 のリポジトリは、type stripping、ESM の `require()`、安定版の `styleText()`（22.13）を使えるが、22 ラインの安定版の `--env-file` は 22.21 以降でなければ使えない。
-- 変更は 7.0 に向けた TypeScript のアップグレードか。TypeScript 6.0 がプロジェクトをビルドする場合、`baseUrl`、`node10`/`classic` の解決、`target: es5`、AMD/UMD/`systemjs`/`none` の module を削除または置き換える。`"ignoreDeprecations": "6.0"` は 6.0 が報告する非推奨エラーを抑制できるが、`ts-tsconfig-ts7-removed-options` はこれを修正とみなさないよう述べている。7.0 はそれらのオプションをハードエラーにする。
+- 変更は 7.0 に向けた TypeScript のアップグレードか。TypeScript 6.0 がプロジェクトをビルドする場合、`baseUrl`、`node10`/`classic` の解決、`target: es5`、AMD/UMD/`systemjs`/`none` のモジュールを削除または置き換える。`"ignoreDeprecations": "6.0"` は 6.0 が報告する非推奨エラーを抑制できるが、`ts-tsconfig-ts7-removed-options` はこれを修正とみなさないよう述べている。7.0 はそれらのオプションをハードエラーにする。
 - 1つの組み込み機能を採用するために Node.js の下限を上げた後、新しい最小バージョンは引用した他の下限のうちどれを満たすようになり、どの古い形をやめられるか。
 
 ## What cannot be said
@@ -69,5 +69,5 @@ Node.js の5件の item は、1つのしきい値を共有しない。それぞ�
 - 原則は6件の item に基づく。Node.js や TypeScript の他の組み込み機能は、異なる方法で条件付けられている可能性がある。
 - リポジトリがサポートする最小リリースが機能の下限より下にある場合について、この synthesis は2つの選択肢を挙げる。古い形を保つことと、下限を上げることである。前者を論じるのは `ts-node-import-meta-dirname` だけであり、後者を論じる item はない。他の選択肢が存在しないと item が述べているわけではない。
 - Active LTS または Maintenance LTS にとどまるという本番環境向けの指針は、`ts-node-require-esm` と `ts-node-native-type-stripping` だけに現れる。これらの item の判断のための問いを超えて一般化しない。
-- `ts-node-package-exports-breaking` と `ts-node-stream-pipeline-over-pipe` は検討したが、引用していない。これらが扱うのは、利用者向けのパッケージの export の公開範囲と、stream の後始末（`.pipe()` より `pipeline`）であり、Node.js や TypeScript のリリースの下限ではない。そのため、この synthesis の下限の問いの範囲外にあり、原則を変えない。
+- `ts-node-package-exports-breaking` と `ts-node-stream-pipeline-over-pipe` は検討したが、引用していない。これらが扱うのは、利用者向けのパッケージのエクスポートの公開範囲と、ストリームの後始末（`.pipe()` より `pipeline`）であり、Node.js や TypeScript のリリースの下限ではない。そのため、この synthesis の下限の問いの範囲外にあり、原則を変えない。
 - この synthesis は、引用した `typescript-node` の item だけを扱う。他の言語やドメインに照らした確認はしていない。

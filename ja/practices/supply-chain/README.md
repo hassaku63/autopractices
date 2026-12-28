@@ -3,7 +3,7 @@
 
 # supply-chain
 
-エコシステムをまたいで成り立つソフトウェアサプライチェーンのセキュリティ。依存関係の受け入れと更新、lockfile と pinning、インストール時のスクリプト、アーティファクトの署名と provenance（Sigstore、SLSA）、SBOM、パッケージの安全な公開を扱う。1 つのエコシステムまたはツールに結び付いた practice は、そのドメインに属する（たとえば、アクションの pinning は github-actions、ベースイメージは containers、npm は typescript-node）。範囲と上限は `practices/domains.yaml` にある。
+エコシステムをまたいで成り立つソフトウェアサプライチェーンのセキュリティ。依存関係の受け入れと更新、lockfile とピン留め、インストール時のスクリプト、アーティファクトの署名と provenance（Sigstore、SLSA）、SBOM、パッケージの安全な公開を扱う。1 つのエコシステムまたはツールに結び付いた practice は、そのドメインに属する（たとえば、action のピン留めは github-actions、ベースイメージは containers、npm は typescript-node）。範囲と上限は `practices/domains.yaml` にある。
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 

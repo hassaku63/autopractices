@@ -11,7 +11,7 @@ Vue 3.4 以降では、コンポーネントを `v-model` に対応させると�
 
 - コンポーネントが `modelValue` を宣言して `update:modelValue` を手で emit しており、プロジェクトが Vue 3.4 以降で動いているか。そうであれば、両方を 1 つの `defineModel()` 呼び出しに置き換える。
 - コンポーネントはネイティブの input をラップしているか。返された ref を input 自身の `v-model` にバインドする。
-- model の prop に `required` や型などのオプションが必要か。それらを `defineModel()` に渡すと、生成される prop に引き継がれる。
+- モデルの prop に `required` や型などのオプションが必要か。それらを `defineModel()` に渡すと、生成される prop に引き継がれる。
 - その呼び出しで `default` を設定しているか。親がまだ undefined の変数をバインドすると、子はデフォルト値を表示するが、親は undefined のままになり、両者がずれる。親の変数に初期値を与えるか、デフォルト値を省く。
 
 ## Misuse and limits

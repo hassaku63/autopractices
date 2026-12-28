@@ -6,10 +6,10 @@
 ## Question and scope
 
 Go のコードが goroutine を起動するとき、その終了をどのように見えるようにし、待ち、テストすべきだと各 item は述べているか。この synthesis は `go` ドメインの七つの item を扱う。
-- `go-goroutine-lifetimes` は review で問う質問である。各 goroutine は何によって終わるのか。残り続ける間に何を壊しうるのか。
+- `go-goroutine-lifetimes` はレビューで問う質問である。各 goroutine は何によって終わるのか。残り続ける間に何を壊しうるのか。
 - `go-waitgroup-go`、`go-errgroup-limit-and-cancel`、`go-goroutine-stop-signal`、`go-testing-synctest`、`go-range-over-func-iterators`、`go-loopvar-per-iteration` は、それぞれ、その質問の一部に答える言語機能またはライブラリ機能を説明する。
 
-各機能がどの Go release を必要とするか、そしてそれをモジュールの `go` 行に照らしてどう確認するかは、`synth-go-declared-version-governs` の主題である。以下では、質問が release に依存する箇所でのみ release 名を挙げる。
+各機能がどの Go リリースを必要とするか、そしてそれをモジュールの `go` 行に照らしてどう確認するかは、`synth-go-declared-version-governs` の主題である。以下では、質問がリリースに依存する箇所でのみリリース名を挙げる。
 
 以下の principle 1、3、5 を一般的な形で述べている引用 item は一つもない。principle 2 については、その practice を述べる引用 item は一つだけである (`go-errgroup-limit-and-cancel`)。他の二つは述べていない。principle 4 については、二つの item がそれぞれ半分を述べている。`go-range-over-func-iterators` は iterator を優先することを述べ、`go-goroutine-stop-signal` は guard 付きの send を述べている。したがって、どの principle も、その下に挙げた全 item が述べているわけではなく、すべて `inferred` である。
 
@@ -24,35 +24,35 @@ Go のコードが goroutine を起動するとき、その終了をどのよう
 - Label: inferred
 - Items: `go-goroutine-lifetimes`, `go-waitgroup-go`
 
-`go-goroutine-lifetimes` は、leak がなくても起こる害を挙げている。呼び出し側が結果を待つのをやめた時点でまだ動いている goroutine は、呼び出し側が再び変更し始めた入力に対して race を起こしうる。この item は、各 goroutine が何によって終わるかを、コードかコメントで示すよう求めている。
+`go-goroutine-lifetimes` は、リークがなくても起こる害を挙げている。呼び出し側が結果を待つのをやめた時点でまだ動いている goroutine は、呼び出し側が再び変更し始めた入力に対して race を起こしうる。この item は、各 goroutine が何によって終わるかを、コードかコメントで示すよう求めている。
 
-`go-waitgroup-go` はもう一方の側を述べている。`wg.Go` で起動した task は、その関数が return するまで group に数えられる。その task の書き込みは、task がブロックを解いた `Wait` が return した後であれば安全に読める。
+`go-waitgroup-go` はもう一方の側を述べている。`wg.Go` で起動した task は、その関数が return するまでグループに数えられる。その task の書き込みは、task がブロックを解いた `Wait` が return した後であれば安全に読める。
 
-合わせると次のようになる。`go-goroutine-lifetimes` の race は、goroutine が終わる前に呼び出し側が先へ進むことから生じる。task がブロックを解いた `Wait` が return すれば、呼び出し側はその task の書き込みを読める。したがって危険な形は、早く待つのをやめるコードである。たとえば timeout や early return で、goroutine がまだ動いているうちに抜けるコードである。呼び出し側には終わったように見える。しかし `Wait` が与える保証は手放されており、呼び出し側が今使っているものを goroutine は読み書きし続けうる。待つのをやめても goroutine は止まらない。
+合わせると次のようになる。`go-goroutine-lifetimes` の race は、goroutine が終わる前に呼び出し側が先へ進むことから生じる。task がブロックを解いた `Wait` が return すれば、呼び出し側はその task の書き込みを読める。したがって危険な形は、早く待つのをやめるコードである。たとえばタイムアウトや early return で、goroutine がまだ動いているうちに抜けるコードである。呼び出し側には終わったように見える。しかし `Wait` が与える保証は手放されており、呼び出し側が今使っているものを goroutine は読み書きし続けうる。待つのをやめても goroutine は止まらない。
 
 ### Prefer shared cancel, Wait's error, and a concurrency limit for fallible fan-out
 
 - Label: inferred
 - Items: `go-errgroup-limit-and-cancel`, `go-waitgroup-go`, `go-goroutine-lifetimes`
 
-`go-waitgroup-go` は各 task をその関数が return するまで数え、task がブロックを解いた `Wait` が return した後はその task の書き込みを安全に読めるようにする。`Go` の呼び出しはそれぞれ新しい goroutine を起動するので、limit を加えない限り、loop は入力の要素ごとに一つ goroutine を起動する。`Go` に渡す関数には戻り値がない。`go-errgroup-limit-and-cancel` はさらに、WaitGroup 自体には task の error を返す手段がないことを述べている。
+`go-waitgroup-go` は各 task をその関数が return するまで数え、task がブロックを解いた `Wait` が return した後はその task の書き込みを安全に読めるようにする。`Go` の呼び出しはそれぞれ新しい goroutine を起動するので、上限を加えない限り、ループは入力の要素ごとに一つ goroutine を起動する。`Go` に渡す関数には戻り値がない。`go-errgroup-limit-and-cancel` はさらに、WaitGroup 自体には task のエラーを返す手段がないことを述べている。
 
-`go-errgroup-limit-and-cancel` は、loop が失敗しうる task を fan out する場合は `golang.org/x/sync/errgroup` を優先するよう述べている。`WithContext` は最初の error で共有の context を cancel するので、他の task は停止できる。`Wait` はその error を返し、`SetLimit` は同時に動く goroutine の数を制限する。cancel だけでは、context を一度も確認しない処理は止まらない。ゼロ値の Group は error で cancel せず、limit もない。それらの動作には `WithContext` と `SetLimit` が必要である。
+`go-errgroup-limit-and-cancel` は、ループが失敗しうる task を fan out する場合は `golang.org/x/sync/errgroup` を優先するよう述べている。`WithContext` は最初のエラーで共有の context を cancel するので、他の task は停止できる。`Wait` はそのエラーを返し、`SetLimit` は同時に動く goroutine の数を制限する。cancel だけでは、context を一度も確認しない処理は止まらない。ゼロ値の Group はエラーで cancel せず、limit もない。それらの動作には `WithContext` と `SetLimit` が必要である。
 
 `go-goroutine-lifetimes` は各 goroutine が何によって終わるかを問い、その終了がコードかコメントで見えることを求めている。
 
-合わせると次のようになる。素の WaitGroup は、すべての task が return したことは示せる。しかし、呼び出し側が受け取るべき error を表に出さず、最初の失敗の後に他の task を終わらせず、同時に動く task の数も制限しない。errgroup の `Wait` はその error を返す。他の task を終わらせるのは、`WithContext` と、`ctx.Done()` に従う task の組み合わせである。上限は `SetLimit` で設定する。共有の cancel は、それを確認する task については lifetime の質問への答えになる。
+合わせると次のようになる。素の WaitGroup は、すべての task が return したことは示せる。しかし、呼び出し側が受け取るべきエラーを表に出さず、最初の失敗の後に他の task を終わらせず、同時に動く task の数も制限しない。errgroup の `Wait` はそのエラーを返す。他の task を終わらせるのは、`WithContext` と、`ctx.Done()` に従う task の組み合わせである。上限は `SetLimit` で設定する。共有の cancel は、それを確認する task については lifetime の質問への答えになる。
 
 ### A `synctest` bubble turns the lifetime question into a test result
 
 - Label: inferred
 - Items: `go-goroutine-lifetimes`, `go-testing-synctest`
 
-`go-goroutine-lifetimes` は、channel 操作で永久に停止したままの goroutine を leak とみなし、garbage collector はそれを終了させないと指摘している。この item は自らを、機械的な直し方を持つルールではなく、review で問う質問として示している。
+`go-goroutine-lifetimes` は、チャネル操作で永久に停止したままの goroutine をリークとみなし、garbage collector はそれを終了させないと指摘している。この item は自らを、機械的な直し方を持つルールではなく、レビューで問う質問として示している。
 
-`go-testing-synctest` は、`synctest.Test` は bubble 内で起動されたすべての goroutine の終了を待つので、leak した goroutine があると test は hang するか失敗し、また、bubble 内の goroutine がすべてブロックしていて timer が残っていない場合は deadlock として報告されると述べている。
+`go-testing-synctest` は、`synctest.Test` は bubble 内で起動されたすべての goroutine の終了を待つので、リークした goroutine があるとテストはハングするか失敗し、また、bubble 内の goroutine がすべてブロックしていてタイマーが残っていない場合は deadlock として報告されると述べている。
 
-したがって、test が bubble の中で実行するコードについては、その経路で終わりのない goroutine は、reviewer だけが気づけるものではなくなる。test が通らない。この item は限界も述べている。fake clock が進むのは、bubble 内のすべての goroutine が、bubble が追跡できる操作 (たとえば bubble が所有する channel) でブロックしているときだけである。mutex の待ち、network I/O、system call はこの条件を満たさない。それらでブロックした leak がどう現れるかについて、item は test の hang や失敗以上のことを述べていない。実際の network と通信するコードには、まず in-process の fake を与える必要がある。`go-testing-synctest` が述べているのは終わらない goroutine についてだけである。遅れて終わって呼び出し側と race する goroutine を bubble が検出するかどうかは述べていない。test が実行しない経路について何かを述べている引用 item はない。
+したがって、テストが bubble の中で実行するコードについては、その経路で終わりのない goroutine は、レビュアーだけが気づけるものではなくなる。テストが通らない。この item は限界も述べている。フェイククロックが進むのは、bubble 内のすべての goroutine が、bubble が追跡できる操作 (たとえば bubble が所有するチャネル) でブロックしているときだけである。mutex の待ち、network I/O、system call はこの条件を満たさない。それらでブロックしたリークがどう現れるかについて、item はテストのハングや失敗以上のことを述べていない。実際のネットワークと通信するコードには、まず in-process の fake を与える必要がある。`go-testing-synctest` が述べているのは終わらない goroutine についてだけである。遅れて終わって呼び出し側と race する goroutine を bubble が検出するかどうかは述べていない。テストが実行しない経路について何かを述べている引用 item はない。
 
 ### Where the consumer may stop early, prefer an iterator; if a goroutine still sends on a channel, guard that send with a cancellation select
 
@@ -61,39 +61,39 @@ Go のコードが goroutine を起動するとき、その終了をどのよう
 
 `go-range-over-func-iterators` は、走査は channel generator ではなく iterator として公開し、呼び出し側が要素をたどるだけで途中でやめる可能性があるときは iterator を返すよう述べている。さらに、iterator は `yield` が false を返したらその呼び出しをやめなければならず、これを無視すると runtime panic が起きると述べている。
 
-`go-goroutine-lifetimes` は、相手側が一向に動かない channel に send する goroutine は永久にブロックし、garbage collector はそれを終了させないと述べている。終了点を分かりやすくするよう求め、その source は goroutine を終わらせる単一の pattern を示していないと指摘している。
+`go-goroutine-lifetimes` は、相手側が一向に動かないチャネルに send する goroutine は永久にブロックし、garbage collector はそれを終了させないと述べている。終了点を分かりやすくするよう求め、その source は goroutine を終わらせる単一のパターンを示していないと指摘している。
 
-`go-goroutine-stop-signal` は send 側の pattern を一つ挙げている。`ctx.Done()` または done channel からの受信も行う `select` の中に send を置き、consumer が離れるときにその signal を cancel または close する。素の `ch <- v` は、受信する者がいなくなるとブロックしたままになる。`done` を close するか context を cancel すると sender のブロックは解ける。それ自体は sender の終了を待たない。
+`go-goroutine-stop-signal` は send 側のパターンを一つ挙げている。`ctx.Done()` または done チャネルからの受信も行う `select` の中に send を置き、consumer が離れるときにそのシグナルを cancel または close する。素の `ch <- v` は、受信する者がいなくなるとブロックしたままになる。`done` を close するか context を cancel すると sender のブロックは解ける。それ自体は sender の終了を待たない。
 
-合わせて読むと次のようになる。channel generator が goroutine から channel に値を送り、consumer が受信をやめると、`go-goroutine-lifetimes` によれば、その goroutine は永久にブロックしうる。早期停止の経路でその send を終わらせるのは、stop-signal の item である。iterator の item はそれでも、呼び出し側が途中で打ち切る可能性のある走査には iterator を返すことを優先する。iterator が自身の goroutine を動かすかどうかを述べている引用 item はない。iterator の item は限界を一つ加えている。stream から読む sequence は一度しか使えない場合がある。
+合わせて読むと次のようになる。チャネルの generator が goroutine からチャネルに値を送り、consumer が受信をやめると、`go-goroutine-lifetimes` によれば、その goroutine は永久にブロックしうる。早期停止の経路でその send を終わらせるのは、stop-signal の item である。iterator の item はそれでも、呼び出し側が途中で打ち切る可能性のある走査には iterator を返すことを優先する。iterator が自身の goroutine を動かすかどうかを述べている引用 item はない。iterator の item は限界を一つ加えている。ストリームから読む sequence は一度しか使えない場合がある。
 
 ### In Go 1.22+ code, per-iteration loop variables fix only the loop variable for goroutines started in the loop
 
 - Label: inferred
 - Items: `go-loopvar-per-iteration`, `go-goroutine-lifetimes`, `go-waitgroup-go`
 
-`go-loopvar-per-iteration` は、Go 1.22 以降のモジュールでは、`for` loop の中で起動した goroutine や closure は、`for` 文が宣言する変数のコピーをそれぞれ別々に参照すると述べている。また、この変更によって loop の外で宣言した変数が per-iteration になることはないとも述べている。
+`go-loopvar-per-iteration` は、Go 1.22 以降のモジュールでは、`for` ループの中で起動した goroutine や closure は、`for` 文が宣言する変数のコピーをそれぞれ別々に参照すると述べている。また、この変更によってループの外で宣言した変数が per-iteration になることはないとも述べている。
 
 `go-goroutine-lifetimes` は、呼び出し側が再び変更する入力を使い続ける goroutine について警告している。`go-waitgroup-go` は、`Wait` を、それ以降は task の書き込みを安全に読める時点として示している。
 
-per-iteration の変数は、各 goroutine に固有の binding を与える。goroutine が呼び出し側となお共有している可変データ (たとえば loop の外に置いた counter) には、race の危険が残る。コードがこれらのアクセスの同期に `WaitGroup` を使う場合、task の結果を読むのも、task がまだ読む可能性のある入力を変更するのも、`Wait` が return した後だけにする。引用 item は、loop 内の goroutine 同士の同期は扱っていない。
+per-iteration の変数は、各 goroutine に固有の binding を与える。goroutine が呼び出し側となお共有している可変データ (たとえばループの外に置いた counter) には、race の危険が残る。コードがこれらのアクセスの同期に `WaitGroup` を使う場合、task の結果を読むのも、task がまだ読む可能性のある入力を変更するのも、`Wait` が return した後だけにする。引用 item は、ループ内の goroutine 同士の同期は扱っていない。
 
 ## Applying it
 
 - 変更内の `go` 文と `wg.Go` 呼び出しのそれぞれについて: 何がそれを終わらせるのか。読み手はそれをコードかコメントから分かるか。呼び出し側がその結果を使う、またはデータを共有する場合、呼び出し側はどこでそれを待つのか。
-- 呼び出し側が、goroutine が終わる前に待つのをやめることはあるか (timeout、early return)。ある場合、goroutine がまだ動いている間に、呼び出し側はどの入力を変更しうるか。また、どの結果を読みうるか。
-- loop が失敗しうる task を fan out していないか。他の task が停止できるように `WithContext` を付けた `errgroup` を優先し、error は `Wait` から読み、入力によって一度に多く起動しすぎる可能性がある場合は `Go` の前に `SetLimit` を呼ぶ。各 task は `ctx.Done()` に従っているか。
-- consumer がすべての値を受け取る前に return する可能性がある状況で、channel への send が実行されないか。その send は `ctx.Done()` または done channel を持つ `select` の中にあるか。signal を cancel または close するのは誰か。sender のブロックが解けた後、処理の完了を確認する必要がある場合、呼び出し側はなお sender を待っているか。
-- モジュールの `go` 行は 1.25 以降か。そうなら、このコードの test を `synctest.Test` の中で実行し、ブロックしたまま残る goroutine があれば test が hang または失敗するようにできるか。コードは bubble が制御するものでのみブロックするか。それとも、まず in-process の fake が必要か。
-- コードは goroutine が値を詰める channel を返していないか。consumer が最後まで読まずにやめる可能性はあるか。ある場合、iterator (Go 1.23 以降) が適していないか。その本体は `yield` が false を返したら呼び出しをやめるか。channel の形を残す場合、send は上記の cancellation select を使っているか。
-- loop 変数のコピーを削除する前に、モジュールの `go` 行と、言語バージョンを変える file の build constraint を確認する。その変更の後、goroutine がなお共有する可変データは何か。
+- 呼び出し側が、goroutine が終わる前に待つのをやめることはあるか (タイムアウト、early return)。ある場合、goroutine がまだ動いている間に、呼び出し側はどの入力を変更しうるか。また、どの結果を読みうるか。
+- ループが失敗しうる task を fan out していないか。他の task が停止できるように `WithContext` を付けた `errgroup` を優先し、エラーは `Wait` から読み、入力によって一度に多く起動しすぎる可能性がある場合は `Go` の前に `SetLimit` を呼ぶ。各 task は `ctx.Done()` に従っているか。
+- consumer がすべての値を受け取る前に return する可能性がある状況で、チャネルへの send が実行されないか。その send は `ctx.Done()` または done channel を持つ `select` の中にあるか。シグナルを cancel または close するのは誰か。sender のブロックが解けた後、処理の完了を確認する必要がある場合、呼び出し側はなお sender を待っているか。
+- モジュールの `go` 行は 1.25 以降か。そうなら、このコードのテストを `synctest.Test` の中で実行し、ブロックしたまま残る goroutine があればテストがハングまたは失敗するようにできるか。コードは bubble が制御するものでのみブロックするか。それとも、まず in-process の fake が必要か。
+- コードは goroutine が値を詰めるチャネルを返していないか。consumer が最後まで読まずにやめる可能性はあるか。ある場合、iterator (Go 1.23 以降) が適していないか。その本体は `yield` が false を返したら呼び出しをやめるか。チャネルの形を残す場合、send は上記の cancellation select を使っているか。
+- ループ変数のコピーを削除する前に、モジュールの `go` 行と、言語バージョンを変えるファイルのビルド制約を確認する。その変更の後、goroutine がなお共有する可変データは何か。
 
 ## What cannot be said
 
-- `go-goroutine-lifetimes` は、その source は goroutine を終わらせる単一の pattern を示していないと述べている。`go-goroutine-stop-signal` は一つを挙げている。consumer が早く離れる可能性がある場合に、値の send と `ctx.Done()` または done channel に対する send 側の `select` を使うことである。これは goroutine が行うあらゆる種類の処理 (たとえば長い受信や、一度も send しない loop) を網羅するものではない。signal を cancel すると sender のブロックは解けるが、sender の終了は待たない。
-- `go-waitgroup-go` は limit を設定する手段を挙げていない。errgroup の fan-out には `go-errgroup-limit-and-cancel` が `SetLimit` を与える。すべての fan-out が errgroup を使わなければならないとも、task が失敗せず共有の cancel も不要な場合に WaitGroup の loop が誤りだとも、item は述べていない。
+- `go-goroutine-lifetimes` は、その source は goroutine を終わらせる単一のパターンを示していないと述べている。`go-goroutine-stop-signal` は一つを挙げている。consumer が早く離れる可能性がある場合に、値の send と `ctx.Done()` または done channel に対する send 側の `select` を使うことである。これは goroutine が行うあらゆる種類の処理 (たとえば長い受信や、一度も send しないループ) を網羅するものではない。シグナルを cancel すると sender のブロックは解けるが、sender の終了は待たない。
+- `go-waitgroup-go` は limit を設定する手段を挙げていない。errgroup の fan-out には `go-errgroup-limit-and-cancel` が `SetLimit` を与える。すべての fan-out が errgroup を使わなければならないとも、task が失敗せず共有の cancel も不要な場合に WaitGroup のループが誤りだとも、item は述べていない。
 - 起動する側のコードは、起動したすべての goroutine を常に待たなければならないと述べている引用 item はない。`go-goroutine-lifetimes` は各 goroutine が何によって終わるかを問い、その終了がコードかコメントで見えることを求めている。第一の principle は、goroutine の結果を使う、またはそれとデータを共有する呼び出し側だけに関するものである。
-- iterator がすべての channel を置き換えるべきだとは、item は述べていない。item が iterator を channel generator と比較しているのは走査についてだけである。両方が動き続ける goroutine の間で使う channel は対象外である。総数が分かっていて収まる場合、送られるすべての値を保持できる大きさの buffer は、stop-signal の item が認める代替手段である。それより小さい buffer は代替にならない。
-- `synctest` の test が leak を検出するのは、実行した経路についてだけである。mutex、network I/O、system call でブロックした goroutine について、`go-testing-synctest` は fake clock がそうした待ちを越えて進まないと述べているだけである。そうした leak が test の hang や失敗以外にどう現れるかは述べていない。test が実行しない経路の leak について、item は何も主張していない。
-- goroutine の leak や race が実際にどれくらいの頻度で起きるかは、item は述べていない。
+- iterator がすべてのチャネルを置き換えるべきだとは、item は述べていない。item が iterator を channel generator と比較しているのは走査についてだけである。両方が動き続ける goroutine の間で使うチャネルは対象外である。総数が分かっていて収まる場合、送られるすべての値を保持できる大きさのバッファは、stop-signal の item が認める代替手段である。それより小さいバッファは代替にならない。
+- `synctest` のテストがリークを検出するのは、実行した経路についてだけである。mutex、network I/O、system call でブロックした goroutine について、`go-testing-synctest` は fake clock がそうした待ちを越えて進まないと述べているだけである。そうしたリークがテストのハングや失敗以外にどう現れるかは述べていない。テストが実行しない経路のリークについて、item は何も主張していない。
+- goroutine のリークや race が実際にどれくらいの頻度で起きるかは、item は述べていない。
 - この synthesis が扱うのは Go だけである。他の言語の concurrency と照らし合わせた確認はしていない。

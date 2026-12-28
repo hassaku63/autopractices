@@ -5,25 +5,25 @@
 
 ## Claim
 
-デフォルトでは、PostgreSQL の view は view 所有者の権限で基底テーブルを読み、row-level security のあるテーブルでは呼び出し元ではなく所有者のポリシーが適用される。
+デフォルトでは、PostgreSQL の view は view 所有者の権限で基底テーブルを読み、row-level security のあるテーブルでは呼び出し側ではなく所有者のポリシーが適用される。
 Superuser、BYPASSRLS ロール、および通常はテーブル所有者は row security をスキップするため、そのいずれかが所有する view は、view のクエリを許された誰にでも全テナントの行を見せうる。
-テナントテーブル上の view には `security_invoker = true` を設定し、呼び出し元のポリシーと権限が適用されるようにする。
+テナントテーブル上の view には `security_invoker = true` を設定し、呼び出し側のポリシーと権限が適用されるようにする。
 
 ## Decision questions
 
 - row-level security のあるテーブルを読む各 view を所有しているのはどのロールか。superuser、BYPASSRLS を持つロール、または FORCE ROW LEVEL SECURITY なしのテーブル所有者であれば、view のユーザー全員がそのバイパスを得る。
 - テナントまたはアプリケーションロールがクエリする view に `security_invoker` は設定されているか。このオプションは既存の view に ALTER VIEW で追加でき、再作成は不要である。
-- `security_invoker` では、呼び出し元に view とその下位の基底リレーションへの権限が必要である。テナント向けロールへのそれらの grant は済んでいるか。
+- `security_invoker` では、呼び出し側に view とその下位の基底リレーションへの権限が必要である。テナント向けロールへのそれらの grant は済んでいるか。
 - 更新可能な view 経由で行は書き込まれているか。デフォルトでは基底リレーションへの権限は view 所有者に必要で、書き込む側のロールには不要である。`security_invoker` では、書き込む側のロールにそれらが必要になる。
 - view は入れ子になっているか。security invoker の view は、そのオプションを持たない view 経由で到達した場合でも、常に現在のユーザーの権限で基底リレーションを検査する。したがって、保護されたテーブルを直接読む各 view に `security_invoker` が設定されていることを確認する。
 
 ## Misuse and limits
 
-- `security_barrier` は別のオプションである。ドキュメントは、view 自身の条件をユーザーが追加する条件より先に実行するものとして説明している。基底テーブルへのアクセスを呼び出し元に切り替えるのは `security_invoker` の役割である。
-- `security_invoker` は view 内の関数の実行方法を変えない。view が呼ぶ SECURITY DEFINER 関数は依然として所有者の権限で動き、row security のページは、そうした関数が呼び出し元がアクセスできないデータにアクセスしうると述べている。
+- `security_barrier` は別のオプションである。ドキュメントは、view 自身の条件をユーザーが追加する条件より先に実行するものとして説明している。基底テーブルへのアクセスを呼び出し側に切り替えるのは `security_invoker` の役割である。
+- `security_invoker` は view 内の関数の実行方法を変えない。view が呼ぶ SECURITY DEFINER 関数は依然として所有者の権限で動き、row security のページは、そうした関数が、呼び出し側のアクセスできないデータにアクセスしうると述べている。
 - FORCE ROW LEVEL SECURITY はテーブル所有者をポリシーの対象にするが、superuser と BYPASSRLS ロールは常に row security をバイパスするため、それらが所有する view の修正にはならない。
 - 所有者の権限で view を動かすことは、下位テーブルへの制限付きアクセスを与える文書化された方法であるため、`security_invoker` のない view は意図的かもしれない。ドキュメントはまた、すべての view が改ざんに対して安全であるわけではないと警告している。
-- view はポリシーを迂回する唯一の経路ではない。参照整合性チェックは常に row security をバイパスし、ドキュメントはそれらが 隠れチャネル（covert channel）経由で情報を漏らしうると警告している。
+- view はポリシーを迂回する唯一の経路ではない。参照整合性チェックは常に row security をバイパスし、ドキュメントはそれらが隠れチャネル（covert channel）経由で情報を漏らしうると警告している。
 
 ## Sources
 

@@ -5,22 +5,22 @@
 
 ## Claim
 
-`ENTRYPOINT` と `CMD` には JSON 配列（exec）形式を使う。shell 形式では、Docker はプログラムを、シグナルを転送しないシェルである `/bin/sh -c` の下で動かす。そのため、プログラムは PID 1 にならず、`docker stop` からの `SIGTERM` を受け取れない。stop のタイムアウト後、コンテナは `SIGKILL` を受ける。exec 形式の `ENTRYPOINT` は exec 形式の `CMD` と組にする。entrypoint スクリプトは最終プログラムを `exec` で起動し、それを PID 1 にするべきである。
+`ENTRYPOINT` と `CMD` には JSON 配列（exec）形式を使う。シェル形式では、Docker はプログラムを、シグナルを転送しないシェルである `/bin/sh -c` の下で動かす。そのため、プログラムは PID 1 にならず、`docker stop` からの `SIGTERM` を受け取れない。stop のタイムアウト後、コンテナは `SIGKILL` を受ける。exec 形式の `ENTRYPOINT` は exec 形式の `CMD` と組にする。entrypoint スクリプトは最終プログラムを `exec` で起動し、それを PID 1 にするべきである。
 
 ## Decision questions
 
-- `CMD` は `ENTRYPOINT` へのデフォルト引数を与えるためにあるか。両方を JSON 配列として書く。shell 形式の `CMD` では、entrypoint は素のパラメータではなく、`/bin/sh -c` とそのコマンドを引数として受け取る。
-- `docker run <image> <args>` は引数を entrypoint に渡すべきか。それらを付けるのは exec 形式の `ENTRYPOINT` だけである。shell 形式の `ENTRYPOINT` は `CMD` も `docker run` の引数も無視する。
+- `CMD` は `ENTRYPOINT` へのデフォルト引数を与えるためにあるか。両方を JSON 配列として書く。シェル形式の `CMD` では、entrypoint は素のパラメータではなく、`/bin/sh -c` とそのコマンドを引数として受け取る。
+- `docker run <image> <args>` は引数を entrypoint に渡すべきか。それらを付けるのは exec 形式の `ENTRYPOINT` だけである。シェル形式の `ENTRYPOINT` は `CMD` も `docker run` の引数も無視する。
 - 起動に変数展開、パイプ、または `&&`、`||`、`;` の連鎖が必要か。Exec 形式にはそれらがない。手順をスクリプトに置き、exec 形式の `ENTRYPOINT` がそのスクリプトを実行し、スクリプトを `exec "$@"` で終える（Docker の Postgres の例は、先にユーザーを切り替えるため `exec gosu postgres "$@"` を使う）。
-- `ENTRYPOINT` は shell 形式のままにしなければならないか。そのときは `ENTRYPOINT exec top -b` のように、長時間動くコマンドを `exec` で始める。そうすれば PID 1 として動き、`docker stop` が届く。
+- `ENTRYPOINT` はシェル形式のままにしなければならないか。そのときは `ENTRYPOINT exec top -b` のように、長時間動くコマンドを `exec` で始める。そうすれば PID 1 として動き、`docker stop` が届く。
 - シャットダウンにクリーンアップが必要か、またはコンテナが複数のプログラムを協調させるか。そのときはスクリプト自身がシグナルを受け取り、転送し、クリーンアップや協調を行う必要があるかもしれない。Dockerfile のリファレンスはこれを `trap` で示す。
 
 ## Misuse and limits
 
 - スクリプトを動かす exec 形式の `ENTRYPOINT` だけでは足りない。`JSONArgsRecommended` ページの wrapper-script の例は、good と示されているが、`exec` なしでプログラムを起動している。ページも、その回避策でも実行ファイルがシェルの子のままであると注記する。
-- `SHELL` を設定すると `JSONArgsRecommended` チェックは抑制される。Docker がそれを shell 形式の意図的な選択と取るからである。プログラムはそのシェルの子として依然として動く。
+- `SHELL` を設定すると `JSONArgsRecommended` チェックは抑制される。Docker がそれをシェル形式の意図的な選択と取るからである。プログラムはそのシェルの子として依然として動く。
 - Exec 形式は変数置換をしないので、配列内の `$HOME` は展開されない。展開させるには、自分でシェルを動かす。たとえば `["sh", "-c", "echo $HOME"]`。そのシェルが置換を行う。
-- 配列は有効な JSON でなければならない。各語を二重引用符で囲み、バックスラッシュはエスケープする。パースに失敗する配列、たとえば単一バックスラッシュの Windows パスは、shell 形式として扱われる。
+- 配列は有効な JSON でなければならない。各語を二重引用符で囲み、バックスラッシュはエスケープする。パースに失敗する配列、たとえば単一バックスラッシュの Windows パスは、シェル形式として扱われる。
 - プログラムが PID 1 になると、Linux におけるその役割の特別な振る舞いと責任を引き継ぐ。終了した子のクリーンアップもその一つである。
 
 ## Sources

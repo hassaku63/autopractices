@@ -11,7 +11,7 @@
 
 - そのプロセスは Pod 内で動き、API サーバーとだけ通信するか。ならデフォルトの projected token で足りる。何も作る必要はない。
 - API サーバー以外の audience 向け、または別パスにトークンが必要か。`serviceAccountToken` projected volume source を使うか、アプリケーションから TokenRequest を呼ぶ（Kubernetes を知らないアプリ向けには sidecar が代行できる）。
-- クラスタ外で動くか。Kubernetes は、service account トークンなしで API サーバーに認証する手段を挙げている。identity provider からの OIDC トークン、クラウドプロバイダのような外部 IAM サービスのアカウント、または CertificateSigningRequest API 経由で発行したクライアント証明書である。それでも service account トークンが要るなら、恒久的なものを保存せず、都度短命なものを要求する。
+- クラスタ外で動くか。Kubernetes は、サービスアカウントトークンなしで API サーバーに認証する手段を挙げている。ID プロバイダーからの OIDC トークン、クラウドプロバイダーのような外部 IAM サービスのアカウント、または CertificateSigningRequest API 経由で発行したクライアント証明書である。それでもサービスアカウントトークンが要るなら、恒久的なものを保存せず、都度短命なものを要求する。
 - 恒久的なトークンが本当に避けられない場合、誰が所有し、どこに保管し、どう失効させるか（Secret の削除）。
 - これらのトークンを検証するものがオフラインの OIDC 検査を使っていないか。それらは bound token を、Pod が削除されたあとでも期限まで受け入れ続ける。TokenReview は直ちに拒否する。
 
@@ -19,7 +19,7 @@
 
 - legacy token cleaner は token Secrets を安全にはしない。対象とするのは、1.24 より前に自動生成され（ServiceAccount の `secrets` フィールドに載っているもの）、どの Pod もマウントしておらず、クリーンアップ期間（デフォルト一年）使われなかったトークンだけである。手作業で作った token Secret は、ServiceAccount の `secrets` フィールドに載っていない限り、決してクリーンアップされない。載っていれば cleaner は自動生成されたものとして扱うため、無効化され、削除されることがある。
 - 短命トークンは一つずつ失効させることはできない。発行済みトークンの記録がないためである。早めに切るには、そのトークンがバインドされている Pod を削除するか、ServiceAccount を削除して作り直し、それに対して発行されたすべてのトークンを無効化する。
-- 短い寿命はリークの被害を抑えるが、ServiceAccount の最小権限 RBAC や、API を呼ばない Pod 向けの `automountServiceAccountToken: false` の代わりにはならない。
+- 短い寿命は漏えいの被害を抑えるが、ServiceAccount の最小権限 RBAC や、API を呼ばない Pod 向けの `automountServiceAccountToken: false` の代わりにはならない。
 - 1.22 より古いクラスタは、デフォルトで静的な Secret トークンを Pod にマウントする。この item は現行クラスタを前提とする。
 
 ## Sources

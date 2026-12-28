@@ -3,7 +3,7 @@
 
 # authentication
 
-ユーザーが誰であるかの検証。パスワード、passkey と WebAuthn、多要素認証、セッション、アカウント回復を扱う。OAuth、OIDC、SAML による委任ログインは oauth-oidc に属する。範囲と上限: `practices/domains.yaml`。
+ユーザーが誰であるかの検証。パスワード、パスキーと WebAuthn、多要素認証、セッション、アカウント回復を扱う。OAuth、OIDC、SAML による委任ログインは oauth-oidc に属する。範囲と上限: `practices/domains.yaml`。
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 

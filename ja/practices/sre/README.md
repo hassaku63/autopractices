@@ -3,7 +3,7 @@
 
 # sre
 
-アラートとインシデント対応に重点を置いた Site reliability engineering。SLO に基づくアラート、アラートノイズとアラートストームの低減、オンコール、インシデント対応、postmortem を扱う。計装とテレメトリの設計は observability、セキュリティに特化した検知と対応は secops の領分である。範囲と上限は `practices/domains.yaml` にある。
+アラートとインシデント対応に重点を置いた Site reliability engineering。SLO に基づくアラート、アラートノイズとアラートストームの低減、オンコール、インシデント対応、ポストモーテムを扱う。計装とテレメトリの設計は observability、セキュリティに特化した検知と対応は secops の領分である。範囲と上限は `practices/domains.yaml` にある。
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 

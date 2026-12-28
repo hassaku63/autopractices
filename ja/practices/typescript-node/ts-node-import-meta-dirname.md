@@ -5,7 +5,7 @@
 
 ## Claim
 
-ファイルから読み込まれる ES modules では、`import.meta.url` からパスを組み立てる代わりに、`import.meta.dirname` と `import.meta.filename` を使う。どちらのプロパティも、22 系統では Node.js 22.16 から、24 系統では 24.0 から安定している。
+ファイルから読み込まれる ES モジュールでは、`import.meta.url` からパスを組み立てる代わりに、`import.meta.dirname` と `import.meta.filename` を使う。どちらのプロパティも、22 系統では Node.js 22.16 から、24 系統では 24.0 から安定している。
 
 ## Decision questions
 
@@ -14,7 +14,7 @@
 
 ## Misuse and limits
 
-- これらのプロパティは、ファイルから読み込まれる ES modules のものである。`data:` のような別スキーム経由で import されたモジュールには付かない。
+- これらのプロパティは、ファイルから読み込まれる ES モジュールのものである。`data:` のような別スキーム経由でインポートされたモジュールには付かない。
 - `import.meta.filename` は、シンボリックリンクを解決した絶対パスのファイル名を返す。
 
 ## Sources

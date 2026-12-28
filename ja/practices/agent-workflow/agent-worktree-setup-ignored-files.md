@@ -5,22 +5,22 @@
 
 ## Claim
 
-agentのworktreeは追跡ファイルだけの新しいcheckoutである。main checkoutの `.env`、インストール済み依存、build出力はない。新しいworktreeごとにプロジェクトのsetupを走らせ、必要なgitignore対象ファイルを `.worktreeinclude` に列挙する。Claude CodeとCodex desktop appの両方がそれを読む。worktreeを消す前に、残したいgitignore対象ファイルをコピーしておく。Claude Codeはworktreeがcleanかを判断するとき、それらを数に入れない。
+エージェントのworktreeは追跡ファイルだけの新しいチェックアウトである。メインのチェックアウトの `.env`、インストール済み依存、ビルド出力はない。新しいworktreeごとにプロジェクトのセットアップを走らせ、必要なgitignore対象ファイルを `.worktreeinclude` に列挙する。Claude CodeとCodex desktop appの両方がそれを読む。worktreeを消す前に、残したいgitignore対象ファイルをコピーしておく。Claude Codeはworktreeがcleanかを判断するとき、それらを数に入れない。
 
 ## Decision questions
 
-- このリポジトリの新規cloneは、テストやアプリ起動の前に何が必要か（依存のインストール、生成コード、ローカル設定）？ それはagentが実行できる一つのsetup手順として書かれているか？
+- このリポジトリの新規cloneは、テストやアプリ起動の前に何が必要か（依存のインストール、生成コード、ローカル設定）？ それはエージェントが実行できる一つのセットアップ手順として書かれているか？
 - すべてのworktreeに必要なgitignore対象ファイルは何か。リポジトリルートの `.worktreeinclude` に列挙されているか？
-- agentのworktreeにそれらのファイルを見せるべきか？ コピーしたシークレットファイルは、そこで働くagentが読める。
-- worktreeでのagent実行が欠けたファイルやmoduleで失敗したとき、原因は変更対象のコードではなく環境か？
+- エージェントのworktreeにそれらのファイルを見せるべきか？ コピーしたシークレットファイルは、そこで働くエージェントが読める。
+- worktreeでのエージェント実行が欠けたファイルやモジュールで失敗したとき、原因は変更対象のコードではなく環境か？
 - worktreeは、削除や掃除の前に保存すべき無視されたローカルファイル（メモ、ローカルDB、`.env` の編集）を持っているか？
 
 ## Misuse and limits
 
-- `.worktreeinclude` がコピーするのは、パターンに一致し、かつgitignoreされているファイルだけである。追跡ファイルは決してコピーされない。小さなローカルファイル向けであり、依存インストールの代わりにはならない。Claude Codeのdocsはworktree内でインストールするよう述べ、Codexはローカル環境setupスクリプトを提供する。
-- Claude Codeでは、`.worktreeinclude` はgitで作るworktree（`--worktree`、subagent worktree、desktop並列セッション）に適用される。`WorktreeCreate` hookがある場合は処理されない。hook内でファイルをコピーする。
+- `.worktreeinclude` がコピーするのは、パターンに一致し、かつgitignoreされているファイルだけである。追跡ファイルは決してコピーされない。小さなローカルファイル向けであり、依存インストールの代わりにはならない。Claude Codeのドキュメントはworktree内でインストールするよう述べ、Codexはローカル環境セットアップスクリプトを提供する。
+- Claude Codeでは、`.worktreeinclude` はgitで作るworktree（`--worktree`、サブエージェントのworktree、desktop並列セッション）に適用される。`WorktreeCreate` フックがある場合は処理されない。フック内でファイルをコピーする。
 - Codexでは、`.worktreeinclude` はdesktop appのローカル管理worktreeに適用され、remote worktreeや自分でgitで作ったworktreeには適用されない。symlinkはスキップし、既にあるファイルは上書きしない。
-- Claude Codeの終了時チェックも、subagentおよびbackground-session worktreeの定期掃除も、gitignore対象ファイルを作業として数えない。したがって無視ファイルだけを持つworktreeは削除され得る。
+- Claude Codeの終了時チェックも、サブエージェントおよびbackground-session worktreeの定期掃除も、gitignore対象ファイルを作業として数えない。したがって無視ファイルだけを持つworktreeは削除され得る。
 
 ## Sources
 

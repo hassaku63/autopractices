@@ -3,7 +3,7 @@
 
 # kubernetes
 
-Kubernetes の manifest と Helm chart。特定のクラウドプロバイダーに固有の practice は含まない。service account の認証情報は workload-identity の担当である。範囲と上限: `practices/domains.yaml`。
+Kubernetes のマニフェストと Helm チャート。特定のクラウドプロバイダーに固有の practice は含まない。サービスアカウントの認証情報は workload-identity の担当である。範囲と上限: `practices/domains.yaml`。
 
 却下した案とその理由は [`excluded.md`](excluded.md) にある。
 

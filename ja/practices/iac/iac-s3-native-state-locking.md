@@ -5,17 +5,17 @@
 
 ## Claim
 
-Terraform 1.11 と OpenTofu 1.10 以降、S3 backend は `use_lockfile = true` で state ロックをバケット自体に保てる。DynamoDB テーブルは不要である。Terraform は `dynamodb_table` によるロックを非推奨にしたので、Terraform の構成は移行すべきである。OpenTofu は S3 ロックを優先しつつ両方をサポートする。移行は二段階で行う。両方の設定を持つ期間を置き、各実行が両方のロックを取らなければならないようにしてから、すべてのユーザーとパイプラインが更新済みの backend ブロックを持つようになったあとで `dynamodb_table` を外す。
+Terraform 1.11 と OpenTofu 1.10 以降、S3 バックエンドは `use_lockfile = true` で state ロックをバケット自体に保てる。DynamoDB テーブルは不要である。Terraform は `dynamodb_table` によるロックを非推奨にしたので、Terraform の構成は移行すべきである。OpenTofu は S3 ロックを優先しつつ両方をサポートする。移行は二段階で行う。両方の設定を持つ期間を置き、各実行が両方のロックを取らなければならないようにしてから、すべてのユーザーとパイプラインが更新済みのバックエンドブロックを持つようになったあとで `dynamodb_table` を外す。
 
 ## Decision questions
 
-- 新しい Terraform の S3 backend ブロックが `dynamodb_table` を使うか？ 代わりに `use_lockfile = true` を使う。AWS ガイドはこれを `required_version = ">= 1.11"` と組にしている。OpenTofu ではどちらでもよく、S3 ロックが好ましい。
-- 既存の backend を DynamoDB から移行しようとしていて、それを使う箇所が複数あり、すべてが同時に更新されるとは限らないか？ `dynamodb_table` の隣に `use_lockfile = true` を追加し、テーブル設定は、各箇所が新しいブロックを使うようになった後にのみ外す。OpenTofu は、一段での切り替えだと古いコピーと更新済みコピーが同時に state へアクセスし得ると警告している。
-- OpenTofu で、S3 backend ブロックがどちらも設定していないか？ ドキュメントは両方を任意とし、`dynamodb_table` が未設定だとロックはオフだと述べているので、`use_lockfile` を設定する。
+- 新しい Terraform の S3 バックエンドブロックが `dynamodb_table` を使うか？ 代わりに `use_lockfile = true` を使う。AWS ガイドはこれを `required_version = ">= 1.11"` と組にしている。OpenTofu ではどちらでもよく、S3 ロックが好ましい。
+- 既存のバックエンドを DynamoDB から移行しようとしていて、それを使う箇所が複数あり、すべてが同時に更新されるとは限らないか？ `dynamodb_table` の隣に `use_lockfile = true` を追加し、テーブル設定は、各箇所が新しいブロックを使うようになった後にのみ外す。OpenTofu は、一段での切り替えだと古いコピーと更新済みコピーが同時に state へアクセスし得ると警告している。
+- OpenTofu で、S3 バックエンドブロックがどちらも設定していないか？ ドキュメントは両方を任意とし、`dynamodb_table` が未設定だとロックはオフだと述べているので、`use_lockfile` を設定する。
 
 ## Misuse and limits
 
-- バケットのバージョニングがオンだと、ロック書き込みがオブジェクトバージョンを積み上げ得るので、OpenTofu は古いバージョンの保持数を抑える lifecycle ルールを勧めている。
+- バケットのバージョニングがオンだと、ロック書き込みがオブジェクトバージョンを積み上げ得るので、OpenTofu は古いバージョンの保持数を抑えるライフサイクルルールを勧めている。
 - ロックがすでに取得されている場合、実行はデフォルトで失敗する。AWS ガイドは待つための `-lock-timeout` を示している。
 
 ## Sources

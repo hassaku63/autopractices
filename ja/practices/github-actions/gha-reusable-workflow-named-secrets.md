@@ -5,18 +5,18 @@
 
 ## Claim
 
-workflow が reusable workflow を呼ぶとき、`secrets: inherit` と書く代わりに、呼ばれる側が必要とするシークレットだけを `secrets:` の下に一行ずつ列挙する。ジョブ内でも同様に、`toJson(secrets)` でコンテキスト全体を読むのではなく、シークレットを一つずつ読む。`secrets: inherit` は呼ばれる workflow にすべてのシークレットを渡し、後から実際にどれを受け取ったか誰も分からなくなる。`toJson(secrets)` では、ジョブが使う数が少なくても runner はすべてのシークレットを受け取る。
+ワークフローが再利用可能なワークフローを呼ぶとき、`secrets: inherit` と書く代わりに、呼ばれる側が必要とするシークレットだけを `secrets:` の下に一行ずつ列挙する。ジョブ内でも同様に、`toJson(secrets)` でコンテキスト全体を読むのではなく、シークレットを一つずつ読む。`secrets: inherit` は呼ばれるワークフローにすべてのシークレットを渡し、後から実際にどれを受け取ったか誰も分からなくなる。`toJson(secrets)` では、ジョブが使う数が少なくてもランナーはすべてのシークレットを受け取る。
 
 ## Decision questions
 
-- 呼ばれる workflow はどのシークレットを読むか？`secrets: inherit` では宣言していないシークレットも読めるため、名前付きシークレットへ切り替える前に、呼ばれる workflow の `on.workflow_call.secrets` の下にそれぞれを宣言する。
-- シークレットが渡されなかったとき、呼ばれる workflow は失敗すべきか？`required: true` を付ける。付けないと、呼び出し側が省いた environment のシークレットは空文字列になり、実行はエラーを示さない。
-- シークレットは environment にだけ存在するか？その場合、reusable workflow 内のジョブが `environment` を設定する（呼び出し側のジョブではできない）。呼び出し側は引き続きシークレットを名前で渡す。
-- 呼ばれる workflow がさらに別のものを呼ぶか？シークレットは直接呼ばれた workflow にしか届かないため、チェーン内の各呼び出し側が次の workflow に何を渡すかを決める。
+- 呼ばれるワークフローはどのシークレットを読むか？`secrets: inherit` では宣言していないシークレットも読めるため、名前付きシークレットへ切り替える前に、呼ばれるワークフローの `on.workflow_call.secrets` の下にそれぞれを宣言する。
+- シークレットが渡されなかったとき、呼ばれるワークフローは失敗すべきか？`required: true` を付ける。付けないと、呼び出し側が省いた environment のシークレットは空文字列になり、実行はエラーを示さない。
+- シークレットは environment にだけ存在するか？その場合、再利用可能なワークフロー内のジョブが `environment` を設定する（呼び出し側のジョブではできない）。呼び出し側は引き続きシークレットを名前で渡す。
+- 呼ばれるワークフローがさらに別のものを呼ぶか？シークレットは直接呼ばれたワークフローにしか届かないため、チェーン内の各呼び出し側が次のワークフローに何を渡すかを決める。
 
 ## Misuse and limits
 
-- environment のシークレットについては、source の間で記述が食い違っている。zizmor の `secrets-outside-env` audit 下の注記は、2026 年 3 月時点で reusable workflow が environment のシークレットを正しく扱えるのは `secrets: inherit` のときだけだと述べている。2026-12-06 に読んだ GitHub のガイドは、environment だけが保持する場合でもシークレットを名前で渡せると述べている。名前付きの environment のシークレットが空で届いたら、まず呼ばれるジョブが `environment` を設定しているかを確認する。
+- environment のシークレットについては、source の間で記述が食い違っている。zizmor の `secrets-outside-env` audit 下の注記は、2026 年 3 月時点で再利用可能なワークフローが environment のシークレットを正しく扱えるのは `secrets: inherit` のときだけだと述べている。2026-12-06 に読んだ GitHub のガイドは、environment だけが保持する場合でもシークレットを名前で渡せると述べている。名前付きの environment のシークレットが空で届いたら、まず呼ばれるジョブが `environment` を設定しているかを確認する。
 - `required: true` で検出できるのは、呼び出し側が渡し忘れたシークレットであり、渡されたが空であるものではない。
 
 ## Sources

@@ -7,4 +7,4 @@
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 
-（item の index は英語の README にある。）
+（item のインデックスは英語の README にある。）

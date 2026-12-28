@@ -3,7 +3,7 @@
 
 # cryptography
 
-ソフトウェアとインフラにおける暗号アルゴリズムと鍵の選択、設定、移行。TLS と SSH の鍵交換・署名の設定、鍵の種類・サイズ・有効期間、耐量子アルゴリズム（ML-KEM、ML-DSA、SLH-DSA、およびハイブリッド）への移行、廃止のスケジュール、アルゴリズムを変更できること、を扱う。パスワード、passkey、セッションは authentication の領域。トークンのフローは oauth-oidc の領域。artifact の署名と provenance のツールは supply-chain の領域。特定の言語の暗号ライブラリの API は、その言語のドメインの領域。範囲と上限: `practices/domains.yaml`。
+ソフトウェアとインフラにおける暗号アルゴリズムと鍵の選択、設定、移行。TLS と SSH の鍵交換・署名の設定、鍵の種類・サイズ・有効期間、耐量子アルゴリズム（ML-KEM、ML-DSA、SLH-DSA、およびハイブリッド）への移行、廃止のスケジュール、アルゴリズムを変更できること、を扱う。パスワード、パスキー、セッションは authentication の領域。トークンのフローは oauth-oidc の領域。アーティファクトの署名と provenance のツールは supply-chain の領域。特定の言語の暗号ライブラリの API は、その言語のドメインの領域。範囲と上限: `practices/domains.yaml`。
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 

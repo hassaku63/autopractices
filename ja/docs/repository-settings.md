@@ -13,7 +13,7 @@
 |---|---|
 | Deletion | 禁止 |
 | Non-fast-forward (force push) | 禁止 |
-| Pull request | 必須。必要な承認は 0 件。code owner のレビューは必須ではない（`.github/CODEOWNERS` はオーナーにレビューを依頼するだけである）。マージ方法は squash のみ |
+| Pull request | 必須。必要な承認は 0 件。コードオーナーのレビューは必須ではない（`.github/CODEOWNERS` はオーナーにレビューを依頼するだけである）。マージ方法は squash のみ |
 | Required status checks | GitHub Actions の `check`（`.github/workflows/ci.yml` のジョブ）。ブランチが最新である必要はない |
 
 ## Repository
@@ -21,7 +21,7 @@
 | 設定 | 値 |
 |---|---|
 | Visibility | public |
-| Merge methods | squash のみ（merge commit と rebase merge は無効） |
+| Merge methods | squash のみ（マージコミットとリベースマージは無効） |
 | Auto-merge | 許可 |
 | Delete head branches after merge | on |
 
@@ -30,7 +30,7 @@
 | 設定 | 値 |
 |---|---|
 | Allowed actions | すべて |
-| Require actions pinned to a full commit SHA | on（`.github/workflows/actions.lock` に登録済みの workflow は、タグ参照のままでこの要件を満たす） |
+| Require actions pinned to a full commit SHA | on（`.github/workflows/actions.lock` に登録済みのワークフローは、タグ参照のままでこの要件を満たす） |
 | Require lockfile | off（SHA によるピン留めを必須にしている間は不要。#22 を参照） |
 | Workflow permissions | read。"Allow GitHub Actions to create and approve pull requests" は on（公開用の App が設定されていないとき、publish ジョブは代わりに `GITHUB_TOKEN` を使う。承認を必須にする ruleset はないため、承認できても何かが可能になるわけではない） |
 
@@ -43,7 +43,7 @@
 
 ## Publishing GitHub App
 
-publish ジョブは、この App の installation token で pull request を開く。これにより、オーナーの承認クリックなしで CI が始まる（#164、ADR 0005）。App は `autopractices-bot` である。
+publish ジョブは、この App のインストールトークンで pull request を開く。これにより、オーナーの承認クリックなしで CI が始まる（#164、ADR 0005）。App は `autopractices-bot` である。
 
 オーナーが 1 度だけ行うセットアップ:
 
@@ -53,7 +53,7 @@ publish ジョブは、この App の installation token で pull request を開
 4. App の設定ページで private key を生成する。GitHub が（RSA の）鍵を作り、ブラウザが `<app>.<date>.private-key.pem` をダウンロードする。
 5. `bash tools/publish-app-key.sh` を実行する（`.pem` のパスを渡してもよい）。`gh` が App の Client ID を読めない場合は、スクリプトが入力を求める。スクリプトは、短命の JWT を使って、鍵と Client ID がその App のものであること、オーナーが `hassaku63` であること、App がここにインストールされていることを確かめる。そのうえで、environment `publish`（`main` のみ）を作り、variable `PUBLISH_APP_CLIENT_ID` とシークレット `PUBLISH_APP_PRIVATE_KEY` を設定し、ローカルの鍵を削除するかを尋ねる。
 
-鍵のローテーションは 180 日ごと、漏えいが疑われるときは直ちに行う。新しい鍵を生成し（手順 4）、それを使って手順 5 を実行し、その後 App の設定ページで古い鍵を削除する。スクリプトは日付をリポジトリ variable `PUBLISH_APP_KEY_SET_AT` に記録する。鍵が 180 日経つと、月次ヘルスレポートがオーナーに割り当てた issue を開く。GitHub には App の鍵を作成・削除する API がないため、この 2 つのクリックは手作業のままである。App は最大 25 個の鍵を持てるので、その間に止まることはない。鍵は RSA で、通信は耐量子ではない（GitHub はどちらも選べない）。そのため、ローテーションは、記録された通信から後で分かることを限定する。installation token は 1 時間で期限切れになる。
+鍵のローテーションは 180 日ごと、漏えいが疑われるときは直ちに行う。新しい鍵を生成し（手順 4）、それを使って手順 5 を実行し、その後 App の設定ページで古い鍵を削除する。スクリプトは日付をリポジトリ variable `PUBLISH_APP_KEY_SET_AT` に記録する。鍵が 180 日経つと、月次ヘルスレポートがオーナーに割り当てた issue を開く。GitHub には App の鍵を作成・削除する API がないため、この 2 つのクリックは手作業のままである。App は最大 25 個の鍵を持てるので、その間に止まることはない。鍵は RSA で、通信は耐量子ではない（GitHub はどちらも選べない）。そのため、ローテーションは、記録された通信から後で分かることを限定する。インストールトークンは 1 時間で期限切れになる。
 
 失効させるには、App の設定で private key を削除するか、App をアンインストールする。variable を削除すると、ジョブは `GITHUB_TOKEN` に戻る。
 

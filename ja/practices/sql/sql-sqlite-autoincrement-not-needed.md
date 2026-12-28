@@ -17,7 +17,7 @@ SQLite では、`INTEGER PRIMARY KEY` と宣言した列は、そのテーブル
 
 - 自動 ID は rowid 由来なので、`WITHOUT ROWID` テーブル内の `INTEGER PRIMARY KEY` 列には当てはまらない。
 - `AUTOINCREMENT` でも、ロールバックした insert の ID は再利用されうる。再利用されないのはコミット済みの ID だけである。
-- `AUTOINCREMENT` はカウンタを内部の `sqlite_sequence` テーブルに保つ。カウンタの使われ方を理解しない限り、そのテーブルに触らない。
+- `AUTOINCREMENT` はカウンターを内部の `sqlite_sequence` テーブルに保つ。カウンターの使われ方を理解しない限り、そのテーブルに触らない。
 
 ## Sources
 

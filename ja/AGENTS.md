@@ -3,13 +3,13 @@
 
 # AGENTS.md
 
-このリポジトリで働くすべての agent と人間への指示。これらのルールの根拠となる決定は、リンク先の ADR を参照する。`tools/line-budgets` の予算内に収めること。
+このリポジトリで働くすべてのエージェントと人間への指示。これらのルールの根拠となる決定は、リンク先の ADR を参照する。`tools/line-budgets` の予算内に収めること。
 
 各ルールは、それを強制するものを示す。`[check]` は `make check`、`[audit]` は定期実行の self-audit（roadmap #1、P5）、`[review]` は pull request のレビューである。これらのいずれもないルールは、ここに置かない（ADR 0001）。
 
 ## What this repository is
 
-このリポジトリは、AI コーディングハーネス向けの practice の item を公開する。各 item は公開されている source を引用し、定期的に再検証される。範囲は `docs/adr/0001-scope-and-principles.md`、ロードマップは issue #1 を参照。
+このリポジトリは、AI coding harness 向けの practice の item を公開する。各 item は公開されている source を引用し、定期的に再検証される。範囲は `docs/adr/0001-scope-and-principles.md`、ロードマップは issue #1 を参照。
 
 ## Language
 
@@ -23,7 +23,7 @@
 全ルール: `docs/adr/0003-respect-for-sources.md`。
 
 - source を開かずに claim を書かない。source を開かずに検証日を更新しない。[review; audit]
-- AWS のドキュメントは AWS Documentation MCP server を通してのみ読む。セッションでは `.mcp.json`、Actions では fetcher を使う（ADR 0003）。[check]
+- AWS のドキュメントは AWS Documentation MCP サーバーを通してのみ読む。セッションでは `.mcp.json`、Actions では fetcher を使う（ADR 0003）。[check]
 - 公開されている source のみを使う。source が取得を拒否した場合（401、403、ログイン、ペイウォール、bot チャレンジ）は、"not fetchable" と記録する。拒否を回避しない。[review]
 - claim は自分の言葉で書く。引用は ADR 0003 の制限内に収める。[check, from P1]
 - 引用が公正かどうか判断できないときは、引用しない。要約し、リンクを張り、`needs-decision` でオーナーに尋ねる。[review]
@@ -35,7 +35,7 @@
 - item または synthesis の記述が、引用している source に述べられていない、source を誇張している、source と矛盾する、source の条件を落としている、または source の文を類義語に置き換えただけで言い換えており、かつ source が変わっていない場合は、`content-fix` の issue を開く。source が変わった場合、kind は `drift` または `stale` である。[review]
 - kind を持つ issue のタイトルは、Conventional Commits のヘッダー（https://www.conventionalcommits.org/）の形で、kind ラベルから始める: `<kind>(<area>[/<id>]): <subject>`。`<area>` は `practices/domains.yaml` のドメイン名、synthesis なら `synthesis` である。`harness` の issue に area はない: `harness: <subject>`。item でも synthesis でもない文書に関する `translation` の issue にも area はない: `translation: <subject>`。`/<id>` は item または synthesis の名前で、`content-fix`、`drift`、`stale` では必須である。kind を持たない issue のタイトルは `<area>[/<id>]: <subject>` で、特定の area に属さなければ `<subject>` とする。この issue には、テンプレートが定めるとおり `stage:observation` または `stage:proposal` を付ける。stage はラベルであり、タイトルには決して入れない。例外と例: `docs/adr/0014-issue-kinds-and-titles.md`。[review]
 - 作成する issue はそれぞれ、`.github/ISSUE_TEMPLATE/` のテンプレートのうち、`description`（または `about`）が問題に合うものから開く。`title` は各 `<...>` を置き換え、subject を加えて使う。`labels` も使う。本文は、各フィールドの `label` を見出しとし、または front matter より下の Markdown を使う。`gh issue create` はこれらのいずれも適用しないので、`--title`、`--label`、`--body` で渡す。push 権限のないユーザーのラベルは GitHub が捨てる。それでもタイトルが kind ラベル（または `stage:observation`）を決める。`label-issues.yml` が、stage ラベルも kind ラベルもない issue に、タイトルの接頭辞からラベルを付けるからである（対象は ADR 0014 にある）。freshness ワークフローは `stale` と `drift` の issue を開く。これらにテンプレートはない。[review]
-- `stage:ready` の issue を選ぶ。`Blocked by #N` の行に挙がっている issue がどれかひとつでもオープンなら、その issue は飛ばす。残った issue のうち、`priority:high` を持つ最も古いものを選ぶ。そのラベルを持つものがなければ、全体で最も古いものを選ぶ。週次の agent 実行は、同じ順序を `candidate` の issue と、synthesis ではなく item に関する `stale`、`drift`、`content-fix` の issue に適用する（ADR 0005）。[review]
+- `stage:ready` の issue を選ぶ。`Blocked by #N` の行に挙がっている issue がどれかひとつでもオープンなら、その issue は飛ばす。残った issue のうち、`priority:high` を持つ最も古いものを選ぶ。そのラベルを持つものがなければ、全体で最も古いものを選ぶ。週次のエージェント実行は、同じ順序を `candidate` の issue と、synthesis ではなく item に関する `stale`、`drift`、`content-fix` の issue に適用する（ADR 0005）。[review]
 - 自分の pull request が 3 件オープンの間は、新しい作業を始めない。[review]
 - issue ごとに pull request を 1 つ開き、`Closes #N` で issue にリンクする。[review]
 - 既存の item に関する issue は、本文に `<!-- autopractices:item=<id> -->` を持つ（synthesis なら `<!-- autopractices:synthesis=<id> -->`）。ただし `translation` の issue は例外で、マーカーを持たない（ADR 0014）。新しい issue を開く前にマーカーを検索し、ひとつの item に 2 つのオープンな issue ができないようにする。[review; automation from P2]
@@ -52,21 +52,21 @@
 
 全ルール: `docs/adr/0004-agents-on-github-actions.md`。
 
-- action はバージョンタグで参照し、`.github/workflows/actions.lock` にロックする。`uses:` を変更したら `gh actions-lock`（拡張機能 `github/gh-actions-lock`）を実行し、両方のファイルをコミットする。ロックファイルを手で編集しない。`jobs.<id>.uses` で呼び出す再利用可能ワークフローは対象外で、完全なコミット SHA が必要である。`permissions: contents: read` をデフォルトにする。[check: zizmor, actionlint, tests/test_actions_lock.py; SHA ピン留めが必須のため、ロックされていないタグは GitHub が拒否する]
+- action はバージョンタグで参照し、`.github/workflows/actions.lock` にロックする。`uses:` を変更したら `gh actions-lock`（拡張機能 `github/gh-actions-lock`）を実行し、両方のファイルをコミットする。lockfile を手で編集しない。`jobs.<id>.uses` で呼び出す再利用可能なワークフローは対象外で、完全なコミット SHA が必要である。`permissions: contents: read` をデフォルトにする。[check: zizmor, actionlint, tests/test_actions_lock.py; SHA ピン留めが必須のため、ロックされていないタグは GitHub が拒否する]
 - `pull_request_target` は使わない。シークレットを持つジョブで pull request のコードを実行しない。[check: zizmor; review]
-- Web コンテンツを読む agent には、書き込み権限もネットワークも与えない。別のジョブが、その JSON 出力を issue と pull request に変える。[review]
+- Web コンテンツを読むエージェントには、書き込み権限もネットワークも与えない。別のジョブが、その JSON 出力を issue と pull request に変える。[review]
 
 ## Writing
 
 - 現在の状態を書く。履歴は issue と pull request に、計画は issue に、決定は ADR に記録する。[review; audit]
 - 各事実は 1 か所に書き、そこへリンクする。[review; audit]
-- 人が読む文章（`scripts/audit.py` の `documents()` が列挙するファイル）は、それに当てはまる `practices/writing` の item に従う。それを変更する pull request を開く前に、別の subagent に `agents/writing-reviewer.md` で変更したテキストをレビューさせ、その findings、要約の不一致、それらへの自分の対応を、pull request の "Writing review" セクションに記録する。[review; audit]
+- 人が読む文章（`scripts/audit.py` の `documents()` が列挙するファイル）は、それに当てはまる `practices/writing` の item に従う。それを変更する pull request を開く前に、別のサブエージェントに `agents/writing-reviewer.md` で変更したテキストをレビューさせ、その findings、要約の不一致、それらへの自分の対応を、pull request の "Writing review" セクションに記録する。[review; audit]
 - 使われていないルール、check、文書は、残すより削除することを選ぶ。[audit]
 
 ## Commands
 
 - `make check`: CI が必要とするすべて。
-- `make index`: 各ドメインの README の item 索引、各ドメインの plugin skill（marketplace とともに。ADR 0013）、各 synthesis の evidence 表を再生成する。
+- `make index`: 各ドメインの README の item 索引、各ドメインのプラグインスキル（marketplace とともに。ADR 0013）、各 synthesis の evidence 表を再生成する。
 - `make synthesis-hashes [SYNTHS="<id> …"]`: synthesis の frontmatter に `cited_hashes` を書く（ADR 0012）。`make index` には含まれない。
 - `make doctor`: プラットフォームとツールのバージョン。
 - `make fetch URL="<url> ..." [OUT=<dir>]`: ADR 0003 が求める方法で source を開く。テキストはリポジトリの外に保存される。

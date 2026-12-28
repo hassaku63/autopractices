@@ -5,14 +5,14 @@
 
 ## Claim
 
-Compose ファイルを `version: "3.8"` のようなトップレベルの `version` キーで始めない。Compose Specification はそのキーを後方互換のためだけに残している。このキーは情報を示すだけのものであり、現行の Compose は obsolete だと警告し、書かれた番号にかかわらずファイルは常に最新の schema に対して検証される。新規ファイルは、legacy の 2.x および 3.x 形式ではなく、現行の Compose file reference に合わせて書く。
+Compose ファイルを `version: "3.8"` のようなトップレベルの `version` キーで始めない。Compose Specification はそのキーを後方互換のためだけに残している。このキーは情報を示すだけのものであり、現行の Compose は obsolete だと警告し、書かれた番号にかかわらずファイルは常に最新のスキーマに対して検証される。新規ファイルは、レガシーの 2.x および 3.x 形式ではなく、現行の Compose file reference に合わせて書く。
 
 ## Decision questions
 
 - ファイルは `version:` で始まるか。その行を削除する。残りはそれなしでも同じように読まれる。
 - バージョン番号のために機能を選んだり避けたりしているか（たとえば「これには 3.4 が必要」）。現行の Compose はその番号を無視するので、代わりに現行の Compose file reference に対して機能を確認する。
-- コピーしている例は legacy の 2.x または 3.x 形式向けに書かれているか。Docker はそれらのリファレンスを Compose リポジトリの V1 ブランチへ移し、もはや積極的には保守していない。現行のリファレンスを優先して使う。
-- まだ Compose 1.27.0 より古いものが動いているか。legacy versions のページは、merged Compose Specification 形式がそのリリース以降で実装されると述べている。したがって、そうした古いインストールだけが legacy 形式に依存する。
+- コピーしている例はレガシーの 2.x または 3.x 形式向けに書かれているか。Docker はそれらのリファレンスを Compose リポジトリの V1 ブランチへ移し、もはや積極的には保守していない。現行のリファレンスを優先して使う。
+- まだ Compose 1.27.0 より古いものが動いているか。legacy versions のページは、merged Compose Specification 形式がそのリリース以降で実装されると述べている。したがって、そうした古いインストールだけがレガシー形式に依存する。
 
 ## Misuse and limits
 

@@ -5,21 +5,21 @@
 
 ## Claim
 
-Node.js 22.12 以降（20 系では 20.19 以降）では、CommonJS のコードから、フラグなしで同期的な ES module を通常の `require()` で読み込める。v25.4 からは、この機能は experimental ではなくなった。ESM のみのパッケージを利用するには、プロジェクトを ESM に変換したり、`import()` を async のコードで囲んだりせず、この機能を使う。結果は module namespace object である。そのため、モジュールが `"module.exports"` の値を export していない限り、default export は `.default` にある。
+Node.js 22.12 以降（20 系統では 20.19 以降）では、CommonJS のコードから、フラグなしで同期的な ES モジュールを通常の `require()` で読み込める。v25.4 からは、この機能は experimental ではなくなった。ESM のみのパッケージを利用するには、プロジェクトを ESM に変換したり、`import()` を async のコードで囲んだりせず、この機能を使う。結果は module namespace object である。そのため、モジュールが `"module.exports"` の値をエクスポートしていない限り、デフォルトエクスポートは `.default` にある。
 
 ## Decision questions
 
-- コードはどの Node.js バージョンで動く必要があるか。releases ページは、Node.js 20 を end of life、22、24、26 を LTS としており、本番では Active LTS か Maintenance LTS のリリースだけを使うべきだとしている。
-- そのパッケージや、それが import するモジュールは、top-level await を使っているか。使っている場合、`require()` は `ERR_REQUIRE_ASYNC_MODULE` を投げる。ドキュメントは、代わりに `import()` で読み込むとしている。
-- Node.js はそのファイルを ES module として扱うか。そのためには、拡張子が `.mjs` であるか、最も近い `package.json` に `"type": "module"` がある `.js` ファイルであるか、ES module の構文を持ち、最も近い `package.json` に `"type": "commonjs"` がない `.js` ファイルである必要がある。
-- 呼び出し側のコードは default export を使うか。モジュールが `"module.exports"` という文字列名で値を export していない限り、`import()` と同じく `.default` から読む。
+- コードはどの Node.js バージョンで動く必要があるか。リリースページは、Node.js 20 を end of life、22、24、26 を LTS としており、本番では Active LTS か Maintenance LTS のリリースだけを使うべきだとしている。
+- そのパッケージや、それがインポートするモジュールは、top-level await を使っているか。使っている場合、`require()` は `ERR_REQUIRE_ASYNC_MODULE` を投げる。ドキュメントは、代わりに `import()` で読み込むとしている。
+- Node.js はそのファイルを ES モジュールとして扱うか。そのためには、拡張子が `.mjs` であるか、最も近い `package.json` に `"type": "module"` がある `.js` ファイルであるか、ES モジュールの構文を持ち、最も近い `package.json` に `"type": "commonjs"` がない `.js` ファイルである必要がある。
+- 呼び出し側のコードはデフォルトエクスポートを使うか。モジュールが `"module.exports"` という文字列名で値をエクスポートしていない限り、`import()` と同じく `.default` から読む。
 
 ## Misuse and limits
 
 - モジュールグラフのどこかに top-level await があるモジュールは、この方法では読み込めない。`--experimental-print-required-tla` を使うと、その await の場所が出力される。
-- 手書きの CommonJS では `__esModule` プロパティに依存してはならない。ドキュメントは、このプロパティを ES module を CommonJS に変換するツール向けに予約し、experimental としている。
-- ドキュメントの変更履歴は、`"module.exports"` の相互運用のサポートを v23.0.0 と v22.12.0 についてだけ挙げており、v20.19.0 には挙げていない。そのため 20 系ではこれに依存しない。
-- `require()` で ES module を読み込むことで何かが壊れる場合は、`--no-require-module` で無効にできる。`--trace-require-module` は使われている場所を示す。`process.features.require_module` で、コードから利用可能かどうかを確認できる。
+- 手書きの CommonJS では `__esModule` プロパティに依存してはならない。ドキュメントは、このプロパティを ES モジュールを CommonJS に変換するツール向けに予約し、experimental としている。
+- ドキュメントの変更履歴は、`"module.exports"` の相互運用のサポートを v23.0.0 と v22.12.0 についてだけ挙げており、v20.19.0 には挙げていない。そのため 20 系統ではこれに依存しない。
+- `require()` で ES モジュールを読み込むことで何かが壊れる場合は、`--no-require-module` で無効にできる。`--trace-require-module` は使われている場所を示す。`process.features.require_module` で、コードから利用可能かどうかを確認できる。
 
 ## Sources
 

@@ -7,11 +7,11 @@ AI coding harness 向けの原材料である。公開の一次 source から集
 
 このリポジトリは、その practice を使うプロジェクトの上流である。practice を収集し、検証し、鮮度を保ち、Claude Code プラグインなどのエクスポートとして公開する。各下流プロジェクトは、必要な practice を選ぶ。
 
-このリポジトリはブートストラップ中である。計画は open な issue を、決定は [`docs/adr/`](docs/adr/) を参照すること。
+このリポジトリはブートストラップ中である。計画はオープンな issue を、決定は [`docs/adr/`](docs/adr/) を参照すること。
 
 ## Use as Claude Code plugins
 
-[`practices/domains.yaml`](practices/domains.yaml) の各ドメインは、skill を 1 つ持つプラグインである。skill 名は `<domain>:practices`。必要なドメインだけをインストールすること（ADR 0013）:
+[`practices/domains.yaml`](practices/domains.yaml) の各ドメインは、スキルを 1 つ持つプラグインである。スキル名は `<domain>:practices`。必要なドメインだけをインストールすること（ADR 0013）:
 
 ```sh
 claude plugin marketplace add hassaku63/autopractices
@@ -20,17 +20,17 @@ claude plugin install go@autopractices --scope project
 
 Claude Code 2.1.275 以降では、`/plugin install go --marketplace hassaku63/autopractices` で両方を一度に行える。
 
-skill は、プロジェクト外にあるプラグインのインストール済みコピーから item を読むため、読み取りのたびに許可を求められる。すべてのドメインについて一度に許可するには、ユーザー設定（`~/.claude/settings.json`。`CLAUDE_CONFIG_DIR` を設定している場合はパスを調整すること）の `permissions.allow` に次のルールを追加する:
+スキルは、プロジェクト外にあるプラグインのインストール済みコピーから item を読むため、読み取りのたびに許可を求められる。すべてのドメインについて一度に許可するには、ユーザー設定（`~/.claude/settings.json`。`CLAUDE_CONFIG_DIR` を設定している場合はパスを調整すること）の `permissions.allow` に次のルールを追加する:
 
 ```json
 "Read(~/.claude/plugins/cache/autopractices/**)"
 ```
 
-skill の説明は常にコンテキストにある。その索引は agent が skill を呼び出したときに読み込まれ、item は agent がそれを読んだときにだけ読み込まれる。プラグインは最新のコミットに従う。サードパーティの marketplace では Auto-update はオフである。`/plugin` で `autopractices` の Auto-update をオンにするか、`claude plugin update go@autopractices` を実行すること。
+スキルの説明は常にコンテキストにある。その索引はエージェントがスキルを呼び出したときに読み込まれ、item はエージェントがそれを読んだときにだけ読み込まれる。プラグインは最新のコミットに従う。サードパーティの marketplace では Auto-update はオフである。`/plugin` で `autopractices` の Auto-update をオンにするか、`claude plugin update go@autopractices` を実行すること。
 
 ## Licenses
 
-- コード（スクリプト、workflow）: MIT。[`LICENSE`](LICENSE) を参照。
+- コード（スクリプト、ワークフロー）: MIT。[`LICENSE`](LICENSE) を参照。
 - このリポジトリで書かれたテキスト（item、synthesis、文書）: CC BY 4.0。[`LICENSE-CONTENT`](LICENSE-CONTENT) を参照。
 - 引用された素材はその著者に帰属し、いずれのライセンスの対象でもない。各引用は source を明示する。
 

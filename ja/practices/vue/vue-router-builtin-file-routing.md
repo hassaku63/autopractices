@@ -5,22 +5,22 @@
 
 ## Claim
 
-Vue Router 5 は、かつて `unplugin-vue-router` にあった file-based routing と typed routes を同梱する。Router 5 ではそのパッケージを入れないこと。Vite plugin は `vue-router/vite` から import し（他の bundler は `vue-router/unplugin`）、Vue plugin より前に登録し、生成された routes は `vue-router/auto-routes` から取る。file-based routing を使っていない Router 4 のアプリは、コード変更なしでアップグレードできる。Data loader は `vue-router/experimental` 配下にある。
+Vue Router 5 は、かつて `unplugin-vue-router` にあった file-based routing と typed routes を同梱する。Router 5 ではそのパッケージを入れないこと。Vite プラグインは `vue-router/vite` からインポートし（他のバンドラーは `vue-router/unplugin`）、Vue プラグインより前に登録し、生成された routes は `vue-router/auto-routes` から取る。file-based routing を使っていない Router 4 のアプリは、コード変更なしでアップグレードできる。Data loader は `vue-router/experimental` 配下にある。
 
 ## Decision questions
 
 - プロジェクトが解決する `vue-router` のメジャーバージョンは何か。この item は 5 以降にのみ適用される。Router 4 では、file-based routing を得る手段は依然として `unplugin-vue-router` である。
-- `package.json` にまだ `unplugin-vue-router` が列挙されているか。そうなら削除し、`unplugin-vue-router/...` からの import をすべて対応する `vue-router/...` パス（plugin、utilities、types、data loader）へ書き換える。
-- bundler 設定で router plugin が `Vue()` より前に並んでいるか。ガイドは Vue をその後に置くよう警告している。
-- `tsconfig.json` や `env.d.ts` がまだ `unplugin-vue-router/client` や `unplugin-vue-router/volar/...` を参照しているか。Volar plugin を `vue-router/volar/sfc-typed-router` と `vue-router/volar/sfc-route-blocks` に置き換え、古い client types の参照を外す。
-- 生成される型ファイルはどこに置くべきか。migration guide は、よくある構成が拾えるよう `dts` を `src/route-map.d.ts` に設定することを提案している。その設定がない場合、plugin は `typed-router.d.ts` を書き出すため、`tsconfig.json` に追加する必要がある。
+- `package.json` にまだ `unplugin-vue-router` が列挙されているか。そうなら削除し、`unplugin-vue-router/...` からのインポートをすべて対応する `vue-router/...` パス（プラグイン、utilities、types、data loader）へ書き換える。
+- バンドラー設定で router プラグインが `Vue()` より前に並んでいるか。ガイドは Vue をその後に置くよう警告している。
+- `tsconfig.json` や `env.d.ts` がまだ `unplugin-vue-router/client` や `unplugin-vue-router/volar/...` を参照しているか。Volar プラグインを `vue-router/volar/sfc-typed-router` と `vue-router/volar/sfc-route-blocks` に置き換え、古い client types の参照を外す。
+- 生成される型ファイルはどこに置くべきか。migration guide は、よくある構成が拾えるよう `dts` を `src/route-map.d.ts` に設定することを提案している。その設定がない場合、プラグインは `typed-router.d.ts` を書き出すため、`tsconfig.json` に追加する必要がある。
 - コードは data loader に依存しているか。experimental として扱い、API が変わることを見込む。
 
 ## Misuse and limits
 
-- file-based routing のない動いている Router 4 アプリを書き換えないこと。アップグレードに必要なのは依存関係のバージョンを上げることだけである。ガイドが挙げる唯一の例外は、もはや `@vue/devtools-api` をバンドルしない IIFE build である。
-- core パッケージに移ったからといって data loader を安定版として提示しないこと。`defineBasicLoader` と `DataLoaderPlugin` は `vue-router/experimental` から import する。Pinia Colada loader（`defineColadaLoader`）は `vue-router/experimental/pinia-colada` から import する。
-- 他の plugin がランタイムで変更した routes は、生成された型には反映されない。
+- file-based routing のない動いている Router 4 アプリを書き換えないこと。アップグレードに必要なのは依存関係のバージョンを上げることだけである。ガイドが挙げる唯一の例外は、もはや `@vue/devtools-api` をバンドルしない IIFE ビルドである。
+- core パッケージに移ったからといって data loader を安定版として提示しないこと。`defineBasicLoader` と `DataLoaderPlugin` は `vue-router/experimental` からインポートする。Pinia Colada loader（`defineColadaLoader`）は `vue-router/experimental/pinia-colada` からインポートする。
+- 他のプラグインがランタイムで変更した routes は、生成された型には反映されない。
 - migration guide は Router 5 を transition release と呼び、Router 6 は ESM-only になり deprecated API を削除すると述べている。そのため 6 がリリースされたらこの item を再確認すること。
 - Nuxt アプリはこのドメインの対象外である。
 

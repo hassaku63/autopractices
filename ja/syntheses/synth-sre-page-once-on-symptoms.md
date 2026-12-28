@@ -5,7 +5,7 @@
 
 ## Question and scope
 
-一つのユーザー向け障害について、on-call をいつ、何回 page すべきか。この synthesis は、症状ベースの paging、SLO burn-rate alert、および Alertmanager の grouping と inhibition に関する三つの `sre` item を対象とする。引用したいずれの item も下記の原則を一般的な形では述べていないため、すべて `inferred` である。
+一つのユーザー向け障害について、オンコールをいつ、何回 page すべきか。この synthesis は、症状ベースの paging、SLO burn-rate アラート、および Alertmanager の grouping と inhibition に関する三つの `sre` item を対象とする。引用したいずれの item も下記の原則を一般的な形では述べていないため、すべて `inferred` である。
 
 ## Evidence
 
@@ -18,9 +18,9 @@
 - Label: inferred
 - Items: `sre-alert-on-symptoms`, `sre-multiwindow-burn-rate-alerts`
 
-`sre-alert-on-symptoms` は、ユーザーが介入を要するエラーや遅いリクエストを見たときに page する。症状はスタックのユーザー向け末端の近くで測り、コンポーネントメトリクスは、サービスレベルの alert がすでにその影響をカバーしている場合の診断用に残す。
+`sre-alert-on-symptoms` は、ユーザーが介入を要するエラーや遅いリクエストを見たときに page する。症状はスタックのユーザー向け末端の近くで測り、コンポーネントメトリクスは、サービスレベルのアラートがすでにその影響をカバーしている場合の診断用に残す。
 
-`sre-multiwindow-burn-rate-alerts` は、短いウィンドウの生のエラー率が SLO の許容率を超えたときではなく、長いウィンドウと短いウィンドウの両方で SLO の error budget が速く消費されるときに page する。月次 budget にかろうじて触れる程度の閾値でも、SLO が満たされているあいだに何度も page しうる。burn rate は page を budget への影響に結びつける。
+`sre-multiwindow-burn-rate-alerts` は、短いウィンドウの生のエラー率が SLO の許容率を超えたときではなく、長いウィンドウと短いウィンドウの両方で SLO の error budget が速く消費されるときに page する。月次 budget にかろうじて触れる程度のしきい値でも、SLO が満たされているあいだに何度も page しうる。burn rate は page を budget への影響に結びつける。
 
 合わせて言うと、page が答えるのは「ユーザーに悪影響が出ているか、または budget が減っているか」であり、「このコンポーネントが失敗したか」ではない。`sre-alert-on-symptoms` は、例えばサービスが容量上限に近づいているときのように、即時のユーザー影響が無くても介入が必要な場合にはなお page する。
 
@@ -33,37 +33,37 @@
 
 | Item | 一つの問題として扱うもの | 追加 page を避ける方法 |
 |---|---|---|
-| `sre-alert-on-symptoms` | 複数レイヤの alert が述べる latency またはエラー | 両方の alert が同じ問題を述べるときは page を一つに保つ |
+| `sre-alert-on-symptoms` | 複数レイヤーのアラートが述べるレイテンシまたはエラー | 両方のアラートが同じ問題を述べるときは page を一つに保つ |
 | `sre-multiwindow-burn-rate-alerts` | 一つのインシデントで複数の burn-rate 条件が同時に真 | 重複を抑制し、一つのインシデントが複数の通知を送らないようにする |
-| `sre-alertmanager-grouping-inhibition` | より大きな障害のなかの、似た性質の多くの alert | `cluster` や `alertname` などの label で一つの通知に group する; より上位の alert がすでに説明している alert を inhibit する |
+| `sre-alertmanager-grouping-inhibition` | より大きな障害のなかの、似た性質の多くのアラート | `cluster` や `alertname` などのラベルで一つの通知にまとめる; より上位のアラートがすでに説明しているアラートを inhibit する |
 
-決定は、どの信号で page するかだけでなく、二番目に発火した alert が新しい問題か、同じ問題の別の見え方か、でもある。
+決定は、どのシグナルで page するかだけでなく、二番目に発火したアラートが新しい問題か、同じ問題の別の見え方か、でもある。
 
 ### Route urgency by impact; use diagnosis and notification controls for the rest
 
 - Label: inferred
 - Items: `sre-alert-on-symptoms`, `sre-multiwindow-burn-rate-alerts`, `sre-alertmanager-grouping-inhibition`
 
-item は、誰かを起こすことと、大量の alert を説明し抑えることを分ける。
+item は、誰かを起こすことと、大量のアラートを説明し抑えることを分ける。
 
-- `sre-alert-on-symptoms` は、どのコンポーネントが失敗しているかを示す dashboard へのリンクを page に付け、サービスレベルの alert が影響をカバーしたあとにコンポーネントメトリクスを診断に使う。また、介入不要な短いスパイクを閾値や duration が許容できるかも問う。
+- `sre-alert-on-symptoms` は、どのコンポーネントが失敗しているかを示すダッシュボードへのリンクを page に付け、サービスレベルのアラートが影響をカバーしたあとにコンポーネントメトリクスを診断に使う。また、介入不要な短いスパイクをしきい値や duration が許容できるかも問う。
 - `sre-multiwindow-burn-rate-alerts` は、数時間または数日以内に budget が尽きるときに page し、より遅い burn には ticket を開く。短いウィンドウは、回復後まもなく page を終わらせる。
-- `sre-alertmanager-grouping-inhibition` は、関連する alert を一つの通知に group し、「cluster unreachable」のような親が発火しているあいだ子の alert を inhibit する。共有 label 上の `equal` でスコープする。
+- `sre-alertmanager-grouping-inhibition` は、関連するアラートを一つの通知にまとめ、「cluster unreachable」のような親が発火しているあいだ子のアラートを inhibit する。共有ラベル上の `equal` でスコープする。
 
-影響が page、ticket、または通知なしを決める。grouping、inhibition、dashboard は、同じ問題を page を増やさずにどう提示するかを決める。
+影響が page、ticket、または通知なしを決める。grouping、inhibition、ダッシュボードは、同じ問題を page を増やさずにどう提示するかを決める。
 
 ## Applying it
 
-- この alert が発火したとき、ユーザーは何に気づき、responder は何ができるか。（`sre-alert-on-symptoms`）
-- ルールは、長いウィンドウと短いウィンドウでの error budget の burn で page するか、生のエラー率閾値で page するか。（`sre-multiwindow-burn-rate-alerts`）
-- 別レイヤの alert が同じ latency またはエラーで page するか。両方同じ問題を述べるときは page を一つに保つ。（`sre-alert-on-symptoms`）
+- このアラートが発火したとき、ユーザーは何に気づき、responder は何ができるか。（`sre-alert-on-symptoms`）
+- ルールは、長いウィンドウと短いウィンドウでの error budget の burn で page するか、生のエラー率しきい値で page するか。（`sre-multiwindow-burn-rate-alerts`）
+- 別レイヤーのアラートが同じレイテンシまたはエラーで page するか。両方同じ問題を述べるときは page を一つに保つ。（`sre-alert-on-symptoms`）
 - 複数の burn-rate 条件が同時に真になりうるなら、重複は抑制されているか。（`sre-multiwindow-burn-rate-alerts`）
-- 一つの通知に値する一つの問題を述べる label はどれか。それらは `group_by` にあり、inhibit ルールは共有 label を `equal` に列挙しているか。（`sre-alertmanager-grouping-inhibition`）
+- 一つの通知に値する一つの問題を述べるラベルはどれか。それらは `group_by` にあり、inhibit ルールは共有ラベルを `equal` に列挙しているか。（`sre-alertmanager-grouping-inhibition`）
 - これは page か、ticket か、page すべきでない診断信号か。（`sre-multiwindow-burn-rate-alerts`、`sre-alert-on-symptoms`）
 
 ## What cannot be said
 
 - 引用したいずれの item もこれらの原則を一般的な形では述べていない。各原則は、その下に列挙した item を横断するパターンであり、それらの item が示す範囲でのみ成り立つ。
 - item は、インシデント指揮の役割、runbook、または障害中の responder の引き継ぎ方を扱わない。即時のユーザー影響が無い容量系の page は、`sre-alert-on-symptoms` が述べるとおり残る。この synthesis はその例外を落とさない。
-- burn-rate の開始閾値と Alertmanager の設定詳細は、引用した item が述べるとおりである。それらの item が論じるサービスとツール向けの例であり、あらゆる alerting stack の網羅調査ではない。
-- item は、重複する alert が実際にどの頻度で page するか、またはどの grouping label がすべてのサービスに合うかを述べない。
+- burn-rate の開始しきい値と Alertmanager の設定詳細は、引用した item が述べるとおりである。それらの item が論じるサービスとツール向けの例であり、あらゆる alerting stack の網羅調査ではない。
+- item は、重複するアラートが実際にどの頻度で page するか、またはグループ化に使うどのラベルがすべてのサービスに合うかを述べない。

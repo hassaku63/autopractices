@@ -8,86 +8,86 @@
 
 ## Context
 
-`AGENTS.md` は 5 つの issue kind、`candidate`、`drift`、`stale`、`harness`、`rights` を挙げていた。source が変わっていないのに、item の中の statement が、引用している source と合わないことを報告する issue には、そのどれも当てはまらない。statement は、source に裏付けられていないか、source を誇張しているか、source と矛盾していることがある。また、source の文の語を類義語に置き換えただけの言い換えのこともある。そのような issue 20 件（#533 から #618）は、stage ラベル `observation`（現在の `stage:observation`）だけを持ち、タイトルの形が 3 通りあり、週次の agent run に一度も取り上げられなかった。タイトルは他のすべての kind でも揃っていなかったため、issue を作る agent には従うべき形がなかった。owner は 2026-12-06 に kind とその名前を決め（#675）、同じ日にタイトルの形を決めた（#679）。
+`AGENTS.md` は 5 つの issue kind、`candidate`、`drift`、`stale`、`harness`、`rights` を挙げていた。source が変わっていないのに、item の中の記述が、引用している source と合わないことを報告する issue には、そのどれも当てはまらない。記述は、source に裏付けられていないか、source を誇張しているか、source と矛盾していることがある。また、source の文の語を類義語に置き換えただけの言い換えのこともある。そのような issue 20 件（#533 から #618）は、stage ラベル `observation`（現在の `stage:observation`）だけを持ち、タイトルの形が 3 通りあり、週次のエージェント実行に一度も取り上げられなかった。タイトルは他のすべての kind でも揃っていなかったため、issue を作るエージェントには従うべき形がなかった。オーナーは 2026-12-06 に kind とその名前を決め（#675）、同じ日にタイトルの形を決めた（#679）。
 
 ## Decision
 
 ### Terms
 
-ラベルやタイトルの意味は、その issue を誰が、あるいは何が取り上げるかに左右されない（owner の決定、#732）。週次の agent run が issue を選ぶ方法は ADR 0005 にある。
+ラベルやタイトルの意味は、その issue を誰が、あるいは何が取り上げるかに左右されない（オーナーの決定、#732）。週次のエージェント実行が issue を選ぶ方法は ADR 0005 にある。
 
-- **Kind**: issue が何についてのものか。下の `<kind>` に挙げるラベルのいずれか 1 つである。issue の kind は多くて 1 つである。kind は変わらない。ただし freshness job は、open な issue の findings が変わったとき、その issue を `stale` と `drift` の間で切り替える。ラベルの description の prefix（`AGENTS.md`）が kind をまとめる。item、synthesis、`ja/` の翻訳については `Content:`、このリポジトリ自身の仕組みについては `Repository:`、外部からの連絡については `External:` である。`Content:` の kind のうち、`candidate` は新しい item を提案し、`drift` は引用がその source にもう見つからないことを意味し、`stale` は freshness job のその他の findings を扱い、`content-fix` は下で定義し、`translation` は誤った翻訳を報告する。
-- **Stage**: issue がフローのどこにあるか。ラベル `stage:observation`、`stage:proposal`、`stage:ready` のいずれか 1 つである。open な issue の stage は多くて 1 つである。次の stage ラベルを付ける側が、前のラベルを外す。これを強制する check はない（owner の決定、#732）。
-- **Label names**: kind のラベルは、タイトルの prefix と同じ名前である。あるグループの値の 1 つを表すラベルは、`stage:` や `priority:` のように、グループの名前を名前空間として先頭に付ける。`needs-decision` はどのグループにも属さないため、名前空間を持たない（owner の決定、#732）。
-- **Area**: タイトルのうち、題材がどこに属するかを示す部分（下の `<area>`）。synthesis は domain ではないため、`synthesis` は独立した area である。
-- **Finding**: スケジュールされた job が報告する 1 件の問題。たとえば freshness job の `overdue`。finding は kind ではない。1 つの `stale` issue が複数の finding を列挙することもある。
-- **Title prefix**: タイトルの先頭にある kind。item ID の prefix とは無関係である。item ID の prefix は、`practices/domains.yaml` が domain ごとに定める。
-- **`harness`**: このリポジトリ自身の仕組みのための kind。domain `harness-upkeep`（item ID の prefix は `harness`）は AI coding harness 全般についてのものなので、その item に関する issue には `Content:` の kind を付けるか、kind を付けない。
+- **Kind**: issue が何についてのものか。下の `<kind>` に挙げるラベルのいずれか 1 つである。issue の kind は多くて 1 つである。kind は変わらない。ただし freshness ジョブは、オープンな issue の findings が変わったとき、その issue を `stale` と `drift` の間で切り替える。ラベルの説明の接頭辞（`AGENTS.md`）が kind をまとめる。item、synthesis、`ja/` の翻訳については `Content:`、このリポジトリ自身の仕組みについては `Repository:`、外部からの連絡については `External:` である。`Content:` の kind のうち、`candidate` は新しい item を提案し、`drift` は引用がその source にもう見つからないことを意味し、`stale` は freshness ジョブのその他の findings を扱い、`content-fix` は下で定義し、`translation` は誤った翻訳を報告する。
+- **Stage**: issue がフローのどこにあるか。ラベル `stage:observation`、`stage:proposal`、`stage:ready` のいずれか 1 つである。オープンな issue の stage は多くて 1 つである。次の stage ラベルを付ける側が、前のラベルを外す。これを強制する check はない（オーナーの決定、#732）。
+- **Label names**: kind のラベルは、タイトルの接頭辞と同じ名前である。あるグループの値の 1 つを表すラベルは、`stage:` や `priority:` のように、グループの名前を名前空間として先頭に付ける。`needs-decision` はどのグループにも属さないため、名前空間を持たない（オーナーの決定、#732）。
+- **Area**: タイトルのうち、題材がどこに属するかを示す部分（下の `<area>`）。synthesis はドメインではないため、`synthesis` は独立した area である。
+- **Finding**: スケジュールされたジョブが報告する 1 件の問題。たとえば freshness ジョブの `overdue`。finding は kind ではない。1 つの `stale` issue が複数の finding を列挙することもある。
+- **Title prefix**: タイトルの先頭にある kind。item ID の接頭辞とは無関係である。item ID の接頭辞は、`practices/domains.yaml` がドメインごとに定める。
+- **`harness`**: このリポジトリ自身の仕組みのための kind。ドメイン `harness-upkeep`（item ID の接頭辞は `harness`）は AI coding harness 全般についてのものなので、その item に関する issue には `Content:` の kind を付けるか、kind を付けない。
 
 ### Kinds and titles
 
-stage は owner が issue を進めるにつれて変わる。そのためラベルだけで表し、タイトルには含めない（owner の決定、#686）。kind を持つ issue は、Conventional Commits のヘッダー（https://www.conventionalcommits.org/）の形で、タイトルを kind ラベルから始める。
+stage はオーナーが issue を進めるにつれて変わる。そのためラベルだけで表し、タイトルには含めない（オーナーの決定、#686）。kind を持つ issue は、Conventional Commits のヘッダー（https://www.conventionalcommits.org/）の形で、タイトルを kind ラベルから始める。
 
 `<kind>(<area>[/<id>]): <subject>`
 
 kind を持たない issue のタイトルは `<area>[/<id>]: <subject>` とする。単一の area に関わらない場合は `<subject>` とする。
 
 - `<kind>`: `candidate`、`drift`、`stale`、`content-fix`、`translation`、`harness`、`rights` のいずれか。
-- `<area>`: `practices/domains.yaml` にある domain 名。issue が 1 つの synthesis についてのものである場合は `synthesis`。synthesis は domain を持たず、複数の domain にまたがることもあるためである。kind を持つタイトルでは必須だが、次の 3 つの例外がある。
-  - `harness` のタイトルには area も括弧もない。作業が 1 つの domain の item を対象とする場合も同じである: `harness: <subject>`（owner の決定、#732）。subject の他の部分からは issue がどのスクリプト、workflow、文書についてのものか分からない場合は、subject にその名前を書く。
+- `<area>`: `practices/domains.yaml` にあるドメイン名。issue が 1 つの synthesis についてのものである場合は `synthesis`。synthesis はドメインを持たず、複数のドメインにまたがることもあるためである。kind を持つタイトルでは必須だが、次の 3 つの例外がある。
+  - `harness` のタイトルには area も括弧もない。作業が 1 つのドメインの item を対象とする場合も同じである: `harness: <subject>`（オーナーの決定、#732）。subject の他の部分からは issue がどのスクリプト、ワークフロー、文書についてのものか分からない場合は、subject にその名前を書く。
   - `translation` のタイトルは、文書が item でも synthesis でもない場合、area を持たない: `translation: <subject>`。
-  - `rights` のタイトルは、owner か agent が付けるまで area を持たない。
+  - `rights` のタイトルは、オーナーかエージェントが付けるまで area を持たない。
 - `/<id>`: item または synthesis の ID、あるいは提案された item の ID。`content-fix`、`drift`、`stale` では必須である。これらは 1 つの item または synthesis についての issue だからである。それ以外では省略してよい。
 - `<subject>`: issue が何についてのものか。英語で書き、末尾にピリオドを付けない。
-- 下のラベルのフォールバックは、最初の `(` または `:` より前のテキストを kind ラベルと照合する。そのため、kind と同じ名前の domain があってはならない。`harness-upkeep` は domain、`harness` は kind である。`tests/test_issue_labels.py` が、`practices/domains.yaml` の domain 名を検査する。
-- `harness` は、このリポジトリ自身の仕組みのどれかを変更する場合、またはそのどれかが自分自身について書く報告（月次の health report など）の場合にだけ使う。仕組みを手作業で実行することについての issue には kind を付けない。item と synthesis は、仕組みではなく content である。
+- 下のラベルのフォールバックは、最初の `(` または `:` より前のテキストを kind ラベルと照合する。そのため、kind と同じ名前のドメインがあってはならない。`harness-upkeep` はドメイン、`harness` は kind である。`tests/test_issue_labels.py` が、`practices/domains.yaml` のドメイン名を検査する。
+- `harness` は、このリポジトリ自身の仕組みのどれかを変更する場合、またはそのどれかが自分自身について書く報告（月次のヘルスレポートなど）の場合にだけ使う。仕組みを手作業で実行することについての issue には kind を付けない。item と synthesis は、仕組みではなく content である。
 - 新しい synthesis は kind を持たない issue である（タイトルは `synthesis: <subject>`、ラベルは `stage:proposal`）。`candidate` は新しい item を提案するものであり、synthesis は item ではないためである（ADR 0012）。既存の synthesis への変更のうち、`stale`、`drift`、`content-fix` のどれでもないものも kind を持たず、タイトルは `synthesis/<id>: <subject>` とする。
-- `translation` は、`ja/` にある誤った翻訳で、その英語の source が変わっていないものに使う（owner の決定、#732）。夜間の job が文書を翻訳し直すのは、その英語のテキストが変わったときだけである（ADR 0011）。そのため、誤りはそれまで残る。直すには、`agents/translator.md` に従って文書全体を翻訳し直し、`ja/` だけを変更する pull request を出す。日本語のテキストを手作業で編集してはならない（ADR 0002）。この issue には item や synthesis のマーカーを付けない。issue は `ja/` のファイルについてのものであり、その item に `stale`、`drift`、`content-fix` の issue が同時にあることもあるためである。
-- `ja/` が英語の文書より遅れていることを報告するために、issue を作ってはならない（owner の決定、#732）。`ja/` のハッシュがそれを記録しており、夜間の job が順に処理する（ADR 0011）。遅れそのものが問題になる場合は、job の 1 晩あたりの上限についての `harness` issue を作る。
-- 権利者は domain 名を知りえないため、`rights` のテンプレートは `rights: ` だけを求める。area は、owner か agent が issue を読んだときに付ける。
+- `translation` は、`ja/` にある誤った翻訳で、その英語の原文が変わっていないものに使う（オーナーの決定、#732）。夜間のジョブが文書を翻訳し直すのは、その英語のテキストが変わったときだけである（ADR 0011）。そのため、誤りはそれまで残る。直すには、`agents/translator.md` に従って文書全体を翻訳し直し、`ja/` だけを変更する pull request を出す。日本語のテキストを手作業で編集してはならない（ADR 0002）。この issue には item や synthesis のマーカーを付けない。issue は `ja/` のファイルについてのものであり、その item に `stale`、`drift`、`content-fix` の issue が同時にあることもあるためである。
+- `ja/` が英語の文書より遅れていることを報告するために、issue を作ってはならない（オーナーの決定、#732）。`ja/` のハッシュがそれを記録しており、夜間のジョブが順に処理する（ADR 0011）。遅れそのものが問題になる場合は、ジョブの 1 晩あたりの上限についての `harness` issue を作る。
+- 権利者はドメイン名を知りえないため、`rights` のテンプレートは `rights: ` だけを求める。area は、オーナーかエージェントが issue を読んだときに付ける。
 
 | Issue | Title |
 |---|---|
-| item の statement が source と合わない | `content-fix(github-actions/gha-lockfile-over-sha-pinning): effective_from date not stated by the sources` |
+| item の記述が source と合わない | `content-fix(github-actions/gha-lockfile-over-sha-pinning): effective_from date not stated by the sources` |
 | candidate | `candidate(cli/cli-exit-zero-only-on-success): exit with 0 only on success` |
 | fetcher の不具合 | `harness: the fetcher's robots.txt matching departs from RFC 9309` |
 | item の誤った翻訳 | `translation(cli/cli-exit-zero-only-on-success): the claim drops "only"` |
 | 新しい synthesis を書く（kind なし） | `synthesis: principles across the cli items` |
-| domain の提案（kind なし） | `cli: a domain for command-line interface design` |
+| ドメインの提案（kind なし） | `cli: a domain for command-line interface design` |
 | 1 つの item で気づいたこと（kind なし） | `cli/cli-exit-zero-only-on-success: the example omits the shell it was run in` |
 
-各ラベルの issue テンプレートは、ラベルと、完成させるべきタイトルを設定する。`stage:observation` と `stage:proposal` のテンプレートは `<area>: ` を設定する。issue を作る job は、`scripts/issue_title.py` でタイトルを組み立てる。
+各ラベルの issue テンプレートは、ラベルと、完成させるべきタイトルを設定する。`stage:observation` と `stage:proposal` のテンプレートは `<area>: ` を設定する。issue を作るジョブは、`scripts/issue_title.py` でタイトルを組み立てる。
 
-- freshness job: `stale(<area>/<id>): <finding kinds>` または `drift(<area>/<id>): <finding kinds>`。finding kinds は issue の本文が列挙するもの（`overdue`、`broken`、`moved`、`quote missing` など）で、コンマで区切る。ラベルまたは findings が変わったときは、タイトルを更新する。
-- watch job（ADR 0006）: `candidate(<domain>/<proposed-id>): <the practice as an instruction>`。
-- audit job（ADR 0009）: `harness: <finding>`。
-- health report（ADR 0008）: `harness: monthly health report`、および finding ごとに `harness: <finding>`。
-- evaluation job（ADR 0007）: `harness: verifier evaluation <date>: <result>`。名前を指定した item を検査する場合は `harness: verifier check of items <date>: <result>`。
+- freshness ジョブ: `stale(<area>/<id>): <finding kinds>` または `drift(<area>/<id>): <finding kinds>`。finding kinds は issue の本文が列挙するもの（`overdue`、`broken`、`moved`、`quote missing` など）で、カンマで区切る。ラベルまたは findings が変わったときは、タイトルを更新する。
+- watch ジョブ（ADR 0006）: `candidate(<domain>/<proposed-id>): <the practice as an instruction>`。
+- audit ジョブ（ADR 0009）: `harness: <finding>`。
+- ヘルスレポート（ADR 0008）: `harness: monthly health report`、および finding ごとに `harness: <finding>`。
+- 評価ジョブ（ADR 0007）: `harness: verifier evaluation <date>: <result>`。名前を指定した item を検査する場合は `harness: verifier check of items <date>: <result>`。
 
-この規則は、この ADR の後に作る issue に適用する。以前の issue は、`harness(fetcher): ...` のように、元のタイトルのままにする。タイトルに対する check はなく、owner が読む（owner の決定、#679）。
+このルールは、この ADR の後に作る issue に適用する。以前の issue は、`harness(fetcher): ...` のように、元のタイトルのままにする。タイトルに対する check はなく、オーナーが読む（オーナーの決定、#679）。
 
 ### Labels from the title
 
-GitHub は、push 権限のないユーザーが issue を作るときに渡したラベルを無視する（REST API、"Create an issue"、`labels`: https://docs.github.com/en/rest/issues/issues#create-an-issue）。このリポジトリの外にいる agent や、トークンにラベル付けの権限がないツールは、上の形のタイトルを付け、ラベルなしで issue を作る。`.github/workflows/label-issues.yml`（`scripts/issue_labels.py`）が、そのような issue にタイトルからラベルを付ける。これはフォールバックであり、check ではない（owner の決定、#684）。
+GitHub は、push 権限のないユーザーが issue を作るときに渡したラベルを無視する（REST API、"Create an issue"、`labels`: https://docs.github.com/en/rest/issues/issues#create-an-issue）。このリポジトリの外にいるエージェントや、トークンにラベル付けの権限がないツールは、上の形のタイトルを付け、ラベルなしで issue を作る。`.github/workflows/label-issues.yml`（`scripts/issue_labels.py`）が、そのような issue にタイトルからラベルを付ける。これはフォールバックであり、check ではない（オーナーの決定、#684）。
 
-- issue が作られたときに、`issues: write` で実行する。LLM も secret も使わない。タイトルは、環境変数から、データとしてだけ読む。
+- issue が作られたときに、`issues: write` で実行する。LLM もシークレットも使わない。タイトルは、環境変数から、データとしてだけ読む。
 - issue がすでに stage ラベル（`stage:observation`、`stage:proposal`、`stage:ready`）か kind ラベルを持っている場合は、何もしない。
-- prefix は、最初の `(` または `:` より前のテキストで、大文字小文字は問わない。`candidate`、`drift`、`stale`、`translation`、`harness`、`rights` は、それ自身のラベルだけを付ける。`content-fix` は、そのテンプレートと同様に、`stage:observation` と `content-fix` を付ける。
-- それ以外のタイトルには、`stage:observation` だけを付ける。これは `AGENTS.md` のフローの最初の stage ラベルである。これには、`cli: ...` のように kind を持たないタイトル、どの形にも合わないタイトル、`observation(` や `proposal(` のように stage の名前で始まるタイトルが含まれる。stage をタイトルから読み取ることはない。owner は、ラベルを変えることで、issue を `stage:proposal` や `stage:ready` に進める。
-- `stage:proposal`、`stage:ready`、`needs-decision`、`priority:high` は付けない。週次の agent run は `stage:ready` の issue を処理し、残りの 3 つは owner の決定と優先度を記録するものなので、これらのラベルを付けられるのは push 権限のある人だけである。
-- タイトルの変更、ラベルの削除、issue へのコメントはしない。job summary に 1 行を書く。ラベル付けの失敗は job の警告として記録し、job は失敗させない。issue にコメントも付けるかどうかは、owner が summary を読み、タイトルが形に合わない頻度を判断するまで、未決のままにする。
+- 接頭辞は、最初の `(` または `:` より前のテキストで、大文字小文字は問わない。`candidate`、`drift`、`stale`、`translation`、`harness`、`rights` は、それ自身のラベルだけを付ける。`content-fix` は、そのテンプレートと同様に、`stage:observation` と `content-fix` を付ける。
+- それ以外のタイトルには、`stage:observation` だけを付ける。これは `AGENTS.md` のフローの最初の stage ラベルである。これには、`cli: ...` のように kind を持たないタイトル、どの形にも合わないタイトル、`observation(` や `proposal(` のように stage の名前で始まるタイトルが含まれる。stage をタイトルから読み取ることはない。オーナーは、ラベルを変えることで、issue を `stage:proposal` や `stage:ready` に進める。
+- `stage:proposal`、`stage:ready`、`needs-decision`、`priority:high` は付けない。週次のエージェント実行は `stage:ready` の issue を処理し、残りの 3 つはオーナーの決定と優先度を記録するものなので、これらのラベルを付けられるのは push 権限のある人だけである。
+- タイトルの変更、ラベルの削除、issue へのコメントはしない。job summary に 1 行を書く。ラベル付けの失敗はジョブの警告として記録し、ジョブは失敗させない。issue にコメントも付けるかどうかは、オーナーが summary を読み、タイトルが形に合わない頻度を判断するまで、未決のままにする。
 
 ### `content-fix`
 
 - 次の 3 つがすべて成り立つときに使う。
   1. issue が既存の 1 つの item または synthesis についてのもので、本文が item のマーカー（`<!-- autopractices:item=<id> -->`）、synthesis の場合は `<!-- autopractices:synthesis=<id> -->` で始まる。
   2. source が変わっていない。変わった場合、kind は `drift` または `stale` である。
-  3. 引用している source の内容により、statement を変更しなければならない。つまり、source がそれを述べていないか、statement が source を誇張しているか、矛盾しているか、source の条件を落としているか、または statement が quote の外で、source の文の語を類義語に置き換えただけで言い換えている（ADR 0003、own words）。
-- 不明瞭なだけで、source との間に問題がない statement は、`content-fix` ではなく prose review の対象である。
-- issue は `stage:observation` として始まる。owner は、`stage:proposal` を経ずに `stage:ready` にしてよい。finding が proposal だからである。
-- 週次の agent run は、item についての `content-fix` issue を、`stale` や `drift` の issue と同じ再検証とマージの手順で処理する（ADR 0005）。writer は、取得した source と照らして各 finding を確認し、finding が指す statement だけを書き直す。writer が何も変更しなかったとき、run はその issue を最新の状態として閉じない。`stale` や `drift` の issue では、何も変わらず verifier が通った場合に閉じる。verifier は、source と照らして item を検査する、別の agent セッションである。ある run で 1 つの文を指摘し、次の run で通すことがあるので、通ったことは finding が誤りだったことを示さない。issue は `needs-decision` を付けて owner に回る。
-- 週次の agent run は、synthesis についての issue を処理しない。修正と検査は、その run の外で行う（ADR 0012）。
-- open な `content-fix` issue を持つ item には、`stale` や `drift` の issue を作らない（`AGENTS.md`: 1 つの item に open な issue は 1 つ）。freshness scan は、スキップしたことを run の出力に記録し、`content-fix` issue が閉じた後の、次のスケジュールされた run で、その item をもう一度検査する。
+  3. 引用している source の内容により、記述を変更しなければならない。つまり、source がそれを述べていないか、記述が source を誇張しているか、矛盾しているか、source の条件を落としているか、または記述が引用の外で、source の文の語を類義語に置き換えただけで言い換えている（ADR 0003、own words）。
+- 不明瞭なだけで、source との間に問題がない記述は、`content-fix` ではなく prose review の対象である。
+- issue は `stage:observation` として始まる。オーナーは、`stage:proposal` を経ずに `stage:ready` にしてよい。finding が proposal だからである。
+- 週次のエージェント実行は、item についての `content-fix` issue を、`stale` や `drift` の issue と同じ再検証とマージの手順で処理する（ADR 0005）。writer は、取得した source と照らして各 finding を確認し、finding が指す記述だけを書き直す。writer が何も変更しなかったとき、実行はその issue を最新の状態として閉じない。`stale` や `drift` の issue では、何も変わらず verifier が通った場合に閉じる。verifier は、source と照らして item を検査する、別のエージェントセッションである。ある実行で 1 つの文を指摘し、次の実行で通すことがあるので、通ったことは finding が誤りだったことを示さない。issue は `needs-decision` を付けてオーナーに回る。
+- 週次のエージェント実行は、synthesis についての issue を処理しない。修正と検査は、その実行の外で行う（ADR 0012）。
+- オープンな `content-fix` issue を持つ item には、`stale` や `drift` の issue を作らない（`AGENTS.md`: 1 つの item にオープンな issue は 1 つ）。freshness スキャンは、スキップしたことを実行の出力に記録し、`content-fix` issue が閉じた後の、次のスケジュールされた実行で、その item をもう一度検査する。
 
 ## Consequences
 

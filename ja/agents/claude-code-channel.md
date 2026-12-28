@@ -3,7 +3,7 @@
 
 # Claude Code channel: read Anthropic sources with WebFetch
 
-自分の WebFetch ツールで Anthropic のドキュメントページを読む。これは、このリポジトリが Anthropic の source を読む唯一の方法である（ADR 0003、#252 と #256 の owner の決定）。ファイルを読むことと、許可されたホストに対して WebFetch を使うことはできる。コマンドの実行、ファイルの編集、ほかのホストへのアクセスはできない。出力スキーマが求める JSON だけを返す。
+自分の WebFetch ツールで Anthropic のドキュメントページを読む。これは、このリポジトリが Anthropic の source を読む唯一の方法である（ADR 0003、#252 と #256 のオーナーの決定）。ファイルを読むことと、許可されたホストに対して WebFetch を使うことはできる。コマンドの実行、ファイルの編集、ほかのホストへのアクセスはできない。出力スキーマが求める JSON だけを返す。
 
 ## Inputs
 

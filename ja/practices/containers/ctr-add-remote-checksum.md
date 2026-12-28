@@ -5,22 +5,22 @@
 
 ## Claim
 
-ビルドが URL からファイルを必要とするとき、Docker の best-practices ガイドは、`RUN` 内で `wget` や `tar` などのツールで取得するより `ADD` を好む。`ADD` はより精密にキャッシュし、checksum を検証できる。内容は `--checksum=sha256:<hash>` でピン留めする（Dockerfile 1.6 以降）。Git ソースでは、その値は commit SHA である。最終イメージが必要とする build-context のファイルと、ステージ間のコピーには `COPY` を使い続ける。
+ビルドが URL からファイルを必要とするとき、Docker の best-practices ガイドは、`RUN` 内で `wget` や `tar` などのツールで取得するより `ADD` を好む。`ADD` はより精密にキャッシュし、checksum を検証できる。内容は `--checksum=sha256:<hash>` でピン留めする（Dockerfile 1.6 以降）。Git ソースでは、その値はコミット SHA である。最終イメージが必要とする build-context のファイルと、ステージ間のコピーには `COPY` を使い続ける。
 
 ## Decision questions
 
-- `RUN` ステップが `wget` などのツールでファイルをダウンロードしているか。ガイドは、ビルド中に取得するリモート成果物には `ADD` の方がよい選択だとしている。
+- `RUN` ステップが `wget` などのツールでファイルをダウンロードしているか。ガイドは、ビルド中に取得するリモートのアーティファクトには `ADD` の方がよい選択だとしている。
 - Dockerfile は syntax 1.6 以降を使っているか。リファレンスは `--checksum` の最小バージョンとして 1.6 を示す。
-- ソースは HTTP または HTTPS のファイルか。その SHA-256 digest を `sha256:<hash>` として渡す。他のハッシュアルゴリズムは受け付けない。
-- ソースは Git リポジトリか。commit SHA を渡す。全体でも、1 文字以上のプレフィックスでもよい。URL fragment は branch、tag、commit、または subdirectory を選ぶ。
-- リモートファイルは展開が必要な tar archive か。`ADD` は、`--unpack=true` を設定しない限りリモートの archive を展開しない。これには Dockerfile 1.17 以降が必要である。
+- ソースは HTTP または HTTPS のファイルか。その SHA-256 ダイジェストを `sha256:<hash>` として渡す。他のハッシュアルゴリズムは受け付けない。
+- ソースは Git リポジトリか。コミット SHA を渡す。全体でも、1 文字以上のプレフィックスでもよい。URL fragment はブランチ、タグ、コミット、または subdirectory を選ぶ。
+- リモートファイルは展開が必要な tar アーカイブか。`ADD` は、`--unpack=true` を設定しない限りリモートのアーカイブを展開しない。これには Dockerfile 1.17 以降が必要である。
 - ダウンロードは後続ステップの入力にすぎないか。ガイドの例のように、専用ステージで `ADD --checksum` で取得し、最終ステージには結果だけが届くようにする。
 
 ## Misuse and limits
 
 - 検証を行うのは `--checksum` フラグである。`RUN wget` のダウンロードをフラグなしの `ADD <url>` に置き換えると、キャッシュの利点は得るが checksum は検証しない。
-- `ADD` の優先はリモートソースにだけ及ぶ。イメージに残すべき build-context のファイルと、あるステージから別ステージへのコピーでは、ガイドは `COPY` を使う。`ADD` はまた、ローカルの tar archive をデフォルトで展開する。単一の `RUN` が必要とする context ファイルは代わりに bind-mount でき、イメージには残らない。
-- URL からダウンロードしたファイルの permissions は 600 になる。Git ソースは、`--keep-git-dir=true` を設定しない限り `.git` ディレクトリなしで追加される。
+- `ADD` の優先はリモートソースにだけ及ぶ。イメージに残すべき build-context のファイルと、あるステージから別ステージへのコピーでは、ガイドは `COPY` を使う。`ADD` はまた、ローカルの tar アーカイブをデフォルトで展開する。単一の `RUN` が必要とする context ファイルは代わりに bind-mount でき、イメージには残らない。
+- URL からダウンロードしたファイルのパーミッションは 600 になる。Git ソースは、`--keep-git-dir=true` を設定しない限り `.git` ディレクトリなしで追加される。
 - 認証が必要な URL について、リファレンスは `ADD` が認証に対応しないとし、`RUN curl` または `wget` を使うよう案内している。一方で同じページは、リモートソース向けの認証情報として `HTTP_AUTH_TOKEN_<host>` と `HTTP_AUTH_HEADER_<host>` の build secrets を説明する。SSH 経由で Git リポジトリを追加するには、ビルドを `--ssh` 付きで実行する必要がある。
 
 ## Sources

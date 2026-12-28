@@ -3,7 +3,7 @@
 
 # cli
 
-コマンドラインプログラムの設計。終了ステータス、stdout と stderr、help と version フラグ、引数とフラグ、機械可読な出力モード、TTY を意識したプロンプトと進捗。AI コーディングエージェント向けのインターフェース選択（安定した機械可読出力、対話なしの操作、一貫したフラグ）を含み、プロバイダのガイダンスがある場合はそれを引用する。1言語固有のパーサ API はその言語のドメインに属する（たとえば util.parseArgs なら typescript-node）。1製品のコマンドの changelog はその製品のドメインに属する（たとえば Helm なら kubernetes）。ネットワーク API は api-design に属する。フルスクリーンの端末 UI は範囲外である。範囲と上限: `practices/domains.yaml`。
+コマンドラインプログラムの設計。終了ステータス、stdout と stderr、help と version のフラグ、引数とフラグ、機械可読な出力モード、TTY を意識したプロンプトと進捗。AI コーディングエージェント向けのインターフェース選択（安定した機械可読出力、対話なしの操作、一貫したフラグ）を含み、プロバイダーのガイダンスがある場合はそれを引用する。1言語固有のパーサー API はその言語のドメインに属する（たとえば util.parseArgs なら typescript-node）。1製品のコマンドの changelog はその製品のドメインに属する（たとえば Helm なら kubernetes）。ネットワーク API は api-design に属する。フルスクリーンの端末 UI は範囲外である。範囲と上限: `practices/domains.yaml`。
 
 却下されたアイデアと理由は [`excluded.md`](excluded.md) にある。
 

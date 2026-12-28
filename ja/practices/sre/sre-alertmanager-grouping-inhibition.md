@@ -5,24 +5,24 @@
 
 ## Claim
 
-大規模障害では数百のアラートが同時に発火しうる。`cluster` や `alertname` などのラベルで `group_by` を使い、それらを一つの通知にまとめよ。`group_by: ['...']` は grouping を無効にする。inhibit ルールを使い、「cluster unreachable」のようなアラートが説明するアラートを mute し、共有ラベルを `equal` に列挙せよ。両方のアラートから欠けているラベルは equal とみなされるため、ルールを狭めない。`source_matchers` と `target_matchers` を書け。`source_match` と `target_match` は deprecated である。
+大規模障害では数百のアラートが同時に発火しうる。`cluster` や `alertname` などのラベルで `group_by` を使い、それらを一つの通知にまとめよ。`group_by: ['...']` はグループ化を無効にする。inhibit ルールを使い、「cluster unreachable」のようなアラートが説明するアラートを mute し、共有ラベルを `equal` に列挙せよ。両方のアラートから欠けているラベルは equal とみなされるため、ルールを狭めない。`source_matchers` と `target_matchers` を書け。`source_match` と `target_match` は deprecated である。
 
 ## Decision questions
 
-- 一つの問題を表し、一つの page に値するラベルはどれか。Alertmanager のドキュメントは `cluster` と `alertname` で group するので、あるクラスタからの数百の per-instance アラートが一つのコンパクトな通知として届き、どの instance が影響を受けたかはなお示される。
-- `group_by: ['...']` にする実質的な理由はあるか。設定ドキュメントによれば、この設定は aggregation を止めるため、各アラートが単独で転送される。アラートが非常に少ない場合や、受信側の通知システム自体が group する場合を除き、めったに望まれないとしている。
-- 子 route に別の grouping が必要か。route は自身で設定しない限り親から `group_by` を継承する。ドキュメントの例では、`product` と `environment` で group する sub-route がある。
+- 一つの問題を表し、一つの page に値するラベルはどれか。Alertmanager のドキュメントは `cluster` と `alertname` でグループ化するので、あるクラスタからの数百の per-instance アラートが一つのコンパクトな通知として届き、どのインスタンスが影響を受けたかはなお示される。
+- `group_by: ['...']` にする実質的な理由はあるか。設定ドキュメントによれば、この設定は aggregation を止めるため、各アラートが単独で転送される。アラートが非常に少ない場合や、受信側の通知システム自体がグループ化する場合を除き、めったに望まれないとしている。
+- 子 route に別のグループ化が必要か。route は自身で設定しない限り親から `group_by` を継承する。ドキュメントの例では、`product` と `environment` でグループ化する sub-route がある。
 - mute する側のアラートと mute される側のアラートが共有すべきラベルはどれか。それらを `equal` に置き、「cluster unreachable」アラートがその同じクラスタについてのアラートだけを mute するようにせよ。
 - 一つのアラートがルールの source matcher と target matcher の両方に一致しうるか。ドキュメントは、どのアラートも両側に一致しないよう matcher を選ぶことを推奨している。両側に一致するアラートがあると、動作を把握しにくくなるためである。
-- 別のアラートが firing している間ではなく、決まった時間だけアラートを mute する必要があるか。それは silence であり、inhibit ルールではない。silence は Alertmanager の Web インターフェースで設定し、matcher でアラートを選ぶ。
+- 別のアラートが発火している間ではなく、決まった時間だけアラートを mute する必要があるか。それは silence であり、inhibit ルールではない。silence は Alertmanager の Web インターフェースで設定し、matcher でアラートを選ぶ。
 
 ## Misuse and limits
 
 - `equal` リストのラベルが両方のアラートに無い場合、ルールは絞り込まれない。欠けたラベルは空の値として扱われるため、値は equal とみなされる。あるクラスタからの source アラートが、あらゆるクラスタからの一致する target アラートを mute しうる。
 - アラートが一つのルールの source と target の両方の matcher に合う場合、同様に両側に一致するアラートはそのアラートを mute できない（自身も含む）。この例外があるのは、アラートが自分自身を inhibit しないようにするためである。
-- route の `labels` は grouping を変えない。変えるのは `group_by` だけである。
+- route の `labels` はグループ化を変えない。変えるのは `group_by` だけである。
 - route では `match` と `match_re` は deprecated であり、代わりに `matchers` を使う。inhibit ルールでは、`source_match_re` と `target_match_re` も `source_match` および `target_match` と共に deprecated である。
-- `--alerts.per-alertname-limit` フラグは別の仕組みである。ある alertname の上限に達すると、新しいアラートは通知に group されず drop される。
+- `--alerts.per-alertname-limit` フラグは別の仕組みである。ある alertname の上限に達すると、新しいアラートは通知にグループ化されず drop される。
 
 ## Sources
 

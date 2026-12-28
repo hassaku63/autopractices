@@ -5,7 +5,7 @@
 
 ## Claim
 
-エージェントが要件を書く、またはレビューするときは、それぞれを EARS の ruleset に照らす。前提条件は任意の個数、trigger は高々 1 つ、system はちょうど 1 つ、response は 1 つ以上であり、常に precondition（"While"）、trigger（"When"）、system、"shall"、response の順である。EARS は、著者の観察から生まれた。すべての要件が節を同じ一貫した順序で並べているとき、要件は最も読みやすい、という観察である。trigger が 2 つある要件は ruleset に反する。分割する。
+エージェントが要件を書く、またはレビューするときは、それぞれを EARS の ruleset に照らす。前提条件は任意の個数、トリガーは高々 1 つ、system はちょうど 1 つ、response は 1 つ以上であり、常に precondition（"While"）、トリガー（"When"）、system、"shall"、response の順である。EARS は、著者の観察から生まれた。すべての要件が節を同じ一貫した順序で並べているとき、要件は最も読みやすい、という観察である。トリガーが 2 つある要件は ruleset に反する。分割する。
 
 ## Decision questions
 

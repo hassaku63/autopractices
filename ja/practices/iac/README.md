@@ -3,7 +3,7 @@
 
 # iac
 
-コードによるインフラ定義。Terraform と OpenTofu（state、module、provider、moved block と import block によるリファクタリング）、CloudFormation と AWS CDK、同種のツール、そして変更を安全に計画して適用すること。対象はツールであり、特定の provider のリソースに対する適切な設定は、例としてのみ引用する。インフラ定義の policy-as-code による check は cspm の担当である。Kubernetes の manifest と Helm chart は kubernetes の担当である。範囲と上限: `practices/domains.yaml`。
+コードによるインフラ定義。Terraform と OpenTofu（state、モジュール、プロバイダー、moved ブロックと import ブロックによるリファクタリング）、CloudFormation と AWS CDK、同種のツール、そして変更を安全に計画して適用すること。対象はツールであり、特定のプロバイダーのリソースに対する適切な設定は、例としてのみ引用する。インフラ定義の policy-as-code によるチェックは cspm の担当である。Kubernetes のマニフェストと Helm チャートは kubernetes の担当である。範囲と上限: `practices/domains.yaml`。
 
 却下した案とその理由は [`excluded.md`](excluded.md) にある。
 

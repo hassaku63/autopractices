@@ -5,23 +5,23 @@
 
 ## Claim
 
-RFC 9700 は、パブリッククライアントに PKCE を必須とし、クライアントシークレットを保持するサーバーサイド web アプリを含む confidential クライアントにも推奨する。authorization code injection を防ぎ、かつ CSRF も防ぐからである。
+RFC 9700 は、パブリッククライアントに PKCE を必須とし、クライアントシークレットを保持するサーバーサイド web アプリを含むコンフィデンシャルクライアントにも推奨する。認可コードインジェクションを防ぎ、かつ CSRF も防ぐからである。
 クライアントは S256 challenge method を送るべきであり、`plain` は使わない。
-Authorization server は PKCE をサポートし、challenge が送られたときは常に verifier を検査し、authorization request に challenge がなかったときに verifier を拒否しなければならない。
+認可サーバーは PKCE をサポートし、challenge が送られたときは常に verifier を検査し、認可リクエストに challenge がなかったときに verifier を拒否しなければならない。
 
 ## Decision questions
 
-- これは authorization code flow か。その場合、クライアントがモバイルアプリ、single-page app、またはクライアントシークレットを保持するバックエンドのいずれであっても PKCE を追加する。
-- authorization server は、たとえばメタデータの `code_challenge_methods_supported` を通じて、PKCE サポートを告知しているか。RFC 9700 は、サーバーは PKCE のサポートを検出するための何らかの手段を提供しなければならないとし、そのメタデータフィールドを推奨している。
-- クライアントはすでに ID Token の `nonce` を検証する confidential な OpenID Connect クライアントか。RFC 9700 はそのようなクライアントに 代わりに nonce に頼ることを許すが、Section 4.5.3.2 の追加の予防策を講じる場合に限る。PKCE にはそれらの追加の予防策が不要であるため、PKCE がデフォルトのままである。
-- authorization server を実装する場合: token endpoint は `code_challenge` が送られたときは常に `code_verifier` を検証し、authorization request に challenge がなかったときの `code_verifier` を拒否するか（PKCE downgrade）。
+- これは認可コードフローか。その場合、クライアントがモバイルアプリ、single-page app、またはクライアントシークレットを保持するバックエンドのいずれであっても PKCE を追加する。
+- 認可サーバーは、たとえばメタデータの `code_challenge_methods_supported` を通じて、PKCE サポートを告知しているか。RFC 9700 は、サーバーは PKCE のサポートを検出するための何らかの手段を提供しなければならないとし、そのメタデータフィールドを推奨している。
+- クライアントはすでに ID トークンの `nonce` を検証するコンフィデンシャルな OpenID Connect クライアントか。RFC 9700 はそのようなクライアントに、代わりに nonce に頼ることを許すが、Section 4.5.3.2 の追加の予防策を講じる場合に限る。PKCE にはそれらの追加の予防策が不要であるため、PKCE がデフォルトのままである。
+- 認可サーバーを実装する場合: トークンエンドポイントは `code_challenge` が送られたときは常に `code_verifier` を検証し、認可リクエストに challenge がなかったときの `code_verifier` を拒否するか（PKCE downgrade）。
 
 ## Misuse and limits
 
-- `code_challenge_method=plain` を使わない。verifier を authorization request に置くため、そのリクエストを読める攻撃者は PKCE を破る。RFC 9700 はこれを避ける唯一の方法として S256 を挙げている。
+- `code_challenge_method=plain` を使わない。verifier を認可リクエストに置くため、そのリクエストを読める攻撃者は PKCE を破る。RFC 9700 はこれを避ける唯一の方法として S256 を挙げている。
 - 固定の verifier や challenge を再利用しない。challenge は transaction ごとに生成し、それを開始したクライアントと user agent に束縛しなければならない。
-- authorization server が PKCE をサポートしていることを確認するまでは、CSRF 保護のために `state`（または OIDC nonce）を使い続ける。そのサポートがなければ、`state` または nonce はなお必要である。
-- PKCE は confidential client の client authentication の代わりにはならない。保護するのは authorization code であり、クライアントの身元ではない。
+- 認可サーバーが PKCE をサポートしていることを確認するまでは、CSRF 保護のために `state`（または OIDC nonce）を使い続ける。そのサポートがなければ、`state` または nonce はなお必要である。
+- PKCE はコンフィデンシャルクライアントの client authentication の代わりにはならない。保護するのは認可コードであり、クライアントの身元ではない。
 - implicit grant は範囲外である。RFC 9700 は PKCE で直すのではなく、implicit grant を使わないよう勧めている。
 
 ## Sources

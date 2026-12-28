@@ -10,7 +10,7 @@ Dependabot は、`cooldown` キーがなくても、リリースから 3 日待�
 ## Decision questions
 
 - 目的は新しいリリースが提案されるまでの待ちか。`cooldown` キーがなくても Dependabot はすでに 3 日待つ。異なる日数が欲しいときだけ `default-days` を設定する。
-- 大きな変更ほど長く待つべきか。`semver-major-days`、`semver-minor-days`、`semver-patch-days` を設定する。これらは SemVer をサポートするパッケージマネージャでのみ機能するので、GitHub の `cooldown` リファレンスにあるパッケージマネージャ表を確認する。未設定のものは `default-days` にフォールバックする。
+- 大きな変更ほど長く待つべきか。`semver-major-days`、`semver-minor-days`、`semver-patch-days` を設定する。これらは SemVer をサポートするパッケージマネージャーでのみ機能するので、GitHub の `cooldown` リファレンスにあるパッケージマネージャー表を確認する。未設定のものは `default-days` にフォールバックする。
 - 待ちは一部の依存関係だけにかけるべきか。`include` を省略するか、そこに `"*"` を列挙すると、すべての依存関係が対象になる。`include` と `exclude` はそれぞれ最大 150 エントリで、`*` ワイルドカードを受け付ける。
 - 依存関係が両方のリストに載っているか。`exclude` が勝つ。GitHub によれば、その依存関係は cooldown から外れ、待たずに更新される。
 

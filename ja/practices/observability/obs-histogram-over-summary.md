@@ -5,17 +5,17 @@
 
 ## Claim
 
-複数レプリカが処理したリクエストを表す latency percentile が必要なときは、Prometheus の histogram を使う。`histogram_quantile()` で percentile を推定する前に、レプリカの分布を結合する。summary の事前計算された percentile は、クエリが各レプリカの処理リクエスト数を知っていても、サービス全体の percentile を表さない。
+複数レプリカが処理したリクエストを表すレイテンシのパーセンタイルが必要なときは、Prometheus の histogram を使う。`histogram_quantile()` でパーセンタイルを推定する前に、レプリカの分布を結合する。summary の事前計算されたパーセンタイルは、クエリが各レプリカの処理リクエスト数を知っていても、サービス全体のパーセンタイルを表さない。
 
 ## Decision questions
 
-- その dashboard または alert は、1 つのレプリカを表すのか、サービス全体のリクエストを表すのか。レプリカの summary quantile を平均するクエリを探す。
-- クエリは percentile を計算する前に histogram の rate を集約しているか。Claim は classic と native の両方の Prometheus histogram を対象とする。classic histogram では、バケット境界を保持するため、バケット rate を合計するときに `le` ラベルを残す。native histogram では、レプリカを結合したあとも集約結果が `histogram_quantile()` に渡されることを確認する。
-- latency の目標付近で histogram の解像度は十分な精度か。classic histogram では、バケット境界が必要な範囲を覆っているか確認する。native histogram では、その目標付近の設定された解像度を確認する。
+- そのダッシュボードまたはアラートは、1 つのレプリカを表すのか、サービス全体のリクエストを表すのか。レプリカの summary quantile を平均するクエリを探す。
+- クエリはパーセンタイルを計算する前に histogram の rate を集約しているか。Claim は classic と native の両方の Prometheus histogram を対象とする。classic histogram では、バケット境界を保持するため、バケット rate を合計するときに `le` ラベルを残す。native histogram では、レプリカを結合したあとも集約結果が `histogram_quantile()` に渡されることを確認する。
+- レイテンシの目標付近で histogram の解像度は十分な精度か。classic histogram では、バケット境界が必要な範囲を覆っているか確認する。native histogram では、その目標付近の設定された解像度を確認する。
 
 ## Misuse and limits
 
-- Histogram の percentile は推定値である。クエリ時に percentile とルックバックウィンドウを選び、バケットがもたらす誤差を考慮する。
+- Histogram のパーセンタイルは推定値である。クエリ時にパーセンタイルとルックバックウィンドウを選び、バケットがもたらす誤差を考慮する。
 - 単一インスタンスについては、設定された quantile と時間ウィンドウが要件を満たすなら summary が有用な場合がある。observation の sum と count は、平均を計算するために集約できる。
 
 ## Sources

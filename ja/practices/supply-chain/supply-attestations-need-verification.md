@@ -5,19 +5,19 @@
 
 ## Claim
 
-artifact attestation は誰かが検証するまで何も守らない。GitHub は、attestations を生成するだけではセキュリティ上の利益が無いと述べている。attest する各 artifact について、消費者がどこで検証するかを決めよ。例えば `gh attestation verify <artifact> -R <owner>/<repo>` である。人がダウンロードまたは実行するリリースを attest し、頻繁なテスト専用ビルドや単一のプロジェクトファイル（ソース、ドキュメント、埋め込み画像）は対象にしない。有効な attestation は、artifact がどこでどうビルドされたかを示すのであり、それが安全であることを示すのではない。
+artifact attestation は誰かが検証するまで何も守らない。GitHub は、attestations を生成するだけではセキュリティ上の利益が無いと述べている。attest する各アーティファクトについて、消費者がどこで検証するかを決めよ。例えば `gh attestation verify <artifact> -R <owner>/<repo>` である。人がダウンロードまたは実行するリリースを attest し、頻繁なテスト専用ビルドや単一のプロジェクトファイル（ソース、ドキュメント、埋め込み画像）は対象にしない。有効な attestation は、アーティファクトがどこでどうビルドされたかを示すのであり、それが安全であることを示すのではない。
 
 ## Decision questions
 
 - 誰が、どのように attestation を検証するか。バイナリについて、GitHub のコマンドは `gh attestation verify <path> -R <organization>/<repository>` である。コンテナイメージでは、パスの代わりに `oci://` を前置した完全修飾イメージ名を渡す。SBOM attestation では、SBOM の predicate を指定した `--predicate-type` を追加する。例えば SPDX なら `https://spdx.dev/Document/v2.3` である。GitHub は air-gapped 環境向けにオフライン検証を別に文書化している。
-- その artifact は attest する価値があるか。GitHub は、他者に出荷し、相手が検証するものを attestations の対象としている。実行ファイル、ダウンロード可能なパッケージ、コンテンツハッシュを含むマニフェストである。頻繁に走るテスト専用ビルドや、プロジェクト内の単一ファイルを attest しないよう助言している。
-- 生成側の workflow に必要なものは何か。`attest` action を使うステップと、権限 `id-token: write`、`contents: read`、`attestations: write` である。コンテナイメージにはさらに `packages: write` が必要である。
+- そのアーティファクトは attest する価値があるか。GitHub は、他者に出荷し、相手が検証するものを attestations の対象としている。実行ファイル、ダウンロード可能なパッケージ、コンテンツハッシュを含むマニフェストである。頻繁に走るテスト専用ビルドや、プロジェクト内の単一ファイルを attest しないよう助言している。
+- 生成側のワークフローに必要なものは何か。`attest` action を使うステップと、権限 `id-token: write`、`contents: read`、`attestations: write` である。コンテナイメージにはさらに `packages: write` が必要である。
 - 検証はいつ行われ、失敗したらどうなるか。SLSA v1.0 はこれを各エコシステムまたは組織に任せ、期待される provenance の定義と provenance の配布方法も同様である。
-- 目標の SLSA レベルはどれか。GitHub は attestations 単独を SLSA v1.0 Build Level 2 に置いている。Build Level 3 について、GitHub は組織横断で共有する reusable workflow でのビルドを提案しており、呼び出し側の workflow からビルドを隔離できる。SLSA v1.0 は検証の仕組みを各エコシステムまたは組織に任せるが、その Build L2 は、消費者の検証が provenance が真正であることを確認することを要求する。
+- 目標の SLSA レベルはどれか。GitHub は attestations 単独を SLSA v1.0 Build Level 2 に置いている。Build Level 3 について、GitHub は組織横断で共有する再利用可能なワークフローでのビルドを提案しており、呼び出し側のワークフローからビルドを隔離できる。SLSA v1.0 は検証の仕組みを各エコシステムまたは組織に任せるが、その Build L2 は、消費者の検証が provenance が真正であることを確認することを要求する。
 
 ## Misuse and limits
 
-- 検証の成功を、artifact が安全であることの証明として報告してはならない。GitHub は、attestations が artifact をその背後のコードとビルド手順に結びつけるだけだと警告している。artifact を信頼するかどうかの判断は、消費する側に残る。
+- 検証の成功を、アーティファクトが安全であることの証明として報告してはならない。GitHub は、attestations がアーティファクトをその背後のコードとビルド手順に結びつけるだけだと警告している。アーティファクトを信頼するかどうかの判断は、消費する側に残る。
 - ここで引用した SLSA のページは v1.0 であり、slsa.dev はそれを retired とし、現行版を v1.2 としている。Build Level 2 についての GitHub の記述は v1.0 を指している。
 
 ## Sources
