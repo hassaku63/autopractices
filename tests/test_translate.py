@@ -99,6 +99,24 @@ class PlanTest(unittest.TestCase):
                                    appendices={"practices/go/go-a.md": appendix})
         self.assertEqual(picked, [])
 
+    def test_a_ruled_out_word_is_translated_again_once_per_word_list(self) -> None:
+        sources = {"README.md": "changed", "docs/a.md": "a", "docs/b.md": "b", "docs/c.md": "c"}
+        appendix = "## Sources\n\n- [サーバの設定](https://example.com/) (E)"
+        ja = {"docs/a.md": "鍵を包む", "docs/b.md": "鍵を暗号化する", "docs/c.md": "c"}
+        done = {f"ja/{p}": translate.ja_file(p, translate.text_hash(sources[p] + (appendix if p == "docs/c.md" else "")), "c", t,
+                                             appendix if p == "docs/c.md" else "") for p, t in ja.items()}
+
+        def picked(words, translations=done):
+            docs, _ = translate.plan(sources, translations, appendices={"docs/c.md": appendix}, words=words)
+            return [(d["path"], "refresh" in d) for d in docs]
+        self.assertEqual(picked(["包む", "サーバ"]), [("README.md", False), ("docs/a.md", True)])
+        self.assertEqual(picked([]), [("README.md", False)])
+        tried = {**done, "ja/docs/a.md": translate.mark_tried(done["ja/docs/a.md"], translate.japanese_terms.version(["包む"]))}
+        self.assertEqual(picked(["包む"], tried), [("README.md", False)])
+        self.assertEqual(picked(["包む", "露出"], tried), [("README.md", False), ("docs/a.md", True)])
+        again = translate.mark_tried(tried["ja/docs/a.md"], "0" * 8)
+        self.assertEqual((again.count("terms="), again.split("\n", 1)[1]), (1, done["ja/docs/a.md"].split("\n", 1)[1]))
+
     def test_ja_file_header_round_trips(self) -> None:
         text = translate.ja_file("README.md", "0123456789abcdef", "abc", "本文\n")
         m = translate.HEADER_RE.match(text)
@@ -197,6 +215,22 @@ class DraftAndSaveTest(unittest.TestCase):
         self.run_step("draft", TRANSLATION={"files": [{"path": "docs/good.md", "markdown": "# T\n\n`a` を包む。"}]})
         check = json.loads((self.root / translate.WORK / "check.json").read_text(encoding="utf-8"))["documents"]
         self.assertEqual(check[0]["ruled_out"], ["包む"])
+
+    def test_a_failed_refresh_keeps_the_old_translation(self) -> None:
+        plan_file = self.root / translate.WORK / "plan.json"
+        plan = json.loads(plan_file.read_text(encoding="utf-8"))
+        plan["documents"] = [dict(d, refresh="ab" * 4) for d in plan["documents"] if d["path"] in ("docs/worded.md", "docs/gone.md")]
+        plan_file.write_text(json.dumps(plan), encoding="utf-8")
+        (self.root / "ja" / "docs").mkdir(parents=True)
+        old = translate.ja_file("docs/worded.md", "0" * 16, "c", "# T\n\n`a` を包む。")
+        (self.root / "ja" / "docs" / "worded.md").write_text(old, encoding="utf-8")
+        self.run_step("draft", TRANSLATION={"files": [{"path": "docs/worded.md", "markdown": "# T\n\n`a` を包む。"}]})
+        log = self.run_step("save", CHECK={"documents": [{"path": "docs/worded.md", "corrections": []}]})
+        saved = json.loads((self.root / translate.OUT / "translation.json").read_text(encoding="utf-8"))
+        self.assertEqual((saved["kept"], saved["corrected"]), (["ja/docs/worded.md"], {}))
+        self.assertEqual([f["content"] for f in saved["files"]], [old.replace("commit=c -->", "commit=c terms=abababab -->")])
+        self.assertIn("docs/worded.md left until the ruled-out words change: ruled-out word: 包む", log)
+        self.assertIn("docs/gone.md left for a later night: not translated", log)
 
     def test_nothing_is_published_without_the_checker(self) -> None:
         self.draft()
