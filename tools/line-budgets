@@ -2,3 +2,4 @@
 # <path> <max lines>. A missing file passes.
 AGENTS.md 100
 CLAUDE.md 5
+agents/japanese-terms.md 60
