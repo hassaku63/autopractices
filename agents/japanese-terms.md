@@ -27,6 +27,9 @@ Rule 1 covers these terms: item, synthesis, claim, source, finding, verifier, wr
 | scope, as a term for permissions or settings | スコープ | 範囲 |
 | scope, in any other sense | 範囲 | スコープ |
 | cryptographically relevant quantum computer | CRQC; at first use, CRQC（現在の公開鍵暗号を破れる性能の量子コンピュータ） | 暗号学的に関連する量子コンピュータ, 能力ある量子コンピュータ |
+| classical, of a cryptographic algorithm or key; not of a computer or an attack, where 古典 is established | 従来の公開鍵暗号の; 従来の alone where the text already makes clear that it means public-key cryptography | 古典, 古典暗号 |
+| post-quantum | 耐量子 | ポスト量子 |
+| hybrid, of key exchange, keys, or signatures | ハイブリッド | hybrid |
 | a check fires | check が問題を検出する | check が発火する |
 | exposure | what it means in the text, such as 漏えいのおそれ or 公開状態 | 露出 |
 | what does X buy? | X の利点は何か | X は何を買うか |
