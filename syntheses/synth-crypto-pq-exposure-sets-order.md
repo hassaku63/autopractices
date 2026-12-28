@@ -25,7 +25,7 @@ cited_hashes:
 
 ## Question and scope
 
-A team has TLS and SSH endpoints, signing keys, and symmetric encryption, and has to prepare for quantum computers. What does it change first, what does it leave alone, by when, and when may it undo a change? This synthesis covers all seven active items of the `cryptography` domain. Each item answers for a narrower case, and none states the principles below in general terms, so all five are `inferred`.
+A team has TLS and SSH endpoints, signing keys, and symmetric encryption, and has to prepare for quantum computers. Its key exchange may be a hybrid, which combines a post-quantum algorithm with a classical one. What does it change first, what does it leave alone, by when, and when may it undo a change? This synthesis covers all seven active items of the `cryptography` domain. Each item answers for a narrower case, and none states the principles below in general terms, so all five are labeled `inferred`: a pattern across items (ADR 0012).
 
 ## Evidence
 
@@ -53,28 +53,30 @@ The items give key exchange and signatures different moments at which waiting st
 
 - Key exchange: the harm can start with traffic sent today, because an attacker can record it now and decrypt it later. `crypto-signature-keys-outlive-migration` puts key exchange first for this reason. How much traffic is at risk is disputed; see Disagreements.
 - Signatures: past traffic is not exposed this way. The harm starts if a capable quantum computer exists while verifiers still trust a classical key. So decide how a long-lived signing key will be replaced on the day it is created, not in a later phase.
-- Symmetric encryption and hashes: `crypto-symmetric-keep-not-migrate` finds no call from NIST or the UK NCSC to replace AES-128 or SHA-256 because of quantum computers. NIST says it will publish guidance if it foresees a need.
+- Symmetric encryption and hashes: leave them alone. NIST lets current applications stay on AES, 128-bit keys included, and the UK NCSC lets them keep symmetric keys of 128 bits or more and hashes such as SHA-256 (`crypto-symmetric-keep-not-migrate`). NIST says it will publish guidance if it foresees a need.
 
-### Count the uses that still rely on a quantum-vulnerable algorithm alone, not the key sizes
+### Measure progress by the uses that still rely on a quantum-vulnerable algorithm, not by key sizes
 
 - Label: inferred
 - Items: `crypto-classical-pubkey-sunset-2030-2035`, `crypto-symmetric-keep-not-migrate`
 
-Both items reject the same shortcut, a larger key in place of a new algorithm. The first rejects it for RSA and elliptic curves: NIST's dates apply to every quantum-vulnerable public-key algorithm at any size. The second rejects it for AES, where a larger key leaves the exposed key exchange and signatures as they were.
+List every use of RSA or elliptic-curve and finite-field algorithms, and count how many remain. Both items reject the same shortcut, a larger key in place of a new algorithm. The first rejects it for RSA and elliptic curves: NIST's dates apply to every quantum-vulnerable public-key algorithm at any size. The second rejects it for AES, where a larger key leaves the exposed key exchange and signatures as they were.
 
-A larger key can still have a classical reason. For example, NIST disallows its few 112-bit symmetric standards in 2030 (`crypto-classical-pubkey-sunset-2030-2035`). Do that work, but do not count it as progress in the post-quantum migration.
+Some changes to symmetric algorithms have a classical reason: NIST rules out anything under 112 bits of classical security (`crypto-symmetric-keep-not-migrate`), and disallows its few 112-bit symmetric standards in 2030 (`crypto-classical-pubkey-sunset-2030-2035`). Do that work, but do not count it as progress in the post-quantum migration.
+
+Track hybrids separately. A hybrid protects traffic recorded today, but it still contains a classical algorithm, and the items leave open whether that half needs a second move (see What cannot be said).
 
 ### Take deadlines from published dates and from how long the data or key must hold; a headline alone does not move them
 
 - Label: inferred
 - Items: `crypto-classical-pubkey-sunset-2030-2035`, `crypto-signature-keys-outlive-migration`, `crypto-hybrid-kex-not-pure`, `crypto-ai-cryptanalysis-news-triage`
 
-The items use two inputs, and most of them name only one.
+Two inputs set a deadline.
 
-- Published dates (`crypto-classical-pubkey-sunset-2030-2035`). Under NIST standards, quantum-vulnerable public-key algorithms are deprecated after 2030, which still allows use, and disallowed after 2035. NCSC asks for discovery and an initial plan by 2028, the highest-priority migrations by 2031, and completion by 2035.
+- Published dates (`crypto-classical-pubkey-sunset-2030-2035`). Under NIST standards, quantum-vulnerable public-key algorithms are deprecated after 2030 and disallowed after 2035. Deprecated algorithms may still be used, unless an earlier agency deadline applies. NCSC asks for discovery and an initial plan by 2028, the highest-priority migrations by 2031, and completion by 2035.
 - A lifetime: how long traffic must stay secret (`crypto-hybrid-kex-not-pure`), or how long verifiers will trust a key (`crypto-signature-keys-outlive-migration`).
 
-Use whichever input requires action earlier. For traffic that must stay secret for decades, that is the lifetime. For a long-lived classical signing key, the retirement has to come before a capable quantum computer does, and 2035 is only the latest date NIST's standards allow.
+Use whichever input requires action earlier. The longer the lifetime, the earlier that is. Traffic that must still be secret when a capable quantum computer may exist needs post-quantum key exchange now, because it can be recorded now. For a long-lived classical signing key, the retirement has to come before a capable quantum computer does, and 2035 is only the latest date NIST's standards allow.
 
 `crypto-ai-cryptanalysis-news-triage` adds what does not set a deadline: a headline. It asks whether a standards body has changed its advice, and otherwise keeps to the published timelines.
 
@@ -83,7 +85,7 @@ Use whichever input requires action earlier. For traffic that must stay secret f
 - Label: inferred
 - Items: `crypto-hybrid-kex-not-pure`, `crypto-ssh-pq-kex-warning-fix-server`
 
-Both items rest on the same property: breaking a hybrid takes breaking both halves. `crypto-ssh-pq-kex-warning-fix-server` draws the consequence for OpenSSH, and the property that `crypto-hybrid-kex-not-pure` describes extends it to the standardized TLS hybrids. Even if a report is right and the post-quantum half is broken, the hybrid is at least as strong as its own classical half, so removing it gains no security. What such a report calls for is a plan to replace the post-quantum half.
+Even if a report is right and the post-quantum half is broken, the hybrid is at least as strong as its own classical half, so removing it gains no security. If the report is confirmed, plan to replace the post-quantum half. `crypto-ssh-pq-kex-warning-fix-server` says this about OpenSSH's hybrids. This synthesis extends it to the standardized TLS hybrids, because `crypto-hybrid-kex-not-pure` describes the same property for them: an attacker has to break both halves.
 
 `crypto-ai-cryptanalysis-news-triage` gives the same advice for a different reason: the December 2026 papers on attacks against lattice problems do not threaten ML-KEM or ML-DSA. That reason has to be checked again for each report. The hybrid property does not, but it covers key exchange only: a signature made with ML-DSA alone has no classical half.
 
@@ -94,36 +96,37 @@ This principle is about cryptanalysis reports. The items allow a classical-only 
 - Label: inferred
 - Items: `crypto-explicit-group-list-drops-pq`, `crypto-ssh-pq-kex-warning-fix-server`, `crypto-hybrid-kex-not-pure`
 
-Go 1.24 and later, OpenSSL 3.5, and OpenSSH 9.0 and later offer a hybrid by default. Across the items, two kinds of cause recur when a connection to such software does not use one:
+Go 1.24 and later, OpenSSL 3.5 and later, and OpenSSH 9.0 and later offer a hybrid by default. Across the items, two kinds of cause recur when a connection that involves such software does not use one:
 
-- The server is too old (`crypto-ssh-pq-kex-warning-fix-server`), or the peer does not support hybrids and the two sides settle on a classical exchange (`crypto-hybrid-kex-not-pure`).
+- The server is too old (`crypto-ssh-pq-kex-warning-fix-server`), or the peer does not support hybrids and the two sides settle on a classical exchange because both allow it (`crypto-hybrid-kex-not-pure`).
 - A setting overrides the default and leaves the hybrid out: `Config.CurvePreferences`, `GODEBUG=tlsmlkem=0`, or an OpenSSL group string (`crypto-explicit-group-list-drops-pq`), or `KexAlgorithms` (`crypto-ssh-pq-kex-warning-fix-server`).
 
-So first try an upgrade, or remove or correct the setting. Judge the result by the algorithm the connection negotiated, because offering a hybrid does not guarantee its use (`crypto-hybrid-kex-not-pure`).
+So first try an upgrade, or remove or correct the setting. Judge the result by the algorithm the connection negotiated, not by the configuration, because the peer has a say too (`crypto-hybrid-kex-not-pure`).
 
 ## Applying it
 
-- For each use of cryptography: is it key exchange, a signature, or symmetric encryption or a hash? Start with key exchange for the traffic that must stay secret longest, then take the signing keys that verifiers trust longest. Keep symmetric keys of 128 bits or more, and hashes such as SHA-256. (`crypto-hybrid-kex-not-pure`, `crypto-signature-keys-outlive-migration`, `crypto-symmetric-keep-not-migrate`)
+- For each use of cryptography: is it key exchange, a signature, or symmetric encryption or a hash? Start with key exchange for the most valuable traffic that must stay secret longest, then take the signing keys that verifiers trust longest. Keep symmetric keys of 128 bits or more, and hashes such as SHA-256. (`crypto-hybrid-kex-not-pure`, `crypto-signature-keys-outlive-migration`, `crypto-symmetric-keep-not-migrate`)
 - Does a step in the plan only raise a key size? Take it out of the post-quantum plan, and keep it only for a classical reason. (`crypto-classical-pubkey-sunset-2030-2035`, `crypto-symmetric-keep-not-migrate`)
-- Which comes first for this data or key: the end of its lifetime, or a published date? Check for earlier deadlines too, as for US federal high-value or high-impact systems. (`crypto-classical-pubkey-sunset-2030-2035`, `crypto-hybrid-kex-not-pure`, `crypto-signature-keys-outlive-migration`)
+- Must this data stay secret, or this key stay trusted, for so long that you have to act before the published date? Check for earlier deadlines too, as for US federal high-value or high-impact systems. (`crypto-classical-pubkey-sunset-2030-2035`, `crypto-hybrid-kex-not-pure`, `crypto-signature-keys-outlive-migration`)
 - Is someone proposing to drop a post-quantum algorithm because of a report? In a hybrid key exchange, keep it, and use the questions in `crypto-ai-cryptanalysis-news-triage` to decide whether the post-quantum half needs a replacement. For a post-quantum signature with no classical half, let those questions decide. (`crypto-hybrid-kex-not-pure`, `crypto-ssh-pq-kex-warning-fix-server`, `crypto-ai-cryptanalysis-news-triage`)
-- Which algorithm did the connection negotiate? For TLS, read it from the library. For SSH, the client's warning exists only from OpenSSH 10.1, so an older client that prints nothing shows nothing. (`crypto-explicit-group-list-drops-pq`, `crypto-ssh-pq-kex-warning-fix-server`)
+- Which algorithm did the connection negotiate? For TLS, read it from the library. For SSH, the client's warning exists only from OpenSSH 10.1, so silence from an older client does not tell you whether the connection was post-quantum. (`crypto-explicit-group-list-drops-pq`, `crypto-ssh-pq-kex-warning-fix-server`)
 
 ## Disagreements
 
-- **How much of today's traffic is at risk.** `crypto-hybrid-kex-not-pure` reports both positions. OpenSSH counts everything sent without post-quantum key agreement as exposed. NCSC expects the cost of long storage to limit the attack to very high-value data. Under both, traffic that is valuable and must stay secret for long comes first.
-- **Whether research may move a schedule.** `crypto-ai-cryptanalysis-news-triage` keeps to the published timelines while standards bodies have not changed their advice. In a source quoted by `crypto-signature-keys-outlive-migration`, Cloudflare says that AI-accelerated research ended its plan to let post-quantum authentication come second. Both move toward post-quantum algorithms; neither uses news as a reason to go back.
-- **Whether the hybrid is the destination.** `crypto-hybrid-kex-not-pure` reports that every post-quantum key exchange in OpenSSH is a hybrid, while NCSC sees hybrids as an interim step to post-quantum-only and warns of the cost of migrating twice.
-- **Hybrid signatures.** `crypto-hybrid-kex-not-pure`, whose scope includes SSH, advises against carrying the hybrid approach to signatures, and reports NCSC's caution about hybrid authentication. `crypto-ssh-pq-kex-warning-fix-server` reports that OpenSSH 10.6 enables a hybrid signature algorithm, `ssh-mldsa44-ed25519`, which its portable release also accepts for certificate authorities. No item reports NCSC's view of SSH keys specifically.
+- **How much of today's traffic is at risk.** `crypto-hybrid-kex-not-pure` reports both positions. OpenSSH counts everything sent without post-quantum key agreement as exposed. NCSC expects the cost of long storage to limit the attack to very high-value data. Under both, valuable traffic that must stay secret for long is at risk, so this synthesis puts it first.
+- **Whether research may move a schedule.** `crypto-ai-cryptanalysis-news-triage` keeps to the published timelines while standards bodies have not changed their advice. In a source quoted by `crypto-signature-keys-outlive-migration`, Cloudflare says that authentication could once come second, but that AI-accelerated research changed that. This also questions the order in the first principle. This synthesis keeps the order, because only key exchange exposes traffic sent today, but Cloudflare's position is a reason to start on signatures soon. Neither side uses news as a reason to go back to classical algorithms.
+- **Whether the hybrid is the destination.** OpenSSH implements post-quantum key exchange only as hybrids. NCSC would use a hybrid only for the time being, and asks owners to count the cost of a second migration. `crypto-hybrid-kex-not-pure` reports both.
+- **Hybrid signatures.** `crypto-hybrid-kex-not-pure`, whose scope includes SSH, advises against carrying the hybrid approach to signatures, and reports NCSC's caution about hybrid authentication. `crypto-signature-keys-outlive-migration` reports that for a PKI (public key infrastructure, the system that issues and checks certificates), NCSC prefers a direct path to post-quantum-only. `crypto-ssh-pq-kex-warning-fix-server` reports that OpenSSH 10.6 enables a hybrid signature algorithm, `ssh-mldsa44-ed25519`, which Portable OpenSSH 10.6p2 can also accept for certificate authorities. No item reports NCSC's view of SSH keys specifically.
 
 ## What cannot be said
 
 - No cited item says when a quantum computer that breaks these algorithms will exist. The order rests on what an attacker can do before and after that point, not on a forecast.
 - "Key exchange first" does not say how long signatures may wait.
 - No item says whether NIST's disallowance after 2035 applies to the classical half of a hybrid.
-- NIST's expectation that AES stays secure assumes that no new weakness in AES is found (`crypto-symmetric-keep-not-migrate`).
-- The key exchange advice is about TLS and SSH. No item discusses stored data whose symmetric key is encrypted with RSA or an elliptic-curve key, such as backups; only the general dates reach it.
-- The signature advice does not carry over to public web certificates: `crypto-signature-keys-outlive-migration` says Chrome plans Merkle Tree Certificates there, not post-quantum X.509 certificates.
+- The advice to leave AES alone would need review if a new attack on AES itself were found (`crypto-symmetric-keep-not-migrate`).
+- The principle about reports against a hybrid covers the standardized TLS 1.3 hybrids and OpenSSH's own. It does not cover a home-made combination: `crypto-hybrid-kex-not-pure` reports that a careless one can open new attacks.
+- The key exchange advice is about TLS and SSH. No item discusses stored data whose symmetric key is encrypted with RSA or an elliptic-curve key, such as backups. Only the published dates and the general call to replace public-key algorithms reach it.
+- For public web certificates, the replacement may differ: `crypto-signature-keys-outlive-migration` says Chrome plans Merkle Tree Certificates for its root store, not post-quantum X.509 certificates.
 - If a hybrid makes handshakes fail, the items give a remedy only for some cases: in OpenSSL, offer the group without sending a key share for it; in Go, turn it off for the buggy servers described above (`crypto-explicit-group-list-drops-pq`). They give none for SSH.
-- The dates are those of NIST and the UK NCSC. No cited item gives the timeline of another country or of an industry regulator.
-- That a hybrid is the default holds for the versions named above. `crypto-explicit-group-list-drops-pq` also covers Node.js, but it does not say which groups Node.js offers when `ecdhCurve` is not set.
+- The dates are those of NIST and the UK NCSC. No cited item gives the timeline of another country or of an industry regulator. `crypto-ai-cryptanalysis-news-triage` knows a US NSA advisory that asks for an immediate transition only through commentary, so this synthesis takes no deadline from it.
+- That a hybrid is the default holds for the versions named above. For OpenSSL, the cited item rests on the 3.5 manual. `crypto-explicit-group-list-drops-pq` also covers Node.js, but it does not say which groups Node.js offers when `ecdhCurve` is not set.
