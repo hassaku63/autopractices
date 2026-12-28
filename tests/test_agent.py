@@ -329,6 +329,11 @@ class CheckProposalTest(unittest.TestCase):
         errors = agent.check_proposal(self.root, self.new_manifest(), self.proposal(), "2026-12-07")
         self.assertTrue(any("already exists" in e for e in errors), errors)
 
+    def test_a_ruled_out_word_in_the_summary_is_reported_for_every_outcome(self) -> None:
+        for proposal in (dict(self.proposal(), summary_ja="鍵を包む。"), {"outcome": "unchanged", "item_markdown": "", "summary_ja": "鍵を包む。"}):
+            errors = agent.check_proposal(self.root, self.new_manifest(), proposal, "2026-12-07")
+            self.assertEqual(errors, ["summary_ja has a word that agents/japanese-terms.md rules out: 包む"])
+
     def test_needs_owner_is_not_checked(self) -> None:
         self.assertEqual(agent.check_proposal(self.root, self.new_manifest(), {"outcome": "needs-owner", "item_markdown": ""}, "2026-12-07"), [])
 

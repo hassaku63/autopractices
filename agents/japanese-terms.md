@@ -18,25 +18,26 @@ Rule 1 covers these terms: item, synthesis, claim, source, finding, verifier, wr
 
 ## Words
 
-| English | Japanese | Do not write |
+A word in the last column is ruled out in every text, not only in the sense its row describes. A script looks for these words (`scripts/japanese_terms.py`): a translation or a `summary_ja` that has one is not published. Nothing checks replies in a session. Put only words there that are always wrong; where a word is wrong only in some contexts, say so in the other columns. The script matches the exact characters, so for a verb list each conjugated stem.
+
+| English | Japanese | Never write |
 |---|---|---|
 | default | デフォルト | 既定 |
 | credential | 認証情報 | 資格情報, クレデンシャル |
-| user | ユーザー | 利用者 |
+| user | ユーザー. Not 利用者, which is right only for the consumer of a package or an API | |
 | server | サーバー | サーバ |
-| scope, as a term for permissions or settings | スコープ | 範囲 |
-| scope, in any other sense | 範囲 | スコープ |
+| scope | スコープ for permissions or settings; 範囲 in any other sense | |
 | cryptographically relevant quantum computer | CRQC; at first use, CRQC（現在の公開鍵暗号を破れる性能の量子コンピュータ） | 暗号学的に関連する量子コンピュータ, 能力ある量子コンピュータ |
-| classical, of a cryptographic algorithm or key; not of a computer or an attack, where 古典 is established | 従来の公開鍵暗号の; 従来の alone where the text already makes clear that it means public-key cryptography | 古典, 古典暗号 |
+| classical, of a cryptographic algorithm or key | 従来の公開鍵暗号の; 従来の alone where the text already makes clear that it means public-key cryptography. Not 古典, which is right only for a computer or an attack | 古典暗号 |
 | post-quantum | 耐量子 | ポスト量子 |
-| hybrid, of key exchange, keys, or signatures | ハイブリッド | hybrid |
-| a check fires | check が問題を検出する | check が発火する |
+| hybrid, of key exchange, keys, or signatures | ハイブリッド, not the English word | |
+| a check fires | check が問題を検出する | check が発火 |
 | exposure | what it means in the text, such as 漏えいのおそれ or 公開状態 | 露出 |
-| what does X buy? | X の利点は何か | X は何を買うか |
-| silence a warning | 警告を抑制する | 警告を黙らせる |
-| retire a key | 鍵の使用をやめる | 鍵を退役させる |
+| what does X buy? | X の利点は何か | 何を買うか |
+| silence a warning | 警告を抑制する | 黙らせ |
+| retire a key | 鍵の使用をやめる | 退役 |
 | a companion to a document | その文書を補足する文書 | 伴侶 |
-| wrap a key: encrypt it with another key | 暗号化する | 包む |
-| key wrapping, the name of the technique | 鍵ラップ | 包む |
-| wrap an error, a component, or other code | ラップする; for code other than errors and components, also 渡す or 囲む where that is clearer | 包む |
-| wrap a hash in another hash | ハッシュ値をもう一度ハッシュ化する | 包む |
+| wrap a key: encrypt it with another key | 暗号化する | 包む, 包ん, 包み, 包ま, 包め |
+| key wrapping, the name of the technique | 鍵ラップ | |
+| wrap an error, a component, or other code | ラップする; for code other than errors and components, also 渡す or 囲む where that is clearer | |
+| wrap a hash in another hash | ハッシュ値をもう一度ハッシュ化する | |

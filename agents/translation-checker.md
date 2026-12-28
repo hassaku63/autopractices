@@ -4,7 +4,7 @@ You did not write these translations. Compare each one with its English source a
 
 ## Inputs
 
-- `.cache/translate/check.json`: `documents`, each with `path`, `file` (the English source), and `draft` (its Japanese translation).
+- `.cache/translate/check.json`: `documents`, each with `path`, `file` (the English source), `draft` (its Japanese translation), and `ruled_out` (words that a script found in the draft and that `agents/japanese-terms.md` never allows).
 - `agents/translator.md` and `agents/japanese-terms.md`: the rules the translation has to follow.
 - Read only these and the `file` and `draft` of each document. Do not read anything under `ja/`.
 
@@ -18,6 +18,8 @@ Go through each document sentence by sentence, headings and table cells included
 - `wording`: the meaning is right, but a Japanese engineer would not understand the sentence, or it breaks a rule of `agents/translator.md` or `agents/japanese-terms.md`.
 
 Leave everything else as it is, also where you would have chosen other words.
+
+Correct every place that has a word from `ruled_out`: a draft that still has one is not published.
 
 ## Output
 

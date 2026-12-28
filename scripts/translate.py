@@ -31,6 +31,7 @@ import jsonschema
 
 import agent
 import health
+import japanese_terms
 import validate
 import window
 
@@ -273,11 +274,12 @@ def main(argv: list[str] | None = None) -> int:
         if errors := check_result(result, list(planned.values())):
             raise SystemExit("; ".join(errors))
         (work / "draft").mkdir(parents=True, exist_ok=True)
-        documents = []
+        documents, words = [], japanese_terms.banned()
         for f in result["files"]:
             draft = str(WORK / "draft" / f"{text_hash(f['path'])}.md")
             (ROOT / draft).write_text(f["markdown"], encoding="utf-8")
-            documents.append({"path": f["path"], "file": planned[f["path"]]["file"], "draft": draft})
+            documents.append({"path": f["path"], "file": planned[f["path"]]["file"], "draft": draft,
+                              "ruled_out": japanese_terms.found(f["markdown"], words)})
         (work / "check.json").write_text(json.dumps({"documents": documents}, indent=2), encoding="utf-8")
         print(f"{len(documents)} drafts to check")
         write_output(count=len(documents))
@@ -287,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
         planned = json.loads((ROOT / WORK / "plan.json").read_text(encoding="utf-8"))
         out = ROOT / OUT
         out.mkdir(parents=True, exist_ok=True)
-        files, left, corrected = [], {}, {}
+        files, left, corrected, words = [], {}, {}, japanese_terms.banned()
         if planned["documents"]:
             drafts = {d["path"]: d for d in json.loads((ROOT / WORK / "check.json").read_text(encoding="utf-8"))["documents"]}
             checked = {}
@@ -304,7 +306,8 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 draft = (ROOT / drafts[path]["draft"]).read_text(encoding="utf-8")
                 text, found = correct(draft, checked[path])
-                found = found or differences((ROOT / d["file"]).read_text(encoding="utf-8"), text)
+                found = found or (differences((ROOT / d["file"]).read_text(encoding="utf-8"), text)
+                                  + [f"ruled-out word: {w}" for w in japanese_terms.found(text, words)])
                 if found:
                     left[path] = "; ".join(found)
                     continue

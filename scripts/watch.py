@@ -2,6 +2,7 @@
 
 - scan:               (daily, no LLM) read each feed in sources/registry.yaml and queue new entries.
 - triage-prepare:     (weekly) fetch the queued entries' pages into .cache/triage (never uploaded; ADR 0003).
+- triage-check:       (weekly, no LLM) look for ruled-out words in the Japanese summaries.
 - triage-finish:      (weekly) read the triage agent's JSON, drop the entries it saw from the queue,
                       and write .cache/triage-out/triage.json (our text and entry metadata only).
 - publish-candidates: (weekly, no LLM) open at most N candidate issues, one per entry.
@@ -16,6 +17,7 @@ import datetime as dt
 import email.utils
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -25,6 +27,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import japanese_terms  # noqa: E402
 import validate  # noqa: E402
 import window  # noqa: E402
 import fetcher as fetcher_module  # noqa: E402
@@ -213,6 +216,13 @@ def triage_prepare(state: dict, fetcher: Fetcher, root: Path, out: Path) -> dict
     return {"entries": entries}
 
 
+def summary_errors(decisions: dict) -> list[str]:
+    """Words that are ruled out in the Japanese summaries of the candidates."""
+    words = japanese_terms.banned()
+    return [f"entry {d['entry']}: summary_ja has a word that {japanese_terms.TERMS} rules out: {w}"
+            for d in decisions["decisions"] if d["decision"] == "candidate" for w in japanese_terms.found(d["summary_ja"], words)]
+
+
 def triage_finish(state: dict, entries: list[dict], decisions: dict) -> tuple[dict, list[dict]]:
     """Remove the triaged entries from the queue; return candidates joined with their entry metadata."""
     by_index = {e["index"]: e for e in entries}
@@ -307,6 +317,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--today", default=dt.date.today().isoformat())
     p = sub.add_parser("triage-prepare")
     p.add_argument("--event", default="")
+    sub.add_parser("triage-check")
     sub.add_parser("triage-finish")
     p = sub.add_parser("publish-candidates")
     p.add_argument("--repo", required=True)
@@ -327,6 +338,16 @@ def main(argv: list[str] | None = None) -> int:
         result = triage_prepare(_load(STATE), Fetcher(), ROOT, TRIAGE)
         print(f"entries to triage: {len(result['entries'])}")
         return 0
+    if args.command == "triage-check":
+        decisions = json.loads((TRIAGE / "decisions.json").read_text(encoding="utf-8"))
+        errors = summary_errors(decisions)
+        (TRIAGE / "validation.txt").write_text("".join(f"- {e}\n" for e in errors), encoding="utf-8")
+        print("\n".join(errors) or "valid")
+        output = os.environ.get("GITHUB_OUTPUT")
+        if output:
+            with open(output, "a", encoding="utf-8") as fh:
+                fh.write(f"valid={'false' if errors else 'true'}\n")
+        return 0
     if args.command == "triage-finish":
         entries = json.loads((TRIAGE / "entries.json").read_text(encoding="utf-8"))
         decisions = json.loads((TRIAGE / "decisions.json").read_text(encoding="utf-8"))
@@ -345,7 +366,7 @@ def main(argv: list[str] | None = None) -> int:
         for candidate in chosen:
             url = _gh(["issue", "create", "-R", args.repo, "--label", "candidate", "--assignee", args.repo.split("/")[0],
                        "--title", candidate_title(candidate), "--body-file", "-"], candidate_body(candidate, args.run_url)).strip()
-            _gh(["issue", "comment", url, "-R", args.repo, "--body-file", "-"], f"## 日本語の要約\n\n{candidate['summary_ja']}\n")
+            _gh(["issue", "comment", url, "-R", args.repo, "--body-file", "-"], f"## 日本語の要約\n\n{japanese_terms.summary(candidate['summary_ja'])}\n")
             print(f"created {url}")
         for candidate in rest:
             print(f"over the cap, not opened: {candidate['entry']['link']}")
