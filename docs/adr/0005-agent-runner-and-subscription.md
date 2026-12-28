@@ -18,7 +18,7 @@ Options compared on 2026-12-05 (#32, #31):
 ## Decision
 
 - Agent jobs run in `.github/workflows/agent.yml` with `anthropics/claude-code-action`, authenticated with `CLAUDE_CODE_OAUTH_TOKEN`. The owner creates it once with `claude setup-token`; runs use the owner's Claude subscription, not API billing.
-- **Issue selection.** The weekly run works on `ready` issues of four kinds (ADR 0014). It writes a new item for a `candidate`, and re-verifies the item for a `stale`, `drift`, or `content-fix` issue. It skips an issue about a synthesis, an issue with `needs-decision`, one that is blocked, and one that already has an open agent pull request. All four kinds share one order, given in `AGENTS.md`.
+- **Issue selection.** The weekly run works on `stage:ready` issues of four kinds (ADR 0014). It writes a new item for a `candidate`, and re-verifies the item for a `stale`, `drift`, or `content-fix` issue. It skips an issue about a synthesis, an issue with `needs-decision`, one that is blocked, and one that already has an open agent pull request. All four kinds share one order, given in `AGENTS.md`.
 - The secret lives in the Environment `agent`, which only `main` may deploy to.
 - **Cost limit**: the subscription's usage limits. When they are reached, the run fails and the issues are picked again the next week. Each run works on at most three issues (open agent pull requests count against the three). A run the owner dispatches with a list of issues works on exactly those, without this limit, and does not triage.
 - **Writer and verifier** are separate sessions. The verifier sees only the proposed item and the fetched sources, not the writer's reasoning. Instructions live in `agents/writer.md` and `agents/verifier.md`.

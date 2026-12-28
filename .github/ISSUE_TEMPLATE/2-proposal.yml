@@ -1,7 +1,7 @@
 name: Proposal
 description: Propose a specific change. Add needs-decision if the owner must decide.
 title: "<area>: "
-labels: [proposal]
+labels: ["stage:proposal"]
 body:
   - type: textarea
     id: problem

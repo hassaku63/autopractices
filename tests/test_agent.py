@@ -26,64 +26,64 @@ class ChooseTest(unittest.TestCase):
         return agent.choose(list(issues), list(prs), lambda n: n in open_issues, limit)
 
     def test_requires_ready_and_kind(self) -> None:
-        picked = self.pick([issue(1, ["stale"]), issue(2, ["ready", "observation"]), issue(3, ["ready", "drift"])])
+        picked = self.pick([issue(1, ["stale"]), issue(2, ["stage:ready", "stage:observation"]), issue(3, ["stage:ready", "drift"])])
         self.assertEqual([p["issue"] for p in picked], [3])
 
     def test_synthesis_issues_are_not_picked(self) -> None:
         # ADR 0012: stale synthesis issues are worked by hand, so the weekly run must skip them.
         body = "<!-- autopractices:synthesis=synth-go-x -->\nSynthesis: `syntheses/synth-go-x.md`"
-        self.assertEqual(self.pick([issue(6, ["ready", "stale"], body=body)]), [])
+        self.assertEqual(self.pick([issue(6, ["stage:ready", "stale"], body=body)]), [])
 
     def test_content_fix_is_picked_when_it_names_an_item(self) -> None:
-        picked = self.pick([issue(1, ["ready", "content-fix"]), issue(2, ["content-fix"]), issue(3, ["ready", "content-fix"], body="no marker")])
+        picked = self.pick([issue(1, ["stage:ready", "content-fix"]), issue(2, ["content-fix"]), issue(3, ["stage:ready", "content-fix"], body="no marker")])
         self.assertEqual(picked, [{"issue": 1, "item": "ex-a"}])
 
     def test_content_fix_on_a_synthesis_is_not_picked(self) -> None:
         body = "<!-- autopractices:synthesis=synth-go-x -->\nthe synthesis"
-        self.assertEqual(self.pick([issue(6, ["ready", "content-fix"], body=body)]), [])
+        self.assertEqual(self.pick([issue(6, ["stage:ready", "content-fix"], body=body)]), [])
 
     def test_ready_candidate_uses_proposed_id(self) -> None:
         body = "### Proposed item ID\n\n`go-new-thing`\n\n### Sources\n\n- https://go.dev/doc/x"
-        picked = self.pick([issue(4, ["ready", "candidate"], body=body)])
+        picked = self.pick([issue(4, ["stage:ready", "candidate"], body=body)])
         self.assertEqual(picked, [{"issue": 4, "item": "go-new-thing"}])
 
     def test_candidate_without_proposed_id(self) -> None:
-        picked = self.pick([issue(5, ["ready", "candidate"], body="see https://go.dev/doc/x")])
+        picked = self.pick([issue(5, ["stage:ready", "candidate"], body="see https://go.dev/doc/x")])
         self.assertEqual(picked, [{"issue": 5, "item": ""}])
 
     def test_priority_then_oldest(self) -> None:
         picked = self.pick([
-            issue(1, ["ready", "stale"], "2026-11-01T00:00:00Z"),
-            issue(2, ["ready", "stale", "priority:high"], "2026-11-20T00:00:00Z"),
-            issue(3, ["ready", "stale"], "2026-10-01T00:00:00Z"),
+            issue(1, ["stage:ready", "stale"], "2026-11-01T00:00:00Z"),
+            issue(2, ["stage:ready", "stale", "priority:high"], "2026-11-20T00:00:00Z"),
+            issue(3, ["stage:ready", "stale"], "2026-10-01T00:00:00Z"),
         ])
         self.assertEqual([p["issue"] for p in picked], [2, 3, 1])
 
     def test_open_pull_requests_use_slots(self) -> None:
-        issues = [issue(n, ["ready", "stale"], item=f"ex-{n}") for n in (1, 2, 3)]
+        issues = [issue(n, ["stage:ready", "stale"], item=f"ex-{n}") for n in (1, 2, 3)]
         picked = self.pick(issues, prs=[{"body": "Closes #9"}, {"body": "Closes #8"}])
         self.assertEqual(len(picked), 1)
 
     def test_issue_with_open_pull_request_is_skipped(self) -> None:
-        picked = self.pick([issue(1, ["ready", "stale"])], prs=[{"body": "Closes #1"}])
+        picked = self.pick([issue(1, ["stage:ready", "stale"])], prs=[{"body": "Closes #1"}])
         self.assertEqual(picked, [])
 
     def test_blocked_issue_is_skipped_while_blocker_is_open(self) -> None:
-        blocked = issue(1, ["ready", "stale"], body=MARKER.format("ex-a") + "\nBlocked by #5")
+        blocked = issue(1, ["stage:ready", "stale"], body=MARKER.format("ex-a") + "\nBlocked by #5")
         self.assertEqual(self.pick([blocked], open_issues={5}), [])
         self.assertEqual(len(self.pick([blocked], open_issues=set())), 1)
 
     def test_needs_decision_and_missing_marker_are_skipped(self) -> None:
-        self.assertEqual(self.pick([issue(1, ["ready", "stale", "needs-decision"]), issue(2, ["ready", "stale"], body="no marker")]), [])
+        self.assertEqual(self.pick([issue(1, ["stage:ready", "stale", "needs-decision"]), issue(2, ["stage:ready", "stale"], body="no marker")]), [])
 
     def test_listed_issues_ignore_the_open_pull_request_limit(self) -> None:
-        issues = [issue(n, ["ready", "stale"], item=f"ex-{n}") for n in (1, 2, 3, 4, 5)]
+        issues = [issue(n, ["stage:ready", "stale"], item=f"ex-{n}") for n in (1, 2, 3, 4, 5)]
         prs = [{"body": f"Closes #{n}"} for n in (7, 8, 9)]
         picked = agent.choose(issues, prs, lambda n: False, only=[2, 4, 5, 6])
         self.assertEqual([p["issue"] for p in picked], [2, 4, 5])
 
     def test_listed_issues_keep_the_other_rules(self) -> None:
-        issues = [issue(1, ["ready", "stale"]), issue(2, ["ready", "stale", "needs-decision"]), issue(3, ["ready", "stale"])]
+        issues = [issue(1, ["stage:ready", "stale"]), issue(2, ["stage:ready", "stale", "needs-decision"]), issue(3, ["stage:ready", "stale"])]
         picked = agent.choose(issues, [{"body": "Closes #3"}], lambda n: False, only=[1, 2, 3])
         self.assertEqual([p["issue"] for p in picked], [1])
 
@@ -408,10 +408,10 @@ if __name__ == "__main__":
 class OverdueOnlyTest(unittest.TestCase):
     def test_skips_writer_only_for_plain_overdue(self) -> None:
         ok = {"mode": "reverify", "sources": [{"outcome": "ok", "moved": False}]}
-        stale = {"labels": ["stale", "ready"], "body": "- **overdue**: verified 2026-01-01, due 2026-04-01"}
+        stale = {"labels": ["stale", "stage:ready"], "body": "- **overdue**: verified 2026-01-01, due 2026-04-01"}
         self.assertTrue(agent.overdue_only(stale, ok))
         self.assertFalse(agent.overdue_only({**stale, "body": stale["body"] + "\n- **pinned-changed** (source 1): x"}, ok))
-        self.assertFalse(agent.overdue_only({**stale, "labels": ["drift", "ready"]}, ok))
+        self.assertFalse(agent.overdue_only({**stale, "labels": ["drift", "stage:ready"]}, ok))
         self.assertFalse(agent.overdue_only(stale, {"mode": "reverify", "sources": [{"outcome": "ok", "moved": True}]}))
         self.assertFalse(agent.overdue_only(stale, {"mode": "reverify", "sources": [{"outcome": "not-fetchable", "moved": False}]}))
         self.assertFalse(agent.overdue_only(stale, {"mode": "new", "sources": []}))

@@ -239,11 +239,11 @@ def candidate_title(candidate: dict) -> str:
 def candidate_body(candidate: dict, run_url: str | None) -> str:
     entry = candidate["entry"]
     refused = ("\nThe page above is not fetched under the site rules (ADR 0003); triage read its text from the feed. "
-               "Add a source the agent may fetch (for GitHub, a GitHub Docs API URL) before marking `ready`.\n"
+               "Add a source the agent may fetch (for GitHub, a GitHub Docs API URL) before marking `stage:ready`.\n"
                if fetcher_module.site_refusal(entry["link"]) else "")
     return f"""{SOURCE_MARKER.format(key=source_key(entry['link']))}
 
-Proposed by the weekly agent run from a watched source. Mark `ready` to have an item written, or close this issue and add one line to `practices/{entry['domain']}/excluded.md`.
+Proposed by the weekly agent run from a watched source. Mark `stage:ready` to have an item written, or close this issue and add one line to `practices/{entry['domain']}/excluded.md`.
 
 ### Proposed item ID
 

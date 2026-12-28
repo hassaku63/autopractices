@@ -1,7 +1,7 @@
 name: Observation
 description: Record something you noticed.
 title: "<area>: "
-labels: [observation]
+labels: ["stage:observation"]
 body:
   - type: input
     id: item

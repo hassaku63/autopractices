@@ -17,20 +17,21 @@ import sys
 from collections.abc import Callable
 
 KINDS = ("candidate", "drift", "stale", "content-fix", "translation", "harness", "rights")
-# An issue that carries one of these is already placed; leave it alone.
-PLACED = frozenset({"observation", "proposal", "ready", *KINDS})
-# Title prefix (a kind) -> labels. Only `observation` and the kind labels can come from a title. `proposal`, `ready`,
-# `needs-decision`, and `priority:high` are set by people with write access: the weekly agent run works `ready` issues.
+# An issue that carries one of these, or a stage label, is already placed; leave it alone.
+PLACED = frozenset(KINDS)
+STAGE = "stage:"  # the namespace of the stage labels, which never appear in a title
+# Title prefix (a kind) -> labels. Only `stage:observation` and the kind labels can come from a title. `stage:proposal`, `stage:ready`,
+# `needs-decision`, and `priority:high` are set by people with write access: the weekly agent run works `stage:ready` issues.
 FROM_PREFIX = {
     "candidate": ["candidate"],
     "drift": ["drift"],
     "stale": ["stale"],
-    "content-fix": ["observation", "content-fix"],
+    "content-fix": ["stage:observation", "content-fix"],
     "translation": ["translation"],
     "harness": ["harness"],
     "rights": ["rights"],
 }
-FALLBACK = ["observation"]  # no kind in the title: the first stage of the flow in AGENTS.md; the owner promotes it from there
+FALLBACK = ["stage:observation"]  # no kind in the title: the first stage of the flow in AGENTS.md; the owner promotes it from there
 PREFIX = re.compile(r"\s*([A-Za-z][A-Za-z-]*)\s*[(:]")
 
 
@@ -41,7 +42,7 @@ def prefix_of(title: str) -> str | None:
 
 
 def labels_for(title: str, existing: list[str]) -> list[str]:
-    if PLACED & set(existing):
+    if PLACED & set(existing) or any(label.startswith(STAGE) for label in existing):
         return []
     return list(FROM_PREFIX.get(prefix_of(title) or "", FALLBACK))
 

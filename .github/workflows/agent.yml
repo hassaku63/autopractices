@@ -1,6 +1,6 @@
 name: agent
 
-# Weekly run (ADR 0005), in the night window (ADR 0010): re-verify `ready` stale/drift issues and write `ready` candidates (#32, #43),
+# Weekly run (ADR 0005), in the night window (ADR 0010): re-verify `stage:ready` stale/drift issues and write `stage:ready` candidates (#32, #43),
 # and triage the watch queue into candidate issues (#43).
 # pick (no LLM) -> work (fetch, writer, verifier; read-only) -> publish (no LLM; opens pull requests and issues).
 # triage (fetch, triage agent; read-only) -> publish.
