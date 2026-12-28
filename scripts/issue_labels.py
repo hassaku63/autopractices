@@ -16,7 +16,7 @@ import subprocess
 import sys
 from collections.abc import Callable
 
-KINDS = ("candidate", "drift", "stale", "content-fix", "harness", "rights")
+KINDS = ("candidate", "drift", "stale", "content-fix", "translation", "harness", "rights")
 # An issue that carries one of these is already placed; leave it alone.
 PLACED = frozenset({"observation", "proposal", "ready", *KINDS})
 # Title prefix (a kind) -> labels. Only `observation` and the kind labels can come from a title. `proposal`, `ready`,
@@ -26,6 +26,7 @@ FROM_PREFIX = {
     "drift": ["drift"],
     "stale": ["stale"],
     "content-fix": ["observation", "content-fix"],
+    "translation": ["translation"],
     "harness": ["harness"],
     "rights": ["rights"],
 }

@@ -1,0 +1,19 @@
+name: Translation fix
+description: The Japanese text of a document is wrong, and its English source did not change. Not for a translation that is only behind its source; the nightly job updates those.
+title: "translation(<area>/<id>): "
+labels: [translation]
+body:
+  - type: input
+    id: file
+    attributes:
+      label: File
+      description: The path under ja/. When it is not an item or a synthesis, start the title with "translation:" and no parentheses.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Quote the Japanese passage and the English it translates, and say what is wrong.
+    validations:
+      required: true

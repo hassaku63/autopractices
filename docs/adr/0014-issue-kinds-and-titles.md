@@ -13,7 +13,7 @@
 
 The meaning of a label or a title never depends on who or what picks the issue up (owner decision, #732). How the weekly agent run selects issues is in ADR 0005.
 
-- **Kind**: what the issue is about, as one of the labels listed under `<kind>` below. An issue has at most one kind. It does not change, except that the freshness job switches an open issue between `stale` and `drift` when its findings change. The prefix of the label's description (`AGENTS.md`) groups the kinds: `Content:` for items and syntheses, `Repository:` for this repository's own mechanisms, `External:` for contact from outside. Among the `Content:` kinds, `candidate` proposes a new item, `drift` means that a quote is no longer found in its source, `stale` covers the other findings of the freshness job, and `content-fix` is defined below.
+- **Kind**: what the issue is about, as one of the labels listed under `<kind>` below. An issue has at most one kind. It does not change, except that the freshness job switches an open issue between `stale` and `drift` when its findings change. The prefix of the label's description (`AGENTS.md`) groups the kinds: `Content:` for items, syntheses, and the translations in `ja/`, `Repository:` for this repository's own mechanisms, `External:` for contact from outside. Among the `Content:` kinds, `candidate` proposes a new item, `drift` means that a quote is no longer found in its source, `stale` covers the other findings of the freshness job, `content-fix` is defined below, and `translation` reports a wrong translation.
 - **Stage**: where the issue is in the flow, as one of the labels `observation`, `proposal`, and `ready`. An open issue has at most one stage: whoever adds the next stage label removes the previous one. No check enforces this (owner decision, #732).
 - **Area**: the part of a title that says where the subject belongs (`<area>` below). A synthesis is not a domain, so `synthesis` is an area of its own.
 - **Finding**: one problem that a scheduled job reports, such as `overdue` from the freshness job. A finding is not a kind: one `stale` issue can list several findings.
@@ -28,15 +28,17 @@ The stage changes as the owner moves the issue on, so it is a label only and nev
 
 An issue with no kind is titled `<area>[/<id>]: <subject>`, or `<subject>` when it is about no single area.
 
-- `<kind>`: `candidate`, `drift`, `stale`, `content-fix`, `harness`, or `rights`.
-- `<area>`: a domain name from `practices/domains.yaml`, or `synthesis` when the issue is about one synthesis, because a synthesis has no domain and may span several. A title with a kind requires it, with two exceptions:
+- `<kind>`: `candidate`, `drift`, `stale`, `content-fix`, `translation`, `harness`, or `rights`.
+- `<area>`: a domain name from `practices/domains.yaml`, or `synthesis` when the issue is about one synthesis, because a synthesis has no domain and may span several. A title with a kind requires it, with three exceptions:
   - a `harness` title has no area and no parentheses, even when the work covers one domain's items: `harness: <subject>` (owner decision, #732). Name the script, workflow, or documents in the subject when the rest of it does not show which one the issue is about;
+  - a `translation` title has none when the document is not an item or synthesis: `translation: <subject>`;
   - a `rights` title has none until the owner or an agent adds it.
 - `/<id>`: an item or synthesis ID, or a proposed item ID. Required for `content-fix`, `drift`, and `stale`, which are about one item or synthesis. Optional otherwise.
 - `<subject>`: what the issue is about, in English, with no period at the end.
 - The label fallback below matches the text before the first `(` or `:` against the kind labels, so no domain may be named like a kind. `harness-upkeep` is a domain; `harness` is a kind. `tests/test_issue_labels.py` checks the domain names in `practices/domains.yaml`.
 - `harness` is only for a change to one of this repository's own mechanisms, or for a report that one of them writes about itself, such as the monthly health report. An issue about running a mechanism by hand has no kind. Items and syntheses are content, not mechanisms.
 - A new synthesis is an issue with no kind (title `synthesis: <subject>`, label `proposal`): `candidate` proposes a new item, and a synthesis is not an item (ADR 0012). A change to an existing synthesis that is neither `stale`, `drift`, nor `content-fix` also has no kind and is titled `synthesis/<id>: <subject>`.
+- `translation` is for a wrong translation in `ja/` whose English source did not change (owner decision, #732). The nightly job translates a document again only when its English text changes (ADR 0011), so the error stays until then. To fix it, translate the whole document again as `agents/translator.md` says, in a pull request that changes only `ja/`; do not edit the Japanese text by hand (ADR 0002). The issue carries no item or synthesis marker, because it is about the file in `ja/`: the item can have a `stale`, `drift`, or `content-fix` issue at the same time.
 - Do not open an issue to report that `ja/` is behind the English documents (owner decision, #732). The hashes in `ja/` record it, and the nightly job works through it (ADR 0011). If the backlog itself becomes a problem, open a `harness` issue about the job's limit per night.
 - A rights holder cannot know the domain names, so the `rights` template asks only for `rights: `. The owner or an agent adds the area when it reads the issue.
 
@@ -45,6 +47,7 @@ An issue with no kind is titled `<area>[/<id>]: <subject>`, or `<subject>` when 
 | A statement in an item does not match its source | `content-fix(github-actions/gha-lockfile-over-sha-pinning): effective_from date not stated by the sources` |
 | A candidate | `candidate(cli/cli-exit-zero-only-on-success): exit with 0 only on success` |
 | A defect in the fetcher | `harness: the fetcher's robots.txt matching departs from RFC 9309` |
+| A wrong translation of an item | `translation(cli/cli-exit-zero-only-on-success): the claim drops "only"` |
 | Writing a new synthesis (no kind) | `synthesis: principles across the cli items` |
 | A proposal for a domain (no kind) | `cli: a domain for command-line interface design` |
 | Something noticed in one item (no kind) | `cli/cli-exit-zero-only-on-success: the example omits the shell it was run in` |
@@ -65,7 +68,7 @@ GitHub drops the labels that a user without push access passes when opening an i
 
 - It runs when an issue is opened, with `issues: write`, no LLM, and no secrets. It reads the title only as data, from an environment variable.
 - It does nothing when the issue already carries a stage label (`observation`, `proposal`, or `ready`) or a kind label.
-- The prefix is the text before the first `(` or `:`, in any letter case. `candidate`, `drift`, `stale`, `harness`, and `rights` give only their own label. `content-fix` gives `observation` and `content-fix`, as its template does.
+- The prefix is the text before the first `(` or `:`, in any letter case. `candidate`, `drift`, `stale`, `translation`, `harness`, and `rights` give only their own label. `content-fix` gives `observation` and `content-fix`, as its template does.
 - Any other title gets `observation` only, the first stage label in the flow of `AGENTS.md`. This covers a title with no kind such as `cli: ...`, a title in no form, and a title that starts with `observation(` or `proposal(`: the stage is never read from a title. The owner moves the issue to `proposal` or `ready` by changing its label.
 - It never adds `proposal`, `ready`, `needs-decision`, or `priority:high`. The weekly agent run works `ready` issues, and the other three record the owner's decisions and priorities, so only people with push access set these labels.
 - It does not change a title, remove a label, or comment on the issue. It writes one line to the job summary. A failure to label is logged as a job warning and does not fail the job. Whether to also comment on the issue stays open until the owner has read the summaries and judged how often titles miss the form.
@@ -85,4 +88,4 @@ GitHub drops the labels that a user without push access passes when opening an i
 ## Consequences
 
 - `AGENTS.md` names the kind and the title form; this ADR holds the details of both.
-- A new kind needs an ADR change, an `AGENTS.md` change, an issue template, and a line in `agents/translator.md`.
+- A new kind needs an ADR change, an `AGENTS.md` change, an issue template, its name in the list of issue kinds in `agents/translator.md`, a label, and entries in `scripts/issue_labels.py` and `scripts/health.py`.

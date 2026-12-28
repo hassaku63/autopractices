@@ -22,8 +22,9 @@ class LabelsForTest(unittest.TestCase):
             expected = ["observation", "content-fix"] if kind == "content-fix" else [kind]
             self.assertEqual(labels_for(f"{kind}(go/go-x): subject", []), expected, kind)
 
-    def test_rights_title_without_an_area(self) -> None:
+    def test_kinds_without_an_area(self) -> None:
         self.assertEqual(labels_for("rights: a quote of mine", []), ["rights"])
+        self.assertEqual(labels_for("translation: AGENTS.md drops a condition", []), ["translation"])
 
     def test_a_title_with_no_kind_lands_as_observation(self) -> None:
         for title in ("cli: a domain for command-line interface design", "synthesis/synth-go-x: add a source", "harness-upkeep/harness-x: y",
