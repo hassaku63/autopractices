@@ -34,7 +34,6 @@ from issue_title import area_of, issue_title
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import synthesis as synthesis_mod  # noqa: E402
 import validate  # noqa: E402
-import window  # noqa: E402
 from fetcher import Fetcher, FetchResult  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -471,7 +470,6 @@ def main(argv: list[str] | None = None) -> int:
     p_plan = sub.add_parser("claude-code-plan")
     p_plan.add_argument("--report", type=Path, required=True)
     p_plan.add_argument("--out", type=Path, required=True)
-    p_plan.add_argument("--event", default="")
     p_sync = sub.add_parser("sync")
     p_sync.add_argument("--report", type=Path, required=True)
     p_sync.add_argument("--claude-code", type=Path, help="the Claude Code channel's result; missing means it did not run")
@@ -496,9 +494,6 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "claude-code-plan":
         plan = claude_code_plan(json.loads(args.report.read_text()))
-        if plan and not window.is_open(args.event):
-            print(window.NOTE)
-            plan = []
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(plan, indent=2) + "\n")
         print(f"{len(plan)} Anthropic pages for the Claude Code channel")

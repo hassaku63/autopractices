@@ -198,13 +198,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "prepare":
-        run = window.is_open(args.event)
+        run = window.has_turn(args.event)
         output = os.environ.get("GITHUB_OUTPUT")
         if output:
             with open(output, "a", encoding="utf-8") as fh:
                 fh.write(f"run={'true' if run else 'false'}\n")
         if not run:
-            print(window.NOTE)
             return 0
         until = dt.datetime.now(DATE_ZONE).date()
         ctx = prepare(args.repo, ROOT, until - dt.timedelta(days=WINDOW_DAYS), until)

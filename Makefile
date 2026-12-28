@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check fetch tools lint-workflows line-budgets test validate index synthesis-hashes freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue audit-prepare audit-save audit-publish translate-plan translate-save translate-publish doctor
+.PHONY: check fetch tools lint-workflows line-budgets test validate index synthesis-hashes night-turn freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue audit-prepare audit-save audit-publish translate-plan translate-save translate-publish doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -34,13 +34,17 @@ index: tools
 synthesis-hashes: tools
 	$(UV) python scripts/synthesis.py set-hashes $(SYNTHS)
 
+## night-turn: decide whether this scheduled freshness run scans, and whether it may use an LLM (GitHub API; ADR 0010).
+night-turn: tools
+	$(UV) python scripts/window.py --event "$$EVENT" $(if $(filter true,$(LAST_START)),--last-start)
+
 ## freshness-scan: fetch sources politely and write findings to .cache/freshness/report.json (network).
 freshness-scan: tools
 	$(UV) python scripts/freshness.py scan --report .cache/freshness/report.json --state .cache/freshness/state.json
 
-## freshness-claude-code-plan: list the Anthropic pages for the Claude Code channel (no network; night window).
+## freshness-claude-code-plan: list the Anthropic pages for the Claude Code channel (no network).
 freshness-claude-code-plan: tools
-	$(UV) python scripts/freshness.py claude-code-plan --report .cache/freshness/report.json --out .cache/claude-code/plan.json --event "$$EVENT"
+	$(UV) python scripts/freshness.py claude-code-plan --report .cache/freshness/report.json --out .cache/claude-code/plan.json
 
 ## freshness-sync: fold in the Claude Code channel's result, then open, update, or close one issue per item (GitHub API).
 freshness-sync: tools

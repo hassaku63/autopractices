@@ -582,8 +582,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "pick":
-        if not window.is_open(args.event):
-            print(window.NOTE)
+        if not window.has_turn(args.event):
             picked = []
         else:
             picked = pick_main(args.repo, parse_issues(args.issues))
