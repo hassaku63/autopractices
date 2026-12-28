@@ -222,7 +222,7 @@ def findings(idle: list[dict], dead: dict[str, list[str]], old: list[dict]) -> d
         lines = "\n".join(f"- #{i['number']} {i['title']} (opened {_date(i['created_at'])})" for i in old)
         out["open-over-30-days"] = (
             f"stale or drift issues open over {OPEN_DAYS} days",
-            f"{lines}\n\nEach needs `ready` for the weekly agent run, or an owner decision.")
+            f"{lines}\n\nEach needs `stage:ready` for the weekly agent run, or an owner decision.")
     return out
 
 

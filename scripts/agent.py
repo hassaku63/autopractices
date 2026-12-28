@@ -3,7 +3,7 @@
 The LLM steps (writer, verifier) run in the workflow with read-only tools. This script does
 everything around them, without an LLM:
 
-- pick:         choose `ready` stale/drift/content-fix/candidate issues by the AGENTS.md rule, or, in a run the
+- pick:         choose `stage:ready` stale/drift/content-fix/candidate issues by the AGENTS.md rule, or, in a run the
                 owner dispatches with a list of issues, those issues without the open pull request limit.
 - prepare:      fetch the item's sources (or, for a candidate, the URLs in the issue) with
                 scripts/fetcher.py into .cache/agent (never uploaded).
@@ -67,7 +67,7 @@ def choose(issues: list[dict], open_agent_prs: list[dict], is_open, limit: int =
     picked = []
     for issue in issues:
         labels = set(issue["labels"])
-        if "ready" not in labels or "needs-decision" in labels or issue["number"] in in_progress:
+        if "stage:ready" not in labels or "needs-decision" in labels or issue["number"] in in_progress:
             continue
         body = issue.get("body") or ""
         if labels & set(KIND_LABELS):
@@ -112,7 +112,7 @@ def _lines(out: str) -> list[dict]:
 
 
 def pick_main(repo: str, only: list[int] | None = None) -> list[dict]:
-    issues = _lines(_gh(["api", "--paginate", f"repos/{repo}/issues?state=open&labels=ready&per_page=100",
+    issues = _lines(_gh(["api", "--paginate", f"repos/{repo}/issues?state=open&labels=stage:ready&per_page=100",
                          "--jq", '.[] | select(has("pull_request") | not) | {number, created_at, body, labels: [.labels[].name]}']))
     prs = _lines(_gh(["api", "--paginate", f"repos/{repo}/pulls?state=open&per_page=100",
                       "--jq", f'.[] | select(.head.ref | startswith("{BRANCH_PREFIX}")) | {{number, body}}']))
@@ -486,7 +486,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
         _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"],
             f"The weekly agent run could not resolve this without an owner decision.\n\n{proposal['summary_en']}\n\n"
             f"## 日本語の要約\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
-        _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "ready",
+        _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "stage:ready",
              "--add-assignee", repo.split("/")[0]])
         return f"#{number}: needs owner decision"
 
@@ -538,7 +538,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
                 + "\n".join(f"- {r}" for r in reasons)
                 + f"\n\n## Verifier problems\n\n{problems}\n\n## Writer summary\n\n{proposal['summary_en']}"
                 + f"\n\n## 日本語の要約（書く役）\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
-            _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "ready",
+            _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "stage:ready",
                  "--add-assignee", repo.split("/")[0]])
             return f"#{number}: no change, needs owner decision"
         _gh(["issue", "close", str(number), "-R", repo, "--reason", "completed", "--comment",

@@ -40,7 +40,7 @@ ADR 0001 puts Claude Code plugins generated from items, without per-target selec
 
 ### Feedback
 
-- An agent using a skill may open an `observation` issue here through `gh`, after searching for an open issue with the item marker `<!-- autopractices:item=<id> -->`; it comments there if one exists. The consumer's permission prompt for `gh issue create` is the human review. Without `gh`, it drafts the issue for its user. [review]
+- An agent using a skill may open a `stage:observation` issue here through `gh`, after searching for an open issue with the item marker `<!-- autopractices:item=<id> -->`; it comments there if one exists. The consumer's permission prompt for `gh issue create` is the human review. Without `gh`, it drafts the issue for its user. [review]
 - The issue is in English and describes the mismatch in general terms, with no private details of the consumer's repository. [review]
 
 ## Consequences

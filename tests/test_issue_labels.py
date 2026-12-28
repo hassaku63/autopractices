@@ -13,13 +13,13 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from issue_labels import KINDS, labels_for, prefix_of, run  # noqa: E402
 
-NEVER_FROM_A_TITLE = {"proposal", "ready", "needs-decision", "priority:high"}
+NEVER_FROM_A_TITLE = {"stage:proposal", "stage:ready", "needs-decision", "priority:high"}
 
 
 class LabelsForTest(unittest.TestCase):
     def test_every_kind_gets_its_own_label(self) -> None:
         for kind in KINDS:
-            expected = ["observation", "content-fix"] if kind == "content-fix" else [kind]
+            expected = ["stage:observation", "content-fix"] if kind == "content-fix" else [kind]
             self.assertEqual(labels_for(f"{kind}(go/go-x): subject", []), expected, kind)
 
     def test_kinds_without_an_area(self) -> None:
@@ -29,7 +29,7 @@ class LabelsForTest(unittest.TestCase):
     def test_a_title_with_no_kind_lands_as_observation(self) -> None:
         for title in ("cli: a domain for command-line interface design", "synthesis/synth-go-x: add a source", "harness-upkeep/harness-x: y",
                       "observation(go): an older title", "observation: an older title"):
-            self.assertEqual(labels_for(title, []), ["observation"], title)
+            self.assertEqual(labels_for(title, []), ["stage:observation"], title)
 
     def test_no_domain_is_named_like_a_kind(self) -> None:
         domains = yaml.safe_load((Path(__file__).resolve().parent.parent / "practices" / "domains.yaml").read_text(encoding="utf-8"))["domains"]
@@ -37,20 +37,20 @@ class LabelsForTest(unittest.TestCase):
 
     def test_unmatched_titles_land_as_observation(self) -> None:
         for title in ("Feedback skill is confusing", "Fix the thing: details", "proposal(synthesis): x", "", "(go): x", "42: x"):
-            self.assertEqual(labels_for(title, []), ["observation"], title)
+            self.assertEqual(labels_for(title, []), ["stage:observation"], title)
 
     def test_legacy_capitalized_prefix_still_matches(self) -> None:
         self.assertEqual(labels_for("Candidate: gha-x", []), ["candidate"])
 
     def test_a_placed_issue_is_left_alone(self) -> None:
-        for existing in (["observation"], ["proposal"], ["ready"], ["harness"], ["ready", "harness"], ["candidate", "priority:high"]):
+        for existing in (["stage:observation"], ["stage:proposal"], ["stage:ready"], ["harness"], ["stage:ready", "harness"], ["candidate", "priority:high"]):
             self.assertEqual(labels_for("harness: y", existing), [], existing)
 
     def test_other_labels_do_not_count_as_placed(self) -> None:
         self.assertEqual(labels_for("harness: y", ["priority:high"]), ["harness"])
 
     def test_no_title_can_set_a_label_that_gates_the_agent_run(self) -> None:
-        titles = [f"{word}{tail}" for word in (*KINDS, "ready", "proposal", "needs-decision", "priority", "priority:high", "observation")
+        titles = [f"{word}{tail}" for word in (*KINDS, "ready", "proposal", "stage", "stage:ready", "needs-decision", "priority", "priority:high", "observation")
                   for tail in ("(go/x): y", ": y", "(x)", "")]
         for title in titles:
             self.assertFalse(NEVER_FROM_A_TITLE & set(labels_for(title, [])), title)
@@ -70,8 +70,8 @@ class RunTest(unittest.TestCase):
         gh = lambda args: (calls.append(args), subprocess.CompletedProcess(args, 0, "", ""))[1]
         code, line = run(self.env("content-fix(go/go-x): y", []), gh)
         self.assertEqual(code, 0)
-        self.assertEqual(calls, [["issue", "edit", "7", "--repo", "o/r", "--add-label", "observation", "--add-label", "content-fix"]])
-        self.assertEqual(line, "#7: added observation, content-fix.")
+        self.assertEqual(calls, [["issue", "edit", "7", "--repo", "o/r", "--add-label", "stage:observation", "--add-label", "content-fix"]])
+        self.assertEqual(line, "#7: added stage:observation, content-fix.")
 
     def test_a_placed_issue_makes_no_call(self) -> None:
         gh = lambda args: self.fail("gh must not be called")
