@@ -301,8 +301,7 @@ def main(argv: list[str] | None = None) -> int:
         pairs = plan(cases)
         fp = fingerprint(ROOT, model)
         if args.event == "schedule":
-            if not window.is_open(args.event):
-                print(window.NOTE)
+            if not window.has_turn(args.event):
                 pairs = []
             else:
                 issues = [{**i, "created_at": i["createdAt"]} for i in _evaluation_issues(args.repo)]

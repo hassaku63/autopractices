@@ -320,8 +320,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(log) + f"\nqueue: {len(state['queue'])}")
         return 0
     if args.command == "triage-prepare":
-        if not window.is_open(args.event):
-            print(window.NOTE)
+        if not window.has_turn(args.event):
             TRIAGE.mkdir(parents=True, exist_ok=True)
             (TRIAGE / "entries.json").write_text("[]", encoding="utf-8")
             return 0

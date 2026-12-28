@@ -193,8 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "plan":
-        if not window.is_open(args.event):
-            print(window.NOTE)
+        if not window.has_turn(args.event):
             write_output(count=0)
             return 0
         pending = open_translation_prs(args.repo)

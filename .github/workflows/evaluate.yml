@@ -9,7 +9,7 @@ name: evaluate
 
 on:
   schedule:
-    - cron: "7 19 * * *" # 04:07 JST nightly; usually plans nothing
+    - cron: "7 6,9,12,15,18 * * *" # every 3 hours from 15:07 to 03:07 JST; the first start inside the night window works (ADR 0010)
   workflow_dispatch:
     inputs:
       items:
@@ -34,6 +34,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      actions: read # see whether an earlier start already worked tonight (ADR 0010)
       issues: read # find the latest evaluation
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}

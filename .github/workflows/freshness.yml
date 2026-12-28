@@ -3,11 +3,14 @@ name: freshness
 # Finds items that need attention and keeps one issue per item (issue #24).
 # scan reaches sources with the repository's fetcher (ADR 0003). claude-code reads Anthropic sources with
 # Claude Code's own WebFetch, the only way they are read (#256); it runs in the night window (ADR 0010).
+# turn picks the one start of the night that scans, and whether that start may use an LLM.
 # sync only talks to the GitHub API.
 
 on:
   schedule:
-    - cron: "7 18 1,15 * *" # 03:07 JST on the 2nd and 16th, in the night window for the claude-code job (ADR 0010)
+    # For the 2nd and 16th, every 3 hours from 15:07 to 03:07 JST; one start does the work (ADR 0010).
+    - cron: "7 6,9,12,15 1,15 * *"
+    - cron: "7 18 1,15 * *" # the last start; the turn job compares this string
   workflow_dispatch:
     inputs:
       claude_code:
@@ -25,8 +28,31 @@ env:
   CHANNEL_MODEL: claude-sonnet-5-5
 
 jobs:
+  turn:
+    name: pick the start that works tonight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # see whether an earlier start already worked tonight (ADR 0010)
+    outputs:
+      scan: ${{ steps.turn.outputs.scan }}
+      llm: ${{ steps.turn.outputs.llm }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: turn
+        run: make night-turn
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          LAST_START: ${{ github.event.schedule == '7 18 1,15 * *' }}
+
   scan:
     name: scan sources
+    needs: turn
+    if: needs.turn.outputs.scan == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -53,8 +79,8 @@ jobs:
 
   claude-code:
     name: read Anthropic sources through Claude Code
-    needs: scan
-    if: github.event_name != 'workflow_dispatch' || inputs.claude_code
+    needs: [turn, scan]
+    if: needs.turn.outputs.llm == 'true' && (github.event_name != 'workflow_dispatch' || inputs.claude_code)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: agent
@@ -69,10 +95,8 @@ jobs:
           name: freshness-report
           path: .cache/freshness
       - id: plan
-        name: List the pages and quote locators (no LLM; nothing outside the night window, ADR 0010)
+        name: List the pages and quote locators (no LLM)
         run: make freshness-claude-code-plan
-        env:
-          EVENT: ${{ github.event_name }}
       - id: channel
         name: Read the pages with WebFetch (only the listed Anthropic hosts; no write tools, no shell)
         if: steps.plan.outputs.count != '0'
@@ -123,7 +147,7 @@ jobs:
           path: .cache/freshness
       - uses: actions/download-artifact@v8.0.2
         if: needs.claude-code.result == 'success'
-        continue-on-error: true # no artifact when the night window kept the channel from running
+        continue-on-error: true # no artifact when no page needs the channel
         with:
           name: claude-code-result
           path: .cache/claude-code

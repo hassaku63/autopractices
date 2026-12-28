@@ -506,11 +506,11 @@ class ClaudeCodeChannelTest(unittest.TestCase):
         self.assertEqual(self.merged(result), [])
         self.assertNotIn("https://www.anthropic.com/x", json_dumps(freshness.merge_claude_code(self.report, result)))
 
-    def test_plan_command_respects_the_night_window(self) -> None:
+    def test_plan_command_writes_the_pages(self) -> None:
         report_path = Path(self._tmp.name) / "report.json"
         out = Path(self._tmp.name) / "plan.json"
         report_path.write_text(json_dumps(self.report))
-        freshness.main(["claude-code-plan", "--report", str(report_path), "--out", str(out), "--event", "workflow_dispatch"])
+        freshness.main(["claude-code-plan", "--report", str(report_path), "--out", str(out)])
         self.assertEqual(len(json.loads(out.read_text())), 1)
 
     def test_schema_matches_the_merge(self) -> None:
