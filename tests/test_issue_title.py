@@ -13,7 +13,12 @@ from issue_title import area_of, issue_title  # noqa: E402
 class IssueTitleTest(unittest.TestCase):
     def test_area_with_and_without_an_id(self) -> None:
         self.assertEqual(issue_title("content-fix", "github-actions", "date not stated", "gha-x"), "content-fix(github-actions/gha-x): date not stated")
-        self.assertEqual(issue_title("harness", "health", "monthly health report"), "harness(health): monthly health report")
+        self.assertEqual(issue_title("candidate", "go", "do x"), "candidate(go): do x")
+
+    def test_harness_has_no_area(self) -> None:
+        self.assertEqual(issue_title("harness", None, "monthly health report"), "harness: monthly health report")
+        with self.assertRaises(ValueError):
+            issue_title("stale", None, "overdue", "gha-x")
 
     def test_area_of_items_and_syntheses(self) -> None:
         self.assertEqual(area_of("practices/go/go-json-omitzero.md"), "go")

@@ -29,9 +29,9 @@ The stage changes as the owner moves the issue on, so it is a label only and nev
 An issue with no kind is titled `<area>[/<id>]: <subject>`, or `<subject>` when it is about no single area.
 
 - `<kind>`: `candidate`, `drift`, `stale`, `content-fix`, `harness`, or `rights`.
-- `<area>`: required for a title with a kind, except for a `rights` issue until the owner or an agent adds the area. It is a domain name from `practices/domains.yaml`, or one of these:
-  - `synthesis`, when the issue is about one synthesis, because a synthesis has no domain and may span several;
-  - for `harness`, a short name of the script, workflow, or document set the issue is about. The set is open. Examples: `fetcher`, `agent`, `audit`, `health`, `issues`, `translate` (the `ja/` translation), `writing` (the prose review of #506), `goal` (one long agent run). Name the mechanism even when the work covers one domain's items.
+- `<area>`: a domain name from `practices/domains.yaml`, or `synthesis` when the issue is about one synthesis, because a synthesis has no domain and may span several. A title with a kind requires it, with two exceptions:
+  - a `harness` title has no area and no parentheses, even when the work covers one domain's items: `harness: <subject>` (owner decision, #732). Name the script, workflow, or documents in the subject when the rest of it does not show which one the issue is about;
+  - a `rights` title has none until the owner or an agent adds it.
 - `/<id>`: an item or synthesis ID, or a proposed item ID. Required for `content-fix`, `drift`, and `stale`, which are about one item or synthesis. Optional otherwise.
 - `<subject>`: what the issue is about, in English, with no period at the end.
 - The label fallback below matches the text before the first `(` or `:` against the kind labels, so no domain may be named like a kind. `harness-upkeep` is a domain; `harness` is a kind. `tests/test_issue_labels.py` checks the domain names in `practices/domains.yaml`.
@@ -44,7 +44,7 @@ An issue with no kind is titled `<area>[/<id>]: <subject>`, or `<subject>` when 
 |---|---|
 | A statement in an item does not match its source | `content-fix(github-actions/gha-lockfile-over-sha-pinning): effective_from date not stated by the sources` |
 | A candidate | `candidate(cli/cli-exit-zero-only-on-success): exit with 0 only on success` |
-| A defect in the fetcher | `harness(fetcher): robots.txt matching departs from RFC 9309` |
+| A defect in the fetcher | `harness: the fetcher's robots.txt matching departs from RFC 9309` |
 | Writing a new synthesis (no kind) | `synthesis: principles across the cli items` |
 | A proposal for a domain (no kind) | `cli: a domain for command-line interface design` |
 | Something noticed in one item (no kind) | `cli/cli-exit-zero-only-on-success: the example omits the shell it was run in` |
@@ -53,10 +53,10 @@ The issue template for each label sets the label and a title to complete; the `o
 
 - the freshness job: `stale(<area>/<id>): <finding kinds>` or `drift(<area>/<id>): <finding kinds>`, where the finding kinds are those the issue body lists (such as `overdue`, `broken`, `moved`, or `quote missing`), separated by commas. It updates the title when the label or the findings change;
 - the watch job (ADR 0006): `candidate(<domain>/<proposed-id>): <the practice as an instruction>`;
-- the audit job (ADR 0009): `harness(audit): <finding>`;
-- the health report (ADR 0008): `harness(health): monthly health report`, and `harness(health): <finding>` for each finding.
+- the audit job (ADR 0009): `harness: <finding>`;
+- the health report (ADR 0008): `harness: monthly health report`, and `harness: <finding>` for each finding.
 
-The rule applies to issues opened after this ADR. No check runs on titles; the owner reads them (owner decision, #679).
+The rule applies to issues opened after this ADR; earlier issues keep their titles, such as `harness(fetcher): ...`. No check runs on titles; the owner reads them (owner decision, #679).
 
 ### Labels from the title
 

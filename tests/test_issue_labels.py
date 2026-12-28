@@ -43,10 +43,10 @@ class LabelsForTest(unittest.TestCase):
 
     def test_a_placed_issue_is_left_alone(self) -> None:
         for existing in (["observation"], ["proposal"], ["ready"], ["harness"], ["ready", "harness"], ["candidate", "priority:high"]):
-            self.assertEqual(labels_for("harness(x): y", existing), [], existing)
+            self.assertEqual(labels_for("harness: y", existing), [], existing)
 
     def test_other_labels_do_not_count_as_placed(self) -> None:
-        self.assertEqual(labels_for("harness(x): y", ["priority:high"]), ["harness"])
+        self.assertEqual(labels_for("harness: y", ["priority:high"]), ["harness"])
 
     def test_no_title_can_set_a_label_that_gates_the_agent_run(self) -> None:
         titles = [f"{word}{tail}" for word in (*KINDS, "ready", "proposal", "needs-decision", "priority", "priority:high", "observation")
@@ -55,7 +55,8 @@ class LabelsForTest(unittest.TestCase):
             self.assertFalse(NEVER_FROM_A_TITLE & set(labels_for(title, [])), title)
 
     def test_prefix_of_needs_one_word_before_the_bracket_or_colon(self) -> None:
-        self.assertEqual(prefix_of("harness(issues): x"), "harness")
+        self.assertEqual(prefix_of("harness: x"), "harness")
+        self.assertEqual(prefix_of("harness(issues): x"), "harness", "the form of older titles")
         self.assertIsNone(prefix_of("two words: x"))
 
 
@@ -73,12 +74,12 @@ class RunTest(unittest.TestCase):
 
     def test_a_placed_issue_makes_no_call(self) -> None:
         gh = lambda args: self.fail("gh must not be called")
-        code, line = run(self.env("harness(x): y", ["harness"]), gh)
+        code, line = run(self.env("harness: y", ["harness"]), gh)
         self.assertEqual((code, line), (0, "#7: already placed, nothing changed."))
 
     def test_a_failure_is_a_warning_not_a_failed_run(self) -> None:
         gh = lambda args: subprocess.CompletedProcess(args, 1, "", "HTTP 403")
-        code, line = run(self.env("harness(x): y", []), gh)
+        code, line = run(self.env("harness: y", []), gh)
         self.assertEqual(code, 0)
         self.assertIn("could not add harness", line)
 

@@ -1,8 +1,8 @@
-"""Issue titles (ADR 0014): `<kind>(<area>[/<id>]): <subject>`.
+"""Issue titles (ADR 0014): `<kind>(<area>[/<id>]): <subject>`, or `<kind>: <subject>` for a kind without an area.
 
 `<kind>` is the kind label the issue carries. An issue with no kind has no prefix; the stage is a label and never in a title.
-`<area>` is a domain name from practices/domains.yaml, `synthesis` for a synthesis, or, for `harness`,
-a component of this repository. `<id>` names one item or synthesis.
+`<area>` is a domain name from practices/domains.yaml, or `synthesis` for a synthesis. A `harness` issue has none:
+it is about a mechanism of this repository, not about content. `<id>` names one item or synthesis.
 """
 
 from __future__ import annotations
@@ -10,7 +10,11 @@ from __future__ import annotations
 from pathlib import PurePosixPath
 
 
-def issue_title(label: str, area: str, subject: str, item: str | None = None) -> str:
+def issue_title(label: str, area: str | None, subject: str, item: str | None = None) -> str:
+    if area is None:
+        if item:
+            raise ValueError(f"an issue about {item!r} needs an area")
+        return f"{label}: {subject}"
     scope = f"{area}/{item}" if item else area
     return f"{label}({scope}): {subject}"
 
