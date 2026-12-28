@@ -40,7 +40,8 @@ STATE = ROOT / ".cache" / "watch" / "state.json"
 TRIAGE = ROOT / ".cache" / "triage"
 TRIAGE_OUT = ROOT / ".cache" / "triage-out"
 SEED_DAYS = 7  # on a source's first scan, only entries this recent are queued
-MAX_SEEN = 1000
+MAX_SEEN = 1000  # entries remembered after they left the feed; the entries in the feed are always remembered
+MAX_AGE_DAYS = 90  # an entry published earlier than this is not queued, and leaves the queue
 MAX_TRIAGE = 10  # entries per weekly triage
 MAX_CANDIDATES = 3  # candidate issues per weekly run (owner decision on #43)
 SOURCE_MARKER = "<!-- autopractices:source={key} -->"
@@ -119,6 +120,16 @@ def wanted(source: dict, entry: dict) -> bool:
     return not labels or bool(set(labels) & set(entry["labels"]))
 
 
+def current(queue: list[dict], today: dt.date) -> list[dict]:
+    """The queue in order, each entry once, without entries that are too old to be news. Undated entries stay."""
+    unique = {}
+    for entry in queue:
+        published = entry["published"]
+        if not published or (today - dt.date.fromisoformat(published)).days <= MAX_AGE_DAYS:
+            unique.setdefault((entry["source"], entry["id"]), entry)
+    return list(unique.values())
+
+
 def scan(registry: list[dict], fetcher: Fetcher, state: dict, today: dt.date) -> tuple[dict, list[str]]:
     state = json.loads(json.dumps(state or {}))
     state.setdefault("sources", {})
@@ -146,8 +157,13 @@ def scan(registry: list[dict], fetcher: Fetcher, state: dict, today: dt.date) ->
             if wanted(source, entry) and (not seeding or recent):
                 state["queue"].append({"source": source["id"], "domain": source["domain"], **entry})
                 queued += 1
-        state["sources"][source["id"]] = {"seen": sorted(seen)[-MAX_SEEN:]}
+        in_feed = {e["id"] for e in entries}
+        state["sources"][source["id"]] = {"seen": sorted(in_feed) + sorted(seen - in_feed)[-MAX_SEEN:]}
         log.append(f"{source['id']}: {len(entries)} entries, {queued} queued" + (" (first scan)" if seeding else ""))
+    before = len(state["queue"])
+    state["queue"] = current(state["queue"], today)
+    if before != len(state["queue"]):
+        log.append(f"removed from the queue as a duplicate or older than {MAX_AGE_DAYS} days: {before - len(state['queue'])}")
     return state, log
 
 

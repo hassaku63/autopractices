@@ -7,6 +7,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import jsonschema
 import yaml
@@ -78,6 +79,31 @@ class ScanTest(unittest.TestCase):
         self.assertEqual([q["id"] for q in state["queue"]], ["go1.28.0"])
         state, _ = self.scan(state, sources=(REL_SRC,))
         self.assertEqual(len(state["queue"]), 1)
+
+    def test_a_feed_longer_than_the_memory_is_queued_once(self) -> None:
+        with mock.patch.object(watch, "MAX_SEEN", 1):
+            state, _ = self.scan()
+            queue = state["queue"]
+            for _ in range(2):
+                state, log = self.scan(state)
+                self.assertEqual(state["queue"], queue)
+                self.assertIn("0 queued", log[0])
+
+    def test_entries_that_left_the_feed_are_remembered_up_to_the_limit(self) -> None:
+        state = {"sources": {"go-blog": {"seen": ["a", "b", "c"]}}, "queue": []}
+        with mock.patch.object(watch, "MAX_SEEN", 2):
+            state, _ = self.scan(state)
+        self.assertEqual(set(state["sources"]["go-blog"]["seen"]), {"tag:x,1", "tag:x,2", "b", "c"})
+
+    def test_scan_removes_duplicates_and_old_entries_from_the_queue(self) -> None:
+        def entry(id_, published):
+            return {"source": "go-blog", "domain": "go", "id": id_, "published": published}
+
+        seen = {"sources": {"go-blog": {"seen": ["tag:x,1", "tag:x,2"]}}}
+        kept = [entry("a", "2026-09-08"), entry("b", None)]  # 90 days before TODAY; undated
+        state, log = self.scan({**seen, "queue": [kept[0], entry("old", "2026-09-07"), kept[1], kept[0]]})
+        self.assertEqual(state["queue"], kept)
+        self.assertEqual(log[-1], "removed from the queue as a duplicate or older than 90 days: 2")
 
     def test_label_filter(self) -> None:
         state, _ = self.scan(sources=(RSS_SRC,))
