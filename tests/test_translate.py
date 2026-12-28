@@ -144,7 +144,7 @@ class CorrectTest(unittest.TestCase):
 
 
 class DraftAndSaveTest(unittest.TestCase):
-    NAMES = ("good", "broken", "misplaced", "unchecked", "gone")
+    NAMES = ("good", "broken", "misplaced", "worded", "unchecked", "gone")
 
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -180,7 +180,8 @@ class DraftAndSaveTest(unittest.TestCase):
         log = self.run_step("save", CHECK={"documents": [
             {"path": "docs/good.md", "corrections": [fix("使わない", "使う")]},
             {"path": "docs/broken.md", "corrections": [fix("`a` を", "`b` を")]},
-            {"path": "docs/misplaced.md", "corrections": [fix("ない言葉", "使う")]}]})
+            {"path": "docs/misplaced.md", "corrections": [fix("ない言葉", "使う")]},
+            {"path": "docs/worded.md", "corrections": [fix("を使わない", "を包む")]}]})
         saved = json.loads((self.root / translate.OUT / "translation.json").read_text(encoding="utf-8"))
         self.assertEqual([f["path"] for f in saved["files"]], ["ja/docs/good.md"])
         self.assertTrue(saved["files"][0]["content"].endswith("`a` を使う。\n"))
@@ -188,8 +189,14 @@ class DraftAndSaveTest(unittest.TestCase):
         self.assertEqual(saved["remove"], ["ja/docs/old.md"])
         for line in ("docs/broken.md left for a later night: inline code lost: `a`; inline code added: `b`",
                      "docs/misplaced.md left for a later night: a correction's passage occurs 0 times: ない言葉",
+                     "docs/worded.md left for a later night: ruled-out word: 包む",
                      "docs/unchecked.md left for a later night: not checked", "docs/gone.md left for a later night: not translated"):
             self.assertIn(f"::warning::{line}", log)
+
+    def test_the_checker_gets_the_ruled_out_words(self) -> None:
+        self.run_step("draft", TRANSLATION={"files": [{"path": "docs/good.md", "markdown": "# T\n\n`a` を包む。"}]})
+        check = json.loads((self.root / translate.WORK / "check.json").read_text(encoding="utf-8"))["documents"]
+        self.assertEqual(check[0]["ruled_out"], ["包む"])
 
     def test_nothing_is_published_without_the_checker(self) -> None:
         self.draft()

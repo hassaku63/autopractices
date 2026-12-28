@@ -94,6 +94,14 @@ def decision(entry, decision="candidate", priority=1):
             "title": f"T{entry}", "claim": "c", "why": "w", "summary_ja": "j", "priority": priority}
 
 
+class SummaryErrorsTest(unittest.TestCase):
+    def test_only_candidates_are_checked(self) -> None:
+        decisions = [{"entry": 1, "decision": "candidate", "summary_ja": "鍵を包む。"}, {"entry": 2, "decision": "skip", "summary_ja": "包む"},
+                     {"entry": 3, "decision": "candidate", "summary_ja": "鍵を暗号化する。"}]
+        self.assertEqual(watch.summary_errors({"decisions": decisions}),
+                         ["entry 1: summary_ja has a word that agents/japanese-terms.md rules out: 包む"])
+
+
 class TriageTest(unittest.TestCase):
     def entries(self):
         return [{"index": i, "source": "go-blog", "domain": "go", "id": f"e{i}", "title": f"E{i}", "link": f"https://go.dev/blog/{i}",

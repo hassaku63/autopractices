@@ -27,6 +27,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import freshness  # noqa: E402
+import japanese_terms  # noqa: E402
 import validate  # noqa: E402
 import window  # noqa: E402
 from fetcher import Fetcher  # noqa: E402
@@ -451,7 +452,14 @@ def proposal_path(root: Path, manifest: dict, proposal: dict) -> str | None:
 
 
 def check_proposal(root: Path, manifest: dict, proposal: dict, today: str) -> list[str]:
-    """Validation errors for the writer to fix before the verifier runs. Empty when valid or not an update."""
+    """Errors for the writer to fix before the verifier runs: words in the Japanese summary that are ruled out, and, for
+    an update, the item's validation errors. Empty when there are none."""
+    words = [f"summary_ja has a word that {japanese_terms.TERMS} rules out: {w}"
+             for w in japanese_terms.found(proposal.get("summary_ja", ""), japanese_terms.banned())]
+    return words + check_item(root, manifest, proposal, today)
+
+
+def check_item(root: Path, manifest: dict, proposal: dict, today: str) -> list[str]:
     if proposal["outcome"] != "update":
         return []
     rel = proposal_path(root, manifest, proposal)
@@ -477,6 +485,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     usage_file = art / "usage.json"
     usage = json.loads(usage_file.read_text(encoding="utf-8")) if usage_file.exists() else []
     number = issue["issue"]
+    summary_ja = japanese_terms.summary(proposal["summary_ja"])
 
     new = manifest.get("mode") == "new"
     fix = manifest.get("mode") == "content-fix"
@@ -485,7 +494,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     if proposal["outcome"] == "needs-owner" or ((new or fix) and proposal["outcome"] != "update"):
         _gh(["issue", "comment", str(number), "-R", repo, "--body-file", "-"],
             f"The weekly agent run could not resolve this without an owner decision.\n\n{proposal['summary_en']}\n\n"
-            f"## 日本語の要約\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
+            f"## 日本語の要約\n\n{summary_ja}\n\nRun: {run_url or 'local'}\n")
         _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "stage:ready",
              "--add-assignee", repo.split("/")[0]])
         return f"#{number}: needs owner decision"
@@ -537,7 +546,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
                 "The weekly agent run made no change but could not confirm the item:\n\n"
                 + "\n".join(f"- {r}" for r in reasons)
                 + f"\n\n## Verifier problems\n\n{problems}\n\n## Writer summary\n\n{proposal['summary_en']}"
-                + f"\n\n## 日本語の要約（writer）\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
+                + f"\n\n## 日本語の要約（writer）\n\n{summary_ja}\n\nRun: {run_url or 'local'}\n")
             _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "stage:ready",
                  "--add-assignee", repo.split("/")[0]])
             return f"#{number}: no change, needs owner decision"
@@ -551,7 +560,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     body = pr_body(number, manifest, proposal, verdict, quotes, reasons, today, run_url, usage)
     url = _gh(["pr", "create", "-R", repo, "--base", "main", "--head", branch,
                "--title", f"{verb} {manifest['item']}", "--body-file", "-"], body).strip()
-    _gh(["pr", "comment", url, "-R", repo, "--body-file", "-"], f"## 日本語の要約\n\n{proposal['summary_ja']}\n")
+    _gh(["pr", "comment", url, "-R", repo, "--body-file", "-"], f"## 日本語の要約\n\n{summary_ja}\n")
     if not reasons:
         _gh(["pr", "merge", url, "-R", repo, "--squash", "--auto"])
     return f"#{number}: {url}" + (" (auto-merge)" if not reasons else " (owner review)")

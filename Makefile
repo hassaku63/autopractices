@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check fetch tools lint-workflows line-budgets test validate index synthesis-hashes night-turn freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue audit-prepare audit-save audit-publish translate-plan translate-draft translate-save translate-publish doctor
+.PHONY: check fetch tools lint-workflows line-budgets test validate index synthesis-hashes night-turn freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-check watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue audit-prepare audit-save audit-publish translate-plan translate-draft translate-save translate-publish doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -70,6 +70,9 @@ watch-scan: tools
 
 watch-triage-prepare: tools
 	$(UV) python scripts/watch.py triage-prepare --event "$$EVENT"
+
+watch-triage-check: tools
+	$(UV) python scripts/watch.py triage-check
 
 watch-triage-finish: tools
 	$(UV) python scripts/watch.py triage-finish
