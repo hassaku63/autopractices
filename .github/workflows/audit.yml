@@ -1,7 +1,7 @@
 name: audit
 
 # Quarterly LLM audit of the [audit] rules in AGENTS.md (ADR 0009, #51).
-# audit (collect without LLM; auditor with read-only tools and no network tools) -> publish (no LLM; opens harness issues).
+# audit (collect without LLM; two auditors with read-only tools and no network tools) -> publish (no LLM; opens harness issues).
 
 on:
   schedule:
@@ -16,17 +16,20 @@ concurrency:
 
 env:
   AUDIT_MODEL: claude-sonnet-5-5
+  # The verifier's model: the translator's own model would not see the words it invents as odd.
+  JAPANESE_AUDIT_MODEL: claude-opus-5-5
 
 jobs:
   audit:
     name: audit the [audit] rules
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     environment: agent
     permissions:
       contents: read
       actions: read # see whether an earlier start already worked tonight (ADR 0010)
-      pull-requests: read # merged pull requests that changed verification dates
+      pull-requests: read # merged pull requests that changed verification dates; comments on pull requests
+      issues: read # the Japanese summaries posted on issues
     outputs:
       run: ${{ steps.prepare.outputs.run }}
     steps:
@@ -56,12 +59,34 @@ jobs:
             --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
             --max-turns 80
             --json-schema '${{ steps.prepare.outputs.schema }}'
+      - name: Keep the usage numbers of the first auditor
+        if: steps.prepare.outputs.run == 'true' && steps.audit.outputs.execution_file != ''
+        run: cp "$EXEC" .cache/audit/exec-auditor.json # every claude-code-action step writes the same execution file
+        env:
+          EXEC: ${{ steps.audit.outputs.execution_file }}
+      - id: japanese
+        name: Audit the Japanese terms (read-only tools, no network tools)
+        if: steps.prepare.outputs.run == 'true'
+        uses: anthropics/claude-code-action@v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Follow the instructions in agents/japanese-auditor.md.
+          claude_args: >-
+            --model ${{ env.JAPANESE_AUDIT_MODEL }}
+            --permission-mode default
+            --allowedTools Read,Grep,Glob
+            --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
+            --max-turns 80
+            --json-schema '${{ steps.prepare.outputs.schema }}'
       - name: Check and save the findings
         if: steps.prepare.outputs.run == 'true'
         run: make audit-save
         env:
           FINDINGS: ${{ steps.audit.outputs.structured_output }}
-          EXEC_AUDITOR: ${{ steps.audit.outputs.execution_file }}
+          EXEC_AUDITOR: .cache/audit/exec-auditor.json
+          FINDINGS_JAPANESE: ${{ steps.japanese.outputs.structured_output }}
+          EXEC_JAPANESE_AUDITOR: ${{ steps.japanese.outputs.execution_file }}
       - if: steps.prepare.outputs.run == 'true'
         uses: actions/upload-artifact@v7.0.2
         with:

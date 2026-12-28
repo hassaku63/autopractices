@@ -40,7 +40,8 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(set(audit.RULES), ids)
         self.assertEqual(list(audit.RULES), enum)
         for rule in audit.RULES:
-            self.assertIn(f"**`{rule}`**", (ROOT / "agents" / "auditor.md").read_text(encoding="utf-8"))
+            instructions = "japanese-auditor.md" if rule == "japanese-terms" else "auditor.md"
+            self.assertIn(f"`{rule}`", (ROOT / "agents" / instructions).read_text(encoding="utf-8"))
 
     def test_validate_codes_match(self) -> None:
         used = set(re.findall(r'report\.error\([^,]+, "([a-z-]+)", ', self.source("validate.py")))
