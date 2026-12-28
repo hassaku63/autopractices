@@ -18,6 +18,14 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFECTS = {"unsupported-statement", "wrong-version", "reversed-statement", "overstated-strength", "wrong-applies-to"}
 
 
+class TitleTest(unittest.TestCase):
+    def test_records_have_the_harness_title_form(self) -> None:
+        self.assertEqual(evaluate.evaluation_title("2026-12-05", True), "harness: verifier evaluation 2026-12-05: pass")
+        self.assertEqual(evaluate.evaluation_title("2026-12-05", False), "harness: verifier evaluation 2026-12-05: below the pass criteria")
+        self.assertEqual(evaluate.check_title("2026-12-05", True), "harness: verifier check of items 2026-12-05: all pass")
+        self.assertEqual(evaluate.check_title("2026-12-05", False), "harness: verifier check of items 2026-12-05: problems found")
+
+
 class CorpusTest(unittest.TestCase):
     def test_corpus_shape(self) -> None:
         cases = evaluate.load_cases(ROOT)

@@ -54,7 +54,8 @@ The issue template for each label sets the label and a title to complete; the `o
 - the freshness job: `stale(<area>/<id>): <finding kinds>` or `drift(<area>/<id>): <finding kinds>`, where the finding kinds are those the issue body lists (such as `overdue`, `broken`, `moved`, or `quote missing`), separated by commas. It updates the title when the label or the findings change;
 - the watch job (ADR 0006): `candidate(<domain>/<proposed-id>): <the practice as an instruction>`;
 - the audit job (ADR 0009): `harness: <finding>`;
-- the health report (ADR 0008): `harness: monthly health report`, and `harness: <finding>` for each finding.
+- the health report (ADR 0008): `harness: monthly health report`, and `harness: <finding>` for each finding;
+- the evaluation job (ADR 0007): `harness: verifier evaluation <date>: <result>`, and `harness: verifier check of items <date>: <result>` when it checks named items.
 
 The rule applies to issues opened after this ADR; earlier issues keep their titles, such as `harness(fetcher): ...`. No check runs on titles; the owner reads them (owner decision, #679).
 
