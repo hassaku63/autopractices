@@ -37,6 +37,7 @@ Legal judgment is made by the owner. Agents do not make it.
 ### Source tiers
 
 - Tier 3 sources (trustworthy practitioners: personal blogs, articles, and community-edited wikis such as wiki.postgresql.org, owner decision #241) may support only items with `strength: school`. An item with `strength: official` or `consensus` needs a tier 1 or tier 2 source; tier 3 alone never supports it (owner decision, #1). The validate check enforces the tier rule (`strength-source`). Whether a tier 3 source is trustworthy is judged in review.
+- OWASP documents (owner decision, #450): a published, versioned edition of an OWASP Top 10 document, such as the API Security Top 10 2023 or the Top 10 for LLM Applications 2025, is a source of tier 2 with `kind: official-doc`. A page of the OWASP Cheat Sheet Series is a source of tier 3 with `kind: individual`, because the series is community-edited. This decision sets no tier for other OWASP pages: ask the owner before citing one. `docs/item-template.md` lists the tiers and the values of a source's `kind`.
 
 ### Publishing
 
