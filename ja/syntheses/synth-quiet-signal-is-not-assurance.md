@@ -6,7 +6,7 @@
 ## Question and scope
 
 check、scan、alert、score、list が問題を何も報告しないとき、それは何を示すのか。引用する item は次の 5 つのドメインのものである。
-- クラウドのセキュリティポスチャ (`cspm`)
+- クラウドのセキュリティ体制（posture） (`cspm`)
 - agent harness の check (`harness-upkeep`)
 - クラウドコスト (`finops`)
 - フロントエンドのビルド設定 (`frontend`)
@@ -35,7 +35,7 @@ check、scan、alert、score、list が問題を何も報告しないとき、�
 | `fe-vite8-rolldown-config` | ビルドが引き続き通る | 非推奨のオプション名。削除されるまで互換レイヤーが隠す |
 | `secops-prioritize-kev-epss-not-cvss-base` | KEV catalog に載っていない | 悪用されている欠陥のうち、CVE ID、CISA に届いた信頼できる証拠、明確な対処方法のいずれかを欠くもの |
 | `cspm-prioritize-by-exposure` | attack exposure score がゼロ、またはスコアがない | 内部犯、ゼロデイの欠陥、サードパーティのインフラ。サポート対象外のリソースタイプ。前回の実行より新しい finding |
-| `cspm-enable-posture-org-wide` | posture の finding が少ない、または空 | 有効化のスコープ外のアカウント、リージョン、リソースデータ (project レベルの Security Command Center。アカウント、リージョン、Config を完全には網羅していない Security Hub CSPM) |
+| `cspm-enable-posture-org-wide` | セキュリティ体制の finding が少ない、または空 | 有効化のスコープ外のアカウント、リージョン、リソースデータ (project レベルの Security Command Center。アカウント、リージョン、Config を完全には網羅していない Security Hub CSPM) |
 
 問題が報告されないことを安心の根拠とする前に問うべきことは、そのシグナルは何を見ていて、何がその外にあるのか、である。
 
@@ -71,7 +71,7 @@ finding をミュートしたり抑制したりしても、もとになる状態
 - Item: `cspm-iac-scan-misses-drift`, `finops-budget-alerts-not-anomaly`, `secops-prioritize-kev-epss-not-cvss-base`
 
 これらの item はいずれも、範囲の狭いシグナルに別のシグナルを組み合わせ、最初のシグナルは残すように述べている。
-- `cspm-iac-scan-misses-drift`: posture management と drift 検出で、稼働中のアカウントも確認する。IaC scan をどちらかで置き換えてはならない。デプロイ前にテンプレートをルールと照合するのは scan の役割だからである。
+- `cspm-iac-scan-misses-drift`: CSPM（クラウドセキュリティ体制管理）と drift 検出で、稼働中のアカウントも確認する。IaC scan をどちらかで置き換えてはならない。デプロイ前にテンプレートをルールと照合するのは scan の役割だからである。
 - `finops-budget-alerts-not-anomaly`: サービス、タグ、ワークロードごとの異常検知を追加する。item は、これは予算を削除するという意味ではないと述べている。予算は計画に引き続き役立つ。
 - `secops-prioritize-kev-epss-not-cvss-base`: KEV のエントリを最優先にし、EPSS を severity と併用する。item は、これは CVSS を無視するという意味ではないと述べている。また、FIRST が EPSS を CVSS や KEV と組み合わせるものとして文書化していることも指摘している。
 
@@ -82,8 +82,8 @@ finding をミュートしたり抑制したりしても、もとになる状態
 - このシグナルは何を、何と比較しているのか。例: ファイルとルール、稼働中のリソースとテンプレート、期間の支出と目標値、CVE と catalog。
 - 設計上、何が視野の外にあるのか。例: 未確認と報告されるリソース、サポートしないリソースタイプ、モデルが前提とする攻撃の起点、エントリが掲載されるために必要な条件。
 - その check が問題を検出するところを、これまでに見たことがあるか。必ず検出すべき既知の悪いケースと、通すべき既知の良いケースがあるか。
-- その check は、この対象に対して実際に有効になっているか。例: 指定しないと misconfiguration の check を飛ばす scanner のサブコマンド。組織全体を対象とするはずの posture 製品では、どのアカウントとリージョンがスコープに入っていて、check は必要なリソースデータを受け取っているか。
-- シグナルに既知の死角があるなら、どの 2 つ目のシグナルがそれを見るのか。例: posture management や drift 検出、異常検知、KEV と EPSS。
+- その check は、この対象に対して実際に有効になっているか。例: 指定しないと misconfiguration の check を飛ばす scanner のサブコマンド。組織全体を対象とするはずの CSPM 製品では、どのアカウントとリージョンがスコープに入っていて、check は必要なリソースデータを受け取っているか。
+- シグナルに既知の死角があるなら、どの 2 つ目のシグナルがそれを見るのか。例: CSPM や drift 検出、異常検知、KEV と EPSS。
 - 結果を報告するとき、どのシグナルを確認したかを報告に書いているか。`cspm-iac-scan-misses-drift` は、IaC ファイルとアカウントのどちらを確認したかを述べるよう agent に求めている。
 - finding を抑制する必要があるとき、`cspm-suppress-with-expiry` が述べるように、抑制はその finding に限定され、理由と有効期限が付いているか。
 

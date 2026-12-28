@@ -32,6 +32,7 @@ A word in the last column is ruled out in every text, not only in the sense its 
 | expire: end after a set time, of a token, a session, or anything else | 期限切れになる. Not 失効する, which means revoked | |
 | window, of time | ウィンドウ. Not 窓, and not the English word except in a name | 短窓 |
 | control, a safeguard | 対策. Not 制御, which is right only for controlling something, as in アクセス制御. Write コントロール for an entry of a standard or benchmark, such as a Security Hub control, and keep the English in a name such as service control policy | |
+| posture, of security | セキュリティ体制, not 体制 alone; at first use in a document, セキュリティ体制（posture）. For posture management and its tools, CSPM; at first use in a document, CSPM（クラウドセキュリティ体制管理）. Keep the English in a product's own name | ポスチャ, ポスチャー, セキュリティ態勢 |
 | scope | スコープ for permissions or settings; 範囲 in any other sense | |
 | cryptographically relevant quantum computer | CRQC; at first use, CRQC（現在の公開鍵暗号を破れる性能の量子コンピュータ） | 暗号学的に関連する量子コンピュータ, 能力ある量子コンピュータ |
 | classical, of a cryptographic algorithm or key | 従来の公開鍵暗号の; 従来の alone where the text already makes clear that it means public-key cryptography. Not 古典, which is right only for a computer or an attack | 古典暗号 |
