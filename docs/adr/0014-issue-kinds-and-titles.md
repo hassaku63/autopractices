@@ -9,9 +9,20 @@
 
 ## Decision
 
+### Terms
+
+The meaning of a label or a title never depends on who or what picks the issue up (owner decision, #732). How the weekly agent run selects issues is in ADR 0005.
+
+- **Kind**: what the issue is about, as one of the labels listed under `<kind>` below. An issue has at most one kind. It does not change, except that the freshness job switches an open issue between `stale` and `drift` when its findings change. The prefix of the label's description (`AGENTS.md`) groups the kinds: `Content:` for items and syntheses, `Repository:` for this repository's own mechanisms, `External:` for contact from outside. Among the `Content:` kinds, `candidate` proposes a new item, `drift` means that a quote is no longer found in its source, `stale` covers the other findings of the freshness job, and `content-fix` is defined below.
+- **Stage**: where the issue is in the flow, as one of the labels `observation`, `proposal`, and `ready`. An open issue has at most one stage: whoever adds the next stage label removes the previous one. No check enforces this (owner decision, #732).
+- **Area**: the part of a title that says where the subject belongs (`<area>` below). A synthesis is not a domain, so `synthesis` is an area of its own.
+- **Finding**: one problem that a scheduled job reports, such as `overdue` from the freshness job. A finding is not a kind: one `stale` issue can list several findings.
+- **Title prefix**: the kind at the start of a title. It is unrelated to the item ID prefix, which `practices/domains.yaml` sets for each domain.
+- **`harness`**: the kind for this repository's own mechanisms. The domain `harness-upkeep` (item ID prefix `harness`) is about AI coding harnesses in general, so an issue about one of its items has a `Content:` kind or none.
+
 ### Kinds and titles
 
-One kind label per issue. The kind says what the issue is about and does not change. The stage (`observation`, `proposal`, `ready`) says where the issue is in the flow and changes as the owner moves it on, so it is a label only and never part of a title (owner decision, #686). An issue with a kind starts its title with the kind label, in the form of a Conventional Commits header (https://www.conventionalcommits.org/):
+The stage changes as the owner moves the issue on, so it is a label only and never part of a title (owner decision, #686). An issue with a kind starts its title with the kind label, in the form of a Conventional Commits header (https://www.conventionalcommits.org/):
 
 `<kind>(<area>[/<id>]): <subject>`
 
@@ -24,7 +35,9 @@ An issue with no kind is titled `<area>[/<id>]: <subject>`, or `<subject>` when 
 - `/<id>`: an item or synthesis ID, or a proposed item ID. Required for `content-fix`, `drift`, and `stale`, which are about one item or synthesis. Optional otherwise.
 - `<subject>`: what the issue is about, in English, with no period at the end.
 - The label fallback below matches the text before the first `(` or `:` against the kind labels, so no domain may be named like a kind. `harness-upkeep` is a domain; `harness` is a kind. `tests/test_issue_labels.py` checks the domain names in `practices/domains.yaml`.
-- `harness` is for this repository's own mechanisms, including running one by hand, such as a translation catch-up or a prose review. Items and syntheses are content, not mechanisms. A new synthesis is an issue with no kind (title `synthesis: <subject>`, label `proposal`), because the weekly agent run writes every `ready` `candidate` as an item, and syntheses are written by hand (ADR 0012). A change to an existing synthesis that is neither `stale` nor `content-fix` is titled `synthesis/<id>: <subject>`.
+- `harness` is only for a change to one of this repository's own mechanisms, or for a report that one of them writes about itself, such as the monthly health report. An issue about running a mechanism by hand has no kind. Items and syntheses are content, not mechanisms.
+- A new synthesis is an issue with no kind (title `synthesis: <subject>`, label `proposal`): `candidate` proposes a new item, and a synthesis is not an item (ADR 0012). A change to an existing synthesis that is neither `stale`, `drift`, nor `content-fix` also has no kind and is titled `synthesis/<id>: <subject>`.
+- Do not open an issue to report that `ja/` is behind the English documents (owner decision, #732). The hashes in `ja/` record it, and the nightly job works through it (ADR 0011). If the backlog itself becomes a problem, open a `harness` issue about the job's limit per night.
 - A rights holder cannot know the domain names, so the `rights` template asks only for `rights: `. The owner or an agent adds the area when it reads the issue.
 
 | Issue | Title |
@@ -64,8 +77,8 @@ GitHub drops the labels that a user without push access passes when opening an i
   3. A statement must change because of what the source it cites says: the source does not state it, the statement overstates the source, contradicts it, or drops a condition of it, or the statement restates a sentence of the source with only synonyms swapped, outside a quote (ADR 0003, own words).
 - A statement that is only unclear, with no problem against its source, belongs to the prose review, not to `content-fix`.
 - The issue starts as `observation`. The owner may mark it `ready` without a `proposal`: the finding is the proposal.
-- The weekly agent run handles a `ready` `content-fix` issue about an item through the same re-verification and merge steps as a `stale` or `drift` issue (ADR 0005). The writer checks each finding against the fetched sources and rewrites only the statements it names. When the writer makes no change, the run does not close the issue as up to date, which it does for a `stale` or `drift` issue when nothing changes and the verifier passes. The verifier is a separate agent session that checks the item against the sources; it can flag a sentence on one run and pass it on the next, so a pass does not show that the finding was wrong. The issue goes to the owner with `needs-decision`.
-- The agent run skips a `content-fix` issue about a synthesis (ADR 0012); a person fixes the synthesis by hand.
+- The weekly agent run handles a `content-fix` issue about an item through the same re-verification and merge steps as a `stale` or `drift` issue (ADR 0005). The writer checks each finding against the fetched sources and rewrites only the statements it names. When the writer makes no change, the run does not close the issue as up to date, which it does for a `stale` or `drift` issue when nothing changes and the verifier passes. The verifier is a separate agent session that checks the item against the sources; it can flag a sentence on one run and pass it on the next, so a pass does not show that the finding was wrong. The issue goes to the owner with `needs-decision`.
+- The weekly agent run does not handle an issue about a synthesis; the fix is made and checked outside that run (ADR 0012).
 - An item with an open `content-fix` issue gets no `stale` or `drift` issue (`AGENTS.md`: one open issue per item). The freshness scan logs the skip in its run output and checks the item again on its next scheduled run after the `content-fix` issue closes.
 
 ## Consequences
