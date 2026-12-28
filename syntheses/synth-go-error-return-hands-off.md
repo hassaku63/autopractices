@@ -5,8 +5,8 @@ status: active
 cites:
   - go-error-wrap-boundary
   - go-log-or-return-error
-verified_at: 2026-12-23
-edited_at: 2026-12-23
+verified_at: 2026-12-28
+edited_at: 2026-12-28
 review_interval_days: 180
 cited_hashes:
   go-error-wrap-boundary: 5540804c6dbd9555
@@ -38,7 +38,7 @@ When a Go function returns an error, what must the author decide at that boundar
 
 `go-error-wrap-boundary` says that before adding context with `fmt.Errorf`, decide whether callers should be able to match the original error. Use `%w` when callers may rely on `errors.Is` or `errors.As`. Use `%v` when the error is an implementation detail you may later replace. Wrapping makes that error part of the API. Both verbs keep the same message text; `%v` only prevents unwrapping through this value.
 
-`go-log-or-return-error` says that when a function returns an error, usually leave logging to the caller. The caller can log, rate-limit, recover, or stop. Logging the failure and then returning it duplicates the diagnosis entry and can produce logspam the caller cannot suppress. When logging is left to the caller, the source location in the log is the caller's, rather than the line where the error arose. If this function handles the failure without returning it and reports through a log, include enough context to diagnose while keeping sensitive user data out of unsuitable logs.
+`go-log-or-return-error` says that when a function returns an error, usually leave logging to the caller. The caller can log the failure, limit how often it is logged, continue after handling it, or stop. Logging the failure and then returning it leaves the caller with a duplicate entry and takes the logging decision away from the caller. Google's Go Best Practices, which the item cites, ties caller control to avoiding logspam. The item notes a limit: when the caller logs the error, the source location in the log is the caller's, rather than the line where the error arose. If this function handles the failure without returning it and reports through a log, include enough context to diagnose while keeping sensitive user data out of unsuitable logs.
 
 Read together: at one return you choose two contracts. `%w` versus `%v` decides whether the cause stays matchable for callers. Returning versus logging decides who owns the diagnosis entry. If you both wrap with `%w` and log before returning, you make the cause part of the API and leave the caller a duplicate log entry; each is its own choice (`go-error-wrap-boundary`, `go-log-or-return-error`). Choose `%w` or `%v` according to whether callers should be able to match the cause, and usually return without logging so the caller decides whether a log entry is needed.
 
@@ -50,7 +50,7 @@ Read together: at one return you choose two contracts. `%w` versus `%v` decides 
 
 ## What cannot be said
 
-- The items do not say that every layer must avoid `%w`, or that logging an error is always wrong. They constrain the usual case at a return boundary.
+- The items do not say that every layer must avoid `%w`, or that logging an error is always wrong. `go-error-wrap-boundary` makes the verb depend on whether callers may rely on a match; `go-log-or-return-error` advises leaving logging to the caller in the usual case.
 - No cited item covers how to structure slog attributes when you do log; that is outside this synthesis.
-- The principles were not checked against panic paths or against error sentinels defined only for tests.
+- The principle was not checked against panic paths or against error sentinels defined only for tests.
 - This synthesis covers Go only.
