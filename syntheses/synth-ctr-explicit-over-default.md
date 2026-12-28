@@ -13,8 +13,8 @@ cites:
   - ctr-run-pipefail
   - ctr-dockerfile-secret-mounts
   - ctr-compose-secrets-not-env
-verified_at: 2026-12-23
-edited_at: 2026-12-23
+verified_at: 2026-12-28
+edited_at: 2026-12-28
 review_interval_days: 180
 cited_hashes:
   ctr-apt-get-update-same-run: 30c1f49fe4ed8700
@@ -62,13 +62,24 @@ The three left out are `ctr-compose-depends-on-healthy`, `ctr-compose-no-version
 ### Leaving an input unpinned does not keep it current
 
 - Label: inferred
-- Items: `ctr-apt-get-update-same-run`, `ctr-pin-base-image-digest`, `ctr-run-cache-mounts`
+- Items: `ctr-apt-get-update-same-run`, `ctr-pin-base-image-digest`
 
 A floating reference can still yield an older package index or base image:
 - `ctr-apt-get-update-same-run`: an `apt-get update` in a `RUN` of its own is taken from the build cache when only the install line changes, so the index is not refreshed. Even the combined instruction is reused from the cache when it can be; the item says to rebuild regularly with `--no-cache`, and to add `--pull` for a newer base image.
 - `ctr-pin-base-image-digest`: a tag follows whatever its publisher last pointed it at, but without `--pull` Docker may reuse a base image cached locally instead of checking for a newer one.
 
-`ctr-run-cache-mounts` describes a different cache: when a `RUN` instruction executes, a cache mount can reuse downloaded files. Its contents do not decide whether Docker reruns that instruction. For the package index, arrange a rebuild that bypasses the instruction cache when it needs refreshing. For the base image, use `--pull` when Docker should check the tag for a newer image.
+For the package index, rebuild with `--no-cache` when the index needs refreshing. For the base image, use `--pull` when Docker should check the tag for a newer image.
+
+### Whether Docker reruns a `RUN` is decided by the instruction and its input files, not by what a cache mount holds
+
+- Label: inferred
+- Items: `ctr-apt-get-update-same-run`, `ctr-run-cache-mounts`
+
+Both items bear on what decides whether a `RUN` instruction runs again. `ctr-apt-get-update-same-run` calls the cache that decides it the build cache; `ctr-run-cache-mounts` calls it the instruction cache:
+- `ctr-apt-get-update-same-run`: Docker reuses an instruction from the build cache when it can. With `apt-get update` in a `RUN` of its own, editing the install line still lets Docker take the update step from the cache; `docker build --no-cache` re-runs every step.
+- `ctr-run-cache-mounts`: what a cache mount holds does not invalidate the instruction cache. Layer reuse is still decided by the instruction and its input files. The mount persists across builds, so a rebuilt layer fetches only new or changed packages, and no step should rely on what the mount contains.
+
+Read together: what a cache mount holds does not make Docker rerun a cached `apt-get update`, so a cache mount does not refresh the package index.
 
 ### A content identifier, not the instruction alone, fixes what an outside input is
 
@@ -90,7 +101,7 @@ Both items pin something on purpose and both say the pin goes stale if nothing m
 - `ctr-pin-base-image-digest`: a digest that nothing updates gives up automated security fixes. Docker's answer is Dependabot pull requests for new tags and digests, not a return to a floating tag. Docker Scout's default policy flags a base image the publisher has superseded.
 - `ctr-dockerfile-build-checks`: with `check=error=true`, pin `# syntax=` so a new frontend cannot add failing checks unannounced. The pin also freezes the set of checks, so raise it as a deliberate change and review it on a schedule.
 
-Together with the first principle, neither choice stays current by itself. A floating input waits for the step to rerun, and a pinned input waits for someone or something to move the pin. Each of these two items names a way to move it, and that way is part of the pinning decision.
+Together with the first principle: a floating package index waits for the step to rerun, a floating base image tag waits for `--pull`, and a pinned input waits for someone or something to move the pin. A floating `# syntax=` tag differs: `ctr-dockerfile-build-checks` says it pulls the latest stable syntax before each build. `ctr-pin-base-image-digest` and `ctr-dockerfile-build-checks` each name a way to move the pin, and that way is part of the pinning decision.
 
 ### Shell form puts `/bin/sh -c` between Docker and the command
 
@@ -147,14 +158,14 @@ In both items the delivery is a file by default, and both name a limit on the co
 
 ## Disagreements
 
-- `ctr-apt-get-update-same-run` ends the install `RUN` with `rm -rf /var/lib/apt/lists/*`, so no layer stores the apt lists, and notes that official Debian and Ubuntu images already run `apt-get clean` automatically.
+- `ctr-apt-get-update-same-run` offers ending the install `RUN` with `rm -rf /var/lib/apt/lists/*` when the apt lists should not stay in the image, so no layer stores them, and notes that official Debian and Ubuntu images already run `apt-get clean` automatically.
 - `ctr-run-cache-mounts` instead removes `/etc/apt/apt.conf.d/docker-clean`, turns on keeping downloaded packages, and mounts `/var/cache/apt` and `/var/lib/apt` as cache mounts with `sharing=locked`.
 
 The two items take different approaches to apt's cache and list directories, and neither item discusses combining them with the other.
 
 ## What cannot be said
 
-- No cited item states these principles in general terms. Each is a pattern across the items listed under it, and holds only as far as those items show.
+- Each principle is this synthesis's reading across the items listed under it, and holds only as far as those items show.
 - `ctr-add-remote-checksum` says nothing about how a checksum is updated when the remote file changes, and no item says whether Dependabot updates `ADD --checksum` values or `# syntax=` pins. The way-forward principle rests only on the base image digest and the syntax pin.
 - The items do not say how often tags move or package indexes change, so this synthesis makes no claim about how fast an unpinned input drifts.
 - The items do not say which programs handle stop signals and reap on their own; `ctr-init-for-pid1` is a review lens, not a catalog of apps that need `--init`.
