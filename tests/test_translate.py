@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import jsonschema
 
@@ -98,6 +103,49 @@ class PlanTest(unittest.TestCase):
         m = translate.HEADER_RE.match(text)
         self.assertEqual((m.group(1), m.group(2)), ("README.md", "0123456789abcdef"))
         self.assertIn(translate.NOTICE, text)
+
+
+class DifferencesTest(unittest.TestCase):
+    SOURCE = "# Title\n\n- Use `a` from https://example.com/x (since 1.25).\n- Wait 5 minutes.\n\n| A | B |\n"
+    GOOD = "# Title\n\n- `a` を使う。`a` は https://example.com/x にある（1.25 以降）。\n- 5 分待つ。\n\n| A | B |\n"
+
+    def test_faithful(self) -> None:
+        self.assertEqual(translate.differences(self.SOURCE, self.GOOD), [])
+
+    def test_each_difference(self) -> None:
+        for old, new, expected in (
+            ("# Title", "# 題", ["heading lost: # Title", "heading added: # 題"]),
+            ("- 5 分", "-5 分", ["list items: 2 in the source, 1 in the translation"]),
+            ("| A | B |", "", ["table rows: 1 in the source, 0 in the translation"]),
+            ("`a`", "`b`", ["inline code lost: `a`", "inline code added: `b`"]),
+            ("/x", "/y", ["URL lost: https://example.com/x", "URL added: https://example.com/y"]),
+            ("1.25", "1.2", ["number lost: 1.25"]),
+        ):
+            self.assertEqual(translate.differences(self.SOURCE, self.GOOD.replace(old, new)), expected, old)
+
+
+class SaveTest(unittest.TestCase):
+    def test_a_document_that_differs_is_left(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work = root / translate.WORK
+            work.mkdir(parents=True)
+            (root / "schema").symlink_to(ROOT / "schema")
+            docs = []
+            for name in ("good", "bad", "gone"):
+                (work / f"{name}.md").write_text("# T\n\nUse `a`.\n", encoding="utf-8")
+                docs.append({"path": f"docs/{name}.md", "hash": "0" * 16, "file": str(translate.WORK / f"{name}.md")})
+            (work / "plan.json").write_text(json.dumps({"documents": docs, "gone": []}), encoding="utf-8")
+            result = {"files": [{"path": "docs/good.md", "markdown": "# T\n\n`a` を使う。"},
+                                {"path": "docs/bad.md", "markdown": "# T\n\n`b` を使う。"}]}
+            out = io.StringIO()
+            with (mock.patch.object(translate, "ROOT", root), mock.patch.dict(os.environ, {"TRANSLATION": json.dumps(result)}),
+                  contextlib.redirect_stdout(out)):
+                self.assertEqual(translate.main(["save"]), 0)
+            saved = json.loads((root / translate.OUT / "translation.json").read_text(encoding="utf-8"))
+        self.assertEqual([f["path"] for f in saved["files"]], ["ja/docs/good.md"])
+        self.assertIn("::warning::docs/bad.md left for a later night: inline code lost: `a`; inline code added: `b`", out.getvalue())
+        self.assertIn("::warning::docs/gone.md left for a later night: not returned", out.getvalue())
 
 
 class ResultTest(unittest.TestCase):

@@ -2,7 +2,9 @@
 
 plan     list the documents whose translatable text changed since their ja/ file was made, up to
          MAX_CHARS of source text per night, and write that text to .cache/translate/src. No LLM.
-save     check the translator's JSON and build the ja/ files with their source header.
+save     check the translator's JSON, compare each translation with its source without an LLM (headings, lists,
+         tables, code, URLs, numbers), and build the ja/ files with their source header. A document that differs
+         is left for a later night.
 publish  commit the ja/ files (and remove ja/ files whose source is gone) on a translate/* branch,
          open a pull request, and enable auto-merge: it changes only ja/ (ADR 0002).
 
@@ -149,6 +151,26 @@ def check_result(result: dict, planned: list[dict]) -> list[str]:
     return errors
 
 
+COUNTED = {"headings": r"^#{1,6} ", "list items": r"^\s*(?:[-*]|\d+\.) ", "table rows": r"^\s*\|", "code fences": r"^\s*```"}
+KEPT = {"heading": r"^#{1,6} .*$", "inline code": r"(?<!`)`[^`\n]+`(?!`)", "URL": r"https?://[A-Za-z0-9._~:/?#@!$&*+,;=%-]*[A-Za-z0-9/]"}
+NUMBER = r"\d+(?:\.\d+)*"
+
+
+def differences(source: str, translation: str) -> list[str]:
+    """What a faithful translation keeps and this one does not. It cannot see a wrong meaning. Repeating a code span or
+    a URL is fine, and so is an added number (a month name becomes one)."""
+    found = []
+    for name, pattern in COUNTED.items():
+        a, b = (len(re.findall(pattern, t, re.M)) for t in (source, translation))
+        if a != b:
+            found.append(f"{name}: {a} in the source, {b} in the translation")
+    for name, pattern in KEPT.items():
+        a, b = (set(re.findall(pattern, t, re.M)) for t in (source, translation))
+        found += [f"{name} lost: {x}" for x in sorted(a - b)] + [f"{name} added: {x}" for x in sorted(b - a)]
+    lost = set(re.findall(NUMBER, source)) - set(re.findall(NUMBER, translation))
+    return found + [f"number lost: {x}" for x in sorted(lost)]
+
+
 # ---------------------------------------------------------------------------
 # I/O
 
@@ -217,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
         planned = json.loads((ROOT / WORK / "plan.json").read_text(encoding="utf-8"))
         out = ROOT / OUT
         out.mkdir(parents=True, exist_ok=True)
-        files = []
+        files, left = [], {}
         if planned["documents"]:
             raw = os.environ.get("TRANSLATION", "")
             if not raw:
@@ -231,11 +253,15 @@ def main(argv: list[str] | None = None) -> int:
             appendices = {d["path"]: d.get("appendix", "") for d in planned["documents"]}
             commit = os.environ.get("GITHUB_SHA", "local")
             for f in result["files"]:
+                source = next(d["file"] for d in planned["documents"] if d["path"] == f["path"])
+                if found := differences((ROOT / source).read_text(encoding="utf-8"), f["markdown"]):
+                    left[f["path"]] = "; ".join(found)
+                    continue
                 files.append({"path": f"{JA}/{f['path']}", "content": ja_file(f["path"], digests[f["path"]], commit, f["markdown"],
                                                                        appendices[f["path"]])})
-            missing = sorted(set(digests) - {f["path"] for f in result["files"]})
-            if missing:
-                print(f"not returned, left for a later night: {missing}")
+            left |= {p: "not returned" for p in set(digests) - {f["path"] for f in result["files"]}}
+            for path, reason in sorted(left.items()):
+                print(f"::warning::{path} left for a later night: {' '.join(reason.split())}")
         (out / "translation.json").write_text(json.dumps({"files": files, "remove": planned["gone"]}, ensure_ascii=False, indent=2), encoding="utf-8")
         usage = health.extract_usage(os.environ.get("EXEC_TRANSLATOR", ""))
         (out / "usage.json").write_text(json.dumps([{"step": "translator", **usage}] if usage else [], indent=2), encoding="utf-8")
