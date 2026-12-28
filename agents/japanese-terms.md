@@ -11,9 +11,10 @@ Which words to use in Japanese text for the owner: the translations under `ja/`,
 
 ## This repository's terms
 
-Rule 1 covers these terms: item, synthesis, claim, source, finding, verifier, writer, triage, auditor, and the issue kinds (candidate, drift, stale, content-fix, translation, harness, rights).
+Rule 1 covers these terms: item, practice, synthesis, claim, source, finding, verifier, writer, triage, auditor, and the issue kinds (candidate, drift, stale, content-fix, translation, harness, rights).
 
 - Keep a word in English only where it has this repository's meaning. Translate the ordinary noun "translation", and write "source code" as ソースコード.
+- A practice is what an item tells its reader to do. Write プラクティス for the practices of someone else's framework or page, such as those the FinOps Framework rates, and ベストプラクティス for "best practice".
 - Do not call an entry of a feed an item; write エントリ.
 
 ## Words
@@ -26,6 +27,11 @@ A word in the last column is ruled out in every text, not only in the sense its 
 | credential | 認証情報 | 資格情報, クレデンシャル |
 | user | ユーザー. Not 利用者, which is right only for the consumer of a package or an API | |
 | server | サーバー | サーバ |
+| secret, the noun: a password, token, or key | シークレット. Keep the English in the name of a feature or an object, such as secret scanning or a Kubernetes Secret. Not 秘密, which is right only in set phrases such as 秘密鍵, 共有秘密, and 秘密に保つ, and for a secret that a key exchange produces | |
+| revoke a token, key, or session ID | 失効させる. Not 取り消す | |
+| expire: end after a set time, of a token, a session, or anything else | 期限切れになる. Not 失効する, which means revoked | |
+| window, of time | ウィンドウ. Not 窓, and not the English word except in a name | 短窓 |
+| control, a safeguard | 対策. Not 制御, which is right only for controlling something, as in アクセス制御. Write コントロール for an entry of a standard or benchmark, such as a Security Hub control, and keep the English in a name such as service control policy | |
 | scope | スコープ for permissions or settings; 範囲 in any other sense | |
 | cryptographically relevant quantum computer | CRQC; at first use, CRQC（現在の公開鍵暗号を破れる性能の量子コンピュータ） | 暗号学的に関連する量子コンピュータ, 能力ある量子コンピュータ |
 | classical, of a cryptographic algorithm or key | 従来の公開鍵暗号の; 従来の alone where the text already makes clear that it means public-key cryptography. Not 古典, which is right only for a computer or an attack | 古典暗号 |

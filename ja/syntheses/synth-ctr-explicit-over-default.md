@@ -101,9 +101,9 @@ Dockerfile や Compose ファイルが命令の短いデフォルト形式に頼
 | イメージの build (`ctr-dockerfile-secret-mounts`) | イメージに残る `ENV`、または値が `docker history` や `max` モードの provenance に現れることがある `ARG` | `docker buildx build --secret` で渡す `RUN --mount=type=secret` | それを mount する各 `RUN` 命令 |
 | Compose 下のコンテナ実行時 (`ctr-compose-secrets-not-env`) | service の `environment` ブロック。多くの場合すべてのプロセスから見え、ログに混入しやすい | トップレベルの `secrets` キー。`/run/secrets/<secret_name>` に mount される | `secrets` のリストにその名前を挙げた service だけ |
 
-境界では、実行時の item が build の item を指し示す。`ctr-compose-secrets-not-env` は、build 時の secret を service の `build.secrets` に回し、そこから Dockerfile の secret mount に渡す。
+境界では、実行時の item が build の item を指し示す。`ctr-compose-secrets-not-env` は、build 時のシークレットを service の `build.secrets` に回し、そこから Dockerfile の secret mount に渡す。
 
-どちらの item でも受け渡しはデフォルトでファイルであり、どちらも利用側の制限を挙げている。`ctr-dockerfile-secret-mounts`: mount が secret をイメージに入れないのは、`RUN` ステップがそれをレイヤーに書き込まない場合に限る。`ctr-compose-secrets-not-env`: `_FILE` 変数で secret ファイルを指す方法は、その変数を読むイメージでしか機能しない。`ctr-dockerfile-secret-mounts` はまた、Dockerfile v1.10.0 以降は `env=` で、その 1 つの `RUN` の環境変数として secret を公開できると指摘している。つまりこのルールは範囲についてのものであり、変数を一切使わないというものではない。
+どちらの item でも受け渡しはデフォルトでファイルであり、どちらも利用側の制限を挙げている。`ctr-dockerfile-secret-mounts`: mount がシークレットをイメージに入れないのは、`RUN` ステップがそれをレイヤーに書き込まない場合に限る。`ctr-compose-secrets-not-env`: `_FILE` 変数でシークレットファイルを指す方法は、その変数を読むイメージでしか機能しない。`ctr-dockerfile-secret-mounts` はまた、Dockerfile v1.10.0 以降は `env=` で、その 1 つの `RUN` の環境変数としてシークレットを公開できると指摘している。つまりこのルールは範囲についてのものであり、変数を一切使わないというものではない。
 
 ## Applying it
 

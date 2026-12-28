@@ -17,7 +17,7 @@ Role や ClusterRole をレビューするときは、列挙内容だけでな�
 ## Misuse and limits
 
 - namespace 内の厳しい role はなお重要だが、ここでの本当の信頼境界は namespace である。そこにワークロードを作れる者は、それが持つ多くのものに届く。信頼レベルの異なるワークロードは別の namespace に置く。
-- 信頼できないユーザーが Pod を作れる場合、Kubernetes RBAC の良い慣行のページは Baseline または Restricted の Pod Security Standard の強制を勧める。privileged Pod はノードアクセスにつながり得るからである。
+- 信頼できないユーザーが Pod を作れる場合、Kubernetes RBAC のグッドプラクティスのページは Baseline または Restricted の Pod Security Standard の強制を勧める。privileged Pod はノードアクセスにつながり得るからである。
 - そのページはここで扱わないさらなる昇格リスクも列挙している。たとえば PersistentVolumes の作成や、`escalate`、`bind`、`impersonate` の verbs である。
 
 ## Sources

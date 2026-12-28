@@ -59,4 +59,4 @@
 - `migr-not-valid-then-validate` は `UNIQUE` や `PRIMARY KEY` には `NOT VALID` を適用しない。それらについては `CREATE UNIQUE INDEX CONCURRENTLY` の後に `USING INDEX` を使う方法を指し示している。この synthesis はその指し示し以上には展開しない。
 - `migr-create-index-concurrently` は、通常の構築は書き込みをブロックすると述べ、代わりに `CONCURRENTLY` を使うよう述べている。`CONCURRENTLY` での構築中に書き込み側が何をできるのかは明記していない。`CONCURRENTLY` での構築が書き込みをブロックしないというのは、この対比についての本 synthesis の解釈である。
 - `CONCURRENTLY` での構築は他の処理を遅くしうるし、`VALIDATE CONSTRAINT` は依然として `SHARE UPDATE EXCLUSIVE` を保持する。どちらについても、他のセッションに何の負担もかけないとは、item は主張していない。
-- この synthesis は、四つの item が述べる範囲で稼働中の PostgreSQL の DDL を扱う。他のデータベースエンジンや、ブロックするロックが操作全体にわたって許容されるオフラインのメンテナンス時間帯については確認していない。
+- この synthesis は、四つの item が述べる範囲で稼働中の PostgreSQL の DDL を扱う。他のデータベースエンジンや、ブロックするロックが操作全体にわたって許容されるオフラインのメンテナンスウィンドウについては確認していない。

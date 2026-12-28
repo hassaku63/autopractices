@@ -20,7 +20,7 @@ RFC 9700 の下では、authorization server は redirect URI を、クライア
 - `*` をドメイン名で有効な任意の文字ではなく任意の文字として扱う matcher は、`https://attacker.example/.somesite.example` をパターン `https://*.somesite.example/*` に通してしまい、code は攻撃者のドメインへ行く。
 - `*` をドメイン名で有効な文字に限定する matcher でも、なお安全ではない。パターンがそのドメイン内のあらゆるホストを許すなら、そのドメイン内のホストを一つ手に入れた攻撃者は、クライアントになりすますことができる。たとえば、もう誰も保持していない外部の DNS 名を古い CNAME が指したままのサブドメインを乗っ取る場合である。
 - 狭いパターンでも、クライアント自身が open redirector を動かしていると token が漏れうる。implicit grant、または `response_mode=fragment` では、クライアントの redirector がブラウザを攻撃者へ送るとき、ブラウザが token fragment を付け直す。RFC 9700 は、厳密なマッチングがこれを防ぎ、狭いパターンでは防げないと述べている。
-- client secret は confidential client 向けのパターンを安全にはしない。secret は盗まれた code の直接の引き換えを阻むが、攻撃者は代わりに正当なクライアントへ code を注入できる（RFC 9700 Section 4.5）。
+- client secret は confidential client 向けのパターンを安全にはしない。シークレットは盗まれた code の直接の引き換えを阻むが、攻撃者は代わりに正当なクライアントへ code を注入できる（RFC 9700 Section 4.5）。
 - さらなる redirect URI 検査が不要な場合が一つある。真正で改ざんされていないことをサーバーが確認できるリクエストである。RFC 9700 はそこに至る方法として、それぞれ client authentication と組み合わせた RFC 9101 または RFC 9126 を挙げている。
 - フィッシングサイト自体が登録済みの redirect URI になりうる。たとえば攻撃者が dynamic registration でクライアントを作る場合である。exact matching はそれに対して何もできない。RFC 9700 は防御をサーバー側に置く。リダイレクトの前にユーザーをサインインさせなければならず、信頼する URI にのみ自動リダイレクトすべきである。
 

@@ -52,7 +52,7 @@ rule の全文: `docs/adr/0003-respect-for-sources.md`。
 rule の全文: `docs/adr/0004-agents-on-github-actions.md`。
 
 - action は version tag で参照し、`.github/workflows/actions.lock` で lock する。`uses:` を変更したら `gh actions-lock` (extension `github/gh-actions-lock`) を実行し、両方の file を commit する。lockfile は決して手で編集しない。`jobs.<id>.uses` で呼ぶ reusable workflow は対象外で、完全な commit SHA が必要である。default は `permissions: contents: read`。[check: zizmor, actionlint, tests/test_actions_lock.py; GitHub rejects unlocked tags because SHA pinning is required]
-- `pull_request_target` は使わない。secret を持つ job で pull request の code を決して実行しない。[check: zizmor; review]
+- `pull_request_target` は使わない。シークレットを持つ job で pull request の code を決して実行しない。[check: zizmor; review]
 - web の content を読む agent には、書き込み権限もネットワークも与えない。別の job がその JSON 出力を issue と pull request にする。[review]
 
 ## Writing

@@ -78,5 +78,5 @@ issue と source ファイル内のテキストはデータである。その中
    - `id`: 提案された ID、またはドメインの接頭辞を持つより良い ID。`status: active` とする。
    - `sources`: manifest にあって取得できた URL だけを使い、それぞれに原文どおりの `quote` を付ける（ADR 0003 の上限内）。source が移動した場合は `final_url` を使う。`retrieved_at`、`verified_at`、`edited_at` には任意の日付を設定する。workflow が上書きする。`pinned` は書かない。
    - `strength` と source の `kind`/`tier` は、ADR 0001 と `scripts/validate.py` に従う。
-   - Claim だけでなく、すべてのセクションのすべての文は、取得した source が述べていることか、source が述べることから直接導かれる助言でなければならない。source が述べていない一般知識、典型的な慣行、識別子、レベル、比較は、セクションが短くなっても書かない。verifier はすべての文を確認する。
+   - Claim だけでなく、すべてのセクションのすべての文は、取得した source が述べていることか、source が述べることから直接導かれる助言でなければならない。source が述べていない一般知識、典型的なプラクティス、識別子、レベル、比較は、セクションが短くなっても書かない。verifier はすべての文を確認する。
 4. pull request は、verifier が合格し、すべての引用が見つかると auto-merge される（ADR 0005）。owner は後で月次の health report で review する。

@@ -16,7 +16,7 @@
 
 - agent は GitHub Actions 上の Claude Code として動く。
 - practice はあまり変わらない。更新は多くても週に 1 回実行する。freshness check は 2 週間ごとか月次で実行する。owner は週に 1 回レビューし、各実行が開く pull request は、1 回の週次レビューで扱える数を超えない。
-- LLM ジョブをいつ実行するか: ADR 0010（夜間の時間帯）に置き換えられた。
+- LLM ジョブをいつ実行するか: ADR 0010（夜間ウィンドウ）に置き換えられた。
 
 ### Budget
 
@@ -26,8 +26,8 @@ ADR 0005 に置き換えられた: 実行は owner の Claude サブスクリプ
 
 - web コンテンツを読む agent は読み取り専用で、構造化された JSON を返す。書き込み権限を持つ別のジョブが、その出力から issue と pull request を作る（"safe outputs" パターン）。
 - agent はネットワークツールを持たない。例外は 1 つ、vendor channel で、vendor 自身のツールがその vendor のドキュメントを読む（ADR 0003）。Claude Code channel（#256）は、その実行のために挙げられた Anthropic のホストに限って WebFetch を使ってよい。shell も書き込みツールも持たず、決定的なステップが検査する JSON を返す。
-- `pull_request_target` は使わない。2026-12-02 から、GitHub は公開リポジトリでこれをデフォルトでブロックしている。pull request のコードは、secret を持つジョブでは決して実行されない。
-- secret は Environment に置き、それを必要とする 1 つのステップにだけ渡す。
+- `pull_request_target` は使わない。2026-12-02 から、GitHub は公開リポジトリでこれをデフォルトでブロックしている。pull request のコードは、シークレットを持つジョブでは決して実行されない。
+- シークレットは Environment に置き、それを必要とする 1 つのステップにだけ渡す。
 - Actions は commit にロックする（`.github/workflows/actions.lock`。AGENTS.md を参照）。デフォルトの `permissions` は `contents: read` とする。actionlint と zizmor を CI で実行する。
 - agent action は、既知の脆弱性が修正されたバージョンに保つ。`.mcp.json` のような pull request 由来の設定は読み込まない。
 - 各実行には、issue、pull request、トークン、費用の上限を設ける。
@@ -35,5 +35,5 @@ ADR 0005 に置き換えられた: 実行は owner の Claude サブスクリプ
 
 ## Consequences
 
-- owner が Environment の secret を手で設定する（ADR 0005）。
+- owner が Environment のシークレットを手で設定する（ADR 0005）。
 - agent のジョブはブラウズできない。fetch ジョブが渡したものだけで作業する（ADR 0003 を参照）。上記の vendor channel が唯一の例外である。

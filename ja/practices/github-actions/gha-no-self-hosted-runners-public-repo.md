@@ -5,7 +5,7 @@
 
 ## Claim
 
-GitHub-hosted runners は、各 job を新しい仮想マシンで開始する。self-hosted runner にはそのような保証がないため、悪意のある workflow のコードに恒久的に侵害されうる。public repository は誰からの pull request も受け付ける。GitHub の指針は、public repository に self-hosted runner を接続することはほぼ避けるべきだ、というものである。private と internal の repository では、攻撃できる人は fork できる人（通常は read 権限を持つ人）に絞られる。それでも、その人たちは secret と `GITHUB_TOKEN` にアクセスできる。
+GitHub-hosted runners は、各 job を新しい仮想マシンで開始する。self-hosted runner にはそのような保証がないため、悪意のある workflow のコードに恒久的に侵害されうる。public repository は誰からの pull request も受け付ける。GitHub の指針は、public repository に self-hosted runner を接続することはほぼ避けるべきだ、というものである。private と internal の repository では、攻撃できる人は fork できる人（通常は read 権限を持つ人）に絞られる。それでも、その人たちはシークレットと `GITHUB_TOKEN` にアクセスできる。
 
 ## Decision questions
 
@@ -16,8 +16,8 @@ GitHub-hosted runners は、各 job を新しい仮想マシンで開始する�
 
 ## Misuse and limits
 
-- required reviewers を設定した environment は、誰が environment の secret を受け取るかを制御する。しかし job は隔離されていない同じマシンで動くため、この危険はなくならない。
-- job のたびに runner を破棄しても、完全な解決にはならない。GitHub の Secure use reference によれば、runner が 1 つの job しか扱わないという保証はない。また、コマンドラインで渡された secret は、同じマシンを共有する別の job から読める。
+- required reviewers を設定した environment は、誰が environment のシークレットを受け取るかを制御する。しかし job は隔離されていない同じマシンで動くため、この危険はなくならない。
+- job のたびに runner を破棄しても、完全な解決にはならない。GitHub の Secure use reference によれば、runner が 1 つの job しか扱わないという保証はない。また、コマンドラインで渡されたシークレットは、同じマシンを共有する別の job から読める。
 
 ## Sources
 

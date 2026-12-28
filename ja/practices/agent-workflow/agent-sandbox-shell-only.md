@@ -12,13 +12,13 @@ Claude Codeのsandboxをオンにしても、agent全体は封じ込められな
 - ここであなたのagentのどの操作がsandboxを迂回するか？ 組み込みツール（Read、Edit、Write、WebFetch、WebSearch）はpermission規則で制御される。したがって `denyRead` はReadツールを制限せず、`allowedDomains` はWebFetchに制限をかけない。Command hook、ローカルMCPサーバー、LSPサーバー、plugin monitor、status lineコマンド、`apiKeyHelper` は閉じ込められない。これらすべてを囲むには、ページはClaude Code全体をcontainer、仮想マシン、またはsandbox runtimeの中に置くよう述べている。
 - 誰がunsandboxedな再試行を承認するか？ Claudeは失敗したコマンドを `dangerouslyDisableSandbox` 付きで再実行することがある。対話的なterminalセッションでは、`bypassPermissions` モードは確認なしで実行し、autoモードはclassifierに任せ、manualと `acceptEdits` モードは確認を求め、`dontAsk` は拒否する。一致するallow規則（例: `Bash(curl *)`）も承認するが、`Bash(dangerouslyDisableSandbox:true)` のask規則はそのallow規則に勝ち、autoと `bypassPermissions` モードでもBashの再試行の前に必ず確認を求めさせる。
 - sandboxはagentを動かすすべてのマシンで起動できるか？ macOS、Linux、WSL2で動く。LinuxとWSL2では `bubblewrap` と `socat` が必要である。ネイティブWindowsではコマンドはunsandboxedで動く。`failIfUnavailable` がなければ、未対応platformや起動時の依存チェック失敗の場合も、コマンドはunsandboxedで動く。あればClaude Codeは起動時に終了する。ネイティブWindowsも含む。設定した場合でも、Anthropicホスト環境のセッションは起動できる。
-- sandboxedコマンドはどの認証情報を読み取れるか？ 読み取りはマシンの大半に及び、`~/.ssh` と `~/.aws/credentials` も含む。環境（secret含む）はClaude Codeから継承される。列挙しない限り認証情報は拒否されない。各ファイルと変数を `sandbox.credentials` の下に `"mode": "deny"` で追加する。これはsandboxedなBashコマンドだけを保護する。filesystem isolationを切るとファイル項目は効かなくなる。変数項目はなお効く。
+- sandboxedコマンドはどの認証情報を読み取れるか？ 読み取りはマシンの大半に及び、`~/.ssh` と `~/.aws/credentials` も含む。環境（シークレット含む）はClaude Codeから継承される。列挙しない限り認証情報は拒否されない。各ファイルと変数を `sandbox.credentials` の下に `"mode": "deny"` で追加する。これはsandboxedなBashコマンドだけを保護する。filesystem isolationを切るとファイル項目は効かなくなる。変数項目はなお効く。
 - `allowUnsandboxedCommands: false` はどこで設定するか？ userまたはmanaged settingsに置くか、`--settings` で渡すと、projectの `true` に勝つ。v2.1.285より前は、projectの `true` がuser-settingsの `false` に勝った。managed settingsまたは `--settings` で設定するとsandboxは管理者が必須と定めたものとして扱われ、Claude Codeはリポジトリのファイルにあるsandbox緩和設定（その `excludedCommands` を含む）を無視する。
 
 ## Misuse and limits
 
 - 厳格なsandboxモード（`allowUnsandboxedCommands: false`）でも、すべてが対象になるわけではない。`excludedCommands` に一致するコマンドはなお外側で動く。`!` プロンプトで自分で打った内容も、backgroundセッションと、`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` が設定されたLinuxセッションを除いて、閉じ込められない。
-- sandboxはデフォルトでオフである。ページは、リスクを下げるが完全なisolation境界ではないと述べている。強い制御として使う前にその制限を読むこと。
+- sandboxはデフォルトでオフである。ページは、リスクを下げるが完全なisolation境界ではないと述べている。強制力のある対策として使う前にその制限を読むこと。
 - Network filteringはクライアントが送るhostnameを信じ、デフォルトではTLSの中を見ない。`github.com` のような広い許可domainは持ち出し経路になり得る。domain frontingはallowlistにないホストへ届くこともある。より強い保証のために、ページはTLSを終端して検査するカスタムproxyを挙げている。
 - デフォルトの許可範囲を広げると、境界が失われることがある。`allowUnixSockets` で `/var/run/docker.sock` を許すと実質的にホストへのアクセスを許すことになる。`$PATH` のディレクトリ、システム設定、`.bashrc` などのshellファイルへの書き込みは、別の場所でのコード実行につながり得る。`enableWeakerNestedSandbox` はLinux sandboxをかなり弱める。
 - Filesystem isolationとnetwork isolationは互いに依存する。network側がなければ、侵害されたagentがSSH鍵を外へ送れる。どちらかを追加の `allowWrite` パス、`excludedCommands` 例外、広い `allowedDomains` 項目で広げる前に、もう一方が塞いでいるものを打ち消さないか確認する。

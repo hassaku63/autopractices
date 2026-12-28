@@ -22,7 +22,7 @@
 - アラートが一つのルールの source と target の両方の matcher に合う場合、同様に両側に一致するアラートはそのアラートを mute できない（自身も含む）。この例外があるのは、アラートが自分自身を inhibit しないようにするためである。
 - route の `labels` は grouping を変えない。変えるのは `group_by` だけである。
 - route では `match` と `match_re` は deprecated であり、代わりに `matchers` を使う。inhibit ルールでは、`source_match_re` と `target_match_re` も `source_match` および `target_match` と共に deprecated である。
-- `--alerts.per-alertname-limit` フラグは別の制御である。ある alertname の上限に達すると、新しいアラートは通知に group されず drop される。
+- `--alerts.per-alertname-limit` フラグは別の仕組みである。ある alertname の上限に達すると、新しいアラートは通知に group されず drop される。
 
 ## Sources
 

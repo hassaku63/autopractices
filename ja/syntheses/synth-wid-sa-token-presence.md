@@ -31,7 +31,7 @@ token の有無は、必要な token をどう取得するかとは別の問題�
 
 `wid-k8s-no-automount-token` は、token を必要とする workload は期限付きの認証情報を使うべきだと述べ、その取得方法については `wid-k8s-no-token-secrets` を指し示している。account レベルの automount 設定はデフォルト値にすぎない。token を必要とする Pod は、それでも token を mount できる。
 
-`wid-k8s-no-token-secrets` は、恒久的な token がどうしても避けられない場合を除き、workload、CI job、外部 tool のために `kubernetes.io/service-account-token` Secret を作らないよう述べている。避けられない場合は、誰がそれを所有し、どこに保管し、どう revoke するかを問う。そのような token は期限切れにならず rotate もされないので、漏洩した場合、Secret が削除されるまで悪用できる状態が続く。Kubernetes 1.22 以降、Pod にはすでに、kubelet が TokenRequest で取得して自ら更新する projected token が渡される。API サーバーと通信するだけの Pod では、追加で何かを作る必要はない。それ以外については、たとえば `kubectl create token` を使い、TokenRequest で期限付きの token を要求するよう item は述べている。別の path または別の audience の token と、cluster の外の process は、二つの別々の場合として扱われる。Applying it に両方を挙げる。
+`wid-k8s-no-token-secrets` は、恒久的な token がどうしても避けられない場合を除き、workload、CI job、外部 tool のために `kubernetes.io/service-account-token` Secret を作らないよう述べている。避けられない場合は、誰がそれを所有し、どこに保管し、どう失効させるかを問う。そのような token は期限切れにならず rotate もされないので、漏洩した場合、Secret が削除されるまで悪用できる状態が続く。Kubernetes 1.22 以降、Pod にはすでに、kubelet が TokenRequest で取得して自ら更新する projected token が渡される。API サーバーと通信するだけの Pod では、追加で何かを作る必要はない。それ以外については、たとえば `kubectl create token` を使い、TokenRequest で期限付きの token を要求するよう item は述べている。別の path または別の audience の token と、cluster の外の process は、二つの別々の場合として扱われる。Applying it に両方を挙げる。
 
 合わせて読むと次のようになる。Pod が token を必要とする場合は、TokenRequest で期限付きの token を取得する。どうしても避けられない場合を除き、「何かが API アクセスを必要としている」ことへの答えとして恒久的な Secret の token を置き続けてはならない。
 

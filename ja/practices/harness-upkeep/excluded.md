@@ -3,7 +3,7 @@
 
 # Excluded from harness-upkeep
 
-検討して却下したアイデア。再び提案されないように残す。1 行に 1 件、アイデア、理由、issue または pull request を書く。行の末尾に "Reconsider when:" と、再検討を始める条件を付けてもよい。条件が満たされたら、その行を削除し、アイデアを candidate として提案する。"General knowledge" が理由になるのは、モデルが言われなくてもそのプラクティスに従っていると何が示しているかをその行に書いた場合だけである。ラベルだけでは理由にならない。
+検討して却下したアイデア。再び提案されないように残す。1 行に 1 件、アイデア、理由、issue または pull request を書く。行の末尾に "Reconsider when:" と、再検討を始める条件を付けてもよい。条件が満たされたら、その行を削除し、アイデアを candidate として提案する。"General knowledge" が理由になるのは、モデルが言われなくてもその practice に従っていると何が示しているかをその行に書いた場合だけである。ラベルだけでは理由にならない。
 
 - エージェントがたどった経路ではなく、作り出した成果を評価する (demystifying-evals): eval の設計に関する指針であり、harness upkeep ではない。harness-prove-checks-fail の limits に統合した。(#14)
 - 実際の失敗から取った 20-50 個のタスクで eval スイートを始める (demystifying-evals): eval スイートの作り方に関するもので、このドメインの範囲外である。「実際の失敗を使う」部分は harness-prove-checks-fail に統合した。(#14)
