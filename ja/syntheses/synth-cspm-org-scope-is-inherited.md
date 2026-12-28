@@ -5,7 +5,7 @@
 
 ## Question and scope
 
-posture の check や予防的な policy でクラウドの organization をカバーしたい場合、アタッチだけで足りるかどうかは何で決まるのか。この synthesis は、3つの `cspm` item を扱う。内容は organization レベルでの有効化、パブリックアクセス防止、段階的に適用する予防的 policy である。finding の一覧にほとんど何も出ないときの読み方は `synth-quiet-signal-is-not-assurance` が扱う（`cspm-enable-posture-org-wide` はそちらでも引用されている）。アタッチとカバレッジの違い、および階層のスコープは `inferred` である。organization のルートで強制する前の段階的な適用は、`cspm-stage-preventive-guardrails` により `stated` である。
+セキュリティ体制（posture）の check や予防的な policy でクラウドの organization をカバーしたい場合、アタッチだけで足りるかどうかは何で決まるのか。この synthesis は、3つの `cspm` item を扱う。内容は organization レベルでの有効化、パブリックアクセス防止、段階的に適用する予防的 policy である。finding の一覧にほとんど何も出ないときの読み方は `synth-quiet-signal-is-not-assurance` が扱う（`cspm-enable-posture-org-wide` はそちらでも引用されている）。アタッチとカバレッジの違い、および階層のスコープは `inferred` である。organization のルートで強制する前の段階的な適用は、`cspm-stage-preventive-guardrails` により `stated` である。
 
 ## Evidence
 
@@ -18,7 +18,7 @@ posture の check や予防的な policy でクラウドの organization をカ�
 - ラベル: inferred
 - Item: `cspm-enable-posture-org-wide`、`cspm-block-public-storage-at-org-level`
 
-`cspm-enable-posture-org-wide` は、posture の check で organization 全体をカバーしたい場合は、organization レベルの有効化か一元管理の設定を使うよう述べている。finding を organization 全体のものとして扱う前に、設定がどのアカウントとリージョンをカバーするか、check が必要なリソースデータを受け取っているかを確認する。プロジェクトレベルの Security Command Center は、そのプロジェクトに限られる。AWS Security Hub CSPM のローカルの自動有効化は、現在のリージョンの新規アカウントを対象とする。既存のアカウントと他のリージョンは別途確認が必要である。一元的に有効化しただけでは、各種類の finding が生成されうるとは言えない。
+`cspm-enable-posture-org-wide` は、セキュリティ体制の check で organization 全体をカバーしたい場合は、organization レベルの有効化か一元管理の設定を使うよう述べている。finding を organization 全体のものとして扱う前に、設定がどのアカウントとリージョンをカバーするか、check が必要なリソースデータを受け取っているかを確認する。プロジェクトレベルの Security Command Center は、そのプロジェクトに限られる。AWS Security Hub CSPM のローカルの自動有効化は、現在のリージョンの新規アカウントを対象とする。既存のアカウントと他のリージョンは別途確認が必要である。一元的に有効化しただけでは、各種類の finding が生成されうるとは言えない。
 
 `cspm-block-public-storage-at-org-level` は、ほとんどのバケットを非公開にすべき場合は、継承される organization policy でパブリックアクセス防止を設定するよう述べている。AWS の S3 policy を変更した後は、アタッチだけに頼らず、代表的なアカウントで実効 policy を確認する。新しいアカウントやプロジェクトが階層のどこに置かれるかで、継承する policy が決まる。
 
@@ -51,11 +51,11 @@ posture の check や予防的な policy でクラウドの organization をカ�
 
 `cspm-enable-posture-org-wide` は、プロジェクトレベルの有効化ではアクセスがそのプロジェクトに限られること、ローカルの自動有効化だけでは既存のアカウントや他のリージョンがカバーされるとは言えないことを述べている。
 
-まとめると、単一バケットの修正やプロジェクトレベルの posture 有効化を、organization の対応完了として扱うのはやめる。階層の残りが何を継承するか、どのアカウントが外に残るかを問う。
+まとめると、単一バケットの修正やプロジェクトレベルでのセキュリティ体制の check の有効化を、organization の対応完了として扱うのはやめる。階層の残りが何を継承するか、どのアカウントが外に残るかを問う。
 
 ## Applying it
 
-- 目標は organization 全体の posture や防止か。そうであれば、プロジェクト限定や単一バケットの修正より、organization レベルの有効化か継承される organization policy を選ぶ。
+- 目標は organization 全体のセキュリティ体制や防止か。そうであれば、プロジェクト限定や単一バケットの修正より、organization レベルの有効化か継承される organization policy を選ぶ。
 - 設定は実際にどのアカウント、リージョン、リソースデータの前提条件をカバーしているか。該当する製品では、実効 policy と Config の記録を確認する。
 - どのワークロードに例外が必要か（たとえば公開バケット）。deny を広げる前に、Google Cloud では例外が必要なプロジェクトを特定する。AWS では policy がどのアカウントや OU を対象とすべきかを計画するか、公開バケットを専用アカウントに集約する。
 - 予防的 policy を organization のルートにアタッチする前に、dry run か OU での段階適用で拒否されるはずの操作を確認したか。アカウントは少数ずつ移したか。
