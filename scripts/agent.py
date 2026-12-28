@@ -136,8 +136,8 @@ OVERDUE_ONLY = {
     "outcome": "unchanged", "item_markdown": "",
     "summary_en": "Overdue only, with every source fetched and none moved: the writer was not run (ADR 0010). "
                   "The verifier checks the unchanged item against the freshly fetched sources.",
-    "summary_ja": "期限切れのみで、出典はすべて取得でき移動もないため、書き手は実行していません（ADR 0010）。"
-                  "検証役が、取得し直した出典に照らして変更なしの項目を確認します。",
+    "summary_ja": "期限切れのみで、source はすべて取得でき移動もないため、writer は実行していません（ADR 0010）。"
+                  "verifier が、取得し直した source に照らして変更なしの item を確認します。",
 }
 
 
@@ -537,7 +537,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
                 "The weekly agent run made no change but could not confirm the item:\n\n"
                 + "\n".join(f"- {r}" for r in reasons)
                 + f"\n\n## Verifier problems\n\n{problems}\n\n## Writer summary\n\n{proposal['summary_en']}"
-                + f"\n\n## 日本語の要約（書く役）\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
+                + f"\n\n## 日本語の要約（writer）\n\n{proposal['summary_ja']}\n\nRun: {run_url or 'local'}\n")
             _gh(["issue", "edit", str(number), "-R", repo, "--add-label", "needs-decision", "--remove-label", "stage:ready",
                  "--add-assignee", repo.split("/")[0]])
             return f"#{number}: no change, needs owner decision"
