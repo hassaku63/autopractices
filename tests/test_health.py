@@ -108,10 +108,12 @@ class IssueStatsTest(unittest.TestCase):
         issues = [issue(1, ["stale"], "2026-10-01T00:00:00Z"),
                   issue(2, ["stale"], "2026-11-01T00:00:00Z", "2026-11-05T00:00:00Z"),
                   issue(3, ["candidate"], "2026-11-10T00:00:00Z", "2026-11-20T00:00:00Z"),
-                  issue(4, ["drift"], "2026-11-25T00:00:00Z")]
+                  issue(4, ["drift"], "2026-11-25T00:00:00Z"),
+                  issue(5, ["rights"], "2026-11-05T00:00:00Z", "2026-11-06T00:00:00Z")]
         stats, old = health.issue_stats(issues, dt.date(2026, 11, 1), dt.date(2026, 11, 30), dt.date(2026, 12, 2))
         self.assertEqual(stats["stale"], {"opened": 1, "closed": 1, "median_days": 4, "open": 1})
         self.assertEqual(stats["candidate"]["median_days"], 10)
+        self.assertEqual(stats["rights"], {"opened": 1, "closed": 1, "median_days": 1, "open": 0})
         self.assertEqual([i["number"] for i in old], [1])
 
 
