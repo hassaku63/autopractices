@@ -30,6 +30,7 @@ import agent  # noqa: E402
 import health  # noqa: E402
 import window  # noqa: E402
 from fetcher import Fetcher  # noqa: E402
+from issue_title import issue_title  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = Path("audit") / "verifier-cases.yaml"
@@ -114,6 +115,14 @@ def evaluation_due(issues: list[dict], current: str, today: dt.date) -> str | No
 def _evaluation_issues(repo: str) -> list[dict]:
     return json.loads(agent._gh(["issue", "list", "-R", repo, "--state", "all", "--label", "harness",
                                  "--limit", "500", "--json", "number,body,createdAt"]))
+
+
+def evaluation_title(day: str, passed: bool) -> str:
+    return issue_title("harness", None, f"verifier evaluation {day}: " + ("pass" if passed else "below the pass criteria"))
+
+
+def check_title(day: str, clean: bool) -> str:
+    return issue_title("harness", None, f"verifier check of items {day}: " + ("all pass" if clean else "problems found"))
 
 
 def gate_reasons(repo: str, root: Path, model: str) -> list[str]:
@@ -336,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "record" and args.items:
         body, clean = item_report(load_results(args.results), args.run_url, parse_items(ROOT, args.items))
-        title = f"Verifier check of items {args.today}: " + ("all pass" if clean else "problems found")
+        title = check_title(args.today, clean)
         url = agent._gh(["issue", "create", "-R", args.repo, "--title", title, "--label", "harness", "--body-file", "-"], body).strip()
         if clean:
             agent._gh(["issue", "close", url, "-R", args.repo, "--reason", "completed"])
@@ -351,7 +360,7 @@ def main(argv: list[str] | None = None) -> int:
         scored = score(cases, results)
         fp = fingerprint(ROOT, model)
         body = report(cases, results, scored, model, fp, args.run_url)
-        title = f"Verifier evaluation {args.today}: " + ("pass" if scored["passed"] else "below the pass criteria")
+        title = evaluation_title(args.today, scored["passed"])
         url = agent._gh(["issue", "create", "-R", args.repo, "--title", title, "--label", "harness", "--body-file", "-"], body).strip()
         if scored["passed"]:
             agent._gh(["issue", "close", url, "-R", args.repo, "--reason", "completed"])
