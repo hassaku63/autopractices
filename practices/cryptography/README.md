@@ -13,5 +13,6 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`crypto-hybrid-kex-not-pure`](crypto-hybrid-kex-not-pure.md) | For TLS and SSH key exchange, negotiate a standardized ML-KEM plus elliptic-curve hybrid, not either one alone | contested | school | active | 2026-12-06 |
 | [`crypto-signature-keys-outlive-migration`](crypto-signature-keys-outlive-migration.md) | When creating a long-lived signing key, ask how long verifiers will trust it and how it will be replaced | review-lens | consensus | active | 2026-12-16 |
 | [`crypto-ssh-pq-kex-warning-fix-server`](crypto-ssh-pq-kex-warning-fix-server.md) | Fix OpenSSH's non-post-quantum key exchange warning at the server; silence it only for named hosts | version-dependent | official | active | 2026-12-06 |
+| [`crypto-stored-data-key-wrap`](crypto-stored-data-key-wrap.md) | Check what protects the data key, not only the data cipher, before you call stored data quantum-safe | review-lens | consensus | active | 2026-12-29 |
 | [`crypto-symmetric-keep-not-migrate`](crypto-symmetric-keep-not-migrate.md) | Do not double AES key sizes for quantum resistance; migrate public-key key exchange and signatures instead | anti-pattern | official | active | 2026-12-06 |
 <!-- index:end -->
