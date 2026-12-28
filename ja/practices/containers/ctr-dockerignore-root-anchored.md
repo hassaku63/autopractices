@@ -5,7 +5,7 @@
 
 ## Claim
 
-Docker は各 `.dockerignore` パターンを、build context root から数えたパスに対してマッチさせる。Docker の例では、`*.md` はトップレベルの Markdown ファイルだけを除き、サブディレクトリ内のものは context に残る。`node_modules` のようなスラッシュなしの名前も同じ規則に従う。Git は異なる。先頭にも途中にもスラッシュのない `.gitignore` パターンはネストしたディレクトリにも当たる。あらゆる深さで除外するには `**/node_modules` と書く。`!` 例外では最後にマッチした行が決めるので、各例外は、それが上書きする対象の行より下に置く。
+Docker は各 `.dockerignore` パターンを、build context root から数えたパスに対してマッチさせる。Docker の例では、`*.md` はトップレベルの Markdown ファイルだけを除き、サブディレクトリ内のものは context に残る。`node_modules` のようなスラッシュなしの名前も同じルールに従う。Git は異なる。先頭にも途中にもスラッシュのない `.gitignore` パターンはネストしたディレクトリにも当たる。あらゆる深さで除外するには `**/node_modules` と書く。`!` 例外では最後にマッチした行が決めるので、各例外は、それが上書きする対象の行より下に置く。
 
 ## Decision questions
 
@@ -18,7 +18,7 @@ Docker は各 `.dockerignore` パターンを、build context root から数え�
 ## Misuse and limits
 
 - `Dockerfile` または `.dockerignore` をパターンとして名指しても、`ADD`、`COPY`、bind mounts から隠すだけである。builder はビルド実行に両方が必要なので、依然として両方を受け取る。
-- Docker のマッチングは Go の `filepath.Match` 規則に `**` を加えたものであり、git の規則ではない。正確な論理について、Docker は moby/patternmatcher リポジトリ内のソースコードを指す。
+- Docker のマッチングは Go の `filepath.Match` ルールに `**` を加えたものであり、git のルールではない。正確な論理について、Docker は moby/patternmatcher リポジトリ内のソースコードを指す。
 - 行がコメントになるのは `#` が先頭列にあるときだけであり、`.` だけのパターンは無視される。
 
 ## Sources

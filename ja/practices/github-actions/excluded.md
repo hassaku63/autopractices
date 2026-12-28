@@ -5,11 +5,11 @@
 
 検討したうえで却下したアイデアを、再び提案されないように記録する。1 件につき 1 行で、アイデア、理由、issue または pull request を書く。行の末尾に "Reconsider when:" と、再検討の条件を付けてもよい。条件が満たされたら、その行を削除し、そのアイデアを candidate として提案する。「一般知識」が理由になるのは、モデルが言われなくてもその practice に従っていることを何が示すかを、その行が述べている場合に限る。ラベルだけでは理由にならない。
 
-- サードパーティの action を完全な commit SHA で pin する（独立した item）: gha-lockfile-over-sha-pinning が扱っている。この item は、lockfile が SHA pinning に取って代わる場合（2026-10-28 以降）と、従来の SHA pinning がなお適用される場合（lockfile がない場合、reusable workflow の呼び出し）を述べている。(#13, #242)
+- サードパーティの action を完全なコミット SHA でピン留めする（独立した item）: gha-lockfile-over-sha-pinning が扱っている。この item は、lockfile が SHA ピン留めに取って代わる場合（2026-10-28 以降）と、従来の SHA ピン留めがなお適用される場合（lockfile がない場合、再利用可能なワークフローの呼び出し）を述べている。(#13, #242)
 - 権限分離のために、pull_request_target より workflow_run を優先する: source の強調点が食い違う（secure-use は推奨し、pull_request_target のガイドは、これも pwn-request の経路になると警告する）。争いのある item を別に立てず、gha-pull-request-target-blocked-public の limits に取り込んだ。(#13)
-- pin した SHA が、fork ではなく action のリポジトリのものであることを検証する（impostor commit）: 有用だが範囲が狭い。lockfile は fork だけにあるコミットを実行時に拒否し、残りは zizmor の impostor-commit が扱う。独立した item にするだけの、エージェントの振る舞いの違いがない。(#13)
+- ピン留めした SHA が、フォークではなく action のリポジトリのものであることを検証する（impostor commit）: 有用だが範囲が狭い。lockfile はフォークだけにあるコミットを実行時に拒否し、残りは zizmor の impostor-commit が扱う。独立した item にするだけの、エージェントの振る舞いの違いがない。(#13)
 - Dependabot はバージョン更新の PR で lockfile のエントリを再生成する: 機能に関する事実であり、エージェントが誤る practice ではない。gha-lockfile-over-sha-pinning の「lockfile を再生成する」という記述で暗黙に触れている。(#13)
-- lockfile を強制するポリシーを必須にする: workflow コードの外にある管理者の設定であり、エージェントはリポジトリの変更としては実行できない。(#13)
-- インジェクションの検出に CodeQL / code scanning の workflow テンプレートを使う: secure-use の参考資料がここで推奨しているのは製品であり、workflow コードの変更ではない。検出されるインジェクションのパターンは gha-untrusted-input-via-env が扱っており、default setup を有効にするのは workflow コードの外にあるリポジトリ設定である。Reconsider when: エージェントが犯す workflow の誤りを source が挙げ、それを code scanning だけが検出するとき。(#13, #242)
-- 信頼できない入力には、インラインスクリプトではなく JavaScript action を使う: 妥当だが、workflow を編集するエージェントにとって正しい修正であることはまれである。ありふれたケースは env による間接化の item が扱う。(#13)
-- workflow_run の artifact を信頼できないデータとして扱う: gha-pull-request-target-blocked-public の中で limit として扱っている。単独では薄すぎる。(#13)
+- lockfile を強制するポリシーを必須にする: ワークフローコードの外にある管理者の設定であり、エージェントはリポジトリの変更としては実行できない。(#13)
+- インジェクションの検出に CodeQL / code scanning のワークフローテンプレートを使う: Secure use reference がここで推奨しているのは製品であり、ワークフローコードの変更ではない。検出されるインジェクションのパターンは gha-untrusted-input-via-env が扱っており、default setup を有効にするのはワークフローコードの外にあるリポジトリ設定である。Reconsider when: エージェントが犯すワークフローの誤りを source が挙げ、それを code scanning だけが検出するとき。(#13, #242)
+- 信頼できない入力には、インラインスクリプトではなく JavaScript action を使う: 妥当だが、ワークフローを編集するエージェントにとって正しい修正であることはまれである。ありふれたケースは env による間接化の item が扱う。(#13)
+- workflow_run のアーティファクトを信頼できないデータとして扱う: gha-pull-request-target-blocked-public の中で limit として扱っている。単独では薄すぎる。(#13)

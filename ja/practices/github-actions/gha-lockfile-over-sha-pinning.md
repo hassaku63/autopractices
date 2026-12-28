@@ -5,21 +5,21 @@
 
 ## Claim
 
-`.github/workflows/actions.lock` にオンボードされた workflow では、実行されるのは `uses:` 行ではなくロックされた commit である。リポジトリは workflow を段階的に、または一括でオンボードしてよい。workflow ファイルには読みやすいタグを残し、action の参照を変えたら `gh actions-lock` を再実行して両方のファイルをコミットする。lockfile を手で編集してはならない。
-Reusable-workflow の呼び出しは lockfile の範囲外であり、依然として完全な SHA が必要である。lockfile のないリポジトリは従来どおりの SHA ピン留めを続ける。
+`.github/workflows/actions.lock` にオンボードされたワークフローでは、実行されるのは `uses:` 行ではなくロックされたコミットである。リポジトリはワークフローを段階的に、または一括でオンボードしてよい。ワークフローファイルには読みやすいタグを残し、action の参照を変えたら `gh actions-lock` を再実行して両方のファイルをコミットする。lockfile を手で編集してはならない。
+再利用可能なワークフローの呼び出しは lockfile の範囲外であり、依然として完全な SHA が必要である。lockfile のないリポジトリは従来どおりの SHA ピン留めを続ける。
 
 ## Decision questions
 
-- リポジトリにはすでに `.github/workflows/actions.lock` があり、編集中の workflow はそれにオンボードされているか。
+- リポジトリにはすでに `.github/workflows/actions.lock` があり、編集中のワークフローはそれにオンボードされているか。
 - action の参照を追加または変更したか。したなら、同じ変更で lockfile を再生成したか。
-- その参照は `jobs.<job_id>.uses` の reusable-workflow 呼び出しか。その場合、lockfile の有無にかかわらず完全な commit SHA でピン留めする。
+- その参照は `jobs.<job_id>.uses` の再利用可能なワークフローの呼び出しか。その場合、lockfile の有無にかかわらず完全なコミット SHA でピン留めする。
 - このリポジトリに lockfile が使えないか。その場合、各 `uses:` 行でサードパーティ action の従来どおりの SHA ピン留めを続ける。
 
 ## Misuse and limits
 
-- lockfile 管理下のリポジトリに対して「すべてを SHA にピン留めする」一括書き換えを走らせない。オンボード済みの workflow では、workflow ファイル内の SHA ピン留めはもはや不要であり、すべての action 依存は代わりに lockfile に記録されたままである必要がある。
+- lockfile 管理下のリポジトリに対して「すべてを SHA にピン留めする」一括書き換えを走らせない。オンボード済みのワークフローでは、ワークフローファイル内の SHA ピン留めはもはや不要であり、すべての action 依存は代わりに lockfile に記録されたままである必要がある。
 - lockfile はロックしたものを凍結する。安全レビューではない。ロックまたはバンプする前に、依然としてその action を読む。
-- lockfile 以前、GitHub の助言は、各 `uses:` 行でサードパーティ action を commit SHA でピン留めすることだった。
+- lockfile 以前、GitHub の助言は、各 `uses:` 行でサードパーティ action をコミット SHA でピン留めすることだった。
 
 ## Sources
 

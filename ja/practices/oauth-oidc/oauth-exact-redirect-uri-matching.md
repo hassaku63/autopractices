@@ -5,22 +5,22 @@
 
 ## Claim
 
-RFC 9700 の下では、authorization server は redirect URI を、クライアントが登録した文字列と等しい場合にのみ受け入れる。ワイルドカードのホストやパスのようなパターンの登録は anti-pattern である。唯一の例外はネイティブアプリの localhost redirect URI で、そのポートは変わりうる。クライアントも authorization server も、クエリパラメータが指す任意の URL へブラウザを送るエンドポイントを動かしてはならない。そのような open redirector は攻撃者に code や token を持ち去らせる。
+RFC 9700 の下では、認可サーバーは redirect URI を、クライアントが登録した文字列と等しい場合にのみ受け入れる。ワイルドカードのホストやパスのようなパターンの登録は anti-pattern である。唯一の例外はネイティブアプリの localhost redirect URI で、そのポートは変わりうる。クライアントも認可サーバーも、クエリパラメータが指す任意の URL へブラウザを送るエンドポイントを動かしてはならない。そのような open redirector は攻撃者に code やトークンを持ち去らせる。
 
 ## Decision questions
 
-- authorization server、またはプロバイダのクライアント設定は、`https://*.somesite.example/*` や `https://client.somesite.example/cb?*` のような登録を受け入れるか。RFC 9700 は両方を攻撃例として使っている。代わりに完全な redirect URI をすべて登録する。
+- 認可サーバー、またはプロバイダーのクライアント設定は、`https://*.somesite.example/*` や `https://client.somesite.example/cb?*` のような登録を受け入れるか。RFC 9700 は両方を攻撃例として使っている。代わりに完全な redirect URI をすべて登録する。
 - 検査は二つの文字列の単純な比較か。「等しい」の意味について、RFC 9700 は RFC 3986 Section 6.2.1、Simple String Comparison を指している。
 - クライアントは localhost へリダイレクトするネイティブアプリか。その場合、サーバーはポート番号の変動を許さなければならない（RFC 8252 Section 7.3）。それが唯一、異なってよい部分である。
 - redirect URI を提供するホスト上のページが、`redirect_to` エンドポイントや「ログイン前の場所へ戻る」リンクのように、クエリパラメータから読んだ宛先へブラウザを転送するか。RFC 9700 はこれを禁じている。RFC 9700 はクライアントに対し、許可された宛先 URL にのみリダイレクトするか、リクエストの出所と、リクエストが改ざんされていないことを認証できる場合にのみリダイレクトするよう助言している。
-- authorization server を実装する場合: リクエストが `client_id` と、それ自身のものではない `redirect_uri` を組にしたとき、何が起きるか。ブラウザを自動でそこに送ってはならない。RFC 9700 はこの規則について RFC 6749 Section 4.1.2.1 を引用している。
+- 認可サーバーを実装する場合: リクエストが `client_id` と、それ自身のものではない `redirect_uri` を組にしたとき、何が起きるか。ブラウザを自動でそこに送ってはならない。RFC 9700 はこのルールについて RFC 6749 Section 4.1.2.1 を引用している。
 
 ## Misuse and limits
 
 - `*` をドメイン名で有効な任意の文字ではなく任意の文字として扱う matcher は、`https://attacker.example/.somesite.example` をパターン `https://*.somesite.example/*` に通してしまい、code は攻撃者のドメインへ行く。
 - `*` をドメイン名で有効な文字に限定する matcher でも、なお安全ではない。パターンがそのドメイン内のあらゆるホストを許すなら、そのドメイン内のホストを一つ手に入れた攻撃者は、クライアントになりすますことができる。たとえば、もう誰も保持していない外部の DNS 名を古い CNAME が指したままのサブドメインを乗っ取る場合である。
-- 狭いパターンでも、クライアント自身が open redirector を動かしていると token が漏れうる。implicit grant、または `response_mode=fragment` では、クライアントの redirector がブラウザを攻撃者へ送るとき、ブラウザが token fragment を付け直す。RFC 9700 は、厳密なマッチングがこれを防ぎ、狭いパターンでは防げないと述べている。
-- client secret は confidential client 向けのパターンを安全にはしない。シークレットは盗まれた code の直接の引き換えを阻むが、攻撃者は代わりに正当なクライアントへ code を注入できる（RFC 9700 Section 4.5）。
+- 狭いパターンでも、クライアント自身が open redirector を動かしているとトークンが漏れうる。implicit grant、または `response_mode=fragment` では、クライアントの redirector がブラウザを攻撃者へ送るとき、ブラウザが token fragment を付け直す。RFC 9700 は、厳密なマッチングがこれを防ぎ、狭いパターンでは防げないと述べている。
+- クライアントシークレットはコンフィデンシャルクライアント向けのパターンを安全にはしない。シークレットは盗まれた code の直接の引き換えを阻むが、攻撃者は代わりに正当なクライアントへ code を注入できる（RFC 9700 Section 4.5）。
 - さらなる redirect URI 検査が不要な場合が一つある。真正で改ざんされていないことをサーバーが確認できるリクエストである。RFC 9700 はそこに至る方法として、それぞれ client authentication と組み合わせた RFC 9101 または RFC 9126 を挙げている。
 - フィッシングサイト自体が登録済みの redirect URI になりうる。たとえば攻撃者が dynamic registration でクライアントを作る場合である。exact matching はそれに対して何もできない。RFC 9700 は防御をサーバー側に置く。リダイレクトの前にユーザーをサインインさせなければならず、信頼する URI にのみ自動リダイレクトすべきである。
 

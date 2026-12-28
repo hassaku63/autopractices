@@ -5,22 +5,22 @@
 
 ## Claim
 
-Claude Code のいくつかの設定ミスは、ファイルを残したまま一部を無効にする。壊れた skill の frontmatter YAML でも `/skill-name` は動くが、Claude は description による skill の選択を止める。frontmatter のパースに失敗した規則は `paths` のスコープを失う。誤字のある subagent フィールドはエラーなしで落とされる。MCP サーバー全体向けのつもりで `.*` を欠くフック matcher、例えば `mcp__memory` は、どのツールにも一致しない。動いているように見えるかどうかではなく、機械でこれらのファイルを確認する。
+Claude Code のいくつかの設定ミスは、ファイルを残したまま一部を無効にする。壊れたスキルの frontmatter YAML でも `/skill-name` は動くが、Claude は description によるスキルの選択を止める。frontmatter のパースに失敗したルールは `paths` のスコープを失う。誤字のあるサブエージェントフィールドはエラーなしで落とされる。MCP サーバー全体向けのつもりで `.*` を欠くフック matcher、例えば `mcp__memory` は、どのツールにも一致しない。動いているように見えるかどうかではなく、機械でこれらのファイルを確認する。
 
 ## Decision questions
 
-- skills と agents ディレクトリは `claude plugin validate` を通るか。frontmatter がパースできないファイルを報告する。skills については Claude Code v2.1.233 以降が必要である。
-- `/skill-name` と打てば動くが Claude が自ら選ばない skill について、`--debug` 付きの実行で frontmatter のパースエラーを確認したか。
-- 一部のパス向けのはずの規則が、起動時に読み込まれてしまっていないか。規則の frontmatter のパースエラーは `claude --debug` が表示する。
-- 各 subagent フィールド名は参照表と正確に一致しているか。複数語の名前は camelCase か。v2.1.296 から、読み込まれた subagent のデバッグログは、Claude Code が知らないトップレベルフィールドを最大五つ挙げ、近いサポート済みフィールドがあればそれを示唆する。そのログで文字列 `does not recognize or apply` を検索する。
+- skills と agents ディレクトリは `claude plugin validate` を通るか。frontmatter がパースできないファイルを報告する。スキルについては Claude Code v2.1.233 以降が必要である。
+- `/skill-name` と打てば動くが Claude が自ら選ばないスキルについて、`--debug` 付きの実行で frontmatter のパースエラーを確認したか。
+- 一部のパス向けのはずのルールが、起動時に読み込まれてしまっていないか。ルールの frontmatter のパースエラーは `claude --debug` が表示する。
+- 各サブエージェントフィールド名は参照表と正確に一致しているか。複数語の名前は camelCase か。v2.1.296 から、読み込まれたサブエージェントのデバッグログは、Claude Code が知らないトップレベルフィールドを最大五つ挙げ、近いサポート済みフィールドがあればそれを示唆する。そのログで文字列 `does not recognize or apply` を検索する。
 - 一つの MCP サーバーの全ツール向けの各 matcher は `.*` で終わるか。プラグインに同梱されたサーバーでは、matcher はスコープ付きの `mcp__plugin_<plugin-name>_<server-name>__` プレフィックスを使っているか。素のサーバーキーでの一致は、そうしたツールを一つも捕らえない。
 
 ## Misuse and limits
 
-- `claude plugin validate` が問題を報告しなくても、すべての subagent が読み込まれることの証明にはならない。このコマンドは指定したディレクトリだけを確認し、パースできても `name` がないファイルは報告しない。プロジェクト、ユーザー、または managed レベルの `agents` ディレクトリでは、Claude Code はそのようなファイルを文書として扱う。
-- パースできない frontmatter は場所によって失敗の仕方が異なる。プロジェクト、ユーザー、または managed レベルの `agents` ディレクトリでは、Claude Code は subagent ファイルをスキップしてエラーをログする。そのような frontmatter を持つプラグインの subagent は、ファイル名を名前として、依然として読み込まれる。
-- frontmatter は、ファイルの先頭行がその開きの `---` であるときだけ読まれる。そうでなければ Claude Code は skill のファイル全体を、`---` 行も含めて skill の内容として読む。プロジェクト、ユーザー、または managed レベルの `agents` ディレクトリでは、subagent ファイルを文書として扱う。
-- 規則が読む frontmatter フィールドは `paths` だけである。Claude Code は他のものをエラーなしで落とす。skill のフィールドも、skill frontmatter の参照表と名前が違うと、ハイフン一つでも、エラーなしで無視される。
+- `claude plugin validate` が問題を報告しなくても、すべてのサブエージェントが読み込まれることの証明にはならない。このコマンドは指定したディレクトリだけを確認し、パースできても `name` がないファイルは報告しない。プロジェクト、ユーザー、または managed レベルの `agents` ディレクトリでは、Claude Code はそのようなファイルを文書として扱う。
+- パースできない frontmatter は場所によって失敗の仕方が異なる。プロジェクト、ユーザー、または managed レベルの `agents` ディレクトリでは、Claude Code はサブエージェントファイルをスキップしてエラーをログする。そのような frontmatter を持つプラグインのサブエージェントは、ファイル名を名前として、依然として読み込まれる。
+- frontmatter は、ファイルの先頭行がその開きの `---` であるときだけ読まれる。そうでなければ Claude Code はスキルのファイル全体を、`---` 行も含めてスキルの内容として読む。プロジェクト、ユーザー、または managed レベルの `agents` ディレクトリでは、サブエージェントファイルを文書として扱う。
+- ルールが読む frontmatter フィールドは `paths` だけである。Claude Code は他のものをエラーなしで落とす。スキルのフィールドも、スキルの frontmatter の参照表と名前が違うと、ハイフン一つでも、エラーなしで無視される。
 - matcher をサポートしないフックイベント上の `matcher` は黙って無視される。
 
 ## Sources

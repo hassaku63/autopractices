@@ -5,9 +5,9 @@
 
 ## Question and scope
 
-Go の module では、バージョンに条件付けられた助言が適用されるかどうかは何で決まるのか。この synthesis は、`go` domain で引用した9件の item を扱う。すべて `version-dependent` である。
+Go のモジュールでは、バージョンに条件付けられた助言が適用されるかどうかは何で決まるのか。この synthesis は、`go` ドメインで引用した9件の item を扱う。すべて `version-dependent` である。
 - `go-mod-go-line-is-minimum` は `go` 行の働きを説明する。
-- `go-vet-stdversion` は、標準ライブラリのシンボルをその宣言バージョン（またはファイルの build constraint）に照らして検査する。
+- `go-vet-stdversion` は、標準ライブラリのシンボルをその宣言バージョン（またはファイルのビルド制約）に照らして検査する。
 - 残りの7件は、それぞれ1つのイディオムを、item がそのイディオムに必要とする Go のリリースに結び付ける。
 
 ## Evidence
@@ -21,24 +21,24 @@ Go の module では、バージョンに条件付けられた助言が適用さ
 - Label: stated
 - Items: `go-mod-go-line-is-minimum`, `go-loopvar-per-iteration`
 
-`go-mod-go-line-is-minimum` によると、`go` ディレクティブは、module をどの Go でビルドしたかを記録するだけではない。
+`go-mod-go-line-is-minimum` によると、`go` ディレクティブは、モジュールをどの Go でビルドしたかを記録するだけではない。
 - コンパイラが適用する言語バージョンを設定する。
-- それより古い toolchain は module を拒否する。
-- その module に依存するすべての module は、それを下限として引き継ぐ。
+- それより古いツールチェーンはモジュールを拒否する。
+- そのモジュールに依存するすべてのモジュールは、それを下限として引き継ぐ。
 
-`go-loopvar-per-iteration` はその影響の1つを示す。反復ごとのループ変数は、ビルドを実行する toolchain ではなく、module の宣言バージョンで決まる。この item は、ファイルの `//go:build go1.N` 制約がそのファイルの言語バージョンを変えるかどうかも問う。`go 1.21` を宣言する module は、より新しい toolchain がビルドしても、変数を共有する古いセマンティクスを保つ。
+`go-loopvar-per-iteration` はその影響の1つを示す。反復ごとのループ変数は、ビルドを実行するツールチェーンではなく、モジュールの宣言バージョンで決まる。この item は、ファイルの `//go:build go1.N` 制約がそのファイルの言語バージョンを変えるかどうかも問う。`go 1.21` を宣言するモジュールは、より新しいツールチェーンがビルドしても、変数を共有する古いセマンティクスを保つ。
 
 ### Each idiom has its own release, checked against the module's own `go` line
 
 - Label: inferred
 - Items: `go-loopvar-per-iteration`, `go-range-over-func-iterators`, `go-json-omitzero`, `go-mod-tool-directive`, `go-benchmark-b-loop`, `go-testing-synctest`, `go-waitgroup-go`
 
-これらの item はそれぞれ、判断のための問いの中で、module の `go` 行が何と言っているか、または module がどの Go リリースを必要とするかを問う。リリースは item ごとに異なる。
+これらの item はそれぞれ、判断のための問いの中で、モジュールの `go` 行が何と言っているか、またはモジュールがどの Go リリースを必要とするかを問う。リリースは item ごとに異なる。
 
 | リリース | イディオム |
 |---|---|
 | 1.22 | 反復ごとのループ変数、`for i := range n` |
-| 1.23 | range-over-func イテレータ |
+| 1.23 | range-over-func iterator |
 | 1.24 | `omitzero`、`tool` ディレクティブ、`b.Loop` |
 | 1.25 | `testing/synctest`、`sync.WaitGroup.Go` |
 
@@ -46,18 +46,18 @@ Go の module では、バージョンに条件付けられた助言が適用さ
 - `go-benchmark-b-loop` は、1.26 より前は `b.Loop` がインライン化を妨げていたと注記する。
 - `go-testing-synctest` は、Go 1.24 の実験的な API をコピーしないよう警告し、Go 1.27 以降向けの `synctest.Sleep` に触れる。
 
-まとめると、「modern Go」への更新は、一度の切り替えで済むものではない。各イディオムのリリースは、対象の module の `go` 行に照らして個別に確認する。
+まとめると、「modern Go」への更新は、一度の切り替えで済むものではない。各イディオムのリリースは、対象のモジュールの `go` 行に照らして個別に確認する。
 
 ### Where an item says to keep an older form below its threshold, that form is the intended one
 
 - Label: inferred
 - Items: `go-loopvar-per-iteration`, `go-mod-tool-directive`, `go-benchmark-b-loop`, `go-waitgroup-go`
 
-次の4件の item はそれぞれ、しきい値より下にとどまる必要がある module は古い形を保つと述べる。
-- `go-loopvar-per-iteration`: 1.21 以前を宣言する module では、ループ変数のコピーを削除しない。
-- `go-mod-tool-directive`: `tools.go` の回避策は、1.24 より古い Go でもビルドできる必要がある module に限って残す。
-- `go-benchmark-b-loop`: 1.24 より古い Go をサポートする必要がある module のベンチマークは、`b.N` の形を保つ。
-- `go-waitgroup-go`: 古い module は `Add` と `Done` を保つ。
+次の4件の item はそれぞれ、しきい値より下にとどまる必要があるモジュールは古い形を保つと述べる。
+- `go-loopvar-per-iteration`: 1.21 以前を宣言するモジュールでは、ループ変数のコピーを削除しない。
+- `go-mod-tool-directive`: `tools.go` の回避策は、1.24 より古い Go でもビルドできる必要があるモジュールに限って残す。
+- `go-benchmark-b-loop`: 1.24 より古い Go をサポートする必要があるモジュールのベンチマークは、`b.N` の形を保つ。
+- `go-waitgroup-go`: 古いモジュールは `Add` と `Done` を保つ。
 
 これらの場合、しきい値より下で古い形を使うのは item が求めていることであり、見落としではない。これは、引用したすべての item に広げられるわけではない。たとえば `go-testing-synctest` は、実時間のクロックで sleep するテストを非決定的だと説明しており、是認はしていない。
 
@@ -68,12 +68,12 @@ Go の module では、バージョンに条件付けられた助言が適用さ
 
 `go-mod-go-line-is-minimum` は次のように述べる。
 - 行を上げるのは、コードがより新しい機能や API を実際に必要とする場合だけにする。
-- ライブラリでは、この行はすべての利用者を制約する。アプリケーションや main module では、主に自分のビルドと CI を制約する。
+- ライブラリでは、この行はすべての利用者を制約する。アプリケーションやメインモジュールでは、主に自分のビルドと CI を制約する。
 - より新しい、パッチ適用済みのコンパイラでビルドすることは、`toolchain` 行で表現する。
 
 `go-mod-tool-directive` は、行が 1.24 未満の場合、それを上げることがリポジトリの利用者にとって許容できるかを問う。
 
-したがってライブラリでは、イディオムのリリースが module の `go` 行より上にある場合、そのイディオムを採用することは、module に依存する全員の下限を上げることを意味する。その前に、`go-mod-go-line-is-minimum` は、変更の中のどの機能や API が新しい値を必要とするかを問う。`go-mod-tool-directive` は、`tool` ディレクティブについて、行を上げることが利用者にとって許容できるかを問う。
+したがってライブラリでは、イディオムのリリースがモジュールの `go` 行より上にある場合、そのイディオムを採用することは、モジュールに依存する全員の下限を上げることを意味する。その前に、`go-mod-go-line-is-minimum` は、変更の中のどの機能や API が新しい値を必要とするかを問う。`go-mod-tool-directive` は、`tool` ディレクティブについて、行を上げることが利用者にとって許容できるかを問う。
 
 ### Declared-version checks need a toolchain that actually runs them; silence is not proof
 
@@ -82,26 +82,26 @@ Go の module では、バージョンに条件付けられた助言が適用さ
 
 `go-mod-go-line-is-minimum` によると、宣言バージョンは強制される最小値であり、コンパイラが適用する言語バージョンである。`go-vet-stdversion` は、その下限を標準ライブラリのシンボルに対する機械的な検査にする。ファイルの実効バージョンは `go` 行であり、`//go:build go1.X` 制約があればその制約である。`go vet` は Go 1.23 から、そのバージョンより新しいシンボルを報告する（stdversion analyzer）。`go test` は Go 1.27 から、同じ検査をデフォルトで実行する。
 
-あわせて考えると次のようになる。変更がより新しい標準ライブラリの API を採用する場合や、その API が許されるように `go` 行を上げる場合、stdversion がその変更を検査するのは、`go vet` を Go 1.23 以降で実行するか、`go test` を Go 1.27 以降で実行するときだけである。より古い toolchain では、`go vet` も `go test` もこの検査を実行しない。指摘のない実行結果も互換性の証明にはならない。`go` 行が `go1.21` より古い module では、analyzer は何も報告しない。フィールドとメソッドは、その型もファイルのバージョンより新しい場合、stdversion の診断から除外される。また、この検査が対象にするのは標準ライブラリだけである。
+あわせて考えると次のようになる。変更がより新しい標準ライブラリの API を採用する場合や、その API が許されるように `go` 行を上げる場合、stdversion がその変更を検査するのは、`go vet` を Go 1.23 以降で実行するか、`go test` を Go 1.27 以降で実行するときだけである。より古いツールチェーンでは、`go vet` も `go test` もこの検査を実行しない。指摘のない実行結果も互換性の証明にはならない。`go` 行が `go1.21` より古いモジュールでは、analyzer は何も報告しない。フィールドとメソッドは、その型もファイルのバージョンより新しい場合、stdversion の診断から除外される。また、この検査が対象にするのは標準ライブラリだけである。
 
 ## Applying it
 
-- このファイルを含む module は、どの `go` 行を宣言しているか。ループ変数のセマンティクスと stdversion 検査については、ファイルに `//go:build go1.N` 制約があるか。ある場合、この2つについては、`go` 行ではなくそのバージョンがファイルに適用される。引用した item を適用する前に、両方に答える。
-- イディオムのリリースはその行以下か。そうでない場合、module はしきい値より下にとどまるか、意図して行を上げる（`go` 行を上げることについての問いを参照）。下にとどまる場合に古い形を保つのは、item がそう述べるところだけである。`go-loopvar-per-iteration`、`go-mod-tool-directive`、`go-benchmark-b-loop`、`go-waitgroup-go` がそれにあたる。他の item は、保つべき形を挙げていない。
+- このファイルを含むモジュールは、どの `go` 行を宣言しているか。ループ変数のセマンティクスと stdversion 検査については、ファイルに `//go:build go1.N` 制約があるか。ある場合、この2つについては、`go` 行ではなくそのバージョンがファイルに適用される。引用した item を適用する前に、両方に答える。
+- イディオムのリリースはその行以下か。そうでない場合、モジュールはしきい値より下にとどまるか、意図して行を上げる（`go` 行を上げることについての問いを参照）。下にとどまる場合に古い形を保つのは、item がそう述べるところだけである。`go-loopvar-per-iteration`、`go-mod-tool-directive`、`go-benchmark-b-loop`、`go-waitgroup-go` がそれにあたる。他の item は、保つべき形を挙げていない。
 - item は同じイディオムについて後のリリースを挙げているか。例: インライン化の影響を受けやすい `b.Loop` ベンチマークには 1.26、`synctest.Sleep` ヘルパーには 1.27。
 - 変更は `go` 行を上げるか、より新しい標準ライブラリのシンボルを追加するか。その場合、次の3点を確認する。
-  - module はライブラリかアプリケーションか。
+  - モジュールはライブラリかアプリケーションか。
   - 変更の中のどの機能や API が新しい値を必要とするか。
   - 本当に望んでいることは、`toolchain` 行で表現できるのではないか。
-- stdversion が問題を検出できるように、CI は `go vet` を Go 1.23 以降で、または `go test` を Go 1.27 以降で実行しているか。stdversion が何も報告しなくても互換性の証明にはならない。`go` 行が `go1.21` より古い module では、analyzer は何も報告しない。
-- コードを別の module からコピーしているか。2つの module が異なる `go` 行を宣言している場合、同じループが異なる振る舞いをすることがある。
-- `go get` や `go mod tidy` の後、誰も意図していないのに `go` 行や `toolchain` 行が変わっていないか。`tool` ディレクティブで追加した tool の要件もバージョン選択に加わり、コードが import するライブラリのバージョンも上げることがある。
+- stdversion が問題を検出できるように、CI は `go vet` を Go 1.23 以降で、または `go test` を Go 1.27 以降で実行しているか。stdversion が何も報告しなくても互換性の証明にはならない。`go` 行が `go1.21` より古いモジュールでは、analyzer は何も報告しない。
+- コードを別のモジュールからコピーしているか。2つのモジュールが異なる `go` 行を宣言している場合、同じループが異なる振る舞いをすることがある。
+- `go get` や `go mod tidy` の後、誰も意図していないのに `go` 行や `toolchain` 行が変わっていないか。`tool` ディレクティブで追加したツールの要件もバージョン選択に加わり、コードがインポートするライブラリのバージョンも上げることがある。
 
 ## What cannot be said
 
-- 引用した item は、ループ変数のセマンティクスが宣言バージョンに従うと述べている。他のイディオムについては、関係するリリースを示し、module がそれを許すかを問う。標準ライブラリのシンボルを対象とする `go-vet-stdversion` の stdversion の報告を除けば、`go` 行がより低い module でそうしたイディオムを使ったときに toolchain が何をするかを、item は述べていない。この synthesis もそれを主張しない。
+- 引用した item は、ループ変数のセマンティクスが宣言バージョンに従うと述べている。他のイディオムについては、関係するリリースを示し、モジュールがそれを許すかを問う。標準ライブラリのシンボルを対象とする `go-vet-stdversion` の stdversion の報告を除けば、`go` 行がより低いモジュールでそうしたイディオムを使ったときにツールチェーンが何をするかを、item は述べていない。この synthesis もそれを主張しない。
 - 原則は9件の item に基づく。Go の他の変更は、異なる方法で条件付けられている可能性がある。
 - `go` 行より上のイディオムについてここで挙げた選択肢（古い形を保つか、行を上げる）は、item が論じているものである。他の選択肢が存在しないと item が述べているわけではない。
-- toolchain の切り替え（`GOTOOLCHAIN`、module proxy 経由のダウンロード）は `go-mod-go-line-is-minimum` だけが説明しており、ここでは一般化しない。
-- `go-vet-stdversion` は他の module の API を対象にしない。この synthesis は、この検査を標準ライブラリより外に広げない。
+- ツールチェーンの切り替え（`GOTOOLCHAIN`、モジュールプロキシ経由のダウンロード）は `go-mod-go-line-is-minimum` だけが説明しており、ここでは一般化しない。
+- `go-vet-stdversion` は他のモジュールの API を対象にしない。この synthesis は、この検査を標準ライブラリより外に広げない。
 - この synthesis は Go だけを扱う。他の言語やツールに照らした確認はしていない。

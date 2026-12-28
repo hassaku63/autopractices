@@ -11,7 +11,7 @@
 
 - 長時間動くプログラムは、exec 形式の `ENTRYPOINT`/`CMD`、または末尾が `exec` の entrypoint スクリプトのため PID 1 か。そうなら、そのプログラム自身が子を reap し、停止シグナルを扱うかを問う。
 - プログラムはサブプロセスを起動して zombie を残すか、デフォルト動作しかない `SIGTERM`/`SIGINT` を無視するか。専用 init が PID 1 となりシグナルを転送しつつ reap するよう、`docker run --init` または Compose の `init: true` を優先する。
-- シャットダウンに、ひとつのコンテナ内の複数プロセス間の独自のクリーンアップや調整が必要か。init は reap と転送を助けるが、プログラムやラッパーはなお独自のシグナルハンドラと teardown を要するかもしれない。
+- シャットダウンに、ひとつのコンテナ内の複数プロセス間の独自のクリーンアップや調整が必要か。init は reap と転送を助けるが、プログラムやラッパーはなお独自のシグナルハンドラーと teardown を要するかもしれない。
 - イメージはすでに独自のフル init システムを前提に作られているか。その上に Docker の `--init` を足すのは冗長かもしれない。実際に PID 1 として動くものを確認する。
 
 ## Misuse and limits
@@ -19,7 +19,7 @@
 - `--init` と Compose の `init: true` は exec 形式の entrypoint の代わりにはならない。exec 形式（またはスクリプト内の `exec`）が無いと、停止シグナルとプログラムのあいだにシェルがなお入りうる。`ctr-exec-form-entrypoint-cmd` を参照。
 - Docker のデフォルトの `docker-init` の実体は、daemon ホスト上の tini である。Compose は init バイナリがプラットフォーム固有だと述べる。イメージ内の特定パスを仮定してはならない。
 - アプリが init として書かれているなら、アプリを PID 1 にするのはなお正しい。この観点は、その役割を果たしているかを問うのであり、exec 形式が誤りだったかを問うのではない。
-- `STOPSIGNAL` は `docker stop` が送るシグナルを選ぶだけである。reap や PID 1 向けの デフォルトのシグナル処理 を追加しない。
+- `STOPSIGNAL` は `docker stop` が送るシグナルを選ぶだけである。reap や PID 1 向けのデフォルトのシグナル処理を追加しない。
 
 ## Sources
 

@@ -8,46 +8,46 @@
 
 ## Context
 
-ADR 0001 は、item から生成され、対象ごとの選択ができない Claude Code plugin を、バージョン付きエクスポートの一形態としてスコープに含めている（#264）。agent は、呼び出せるすべての skill に対してコストを払う。skill の名前と description は常にコンテキストに入るが、skill の本文は呼び出されたときにだけ、同梱ファイルは読まれたときにだけ読み込まれる。consumer は、使う domain の分だけ支払えばよく、agent のセッションからでも、使う domain を自分で選べるべきである。#266 で選択肢を比較し、owner の決定を記録した。そこでの試行では、agent が、合致するタスクでは domain の skill を呼び出して item を全文読み、無関係なタスクでは skill を使わなかった。
+ADR 0001 は、item から生成され、対象ごとの選択ができない Claude Code プラグインを、バージョン付きエクスポートの一形態として範囲に含めている（#264）。エージェントは、呼び出せるすべてのスキルに対してコストを払う。スキルの名前と説明は常にコンテキストに入るが、スキルの本文は呼び出されたときにだけ、同梱ファイルは読まれたときにだけ読み込まれる。利用者は、使うドメインの分だけ支払えばよく、エージェントのセッションからでも、使うドメインを自分で選べるべきである。#266 で選択肢を比較し、オーナーの決定を記録した。そこでの試行では、エージェントが、合致するタスクではドメインのスキルを呼び出して item を全文読み、無関係なタスクではスキルを使わなかった。
 
 ## Decision
 
 ### Layout
 
-- `.claude-plugin/marketplace.json` は、`practices/domains.yaml` の domain ごとに 1 つの plugin を、`source: ./practices/<domain>` として列挙する。`plugin.json` はなく、marketplace のエントリが manifest である。[check]
-- 各 domain のディレクトリは、それだけで完結した plugin である。インストールされた plugin はそのディレクトリの外のファイルを含まずにコピーされるため、skill が読めるのはその domain の item だけである。
-- 各 domain には skill が 1 つあり、`practices/<domain>/skills/practices/SKILL.md` に置く。agent は `<domain>:practices` として呼び出す。[check]
+- `.claude-plugin/marketplace.json` は、`practices/domains.yaml` のドメインごとに 1 つのプラグインを、`source: ./practices/<domain>` として列挙する。`plugin.json` はなく、marketplace のエントリがマニフェストである。[check]
+- 各ドメインのディレクトリは、それだけで完結したプラグインである。インストールされたプラグインはそのディレクトリの外のファイルを含まずにコピーされるため、スキルが読めるのはそのドメインの item だけである。
+- 各ドメインにはスキルが 1 つあり、`practices/<domain>/skills/practices/SKILL.md` に置く。エージェントは `<domain>:practices` として呼び出す。[check]
 
 ### What the skill holds
 
-- Description（常に読み込まれる）: `practices/domains.yaml` にある domain の `scope` と `use_when`、記憶に頼る前にインデックスを確認するよう agent に伝える固定の文、active な item の ID。`use_when` は、その domain を必要とするタスクを示す。ID はトピックのキーワードとして働く。別のリポジトリでの試行では、この文と ID が入って初めて、合致するタスクで skill が呼び出された（#266）。description は、Claude Code が skill 一覧に保持する 1,536 文字以内にしなければならない。[check]
-- Body（呼び出されたときに読み込まれる）: item を適用するためのルール、`active` な item ごとのインデックス行（ID、kind、バージョンの範囲、タイトル、`verified_at`）、"do not apply" の見出しの下に置く `deprecated` な item、フィードバックのルール、ライセンスの注記。`draft` と `retired` の item は含めない。
+- Description（常に読み込まれる）: `practices/domains.yaml` にあるドメインの `scope` と `use_when`、記憶に頼る前に索引を確認するようエージェントに伝える固定の文、active な item の ID。`use_when` は、そのドメインを必要とするタスクを示す。ID はトピックのキーワードとして働く。別のリポジトリでの試行では、この文と ID が入って初めて、合致するタスクでスキルが呼び出された（#266）。説明は、Claude Code がスキル一覧に保持する 1,536 文字以内にしなければならない。[check]
+- Body（呼び出されたときに読み込まれる）: item を適用するためのルール、`active` な item ごとの索引行（ID、kind、バージョンの範囲、タイトル、`verified_at`）、"do not apply" の見出しの下に置く `deprecated` な item、フィードバックのルール、ライセンスの注記。`draft` と `retired` の item は含めない。
 - Leaves: item のファイルそのもの。`${CLAUDE_PLUGIN_ROOT}/<id>.md` を通して読む。
-- leaf を読むには許可が要る。インストールされたコピーが consumer のプロジェクトの外にあるためである。consumer は、marketplace のキャッシュディレクトリに対する `Read` ルールで、一度だけ許可する（`README.md`）。skill は `allowed-tools` を使わない。これを使うと、agent が自分で skill を呼び出すときに承認が必要になり、自動の呼び出しの意味がなくなる（#266）。
-- Synthesis は plugin に含めない。domain のディレクトリの外にあるためである。
+- leaf を読むには許可が要る。インストールされたコピーが利用者のプロジェクトの外にあるためである。利用者は、marketplace のキャッシュディレクトリに対する `Read` ルールで、一度だけ許可する（`README.md`）。スキルは `allowed-tools` を使わない。これを使うと、エージェントが自分でスキルを呼び出すときに承認が必要になり、自動の呼び出しの意味がなくなる（#266）。
+- Synthesis はプラグインに含めない。ドメインのディレクトリの外にあるためである。
 
 ### Generation
 
-- `make index` は、`practices/domains.yaml` と item の frontmatter から、skill と marketplace を書き出す。`make check` は、どちらかが存在しないか内容が異なる場合に失敗する（`validate:plugin`）。LLM も新しい job も使わない。スケジュールされた job は、item が変わったときにすでに `make index` を実行している。[check]
+- `make index` は、`practices/domains.yaml` と item の frontmatter から、スキルと marketplace を書き出す。`make check` は、どちらかが存在しないか内容が異なる場合に失敗する（`validate:plugin`）。LLM も新しいジョブも使わない。スケジュールされたジョブは、item が変わったときにすでに `make index` を実行している。[check]
 - 生成の処理は、今日の日付から「overdue」を計算しない。そのため出力はコミットがあったときにだけ変わり、古さは `verified_at` として見える。
-- 生成された skill は翻訳しない（ADR 0002 のスコープ）。consumer の agent は英語で読む。[check]
+- 生成されたスキルは翻訳しない（ADR 0002 の範囲）。利用者のエージェントは英語で読む。[check]
 
 ### Versions and updates
 
-- `version` フィールドはない。consumer がインストールした plugin は、そのディレクトリのコミットに従う。
-- サードパーティの marketplace は、デフォルトでは自動更新されない。consumer が自動更新を有効にするか、手作業で更新する。方法は `README.md` に書いてある。
+- `version` フィールドはない。利用者がインストールしたプラグインは、そのディレクトリのコミットに従う。
+- サードパーティの marketplace は、デフォルトでは自動更新されない。利用者が自動更新を有効にするか、手作業で更新する。方法は `README.md` に書いてある。
 
 ### Quotes
 
-- item のファイルは、引用を含めてそのまま配布する。各 source の URL、発行元、ライセンスを添える（ADR 0003）。skill は、私たちの文章が CC BY 4.0 であり、引用はそのライセンスの対象外であることを明記する。
+- item のファイルは、引用を含めてそのまま配布する。各 source の URL、発行者、ライセンスを添える（ADR 0003）。スキルは、私たちの文章が CC BY 4.0 であり、引用はそのライセンスの対象外であることを明記する。
 
 ### Feedback
 
-- skill を使う agent は、`gh` を通して、このリポジトリに `stage:observation` の issue を作ってよい。その前に、item のマーカー `<!-- autopractices:item=<id> -->` を持つ open な issue を検索し、あればそこにコメントする。consumer 側の `gh issue create` の許可プロンプトが、人によるレビューになる。`gh` がなければ、ユーザー向けに issue の下書きを作る。[review]
-- issue は英語で書き、不一致を一般的な言葉で述べる。consumer のリポジトリの非公開の詳細は含めない。[review]
+- スキルを使うエージェントは、`gh` を通して、このリポジトリに `stage:observation` の issue を作ってよい。その前に、item のマーカー `<!-- autopractices:item=<id> -->` を持つオープンな issue を検索し、あればそこにコメントする。利用者側の `gh issue create` の許可プロンプトが、人によるレビューになる。`gh` がなければ、ユーザー向けに issue の下書きを作る。[review]
+- issue は英語で書き、不一致を一般的な言葉で述べる。利用者のリポジトリの非公開の詳細は含めない。[review]
 
 ## Consequences
 
-- domain を追加すると、追加の作業なしに plugin が 1 つ増える。
-- consumer が常に負担するコストは、インストールした domain ごとの description 1 つである。呼び出されたインデックスの大きさは、domain の上限で抑えられる。
-- 同じ domain の item を変更する pull request は、README のインデックスですでに起きているのと同様に、生成された skill でも競合する。`make index` で両方を解消できる。
+- ドメインを追加すると、追加の作業なしにプラグインが 1 つ増える。
+- 利用者が常に負担するコストは、インストールしたドメインごとの説明 1 つである。呼び出された索引の大きさは、ドメインの上限で抑えられる。
+- 同じドメインの item を変更する pull request は、README の索引ですでに起きているのと同様に、生成されたスキルでも競合する。`make index` で両方を解消できる。

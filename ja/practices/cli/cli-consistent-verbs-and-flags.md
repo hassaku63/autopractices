@@ -15,7 +15,7 @@
 
 ## Misuse and limits
 
-- `get`/`info` や `--json`/`--format` のような同義語ペアは、一つの意味には一つの表記という規則に反する。
+- `get`/`info` や `--json`/`--format` のような同義語ペアは、一つの意味には一つの表記というルールに反する。
 - この item は一つの CLI 内の命名の一貫性についてであり、すべてのベンダー CLI に Cloudflare の正確な語彙を採用させるものではない。
 
 ## Sources

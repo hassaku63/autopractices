@@ -5,18 +5,18 @@
 
 ## Claim
 
-Role や ClusterRole をレビューするときは、列挙内容だけでなく、各ルールが可能にすることを問う。Secrets の `get` を省いても `list` や `watch` を許せば、その値はなお晒される。`*` はあらゆるリソース種別を許し、後からインストールされる種別も含む。namespace 内で Pod を直接、またはそれらを作るワークロード経由で作る権利は、それらの Pod がマウントできるものと、そこにある任意の service account が呼び得るものに届く。
+Role や ClusterRole をレビューするときは、列挙内容だけでなく、各ルールが可能にすることを問う。Secrets の `get` を省いても `list` や `watch` を許せば、その値はなお晒される。`*` はあらゆるリソース種別を許し、後からインストールされる種別も含む。名前空間内で Pod を直接、またはそれらを作るワークロード経由で作る権利は、それらの Pod がマウントできるものと、そこにある任意のサービスアカウントが呼び得るものに届く。
 
 ## Decision questions
 
-- その role は Secrets に対する `list` または `watch` を許すか？ スコープ内のすべての Secret を読めるものとして扱う。
-- いずれかのルールが resources に `*` を使うか？ 主体が必要とする具体的なリソースを名指しする。後からクラスタに追加されるリソース種別もワイルドカードに入るからである。
-- 主体は namespace 内で Pod、Deployment、Job、その他のワークロードリソースを作れるか？ そこにある Secrets、ConfigMaps、volumes と、そこにあるすべての service account の権限を、届く範囲に含めて数える。
-- アクセスが一つの namespace だけで足りるのに ClusterRoleBinding を使っているか？ 代わりにその namespace で RoleBinding で結びつける。
+- そのロールは Secrets に対する `list` または `watch` を許すか？ スコープ内のすべての Secret を読めるものとして扱う。
+- いずれかのルールがリソースに `*` を使うか？ 主体が必要とする具体的なリソースを名指しする。後からクラスタに追加されるリソース種別もワイルドカードに入るからである。
+- 主体は名前空間内で Pod、Deployment、Job、その他のワークロードリソースを作れるか？ そこにある Secrets、ConfigMaps、ボリュームと、そこにあるすべてのサービスアカウントの権限を、届く範囲に含めて数える。
+- アクセスが一つの名前空間だけで足りるのに ClusterRoleBinding を使っているか？ 代わりにその名前空間で RoleBinding で結びつける。
 
 ## Misuse and limits
 
-- namespace 内の厳しい role はなお重要だが、ここでの本当の信頼境界は namespace である。そこにワークロードを作れる者は、それが持つ多くのものに届く。信頼レベルの異なるワークロードは別の namespace に置く。
+- 名前空間内の厳しいロールはなお重要だが、ここでの本当の信頼境界は名前空間である。そこにワークロードを作れる者は、それが持つ多くのものに届く。信頼レベルの異なるワークロードは別の名前空間に置く。
 - 信頼できないユーザーが Pod を作れる場合、Kubernetes RBAC のグッドプラクティスのページは Baseline または Restricted の Pod Security Standard の強制を勧める。privileged Pod はノードアクセスにつながり得るからである。
 - そのページはここで扱わないさらなる昇格リスクも列挙している。たとえば PersistentVolumes の作成や、`escalate`、`bind`、`impersonate` の verbs である。
 

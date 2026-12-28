@@ -9,7 +9,7 @@
 
 ## Context
 
-オーナーは、agent ジョブがオーナーのコンピューターなしで動き、スケジュールまたは GitHub のイベントで開始され、その定義がこのリポジトリにあることを求めている。オーナーは別の API キーを発行したくない。writer と verifier はコンテキストを共有してはならない。別のプロバイダーは歓迎するが、必須ではない。
+オーナーは、エージェントジョブがオーナーのコンピュータなしで動き、スケジュールまたは GitHub のイベントで開始され、その定義がこのリポジトリにあることを求めている。オーナーは別の API キーを発行したくない。writer と verifier はコンテキストを共有してはならない。別のプロバイダーは歓迎するが、必須ではない。
 
 2026-12-05 に比較した選択肢（#32、#31）:
 
@@ -20,22 +20,22 @@
 
 ## Decision
 
-- agent ジョブは `.github/workflows/agent.yml` で `anthropics/claude-code-action` により動き、`CLAUDE_CODE_OAUTH_TOKEN` で認証する。オーナーは `claude setup-token` で一度だけこれを作る。実行にはオーナーの Claude サブスクリプションを使い、API の課金は使わない。
-- **Issue selection.** 週次の実行は、4 種類の kind の `stage:ready` の issue を扱う（ADR 0014）。`candidate` には新しい item を書き、`stale`、`drift`、`content-fix` の issue には、その item を再検証する。synthesis に関する issue、`needs-decision` の付いた issue、ブロックされている issue、すでに agent のオープンな pull request がある issue は飛ばす。4 種類すべてが、`AGENTS.md` に書かれた 1 つの順序を共有する。
+- エージェントジョブは `.github/workflows/agent.yml` で `anthropics/claude-code-action` により動き、`CLAUDE_CODE_OAUTH_TOKEN` で認証する。オーナーは `claude setup-token` で一度だけこれを作る。実行にはオーナーの Claude サブスクリプションを使い、API の課金は使わない。
+- **Issue selection.** 週次の実行は、4 種類の kind の `stage:ready` の issue を扱う（ADR 0014）。`candidate` には新しい item を書き、`stale`、`drift`、`content-fix` の issue には、その item を再検証する。synthesis に関する issue、`needs-decision` の付いた issue、ブロックされている issue、すでにエージェントのオープンな pull request がある issue は飛ばす。4 種類すべてが、`AGENTS.md` に書かれた 1 つの順序を共有する。
 - シークレットは Environment `agent` に置く。デプロイできるのは `main` のみである。
-- **Cost limit**: サブスクリプションの使用量の上限。上限に達すると実行は失敗し、その issue は翌週に改めて選ばれる。1 回の実行で扱う issue は多くても 3 件である（agent のオープンな pull request も 3 件に数える）。オーナーが issue のリストを指定して dispatch した実行は、まさにそれらを、この上限なしで扱い、triage をしない。
+- **Cost limit**: サブスクリプションの使用量の上限。上限に達すると実行は失敗し、その issue は翌週に改めて選ばれる。1 回の実行で扱う issue は多くても 3 件である（エージェントのオープンな pull request も 3 件に数える）。オーナーが issue のリストを指定して dispatch した実行は、まさにそれらを、この上限なしで扱い、triage をしない。
 - **Writer and verifier** は別々のセッションである。verifier が見るのは、提案された item と取得した source だけで、writer の推論は見ない。指示は `agents/writer.md` と `agents/verifier.md` にある。
-- **LLM steps** に与えるのは `Read`、`Grep`、`Glob` のみで、`--permission-mode default` を使い、shell、編集、ネットワークのツールは与えない。`--json-schema`（`schema/agent-*.schema.json`）で検証される JSON を返し、読み取り専用の `GITHUB_TOKEN` を受け取る。
+- **LLM steps** に与えるのは `Read`、`Grep`、`Glob` のみで、`--permission-mode default` を使い、シェル、編集、ネットワークのツールは与えない。`--json-schema`（`schema/agent-*.schema.json`）で検証される JSON を返し、読み取り専用の `GITHUB_TOKEN` を受け取る。
 - **Sources** は LLM のステップの前に `scripts/fetcher.py` が取得する。ページのテキストはジョブの中にとどまり、アップロードしない（ADR 0003）。
 - **Publishing** は LLM のないジョブ（`scripts/agent.py publish`）が行う:
-  - proposal を適用し、日付を設定し、validator を実行する。
+  - proposal を適用し、日付を設定し、バリデーターを実行する。
   - GitHub API でコミットし、`GITHUB_TOKEN` で pull request を開く。
   - verifier が合格し、すべての引用が見つかり、最新の verifier の評価が合格したときは、auto-merge を有効にする（ADR 0007）。これは新しい item と変更されたテキストに当てはまる。item を deprecated にする、または廃止する pull request、strength を上げる pull request、id やドメインを変更する pull request は、引き続きオーナーのレビューを待つ（オーナーの決定、2026-12-05）。
-  - オーナーは auto-merge された item を事後にレビューする。月次の health report が、その月に auto-merge された agent の pull request を一覧にする。
-- **CI on agent pull requests**: publish ジョブは、専用の GitHub App（#164）のインストールトークンで pull request を開く。これにより `pull_request` の CI 実行が承認なしで始まる。App のキーは Environment `publish`（`main` のみ）に置き、LLM のない publish ジョブだけが受け取る。App がない場合、`GITHUB_TOKEN` で開いた pull request の CI は、オーナーが承認した後でしか始まらない。dispatch した CI 実行は、必須の check を満たさない（#34 で検証した）。
+  - オーナーは auto-merge された item を事後にレビューする。月次のヘルスレポートが、その月に auto-merge されたエージェントの pull request を一覧にする。
+- **CI on agent pull requests**: publish ジョブは、専用の GitHub App（#164）のインストールトークンで pull request を開く。これにより `pull_request` の CI 実行が承認なしで始まる。App の鍵は Environment `publish`（`main` のみ）に置き、LLM のない publish ジョブだけが受け取る。App がない場合、`GITHUB_TOKEN` で開いた pull request の CI は、オーナーが承認した後でしか始まらない。dispatch した CI 実行は、必須の check を満たさない（#34 で検証した）。
 
 ## Consequences
 
-- トークンはオーナーのサブスクリプションに結び付いている。サブスクリプションが終わると、agent の実行は失敗する。freshness のスキャン（LLM なし）は動き続ける。
+- トークンはオーナーのサブスクリプションに結び付いている。サブスクリプションが終わると、エージェントの実行は失敗する。freshness のスキャン（LLM なし）は動き続ける。
 - ADR 0004 の 80% の早期警告はやめる。サブスクリプションの使用量は、実行ごとには報告されないからである。
 - 別のプロバイダーを加える（#31）と、変わるのは work ジョブだけである。pick、publish、マージゲートは同じままである。

@@ -10,7 +10,7 @@
 ## Decision questions
 
 - モジュールの `go` 行は 1.25 以降か。Go 1.24 では、このパッケージは `GOEXPERIMENT=synctest` を指定したときにしか使えず、API も少し異なっていた。その古い API は Go 1.26 で削除される予定である。それを前提に書かれたコードをコピーしてはならない。
-- テスト対象のコードは、bubble が制御するもの（内部で作成した channel、`time.Sleep`、`sync.Cond.Wait`、内部で使う `sync.WaitGroup`）だけでブロックするか。mutex の待ち、ネットワーク I/O、システムコールは durably blocked とみなされないため、偽の時計はそれらを越えて進まない。
+- テスト対象のコードは、bubble が制御するもの（内部で作成したチャネル、`time.Sleep`、`sync.Cond.Wait`、内部で使う `sync.WaitGroup`）だけでブロックするか。mutex の待ち、ネットワーク I/O、システムコールは durably blocked とみなされないため、偽の時計はそれらを越えて進まない。
 - テストは実ネットワークや外部プロセスとやり取りするか。まず `net.Pipe` のようなプロセス内の fake に置き換える。
 - テストに `t.Run`、`t.Parallel`、`t.Deadline` が必要か。`synctest.Test` が渡す `*testing.T` では、これらを呼んではならない。
 - Go 1.27 以降で、テストは sleep してから状態を確認するか。`synctest.Sleep` は sleep と `Wait` を組み合わせる。これにより、テストとテスト対象のコードが同じ瞬間に待機から再開することによる競合を避けられる。
@@ -18,9 +18,9 @@
 ## Misuse and limits
 
 - 別の bubble の中から `synctest.Test` を呼んではならない。また、bubble の外や、複数の goroutine から同時に `Wait` を呼んではならない。
-- bubble 内で作成した channel、timer、ticker を外から使うと panic する。bubble に結び付いた `WaitGroup` に対して、外から `Add` や `Go` を呼ぶと fatal error になる。
-- パッケージ変数として直接宣言した `sync.WaitGroup` は bubble に結び付けられないため、それを待っても durably blocking とみなされないことがある。`new(sync.WaitGroup)` のようなポインタを使う。
-- `synctest.Test` は bubble 内で開始したすべての goroutine の終了を待つ。そのため、goroutine がリークするとテストはハングするか失敗する。すべての goroutine がブロックし、発火する timer が残っていない場合、テストはデッドロックを報告する。
+- bubble 内で作成したチャネル、タイマー、ticker を外から使うと panic する。bubble に結び付いた `WaitGroup` に対して、外から `Add` や `Go` を呼ぶと fatal error になる。
+- パッケージ変数として直接宣言した `sync.WaitGroup` は bubble に結び付けられないため、それを待っても durably blocking とみなされないことがある。`new(sync.WaitGroup)` のようなポインターを使う。
+- `synctest.Test` は bubble 内で開始したすべての goroutine の終了を待つ。そのため、goroutine がリークするとテストはハングするか失敗する。すべての goroutine がブロックし、発火するタイマーが残っていない場合、テストはデッドロックを報告する。
 - 時刻は固定の偽の時点（2000-01-01 の UTC 午前0時）から始まる。そのため、実時刻の値に対するアサーションは相対的な時間幅を使う必要がある。
 
 ## Sources

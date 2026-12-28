@@ -5,11 +5,11 @@
 
 ## Question and scope
 
-Dockerfile や Compose ファイルが命令の短いデフォルト形式に頼るとき、build やコンテナは実際に何をするのか。代わりに何を明示的に書く必要があるのか。この synthesis は `containers` ドメインを扱う。active な item 13 件のうち 10 件を引用する。次の 4 つの問いに関わるからだ。
-- 外部からの入力（ベースイメージ、パッケージインデックス、リモートファイル、`# syntax=` で選ぶ Dockerfile frontend のバージョン）を固定する、または最新に保つものは何か。
-- shell form の命令を実行するのはどのプロセスか（デフォルトの `/bin/sh -c`、または `SHELL` で設定したもの）。
+Dockerfile や Compose ファイルが命令の短いデフォルト形式に頼るとき、ビルドやコンテナは実際に何をするのか。代わりに何を明示的に書く必要があるのか。この synthesis は `containers` ドメインを扱う。有効な item 13 件のうち 10 件を引用する。次の 4 つの問いに関わるからだ。
+- 外部からの入力（ベースイメージ、パッケージインデックス、リモートファイル、`# syntax=` で選ぶ Dockerfile フロントエンドのバージョン）をピン留めする、または最新に保つものは何か。
+- シェル形式の命令を実行するのはどのプロセスか（デフォルトの `/bin/sh -c`、または `SHELL` で設定したもの）。
 - PID 1 として動く init が、長時間動くプログラムの手前に置かれているか。
-- 認証情報は、それを必要とする各ステップや各 service にどう届くか。
+- 認証情報は、それを必要とする各ステップや各サービスにどう届くか。
 
 外した 3 件は `ctr-compose-depends-on-healthy`、`ctr-compose-no-version-key`、`ctr-dockerignore-root-anchored` である。いずれもこの 4 つの問いに関わらない。
 
@@ -24,59 +24,59 @@ Dockerfile や Compose ファイルが命令の短いデフォルト形式に頼
 - Label: inferred
 - Items: `ctr-apt-get-update-same-run`, `ctr-pin-base-image-digest`
 
-固定していない参照でも、古いパッケージインデックスやベースイメージが使われることがある。
-- `ctr-apt-get-update-same-run`: `apt-get update` を単独の `RUN` に置くと、install の行だけを変えた場合、update は build cache から取られる。そのためインデックスは更新されない。1 つにまとめた命令でも、可能な場合は cache から再利用される。item は、`--no-cache` で定期的に rebuild し、より新しいベースイメージが必要なら `--pull` を加えるよう述べている。
-- `ctr-pin-base-image-digest`: tag は公開者が最後に指し示したものに追従する。しかし `--pull` がなければ、Docker は新しいものがあるか確認せず、ローカルにキャッシュされたベースイメージを再利用することがある。
+ピン留めしていない参照でも、古いパッケージインデックスやベースイメージが使われることがある。
+- `ctr-apt-get-update-same-run`: `apt-get update` を単独の `RUN` に置くと、インストールの行だけを変えた場合、update はビルドキャッシュから取られる。そのためインデックスは更新されない。1 つにまとめた命令でも、可能な場合はキャッシュから再利用される。item は、`--no-cache` で定期的に再ビルドし、より新しいベースイメージが必要なら `--pull` を加えるよう述べている。
+- `ctr-pin-base-image-digest`: タグは公開者が最後に指し示したものに追従する。しかし `--pull` がなければ、Docker は新しいものがあるか確認せず、ローカルにキャッシュされたベースイメージを再利用することがある。
 
-パッケージインデックスは、更新が必要なときに `--no-cache` で rebuild する。ベースイメージは、Docker に tag の新しいイメージを確認させたいときに `--pull` を使う。
+パッケージインデックスは、更新が必要なときに `--no-cache` で再ビルドする。ベースイメージは、Docker にタグの新しいイメージを確認させたいときに `--pull` を使う。
 
 ### Whether Docker reruns a `RUN` is decided by the instruction and its input files, not by what a cache mount holds
 
 - Label: inferred
 - Items: `ctr-apt-get-update-same-run`, `ctr-run-cache-mounts`
 
-どちらの item も、`RUN` 命令が再実行されるかを何が決めるかに関わる。`ctr-apt-get-update-same-run` はそれを決めるキャッシュを build cache と呼び、`ctr-run-cache-mounts` は instruction cache と呼ぶ。
-- `ctr-apt-get-update-same-run`: Docker は可能な場合、命令を build cache から再利用する。`apt-get update` が単独の `RUN` にあると、install の行を編集しても、Docker は update のステップを cache から取れる。`docker build --no-cache` はすべてのステップを再実行する。
-- `ctr-run-cache-mounts`: cache mount の中身は instruction cache を無効化しない。レイヤーを再利用するかは、引き続き命令とその入力ファイルで決まる。mount は build をまたいで残るので、rebuild されるレイヤーは新規または変更されたパッケージだけを取得する。また、どのステップも mount の中身に依存してはならない。
+どちらの item も、`RUN` 命令が再実行されるかを何が決めるかに関わる。`ctr-apt-get-update-same-run` はそれを決めるキャッシュをビルドキャッシュと呼び、`ctr-run-cache-mounts` は instruction cache と呼ぶ。
+- `ctr-apt-get-update-same-run`: Docker は可能な場合、命令をビルドキャッシュから再利用する。`apt-get update` が単独の `RUN` にあると、インストールの行を編集しても、Docker は update のステップをキャッシュから取れる。`docker build --no-cache` はすべてのステップを再実行する。
+- `ctr-run-cache-mounts`: キャッシュマウントの中身は instruction cache を無効化しない。レイヤーを再利用するかは、引き続き命令とその入力ファイルで決まる。マウントはビルドをまたいで残るので、再ビルドされるレイヤーは新規または変更されたパッケージだけを取得する。また、どのステップもマウントの中身に依存してはならない。
 
-合わせて読むと、cache mount の中身があっても、Docker はキャッシュされた `apt-get update` を再実行しない。したがって cache mount はパッケージインデックスを更新しない。
+合わせて読むと、キャッシュマウントの中身があっても、Docker はキャッシュされた `apt-get update` を再実行しない。したがってキャッシュマウントはパッケージインデックスを更新しない。
 
 ### A content identifier, not the instruction alone, fixes what an outside input is
 
 - Label: inferred
 - Items: `ctr-pin-base-image-digest`, `ctr-add-remote-checksum`
 
-どちらの item も、content identifier を Dockerfile に書くことで外部入力を固定する。
-- `ctr-pin-base-image-digest`: tag に `@sha256:` の digest を加える。公開者が tag を動かした後も、digest がイメージを決める。横に残した tag はイメージを決めない。
-- `ctr-add-remote-checksum`: `ADD --checksum` に、HTTP のソースなら SHA-256 digest を、Git のソースなら commit SHA を指定する（Dockerfile 1.6 以降）。
+どちらの item も、content identifier を Dockerfile に書くことで外部入力をピン留めする。
+- `ctr-pin-base-image-digest`: タグに `@sha256:` のダイジェストを加える。公開者がタグを動かした後も、ダイジェストがイメージを決める。横に残したタグはイメージを決めない。
+- `ctr-add-remote-checksum`: `ADD --checksum` に、HTTP のソースなら SHA-256 ダイジェストを、Git のソースならコミット SHA を指定する（Dockerfile 1.6 以降）。
 
-どちらも、identifier のない命令にはそうした保証がない。tag だけなら公開者に追従する。`RUN wget` によるダウンロードをフラグなしの `ADD <url>` に置き換えると、キャッシュの利点は得られるが、checksum は検証されない。
+どちらも、identifier のない命令にはそうした保証がない。タグだけなら公開者に追従する。`RUN wget` によるダウンロードをフラグなしの `ADD <url>` に置き換えると、キャッシュの利点は得られるが、checksum は検証されない。
 
 ### A pin needs a deliberate way forward
 
 - Label: inferred
 - Items: `ctr-pin-base-image-digest`, `ctr-dockerfile-build-checks`
 
-どちらの item も何かを意図的に固定し、どちらも、動かすものがなければ pin は古くなると述べている。
-- `ctr-pin-base-image-digest`: 何も更新しない digest では、自動のセキュリティ修正を手放すことになる。Docker の答えは、新しい tag と digest を提案する Dependabot の pull request であり、固定しない tag に戻すことではない。Docker Scout のデフォルトポリシーは、公開者が差し替えたベースイメージを指摘する。
-- `ctr-dockerfile-build-checks`: `check=error=true` を使う場合は `# syntax=` を固定し、新しい frontend によって、build を失敗させるチェックが予告なく追加されないようにする。pin はチェックの集合も凍結する。そのため、意図した変更として引き上げ、定期的に見直す。
+どちらの item も何かを意図的にピン留めし、どちらも、動かすものがなければピン留めは古くなると述べている。
+- `ctr-pin-base-image-digest`: 何も更新しないダイジェストでは、自動のセキュリティ修正を手放すことになる。Docker の答えは、新しいタグとダイジェストを提案する Dependabot の pull request であり、ピン留めしないタグに戻すことではない。Docker Scout のデフォルトポリシーは、公開者が差し替えたベースイメージを指摘する。
+- `ctr-dockerfile-build-checks`: `check=error=true` を使う場合は `# syntax=` をピン留めし、新しいフロントエンドによって、ビルドを失敗させるチェックが予告なく追加されないようにする。ピン留めはチェックの集合も凍結する。そのため、意図した変更として引き上げ、定期的に見直す。
 
-最初の原則と合わせると、次のようになる。固定していないパッケージインデックスはステップの再実行を待つ。固定していないベースイメージの tag は `--pull` を待つ。固定した入力は、誰かまたは何かが pin を動かすのを待つ。固定していない `# syntax=` の tag は異なる。`ctr-dockerfile-build-checks` は、各 build の前に最新の stable syntax を pull すると述べている。`ctr-pin-base-image-digest` と `ctr-dockerfile-build-checks` はそれぞれ pin を動かす方法を挙げており、その方法は pin するという決定の一部である。
+最初の原則と合わせると、次のようになる。ピン留めしていないパッケージインデックスはステップの再実行を待つ。ピン留めしていないベースイメージのタグは `--pull` を待つ。ピン留めした入力は、誰かまたは何かがピン留めを動かすのを待つ。ピン留めしていない `# syntax=` のタグは異なる。`ctr-dockerfile-build-checks` は、各ビルドの前に最新の stable syntax を pull すると述べている。`ctr-pin-base-image-digest` と `ctr-dockerfile-build-checks` はそれぞれピン留めを動かす方法を挙げており、その方法はピン留めするという決定の一部である。
 
 ### Shell form puts `/bin/sh -c` between Docker and the command
 
 - Label: inferred
 - Items: `ctr-exec-form-entrypoint-cmd`, `ctr-run-pipefail`
 
-どちらの item も、問題の原因を同じラッパーにたどる。Linux では、`SHELL` で置き換えていない限り、shell form の命令は `/bin/sh -c` の下で実行される。
-- `ctr-run-pipefail`: `RUN` では、ステップが成功するかは pipe の最後のコマンドだけで決まる。そのため、ダウンロードが失敗してもイメージができることがある。
-- `ctr-exec-form-entrypoint-cmd`: `ENTRYPOINT` と `CMD` では、shell がシグナルを転送しない。そのためプログラムは `docker stop` の `SIGTERM` を受け取らず、タイムアウト後に kill される。
+どちらの item も、問題の原因を同じラッパーにたどる。Linux では、`SHELL` で置き換えていない限り、シェル形式の命令は `/bin/sh -c` の下で実行される。
+- `ctr-run-pipefail`: `RUN` では、ステップが成功するかはパイプの最後のコマンドだけで決まる。そのため、ダウンロードが失敗してもイメージができることがある。
+- `ctr-exec-form-entrypoint-cmd`: `ENTRYPOINT` と `CMD` では、シェルがシグナルを転送しない。そのためプログラムは `docker stop` の `SIGTERM` を受け取らず、タイムアウト後に kill される。
 
 回避策の副作用は、どちらの item も同じものを述べている。
-- exec form は変数展開を行わない。`$HOME` のような変数は、配列自体が `-c` 付きで shell を呼ぶ場合にだけ展開される。
-- 有効な JSON でない配列は exec form として実行されない。Docker は shell form として扱うので、書き手が exec form のつもりでもラッパーが戻ってくる。
+- exec 形式は変数展開を行わない。`$HOME` のような変数は、配列自体が `-c` 付きでシェルを呼ぶ場合にだけ展開される。
+- 有効な JSON でない配列は exec 形式として実行されない。Docker はシェル形式として扱うので、書き手が exec 形式のつもりでもラッパーが戻ってくる。
 
-2 つを合わせて読むと、もう 1 点が加わる。`ctr-run-pipefail` は、`SHELL` 命令が後続の shell form の `CMD` と `ENTRYPOINT` の実行方法も変えると指摘する。`ctr-exec-form-entrypoint-cmd` は、`SHELL` を設定すると `JSONArgsRecommended` のチェックが抑制される一方、プログラムは依然としてその shell の子として動くと指摘する。したがって、`pipefail` のために `SHELL ["/bin/bash", "-c"]` を追加しても、shell form の `ENTRYPOINT` や `CMD` は直らない。むしろ、その問題をチェックから隠すことがある。
+2 つを合わせて読むと、もう 1 点が加わる。`ctr-run-pipefail` は、`SHELL` 命令が後続のシェル形式の `CMD` と `ENTRYPOINT` の実行方法も変えると指摘する。`ctr-exec-form-entrypoint-cmd` は、`SHELL` を設定すると `JSONArgsRecommended` のチェックが抑制される一方、プログラムは依然としてそのシェルの子として動くと指摘する。したがって、`pipefail` のために `SHELL ["/bin/bash", "-c"]` を追加しても、シェル形式の `ENTRYPOINT` や `CMD` は直らない。むしろ、その問題をチェックから隠すことがある。
 
 ### A shell can swallow a stop signal; a program as PID 1 still needs to handle it or sit behind an init
 
@@ -84,50 +84,50 @@ Dockerfile や Compose ファイルが命令の短いデフォルト形式に頼
 - Items: `ctr-exec-form-entrypoint-cmd`, `ctr-init-for-pid1`
 
 どちらの item も、どのプロセスが PID 1 か、停止シグナルが長時間動くプログラムにどう影響するかが焦点である。
-- `ctr-exec-form-entrypoint-cmd`: shell form では `/bin/sh -c` が PID 1 になる。その shell はシグナルを転送しないので、プログラムは `docker stop` の `SIGTERM` を受け取らない。exec form（またはスクリプト内の `exec`）ではプログラムが PID 1 になり、シグナルを受け取る。
+- `ctr-exec-form-entrypoint-cmd`: シェル形式では `/bin/sh -c` が PID 1 になる。そのシェルはシグナルを転送しないので、プログラムは `docker stop` の `SIGTERM` を受け取らない。exec 形式（またはスクリプト内の `exec`）ではプログラムが PID 1 になり、シグナルを受け取る。
 - `ctr-init-for-pid1`: メインプログラムが PID 1 のとき、プログラムが処理しない限り、デフォルトの動作しか持たないシグナルを Linux は無視する。そのため `SIGTERM` や `SIGINT` だけではプログラムは止まらない。これらのシグナルを処理せず、終了した子プロセスの reap もしないプログラムは、`docker run --init` または Compose の `init: true` の下で動かせる。これらは PID 1 として動く最小限の init をプログラムの手前に置き、シグナルの転送と reap を行う。
 
-合わせて読むと、2 つの段階が分かれる。プログラムを PID 1 にすること（exec form）と、そのプログラムが init の役割を果たせるかを判断することは別である。`--init` と Compose の `init: true` は exec form の代わりにはならない。exec form（またはスクリプト内の `exec`）がなければ、停止シグナルとプログラムの間に shell が残ることがある。
+合わせて読むと、2 つの段階が分かれる。プログラムを PID 1 にすること（exec 形式）と、そのプログラムが init の役割を果たせるかを判断することは別である。`--init` と Compose の `init: true` は exec 形式の代わりにはならない。exec 形式（またはスクリプト内の `exec`）がなければ、停止シグナルとプログラムの間にシェルが残ることがある。
 
 ### Grant each credential only to the build instruction or services that need it
 
 - Label: inferred
 - Items: `ctr-dockerfile-secret-mounts`, `ctr-compose-secrets-not-env`
 
-2 つの item は、build 時と実行時という別々の認証情報の使い方を扱う。どちらもデフォルトでは mount されたファイルを使い、Dockerfile や Compose の設定で指定した利用側（命令や service）だけにアクセスを制限する。
+2 つの item は、ビルド時と実行時という別々の認証情報の使い方を扱う。どちらもデフォルトではマウントされたファイルを使い、Dockerfile や Compose の設定で指定した利用側（命令やサービス）だけにアクセスを制限する。
 
 | 段階 | 避けるもの | 使うもの | 読み取れる主体 |
 |---|---|---|---|
-| イメージの build (`ctr-dockerfile-secret-mounts`) | イメージに残る `ENV`、または値が `docker history` や `max` モードの provenance に現れることがある `ARG` | `docker buildx build --secret` で渡す `RUN --mount=type=secret` | それを mount する各 `RUN` 命令 |
-| Compose 下のコンテナ実行時 (`ctr-compose-secrets-not-env`) | service の `environment` ブロック。多くの場合すべてのプロセスから見え、ログに混入しやすい | トップレベルの `secrets` キー。`/run/secrets/<secret_name>` に mount される | `secrets` のリストにその名前を挙げた service だけ |
+| イメージのビルド (`ctr-dockerfile-secret-mounts`) | イメージに残る `ENV`、または値が `docker history` や `max` モードの provenance に現れることがある `ARG` | `docker buildx build --secret` で渡す `RUN --mount=type=secret` | それをマウントする各 `RUN` 命令 |
+| Compose 下のコンテナ実行時 (`ctr-compose-secrets-not-env`) | サービスの `environment` ブロック。多くの場合すべてのプロセスから見え、ログに混入しやすい | トップレベルの `secrets` キー。`/run/secrets/<secret_name>` にマウントされる | `secrets` のリストにその名前を挙げたサービスだけ |
 
-境界では、実行時の item が build の item を指し示す。`ctr-compose-secrets-not-env` は、build 時のシークレットを service の `build.secrets` に回し、そこから Dockerfile の secret mount に渡す。
+境界では、実行時の item がビルドの item を指し示す。`ctr-compose-secrets-not-env` は、ビルド時のシークレットをサービスの `build.secrets` に回し、そこから Dockerfile のシークレットマウントに渡す。
 
-どちらの item でも受け渡しはデフォルトでファイルであり、どちらも利用側の制限を挙げている。`ctr-dockerfile-secret-mounts`: mount がシークレットをイメージに入れないのは、`RUN` ステップがそれをレイヤーに書き込まない場合に限る。`ctr-compose-secrets-not-env`: `_FILE` 変数でシークレットファイルを指す方法は、その変数を読むイメージでしか機能しない。`ctr-dockerfile-secret-mounts` はまた、Dockerfile v1.10.0 以降は `env=` で、その 1 つの `RUN` の環境変数としてシークレットを公開できると指摘している。つまりこのルールは範囲についてのものであり、変数を一切使わないというものではない。
+どちらの item でも受け渡しはデフォルトでファイルであり、どちらも利用側の制限を挙げている。`ctr-dockerfile-secret-mounts`: マウントがシークレットをイメージに入れないのは、`RUN` ステップがそれをレイヤーに書き込まない場合に限る。`ctr-compose-secrets-not-env`: `_FILE` 変数でシークレットファイルを指す方法は、その変数を読むイメージでしか機能しない。`ctr-dockerfile-secret-mounts` はまた、Dockerfile v1.10.0 以降は `env=` で、その 1 つの `RUN` の環境変数としてシークレットを公開できると指摘している。つまりこのルールは範囲についてのものであり、変数を一切使わないというものではない。
 
 ## Applying it
 
-- 外部入力（ベースイメージ、パッケージインデックス、リモートファイル、`# syntax=` で選ぶ Dockerfile frontend のバージョン）のそれぞれは、固定されているか、固定されていないか。固定されていないなら、build はどう更新するか。たとえば `--no-cache` を付けた定期 rebuild はパッケージインデックスのステップを再実行し、`--pull` は新しいベースイメージを確認する。固定されているなら、何が pin を動かすか。Dependabot の pull request か、定期レビューか、誰も動かさないか。
-- 各ベースイメージと、`ADD` で取得する各リモートファイルは、content identifier（digest、SHA-256 checksum、commit SHA）を持つか。それとも動かせる名前だけか。`# syntax=` については、引用した item が求めているのは、バージョンを特定して指定することだけである。
-- `apt-get update` は、それが役立てる install と同じ `RUN` にあるか。
-- どの命令が shell form か。それぞれどの shell が実行するか（デフォルトの `/bin/sh -c`、またはそれより前の `SHELL` で設定したもの）。それはここで問題になるか（`RUN` の pipe、または `ENTRYPOINT` と `CMD` のシグナル配送）。
+- 外部入力（ベースイメージ、パッケージインデックス、リモートファイル、`# syntax=` で選ぶ Dockerfile フロントエンドのバージョン）のそれぞれは、ピン留めされているか、ピン留めされていないか。ピン留めされていないなら、ビルドはどう更新するか。たとえば `--no-cache` を付けた定期的な再ビルドはパッケージインデックスのステップを再実行し、`--pull` は新しいベースイメージを確認する。ピン留めされているなら、何がピン留めを動かすか。Dependabot の pull request か、定期レビューか、誰も動かさないか。
+- 各ベースイメージと、`ADD` で取得する各リモートファイルは、content identifier（ダイジェスト、SHA-256 checksum、コミット SHA）を持つか。それとも動かせる名前だけか。`# syntax=` については、引用した item が求めているのは、バージョンを特定して指定することだけである。
+- `apt-get update` は、それが役立てるインストールと同じ `RUN` にあるか。
+- どの命令がシェル形式か。それぞれどのシェルが実行するか（デフォルトの `/bin/sh -c`、またはそれより前の `SHELL` で設定したもの）。それはここで問題になるか（`RUN` のパイプ、または `ENTRYPOINT` と `CMD` のシグナル配送）。
 - `SHELL` 命令はあるか。後続のどの `CMD` と `ENTRYPOINT` を変えるか。それが `JSONArgsRecommended` が何も報告しない理由になっていないか。
-- exec form の配列はすべて、二重引用符とエスケープしたバックスラッシュを使った有効な JSON か。shell しか行わない変数展開に依存していないか。
-- 停止シグナルと長時間動くプログラムの間にあるのはどのプロセスか。shell form の `ENTRYPOINT`/`CMD` による shell か、PID 1 のプログラム自体か、`docker run --init` / Compose の `init: true` による init か。`--init` を exec form の代わりに使っていないか。プログラムが PID 1 なら、`SIGTERM`/`SIGINT` を処理し、子プロセスを自分で reap するか。
-- 各認証情報は、イメージの build とコンテナの実行時のどちらの段階で必要か。必要な `RUN` ステップや service にだけ渡しているか。利用側は、それをほかのどこにも書き出さずに読むか。
+- exec 形式の配列はすべて、二重引用符とエスケープしたバックスラッシュを使った有効な JSON か。シェルしか行わない変数展開に依存していないか。
+- 停止シグナルと長時間動くプログラムの間にあるのはどのプロセスか。シェル形式の `ENTRYPOINT`/`CMD` によるシェルか、PID 1 のプログラム自体か、`docker run --init` / Compose の `init: true` による init か。`--init` を exec 形式の代わりに使っていないか。プログラムが PID 1 なら、`SIGTERM`/`SIGINT` を処理し、子プロセスを自分で reap するか。
+- 各認証情報は、イメージのビルドとコンテナの実行時のどちらの段階で必要か。必要な `RUN` ステップやサービスにだけ渡しているか。利用側は、それをほかのどこにも書き出さずに読むか。
 
 ## Disagreements
 
-- `ctr-apt-get-update-same-run` は、apt のリストをイメージに残したくない場合に、install の `RUN` を `rm -rf /var/lib/apt/lists/*` で終えることを提示している。こうするとどのレイヤーにも保存されない。また、公式の Debian と Ubuntu のイメージはすでに `apt-get clean` を自動で実行すると指摘している。
-- `ctr-run-cache-mounts` はその代わりに、`/etc/apt/apt.conf.d/docker-clean` を削除し、ダウンロードしたパッケージを保持する設定を有効にし、`/var/cache/apt` と `/var/lib/apt` を `sharing=locked` の cache mount として mount する。
+- `ctr-apt-get-update-same-run` は、apt のリストをイメージに残したくない場合に、インストールの `RUN` を `rm -rf /var/lib/apt/lists/*` で終えることを提示している。こうするとどのレイヤーにも保存されない。また、公式の Debian と Ubuntu のイメージはすでに `apt-get clean` を自動で実行すると指摘している。
+- `ctr-run-cache-mounts` はその代わりに、`/etc/apt/apt.conf.d/docker-clean` を削除し、ダウンロードしたパッケージを保持する設定を有効にし、`/var/cache/apt` と `/var/lib/apt` を `sharing=locked` のキャッシュマウントとしてマウントする。
 
-2 つの item は apt の cache とリストのディレクトリに対して異なる方法をとる。どちらの item も、一方をもう一方と組み合わせることは論じていない。
+2 つの item は apt のキャッシュとリストのディレクトリに対して異なる方法をとる。どちらの item も、一方をもう一方と組み合わせることは論じていない。
 
 ## What cannot be said
 
 - 各原則は、この synthesis がその下に挙げた item を横断して読み取ったものであり、それらの item が示す範囲でのみ成り立つ。
-- `ctr-add-remote-checksum` は、リモートファイルが変わったときに checksum をどう更新するかについて何も述べていない。また、Dependabot が `ADD --checksum` の値や `# syntax=` の pin を更新するかは、どの item も述べていない。「pin を進める方法」の原則は、ベースイメージの digest と syntax の pin だけに基づく。
-- item は tag がどれくらいの頻度で動くか、パッケージインデックスがどれくらいの頻度で変わるかを述べていない。そのためこの synthesis は、固定していない入力がどれくらい速くずれるかについて何も主張しない。
+- `ctr-add-remote-checksum` は、リモートファイルが変わったときに checksum をどう更新するかについて何も述べていない。また、Dependabot が `ADD --checksum` の値や `# syntax=` のピン留めを更新するかは、どの item も述べていない。「ピン留めを進める方法」の原則は、ベースイメージのダイジェストと syntax のピン留めだけに基づく。
+- item はタグがどれくらいの頻度で動くか、パッケージインデックスがどれくらいの頻度で変わるかを述べていない。そのためこの synthesis は、ピン留めしていない入力がどれくらい速くずれるかについて何も主張しない。
 - item は、どのプログラムが停止シグナルを自分で処理し reap するかを述べていない。`ctr-init-for-pid1` はレビューの観点であり、`--init` が必要なアプリの一覧ではない。
 - Compose 以外の実行時の認証情報、たとえば素の `docker run` やオーケストレーターの場合は、引用したどの item も扱っていない。
-- これらの原則は、item が記述する範囲の Docker の Dockerfile frontend、BuildKit、Compose を Linux 上で扱う。Windows コンテナやほかの build ツールに対しては確認していない。
+- これらの原則は、item が記述する範囲の Docker の Dockerfile フロントエンド、BuildKit、Compose を Linux 上で扱う。Windows コンテナやほかのビルドツールに対しては確認していない。

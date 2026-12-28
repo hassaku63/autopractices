@@ -5,13 +5,13 @@
 
 ## Claim
 
-Go 1.23 以降、`iter.Seq[V]` 型または `iter.Seq2[K, V]` 型の関数は `for ... range` のオペランドにできる。標準の `slices` パッケージと `maps` パッケージは、こうしたシーケンスを生成し、また受け取る。呼び出し側が要素を順にたどるだけで、途中で止める可能性もある場合は、走査を iterator として公開する。visitor コールバック、channel による generator、新しく構築した slice は使わない。`maps.Keys` と `maps.Values` が返すのは slice ではなくシーケンスである。slice が必要なときは `slices.Collect` か `slices.Sorted` に渡す。
+Go 1.23 以降、`iter.Seq[V]` 型または `iter.Seq2[K, V]` 型の関数は `for ... range` のオペランドにできる。標準の `slices` パッケージと `maps` パッケージは、こうしたシーケンスを生成し、また受け取る。呼び出し側が要素を順にたどるだけで、途中で止める可能性もある場合は、走査を iterator として公開する。visitor コールバック、チャネルによる generator、新しく構築したスライスは使わない。`maps.Keys` と `maps.Values` が返すのはスライスではなくシーケンスである。スライスが必要なときは `slices.Collect` か `slices.Sorted` に渡す。
 
 ## Decision questions
 
 - モジュールの `go` 行は 1.23 の機能を許可しているか（`for i := range n` には 1.22）。
-- 呼び出し側は、すべての要素を一度に必要とするか（slice を返す）。それとも順にたどるだけで、途中で止める可能性があるか（iterator を返す）。
-- map の反復順序が出力やテストに現れるか。現れる場合、`slices.Sorted(maps.Keys(m))` を通しているか。
+- 呼び出し側は、すべての要素を一度に必要とするか（スライスを返す）。それとも順にたどるだけで、途中で止める可能性があるか（iterator を返す）。
+- マップの反復順序が出力やテストに現れるか。現れる場合、`slices.Sorted(maps.Keys(m))` を通しているか。
 - 手書きの `for i := 0; i < n; i++` ループで `i` しか使わないものは、`for i := range n` と書くほうがよくないか。
 
 ## Misuse and limits

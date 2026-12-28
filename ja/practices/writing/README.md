@@ -3,13 +3,13 @@
 
 # writing
 
-エージェントが人間の読者向けに書く散文である。ドキュメント、pull request と issue の本文、コミットメッセージ、報告、回答が含まれる。AI による文章の兆候、情報密度と曖昧さ、規範的なキーワードと要件の構文、公開スタイルガイドの日付付きの変更が対象である。エージェント向けに書く文章（指示、skill の説明）は harness-upkeep に属する。範囲と上限: `practices/domains.yaml`。
+エージェントが人間の読者向けに書く散文である。ドキュメント、pull request と issue の本文、コミットメッセージ、報告、回答が含まれる。AI による文章の兆候、情報密度と曖昧さ、規範的なキーワードと要件の構文、公開スタイルガイドの日付付きの変更が対象である。エージェント向けに書く文章（指示、スキルの説明）は harness-upkeep に属する。範囲と上限: `practices/domains.yaml`。
 
 却下した案とその理由は [`excluded.md`](excluded.md) にある。
 
 ## Works not used as sources
 
-このリポジトリは下記の著作物を source として使わず、どの item もそれらを引用しない。所有者の私的な読書のために列挙している（所有者の決定、#492）。各行は著作物とその不使用の理由を示す。
+このリポジトリは下記の著作物を source として使わず、どの item もそれらを引用しない。オーナーの私的な読書のために列挙している（所有者の決定、#492）。各行は著作物とその不使用の理由を示す。
 
 - ISO 24495-1:2023, "Plain language — Part 1: Governing principles and guidelines" (https://www.iso.org/standard/78907.html): 有料である。
 - ASD-STE100, "Simplified Technical English", Issue 9, 2025-01-15 (https://www.asd-ste100.org/): 公式コピーは無料だが、申し込まないと入手できず、すべての権利が留保されている。

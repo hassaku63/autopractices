@@ -5,19 +5,19 @@
 
 ## Claim
 
-GitHub-hosted runners は、各 job を新しい仮想マシンで開始する。self-hosted runner にはそのような保証がないため、悪意のある workflow のコードに恒久的に侵害されうる。public repository は誰からの pull request も受け付ける。GitHub の指針は、public repository に self-hosted runner を接続することはほぼ避けるべきだ、というものである。private と internal の repository では、攻撃できる人は fork できる人（通常は read 権限を持つ人）に絞られる。それでも、その人たちはシークレットと `GITHUB_TOKEN` にアクセスできる。
+GitHub-hosted ランナーは、各ジョブを新しい仮想マシンで開始する。self-hosted ランナーにはそのような保証がないため、悪意のあるワークフローのコードに恒久的に侵害されうる。公開リポジトリは誰からの pull request も受け付ける。GitHub の指針は、公開リポジトリに self-hosted ランナーを接続することはほぼ避けるべきだ、というものである。非公開と internal のリポジトリでは、攻撃できる人はフォークできる人（通常は read 権限を持つ人）に絞られる。それでも、その人たちはシークレットと `GITHUB_TOKEN` にアクセスできる。
 
 ## Decision questions
 
-- 変更が、public repository で `runs-on` を self-hosted runner に向けていないか。代わりに GitHub-hosted runner を使う。
-- private または internal の repository で、fork して pull request を開けるのは誰か（通常は read 権限を持つ全員）。その全員が runner でコードを実行できるとみなす。
-- runner のマシンに、SSH 鍵、API トークン、cloud metadata endpoint などのサービスへのネットワークアクセスがあるか。それを最小限まで減らす。
-- runner は organization や enterprise のレベルで登録されているか。複数の repository が共有する可能性があるため、runner をグループに分け、各グループを必要とする repository に限定する。
+- 変更が、公開リポジトリで `runs-on` を self-hosted ランナーに向けていないか。代わりに GitHub-hosted ランナーを使う。
+- 非公開または internal のリポジトリで、フォークして pull request を開けるのは誰か（通常は read 権限を持つ全員）。その全員がランナーでコードを実行できるとみなす。
+- ランナーのマシンに、SSH 鍵、API トークン、cloud metadata endpoint などのサービスへのネットワークアクセスがあるか。それを最小限まで減らす。
+- ランナーは組織や enterprise のレベルで登録されているか。複数のリポジトリが共有する可能性があるため、ランナーをグループに分け、各グループを必要とするリポジトリに限定する。
 
 ## Misuse and limits
 
-- required reviewers を設定した environment は、誰が environment のシークレットを受け取るかを制御する。しかし job は隔離されていない同じマシンで動くため、この危険はなくならない。
-- job のたびに runner を破棄しても、完全な解決にはならない。GitHub の Secure use reference によれば、runner が 1 つの job しか扱わないという保証はない。また、コマンドラインで渡されたシークレットは、同じマシンを共有する別の job から読める。
+- required reviewers を設定した environment は、誰が environment のシークレットを受け取るかを制御する。しかしジョブは隔離されていない同じマシンで動くため、この危険はなくならない。
+- ジョブのたびにランナーを破棄しても、完全な解決にはならない。GitHub の Secure use reference によれば、ランナーが 1 つのジョブしか扱わないという保証はない。また、コマンドラインで渡されたシークレットは、同じマシンを共有する別のジョブから読める。
 
 ## Sources
 

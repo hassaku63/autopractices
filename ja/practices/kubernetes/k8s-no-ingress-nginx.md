@@ -5,20 +5,20 @@
 
 ## Claim
 
-コミュニティの Ingress NGINX controller に依存する新しいマニフェストや chart を書かない。このプロジェクトは 2026 年 3 月に引退し、セキュリティ修正を含む修正を一切出さない。Kubernetes は現在ユーザーを Gateway API へ案内している。Ingress API は stable のままだが凍結されている。新しいルーティングには Gateway API を使う。Ingress が必要な場合は、保守されている controller を対象にし、そのドキュメントが示す annotations だけを使う。
+コミュニティの Ingress NGINX コントローラーに依存する新しいマニフェストやチャートを書かない。このプロジェクトは 2026 年 3 月に引退し、セキュリティ修正を含む修正を一切出さない。Kubernetes は現在ユーザーを Gateway API へ案内している。Ingress API は stable のままだが凍結されている。新しいルーティングには Gateway API を使う。Ingress が必要な場合は、保守されているコントローラーを対象にし、そのドキュメントが示す annotations だけを使う。
 
 ## Decision questions
 
-- これは新しいルーティング設定か、既存クラスタへの変更か？ 新規作業では Gateway API リソースから始める。既存クラスタでは、まず Ingress NGINX が動いているかを確認し（発表は、ラベルセレクタ `app.kubernetes.io/name=ingress-nginx` で全 namespace の Pod を一覧表示することを勧めている）、それに向けた Ingress オブジェクトを増やすのではなく移行を計画する。
-- 設定を Ingress API に留めなければならないか（たとえば Ingress しか受け付けないプラットフォームや chart）？ その場合はまだ保守されている controller を選び、`ingressClassName` をその controller が提供するクラスに設定し、どの annotations に対応しているかをそのドキュメントで確認する。
-- 既存設定が snippet annotations 経由で注入する生の NGINX 設定など、controller 固有の振る舞いに頼っているか？ 別の controller や Gateway API へ移るとき、そうした利用のそれぞれに明示的な置き換えが必要であり、機械的なコピーではない。
+- これは新しいルーティング設定か、既存クラスタへの変更か？ 新規作業では Gateway API リソースから始める。既存クラスタでは、まず Ingress NGINX が動いているかを確認し（発表は、ラベルセレクター `app.kubernetes.io/name=ingress-nginx` で全名前空間の Pod を一覧表示することを勧めている）、それに向けた Ingress オブジェクトを増やすのではなく移行を計画する。
+- 設定を Ingress API に留めなければならないか（たとえば Ingress しか受け付けないプラットフォームやチャート）？ その場合はまだ保守されているコントローラーを選び、`ingressClassName` をそのコントローラーが提供するクラスに設定し、どの annotations に対応しているかをそのドキュメントで確認する。
+- 既存設定が snippet annotations 経由で注入する生の NGINX 設定など、コントローラー固有の振る舞いに頼っているか？ 別のコントローラーや Gateway API へ移るとき、そうした利用のそれぞれに明示的な置き換えが必要であり、機械的なコピーではない。
 
 ## Misuse and limits
 
-- 引退は何も止めない。既存のインストールはトラフィックを処理し続け、Helm charts とイメージはダウンロード可能なままである。そのため、この controller は習慣でついインストールしてしまいやすい。入手できることはサポートされている印ではない。
-- 引退は一つの controller 実装に関するもので、Ingress API ではない。Ingress オブジェクトは一般提供のままであり、Kubernetes は削除の計画を持たない。そのため、動いている Ingress を Gateway API に置き換えるのは推奨であり、強制移行ではない。
-- この item は引退した Ingress NGINX プロジェクトだけを対象とする。コミュニティやベンダーが作った他の Ingress controllers も多くあり、発表はそれらを代替として示している。それぞれを自身のサポート状況で判断する。
-- どの annotations が効くかは controller に依存する、と Kubernetes Ingress のドキュメントは述べている。新しい controller へ移るとき、旧 controller の annotations がなお使えると仮定しない。
+- 引退は何も止めない。既存のインストールはトラフィックを処理し続け、Helm チャートとイメージはダウンロード可能なままである。そのため、このコントローラーは習慣でついインストールしてしまいやすい。入手できることはサポートされている印ではない。
+- 引退は一つのコントローラー実装に関するもので、Ingress API ではない。Ingress オブジェクトは一般提供のままであり、Kubernetes は削除の計画を持たない。そのため、動いている Ingress を Gateway API に置き換えるのは推奨であり、強制移行ではない。
+- この item は引退した Ingress NGINX プロジェクトだけを対象とする。コミュニティやベンダーが作った他の Ingress コントローラーも多くあり、発表はそれらを代替として示している。それぞれを自身のサポート状況で判断する。
+- どの annotations が効くかはコントローラーに依存する、と Kubernetes Ingress のドキュメントは述べている。新しいコントローラーへ移るとき、旧コントローラーの annotations がなお使えると仮定しない。
 
 ## Sources
 

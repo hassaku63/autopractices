@@ -8,7 +8,7 @@
 
 ## Context
 
-ADR 0001 は「write syntheses across items」を範囲の一部に挙げているが、synthesis が何かは述べていない。item は原則を保持できない。`agents/writer.md` は、item のすべての文が source に述べられているか、source から直接導かれることを求め、verifier はすべての文を検査する。それでも、いくつかの item は、どの1つの item も述べていない原則を共有している。その一例が「a passing signal measures less than the property you care about」で、`cspm-iac-scan-misses-drift`、`harness-prove-checks-fail`、`finops-budget-alerts-not-anomaly` に共通している。#206 はこの欠落を評価した。owner はそこで、synthesis を、既存の仕組み（item、verifier、freshness）を置き換えずにその上で動く上位層にすると決めた。
+ADR 0001 は「write syntheses across items」を範囲の一部に挙げているが、synthesis が何かは述べていない。item は原則を保持できない。`agents/writer.md` は、item のすべての文が source に述べられているか、source から直接導かれることを求め、verifier はすべての文を検査する。それでも、いくつかの item は、どの1つの item も述べていない原則を共有している。その一例が「a passing signal measures less than the property you care about」で、`cspm-iac-scan-misses-drift`、`harness-prove-checks-fail`、`finops-budget-alerts-not-anomaly` に共通している。#206 はこの欠落を評価した。オーナーはそこで、synthesis を、既存の仕組み（item、verifier、freshness）を置き換えずにその上で動く上位層にすると決めた。
 
 ## Decision
 
@@ -17,15 +17,15 @@ ADR 0001 は「write syntheses across items」を範囲の一部に挙げてい�
 - synthesis 1件につき1ファイル `syntheses/<id>.md` とし、英語で書く（ADR 0002）。
 - synthesis が引用するのは item だけで、web は決して引用しない。source の検証は item で一度だけ行う。[check, from the first synthesis]
 - synthesis は、item だけでは得られないものを加えなければならない。どの1つの item も述べていない原則、item をまたぐ判断の枠組み、または関連する item をまとめて指し示すことである。言われなくてもモデルがすでに従っている原則は、ADR 0001 が item について述べるのと同じく、範囲外である。[review]
-- すべての synthesis の pull request には owner のレビューが必要である。synthesis は ADR 0005 の auto-merge の範囲外である。[review]
+- すべての synthesis の pull request にはオーナーのレビューが必要である。synthesis は ADR 0005 の auto-merge の範囲外である。[review]
 
 ### Frontmatter
 
-`id`（変更しない。`synth-` で始まる）、`title`、`status`（`draft` | `active` | `retired`）、`cites`（item ID）、`verified_at`（引用した item に照らして原則を最後に確認した日時）、`edited_at`、`review_interval_days`、`cited_hashes`（引用した各 item ID を、検証時点のその item の content hash に対応付ける）。日付は、ADR 0001 の原則4が求めるとおり分けて持つ。schema: `schema/synthesis.schema.json`。
+`id`（変更しない。`synth-` で始まる）、`title`、`status`（`draft` | `active` | `retired`）、`cites`（item ID）、`verified_at`（引用した item に照らして原則を最後に確認した日時）、`edited_at`、`review_interval_days`、`cited_hashes`（引用した各 item ID を、検証時点のその item の内容のハッシュに対応付ける）。日付は、ADR 0001 の原則4が求めるとおり分けて持つ。スキーマ: `schema/synthesis.schema.json`。
 
 ### Sections
 
-1. **Question and scope**: synthesis が何に答えるのか、どの domain が対象か。
+1. **Question and scope**: synthesis が何に答えるのか、どのドメインが対象か。
 2. **Evidence**: 引用した item の数と、tier ごとのそれらの source。手で書かず、`make index` が生成する。[check, from the first synthesis]
 3. **Principles**。各原則は `###` 見出しで始め、その後に `- Label: stated` または `- Label: inferred` の行と、item ID をバッククォートで列挙した `- Items:` の行を置く。各原則は次を持つ。
    - それが依拠する item ID。
@@ -33,32 +33,32 @@ ADR 0001 は「write syntheses across items」を範囲の一部に挙げてい�
    - `inferred` の場合は、少なくとも2件の引用した item。[check, from the first synthesis]
 4. **Applying it**: 引用した item にまたがる判断のための問い。
 5. **Disagreements**: 引用した item が異なる立場をとる箇所と、それぞれの側の item。該当がなければこのセクションは省く。
-6. **What cannot be said**: 引用した item が支持しない一般化と、原則が当てはまるかを確認していない domain。
+6. **What cannot be said**: 引用した item が支持しない一般化と、原則が当てはまるかを確認していないドメイン。
 
 「前の版からの変更」のセクションはない。文書は現在の状態だけを持つ（`AGENTS.md`、Writing）。
 
 ### Verification
 
-- writer の文脈を共有しない verifier（ADR 0001 の原則7）が、web ではなく、synthesis と引用した item を読む。各原則を次のように検査する。
+- writer のコンテキストを共有しない verifier（ADR 0001 の原則7）が、web ではなく、synthesis と引用した item を読む。各原則を次のように検査する。
   - `stated`: 引用した各 item がそれを述べている。
   - `inferred`: 引用した各 item でそのパターンが成り立ち、本文が item の支持する以上のことを主張していない。
   
   `fail` は pull request をブロックする。[review]
-- synthesis を手で書いている間、verifier は、synthesis と引用した item だけを与えた別のローカル session または subagent とする。pull request の本文がその結果を報告する。
+- synthesis を手で書いている間、verifier は、synthesis と引用した item だけを与えた別のローカルセッションまたはサブエージェントとする。pull request の本文がその結果を報告する。
 
 ### Staleness
 
-- synthesis は、引用した item の content hash が `cited_hashes` に記録した hash と一致しなくなったとき、引用した item が `active` でなくなったとき、または `review_interval_days` が経過したときに stale になる。hash は、日付フィールド（`verified_at`、`edited_at`、各 source の `retrieved_at`）を除いた item のテキストから取るため、日付だけの変更では synthesis は stale にならない。freshness job は、item の場合と同じく、stale な synthesis ごとに `stale` issue を1件開く。[check]
-- `cited_hashes` は `make index` ではなく、`make synthesis-hashes`（または `scripts/synthesis.py set-hashes`）が設定する。author は、引用した item に照らして原則を確認した後でこのコマンドを実行するため、保存される hash は確認した内容と一致する。index と一緒に hash を生成すると、その確認なしに hash が書けてしまう。`verified_at` を更新するには、引き続き引用した item を開く必要がある（ADR 0001、原則1）。[check]
+- synthesis は、引用した item の内容のハッシュが `cited_hashes` に記録したハッシュと一致しなくなったとき、引用した item が `active` でなくなったとき、または `review_interval_days` が経過したときに stale になる。ハッシュは、日付フィールド（`verified_at`、`edited_at`、各 source の `retrieved_at`）を除いた item のテキストから取るため、日付だけの変更では synthesis は stale にならない。freshness ジョブは、item の場合と同じく、stale な synthesis ごとに `stale` issue を1件開く。[check]
+- `cited_hashes` は `make index` ではなく、`make synthesis-hashes`（または `scripts/synthesis.py set-hashes`）が設定する。author は、引用した item に照らして原則を確認した後でこのコマンドを実行するため、保存されるハッシュは確認した内容と一致する。索引と一緒にハッシュを生成すると、その確認なしにハッシュが書けてしまう。`verified_at` を更新するには、引き続き引用した item を開く必要がある（ADR 0001、原則1）。[check]
 - synthesis を書く中で見つかった欠落は、`candidate` issue にする。synthesis の中では埋めない。
 
 ### No new automation yet
 
-まず、owner が選んだトピックで、2件の synthesis を手で書く（#206、decision 2）。`synthesize` workflow や LLM job を検討するのは、両方が #206 の基準を満たした後に限る。基準は次のとおりである。verifier がすべての原則にラベルを付けられること。各 synthesis が、言われなければモデルがしないことを少なくとも1つ述べていること。書く過程で欠けている item が明らかになること。そして、実際のリポジトリ向けに指示を生成するときに、synthesis によって何が選ばれるかが変わること。synthesis が、言われなければモデルがしないことを何も述べていないか、何が選ばれるかを変えない場合は、synthesis を廃止し、item のモデルはそのままにする。
+まず、オーナーが選んだトピックで、2件の synthesis を手で書く（#206、decision 2）。`synthesize` ワークフローや LLM ジョブを検討するのは、両方が #206 の基準を満たした後に限る。基準は次のとおりである。verifier がすべての原則にラベルを付けられること。各 synthesis が、言われなければモデルがしないことを少なくとも1つ述べていること。書く過程で欠けている item が明らかになること。そして、実際のリポジトリ向けに指示を生成するときに、synthesis によって何が選ばれるかが変わること。synthesis が、言われなければモデルがしないことを何も述べていないか、何が選ばれるかを変えない場合は、synthesis を廃止し、item のモデルはそのままにする。
 
 ## Consequences
 
-- item、その schema、item の workflow は変わらない。
+- item、そのスキーマ、item のワークフローは変わらない。
 - 「from the first synthesis」と記した check は、最初の synthesis を追加する pull request で追加する。その pull request は、各 check が、欠陥を仕込んだ事例で失敗し、正しい事例で成功することを示す。
-- synthesis の writer ができるまで、`stale` の synthesis issue は手作業で処理し、週次の agent run はそれらをスキップしなければならない。
-- バージョン付きの export は引き続き先送りする。synthesis の `cites` はすでに各原則をその item に対応付けているため、export は item を変えずにその対応を逆引きできる。
+- synthesis の writer ができるまで、`stale` の synthesis issue は手作業で処理し、週次のエージェント実行はそれらをスキップしなければならない。
+- バージョン付きのエクスポートは引き続き先送りする。synthesis の `cites` はすでに各原則をその item に対応付けているため、エクスポートは item を変えずにその対応を逆引きできる。

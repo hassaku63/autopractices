@@ -5,17 +5,17 @@
 
 ## Claim
 
-非対話的な呼び出し側を pager や確認プロンプトでブロックしたままにしてはならない。AWS CLI version 2 のデフォルト pager は `--no-cli-pager`、または空の `AWS_PAGER` / `cli_pager` で無効にする。スクリプトから実行するときのプロンプトは、`gcloud` の `--quiet` のような文書化されたスイッチで無効にする。警告の確認が必須なら、非対話環境で bypass が無いときは失敗する。CodeMender が `--bypass-warning` なしでそうするのと同じである。
+非対話的な呼び出し側を pager や確認プロンプトでブロックしたままにしてはならない。AWS CLI バージョン 2 のデフォルト pager は `--no-cli-pager`、または空の `AWS_PAGER` / `cli_pager` で無効にする。スクリプトから実行するときのプロンプトは、`gcloud` の `--quiet` のような文書化されたスイッチで無効にする。警告の確認が必須なら、非対話環境で bypass が無いときは失敗する。CodeMender が `--bypass-warning` なしでそうするのと同じである。
 
 ## Decision questions
 
-- CLI は、AWS CLI version 2 のように、長い出力をデフォルトでシステムの pager に送るか。単一コマンド用とセッション全体用に、無効化の方法を文書化する。
-- コマンドは確認や他の対話入力を求めるか。スクリプトや agent 向けにプロンプトを飛ばすフラグまたは設定を用意する。例えば `gcloud` の `--quiet` や `disable_prompts` である。
+- CLI は、AWS CLI バージョン 2 のように、長い出力をデフォルトでシステムの pager に送るか。単一コマンド用とセッション全体用に、無効化の方法を文書化する。
+- コマンドは確認や他の対話入力を求めるか。スクリプトやエージェント向けにプロンプトを飛ばすフラグまたは設定を用意する。例えば `gcloud` の `--quiet` や `disable_prompts` である。
 - 一度限りの警告で確認が必須か。非対話環境では、プロンプトでブロックするのではなく、bypass が無いときに明確なエラーで失敗する。CodeMender が `--bypass-warning` なしでそうするのと同じである。
 
 ## Misuse and limits
 
-- キーボード入力を期待する pager は、答えのない確認プロンプトと同じように agent と CI を止める。pager の無効化は表示の好みだけでなく、非対話利用の一部である。
+- キーボード入力を期待する pager は、答えのない確認プロンプトと同じようにエージェントと CI を止める。pager の無効化は表示の好みだけでなく、非対話利用の一部である。
 - `cli-no-required-prompt-without-tty` は、stdin が TTY でないときにプロンプトを飛ばすことを扱う。この item は pager、および確認と警告のための文書化された bypass / fail-closed パターンを加える。
 - 製品固有のフラグ名は異なる（`--no-cli-pager`、`--quiet`、`--bypass-warning`）。別の名前を新たに作って併記するのではなく、使う CLI の文書に載っている回避用のフラグをそのまま使う。
 

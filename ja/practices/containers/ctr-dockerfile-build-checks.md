@@ -5,22 +5,22 @@
 
 ## Claim
 
-すべての build で Docker 組み込みの Dockerfile checks が実行されるが、違反は警告にすぎず、build は終了コード 0 のままである。`docker build --check`（`--call=check` の省略形）は、build せずに check を実行し、違反があれば非ゼロで終了する。`# check=` パーサーディレクティブは、check をスキップする（`skip=`）か、違反で build を失敗させる（`error=true`）。`error=true` を使う場合は、`# syntax=` を特定のバージョンに固定する。新しい frontend では check が追加されるためである。
+すべてのビルドで Docker 組み込みの Dockerfile checks が実行されるが、違反は警告にすぎず、ビルドは終了コード 0 のままである。`docker build --check`（`--call=check` の省略形）は、ビルドせずにチェックを実行し、違反があれば非ゼロで終了する。`# check=` パーサーディレクティブは、チェックをスキップする（`skip=`）か、違反でビルドを失敗させる（`error=true`）。`error=true` を使う場合は、`# syntax=` を特定のバージョンにピン留めする。新しいフロントエンドではチェックが追加されるためである。
 
 ## Decision questions
 
-- ツールチェーンは check をサポートしているか。Dockerfile frontend 1.8 以降と Buildx 0.15.0 以降が必要である。GitHub Actions では、`docker/build-push-action` 6.6.0 以降か、`docker/bake-action` 5.6.0 以降が必要である。
-- CI で、build せずに check をゲートにすべきか。`--check` を使う。`error=true` がなくても違反で失敗する。Dockerfile 全体ではなく単一の stage を評価するには、`--target` を追加する。
-- 違反があればすべての build を失敗させるべきか。その場合は `# check=error=true` を設定するか、Dockerfile を変えずに済むように CI から `--build-arg BUILDKIT_DOCKERFILE_CHECK=error=true` を渡す。
-- `error=true` を設定しているのに、`# syntax=` が `docker/dockerfile:1` のようなフローティングタグを指定していないか。このタグは build のたびに最新の stable な syntax を pull する。新しい check を含む frontend のリリースで予告なく build が壊れないように、特定のバージョンに固定し、バージョンは意図した変更として上げる。
-- このプロジェクトに合わない check はないか。`skip=`（カンマ区切り）で ID を指定してスキップする。`error=` と併用するときはセミコロンでつなぐ。
+- ツールチェーンはチェックをサポートしているか。Dockerfile フロントエンド 1.8 以降と Buildx 0.15.0 以降が必要である。GitHub Actions では、`docker/build-push-action` 6.6.0 以降か、`docker/bake-action` 5.6.0 以降が必要である。
+- CI で、ビルドせずにチェックをゲートにすべきか。`--check` を使う。`error=true` がなくても違反で失敗する。Dockerfile 全体ではなく単一のステージを評価するには、`--target` を追加する。
+- 違反があればすべてのビルドを失敗させるべきか。その場合は `# check=error=true` を設定するか、Dockerfile を変えずに済むように CI から `--build-arg BUILDKIT_DOCKERFILE_CHECK=error=true` を渡す。
+- `error=true` を設定しているのに、`# syntax=` が `docker/dockerfile:1` のようなフローティングタグを指定していないか。このタグはビルドのたびに最新の stable な syntax を pull する。新しいチェックを含むフロントエンドのリリースで予告なくビルドが壊れないように、特定のバージョンにピン留めし、バージョンは意図した変更として上げる。
+- このプロジェクトに合わないチェックはないか。`skip=`（カンマ区切り）で ID を指定してスキップする。`error=` と併用するときはセミコロンでつなぐ。
 
 ## Misuse and limits
 
-- 警告を抑制するために `skip=all` を使ってはならない。stable な check がすべて無効になり、build は本来行うはずの lint を失う。
-- experimental な check はデフォルトで無効である。`experimental=` で有効にすると `skip` より優先されるため、`skip=all` があっても実行される。
-- syntax のバージョンを固定すると、check の集合も固定される。古い固定では新しい check が適用されないため、固定したバージョンを定期的に見直す。
-- check が lint するのは Dockerfile と build オプションだけである。イメージの脆弱性スキャンや、イメージの中身のレビューの代わりにはならない。
+- 警告を抑制するために `skip=all` を使ってはならない。stable なチェックがすべて無効になり、ビルドは本来行うはずの lint を失う。
+- experimental なチェックはデフォルトで無効である。`experimental=` で有効にすると `skip` より優先されるため、`skip=all` があっても実行される。
+- syntax のバージョンをピン留めすると、チェックの集合も固定される。古いピン留めでは新しいチェックが適用されないため、ピン留めしたバージョンを定期的に見直す。
+- チェックが lint するのは Dockerfile とビルドオプションだけである。イメージの脆弱性スキャンや、イメージの中身のレビューの代わりにはならない。
 
 ## Sources
 

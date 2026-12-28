@@ -5,17 +5,17 @@
 
 ## Claim
 
-service account token を使わない Pod には `automountServiceAccountToken: false` を設定する。デフォルトを定めるなら ServiceAccount に置き、この workload だけ別の値が必要なら Pod に置く。
+service account token を使わない Pod には `automountServiceAccountToken: false` を設定する。デフォルトを定めるなら ServiceAccount に置き、このワークロードだけ別の値が必要なら Pod に置く。
 
 ## Decision questions
 
-- Pod 内の何かがその token を使うか。たとえば Kubernetes API を呼ぶか。mount を外す前に workload の要件を確認する。
+- Pod 内の何かがそのトークンを使うか。たとえば Kubernetes API を呼ぶか。マウントを外す前にワークロードの要件を確認する。
 - この Pod に効く値はどれか。まず Pod spec を見、Pod がフィールドを未設定なら ServiceAccount を見る。
 
 ## Misuse and limits
 
-- ServiceAccount レベルの設定はデフォルトである。Pod は上書きでき、service account token が必要な workload は引き続き mount できる。
-- token が必要な workload には有効期限付きの認証情報を使う。取得方法は `wid-k8s-no-token-secrets` を見よ。
+- ServiceAccount レベルの設定はデフォルトである。Pod は上書きでき、service account token が必要なワークロードは引き続きマウントできる。
+- トークンが必要なワークロードには有効期限付きの認証情報を使う。取得方法は `wid-k8s-no-token-secrets` を見よ。
 
 ## Sources
 

@@ -5,7 +5,7 @@
 
 ## Question and scope
 
-セキュリティ体制（posture）の check や予防的な policy でクラウドの organization をカバーしたい場合、アタッチだけで足りるかどうかは何で決まるのか。この synthesis は、3つの `cspm` item を扱う。内容は organization レベルでの有効化、パブリックアクセス防止、段階的に適用する予防的 policy である。finding の一覧にほとんど何も出ないときの読み方は `synth-quiet-signal-is-not-assurance` が扱う（`cspm-enable-posture-org-wide` はそちらでも引用されている）。アタッチとカバレッジの違い、および階層のスコープは `inferred` である。organization のルートで強制する前の段階的な適用は、`cspm-stage-preventive-guardrails` により `stated` である。
+セキュリティ体制（posture）のチェックや予防的なポリシーでクラウドの組織をカバーしたい場合、アタッチだけで足りるかどうかは何で決まるのか。この synthesis は、3つの `cspm` item を扱う。内容は組織レベルでの有効化、パブリックアクセス防止、段階的に適用する予防的ポリシーである。検出結果の一覧にほとんど何も出ないときの読み方は `synth-quiet-signal-is-not-assurance` が扱う（`cspm-enable-posture-org-wide` はそちらでも引用されている）。アタッチとカバレッジの違い、および階層のスコープは `inferred` である。組織のルートで強制する前の段階的な適用は、`cspm-stage-preventive-guardrails` により `stated` である。
 
 ## Evidence
 
@@ -15,54 +15,54 @@
 
 ### Org or central attachment matches org-wide intent, but attachment is not effective coverage
 
-- ラベル: inferred
+- Label: inferred
 - Item: `cspm-enable-posture-org-wide`、`cspm-block-public-storage-at-org-level`
 
-`cspm-enable-posture-org-wide` は、セキュリティ体制の check で organization 全体をカバーしたい場合は、organization レベルの有効化か一元管理の設定を使うよう述べている。finding を organization 全体のものとして扱う前に、設定がどのアカウントとリージョンをカバーするか、check が必要なリソースデータを受け取っているかを確認する。プロジェクトレベルの Security Command Center は、そのプロジェクトに限られる。AWS Security Hub CSPM のローカルの自動有効化は、現在のリージョンの新規アカウントを対象とする。既存のアカウントと他のリージョンは別途確認が必要である。一元的に有効化しただけでは、各種類の finding が生成されうるとは言えない。
+`cspm-enable-posture-org-wide` は、セキュリティ体制のチェックで組織全体をカバーしたい場合は、組織レベルの有効化か一元管理の設定を使うよう述べている。検出結果を組織全体のものとして扱う前に、設定がどのアカウントとリージョンをカバーするか、チェックが必要なリソースデータを受け取っているかを確認する。プロジェクトレベルの Security Command Center は、そのプロジェクトに限られる。AWS Security Hub CSPM のローカルの自動有効化は、現在のリージョンの新規アカウントを対象とする。既存のアカウントと他のリージョンは別途確認が必要である。一元的に有効化しただけでは、各種類の検出結果が生成されうるとは言えない。
 
-`cspm-block-public-storage-at-org-level` は、ほとんどのバケットを非公開にすべき場合は、継承される organization policy でパブリックアクセス防止を設定するよう述べている。AWS の S3 policy を変更した後は、アタッチだけに頼らず、代表的なアカウントで実効 policy を確認する。新しいアカウントやプロジェクトが階層のどこに置かれるかで、継承する policy が決まる。
+`cspm-block-public-storage-at-org-level` は、ほとんどのバケットを非公開にすべき場合は、継承される組織ポリシーでパブリックアクセス防止を設定するよう述べている。AWS の S3 ポリシーを変更した後は、アタッチだけに頼らず、代表的なアカウントで実効ポリシーを確認する。新しいアカウントやプロジェクトが階層のどこに置かれるかで、継承するポリシーが決まる。
 
-まとめると、目標が organization 全体なら、organization レベルまたは一元的なアタッチを選ぶ。アタッチそのものを、すべてのアカウント、リージョン、バケットがカバーされている証拠として扱うのはやめる。継承とデータの前提条件を確認する。
+まとめると、目標が組織全体なら、組織レベルまたは一元的なアタッチを選ぶ。アタッチそのものを、すべてのアカウント、リージョン、バケットがカバーされている証拠として扱うのはやめる。継承とデータの前提条件を確認する。
 
 ### Before broad prevention, identify workloads that need exceptions
 
 - ラベル: inferred
 - Item: `cspm-block-public-storage-at-org-level`、`cspm-stage-preventive-guardrails`
 
-`cspm-block-public-storage-at-org-level` は、防止を強制する前に公開バケットを必要とするワークロードを特定するよう述べている。そして、無関係なバケットを guardrail の外に残さずに、それらの用途を維持できる policy スコープを選ぶよう述べている。Google Cloud では、例外が必要なプロジェクトを特定する。AWS では、S3 policy がどのアカウントや organizational unit を対象とすべきかを計画するか、公開バケットを専用アカウントに集約する。
+`cspm-block-public-storage-at-org-level` は、防止を強制する前に公開バケットを必要とするワークロードを特定するよう述べている。そして、無関係なバケットを guardrail の外に残さずに、それらの用途を維持できるポリシースコープを選ぶよう述べている。Google Cloud では、例外が必要なプロジェクトを特定する。AWS では、S3 ポリシーがどのアカウントや organizational unit を対象とすべきかを計画するか、公開バケットを専用アカウントに集約する。
 
-`cspm-stage-preventive-guardrails` は、予防的 policy を organization 全体に強制する前に、その policy が拒否しうる操作を必要とするワークロードへの影響をテストするよう述べている。判断のための問いは、どのアカウントを最初にテスト用の unit に入れるか、そしてそれらのワークロードが必要な操作を引き続き実行できるかである。
+`cspm-stage-preventive-guardrails` は、予防的ポリシーを組織全体に強制する前に、そのポリシーが拒否しうる操作を必要とするワークロードへの影響をテストするよう述べている。判断のための問いは、どのアカウントを最初にテスト用の unit に入れるか、そしてそれらのワークロードが必要な操作を引き続き実行できるかである。
 
-まとめると、拒否される操作や公開の例外を必要とするワークロードを先に挙げないまま、広範な deny policy をアタッチするのはやめる。また、item がそう述べる場合は、公開バケットを専用アカウントに集約する。
+まとめると、拒否される操作や公開の例外を必要とするワークロードを先に挙げないまま、広範な deny ポリシーをアタッチするのはやめる。また、item がそう述べる場合は、公開バケットを専用アカウントに集約する。
 
 ### Prove preventive enforcement in stages before the organization root
 
 - ラベル: stated
 - Item: `cspm-stage-preventive-guardrails`
 
-`cspm-stage-preventive-guardrails` は、サポートされる場合は dry run を使い、拒否されるはずの操作を確認するよう述べている。AWS の service control policy については、ルートにアタッチする前に、organizational unit 上でテストし、アカウントを少数ずつその unit に移すよう述べている。organization のルートへのアタッチを、最初の検証手段にしてはならない。
+`cspm-stage-preventive-guardrails` は、サポートされる場合は dry run を使い、拒否されるはずの操作を確認するよう述べている。AWS の service control policy については、ルートにアタッチする前に、organizational unit 上でテストし、アカウントを少数ずつその unit に移すよう述べている。組織のルートへのアタッチを、最初の検証手段にしてはならない。
 
 ### A narrow fix or narrow activation does not answer for the hierarchy
 
 - ラベル: inferred
 - Item: `cspm-block-public-storage-at-org-level`、`cspm-enable-posture-org-wide`
 
-`cspm-block-public-storage-at-org-level` は、1つのバケットでの修正で目の前の公開状態には対処できるが、他のバケットが保護されていると結論づける前に、継承される policy を確認するよう述べている。Google Cloud では、public access prevention をオフにすると、既存の公開 grant が再び有効になりうる。
+`cspm-block-public-storage-at-org-level` は、1つのバケットでの修正で目の前の公開状態には対処できるが、他のバケットが保護されていると結論づける前に、継承されるポリシーを確認するよう述べている。Google Cloud では、パブリックアクセス防止をオフにすると、既存の公開 grant が再び有効になりうる。
 
 `cspm-enable-posture-org-wide` は、プロジェクトレベルの有効化ではアクセスがそのプロジェクトに限られること、ローカルの自動有効化だけでは既存のアカウントや他のリージョンがカバーされるとは言えないことを述べている。
 
-まとめると、単一バケットの修正やプロジェクトレベルでのセキュリティ体制の check の有効化を、organization の対応完了として扱うのはやめる。階層の残りが何を継承するか、どのアカウントが外に残るかを問う。
+まとめると、単一バケットの修正やプロジェクトレベルでのセキュリティ体制のチェックの有効化を、組織の対応完了として扱うのはやめる。階層の残りが何を継承するか、どのアカウントが外に残るかを問う。
 
 ## Applying it
 
-- 目標は organization 全体のセキュリティ体制や防止か。そうであれば、プロジェクト限定や単一バケットの修正より、organization レベルの有効化か継承される organization policy を選ぶ。
-- 設定は実際にどのアカウント、リージョン、リソースデータの前提条件をカバーしているか。該当する製品では、実効 policy と Config の記録を確認する。
-- どのワークロードに例外が必要か（たとえば公開バケット）。deny を広げる前に、Google Cloud では例外が必要なプロジェクトを特定する。AWS では policy がどのアカウントや OU を対象とすべきかを計画するか、公開バケットを専用アカウントに集約する。
-- 予防的 policy を organization のルートにアタッチする前に、dry run か OU での段階適用で拒否されるはずの操作を確認したか。アカウントは少数ずつ移したか。
+- 目標は組織全体のセキュリティ体制や防止か。そうであれば、プロジェクト限定や単一バケットの修正より、組織レベルの有効化か継承される組織ポリシーを選ぶ。
+- 設定は実際にどのアカウント、リージョン、リソースデータの前提条件をカバーしているか。該当する製品では、実効ポリシーと Config の記録を確認する。
+- どのワークロードに例外が必要か（たとえば公開バケット）。deny を広げる前に、Google Cloud では例外が必要なプロジェクトを特定する。AWS ではポリシーがどのアカウントや OU を対象とすべきかを計画するか、公開バケットを専用アカウントに集約する。
+- 予防的ポリシーを組織のルートにアタッチする前に、dry run か OU での段階適用で拒否されるはずの操作を確認したか。アカウントは少数ずつ移したか。
 
 ## What cannot be said
 
 - これらの item は Google Cloud と AWS の仕組みを説明している。この synthesis は、他のクラウドに同じ対策があるとは主張しない。
-- organization レベルのアタッチが実際にどれくらいの頻度で欠けているかは、引用しているどの item も述べていない。
+- 組織レベルのアタッチが実際にどれくらいの頻度で欠けているかは、引用しているどの item も述べていない。
 - ミュートと抑制の挙動はここではなく、`synth-quiet-signal-is-not-assurance` で扱う。
-- この synthesis は、引用している item 以外の、アイデンティティやネットワークに関する organization policy とは照合していない。
+- この synthesis は、引用している item 以外の、アイデンティティやネットワークに関する組織ポリシーとは照合していない。

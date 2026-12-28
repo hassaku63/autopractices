@@ -5,21 +5,21 @@
 
 ## Claim
 
-GitHub Actions のキャッシュは 1 つの workflow に限定されない。ある run が、同じリポジトリとブランチ向けに別の run が書いたエントリを restore できる。リリース成果物を公開する、または昇格した write スコープを持つ workflow は、信頼度の低い run が汚染しうるキャッシュを restore も save もしないよう `cache-mode: none` を設定するべきである。
+GitHub Actions のキャッシュは 1 つのワークフローに限定されない。ある run が、同じリポジトリとブランチ向けに別の run が書いたエントリを restore できる。リリースのアーティファクトを公開する、または昇格した write スコープを持つワークフローは、信頼度の低い run が汚染しうるキャッシュを restore も save もしないよう `cache-mode: none` を設定するべきである。
 
 ## Decision questions
 
-- この workflow はリリース成果物をビルドまたは公開するか、公開に使うシークレットや write スコープを持つか。workflow または job レベルで `cache-mode: none` を優先し、その run が Actions キャッシュを決して restore も save もしないようにする。
-- キャッシュはまだ `actions/cache`、setup action のキャッシュ入力、または他のキャッシュ対応 action 経由で有効か。`cache-mode: none` ならそれらの restore と save はスキップされる。キャッシュ手順を削除するか `if:` でゲートすることは、さらに明確な合図になる。
+- このワークフローはリリースのアーティファクトをビルドまたは公開するか、公開に使うシークレットや write スコープを持つか。ワークフローまたはジョブレベルで `cache-mode: none` を優先し、その run が Actions キャッシュを決して restore も save もしないようにする。
+- キャッシュはまだ `actions/cache`、setup action のキャッシュ入力、または他のキャッシュ対応 action 経由で有効か。`cache-mode: none` ならそれらの restore と save はスキップされる。キャッシュのステップを削除するか `if:` でゲートすることは、さらに明確な合図になる。
 - `pull_request_target`、`issue_comment`、`workflow_run` のような信頼度の低いトリガーが `cache-mode: write` または `write-only` を宣言しているか。それはそれらのイベント向けの GitHub の読み取り専用デフォルトを上書きし、デフォルトブランチのキャッシュスコープへの書き込み経路を再び開く。
-- 特権のある workflow がそれでもキャッシュを読む必要があるか。そのエントリは信頼できない入力として扱い、publish job への restore より再ビルドを優先する。
+- 特権のあるワークフローがそれでもキャッシュを読む必要があるか。そのエントリは信頼できない入力として扱い、公開用のジョブへの restore より再ビルドを優先する。
 
 ## Misuse and limits
 
-- ブランチとタグのスコープは依然として適用される。run は子や兄弟ブランチのキャッシュを restore できず、pull_request のキャッシュは merge ref に留まる。この item が扱うのは、同じブランチ上での workflow 横断の共有である。
-- GitHub はすでに、書き込み可能な `cache-mode` が設定されていない限り、多くの信頼度の低いデフォルトブランチ向けトリガーに読み取り専用のキャッシュアクセスを与えている。それは 1 つの書き込み経路を減らすが、リリース workflow でキャッシュを restore することを安全にはしない。
-- `cache-mode: none` はその job の Actions キャッシュの restore と save を無効にする。artifacts や workspace など、他の共有チャネルのレビューの代わりにはならない。
-- サードパーティのキャッシュ action を非リリース job に残す場合は、それぞれの入力が依然として必要である。zizmor の例には setup-node の `package-manager-cache` や類似のフラグが含まれる。
+- ブランチとタグのスコープは依然として適用される。run は子や兄弟ブランチのキャッシュを restore できず、pull_request のキャッシュは merge ref に留まる。この item が扱うのは、同じブランチ上でのワークフロー横断の共有である。
+- GitHub はすでに、書き込み可能な `cache-mode` が設定されていない限り、多くの信頼度の低いデフォルトブランチ向けトリガーに読み取り専用のキャッシュアクセスを与えている。それは 1 つの書き込み経路を減らすが、リリースワークフローでキャッシュを restore することを安全にはしない。
+- `cache-mode: none` はそのジョブの Actions キャッシュの restore と save を無効にする。アーティファクトやワークスペースなど、他の共有チャネルのレビューの代わりにはならない。
+- サードパーティのキャッシュ action を非リリースジョブに残す場合は、それぞれの入力が依然として必要である。zizmor の例には setup-node の `package-manager-cache` や類似のフラグが含まれる。
 
 ## Sources
 

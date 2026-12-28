@@ -5,7 +5,7 @@
 
 ## Question and scope
 
-この Kubernetes の workload は service account token を必要とするか。必要な場合、どうやって取得すべきか。この synthesis は `workload-identity` の二つの item を扱う。token の自動 mount を無効にすることと、長期間有効な token Secret ではなく TokenRequest で token を取得することである。以下の principle を一つの判断の順序として述べている引用 item はないので、どちらも `inferred` である。
+この Kubernetes のワークロードは service account token を必要とするか。必要な場合、どうやって取得すべきか。この synthesis は `workload-identity` の二つの item を扱う。トークンの自動マウントを無効にすることと、長期間有効な token Secret ではなく TokenRequest でトークンを取得することである。以下の原則を一つの判断の順序として述べている引用 item はないので、どちらも `inferred` である。
 
 ## Evidence
 
@@ -18,33 +18,33 @@
 - Label: inferred
 - Items: `wid-k8s-no-automount-token`, `wid-k8s-no-token-secrets`
 
-`wid-k8s-no-automount-token` は、service account token の使い道がない Pod に `automountServiceAccountToken: false` を設定する。mount を外す前に、Pod 内の何かが token を使っていないか (たとえば Kubernetes API の呼び出しに) を問う。この設定は ServiceAccount にデフォルト値として置くことも、この workload に別の値が必要な場合は Pod に置くこともできる。両方で設定した場合は Pod spec が優先される。
+`wid-k8s-no-automount-token` は、service account token の使い道がない Pod に `automountServiceAccountToken: false` を設定する。マウントを外す前に、Pod 内の何かがトークンを使っていないか (たとえば Kubernetes API の呼び出しに) を問う。この設定は ServiceAccount にデフォルト値として置くことも、このワークロードに別の値が必要な場合は Pod に置くこともできる。両方で設定した場合は Pod spec が優先される。
 
 `wid-k8s-no-token-secrets` は、API を一切呼ばない Pod については、有効期間の短さは `automountServiceAccountToken: false` の代わりにならないと述べている。
 
-token の有無は、必要な token をどう取得するかとは別の問題である。token の使い道がない Pod には、token を mount すべきではない。
+トークンの有無は、必要なトークンをどう取得するかとは別の問題である。トークンの使い道がない Pod には、トークンをマウントすべきではない。
 
 ### When a token is needed, obtain a time-bound TokenRequest credential, not a long-lived token Secret
 
 - Label: inferred
 - Items: `wid-k8s-no-automount-token`, `wid-k8s-no-token-secrets`
 
-`wid-k8s-no-automount-token` は、token を必要とする workload は期限付きの認証情報を使うべきだと述べ、その取得方法については `wid-k8s-no-token-secrets` を指し示している。account レベルの automount 設定はデフォルト値にすぎない。token を必要とする Pod は、それでも token を mount できる。
+`wid-k8s-no-automount-token` は、トークンを必要とするワークロードは期限付きの認証情報を使うべきだと述べ、その取得方法については `wid-k8s-no-token-secrets` を指し示している。アカウントレベルの automount 設定はデフォルト値にすぎない。トークンを必要とする Pod は、それでもトークンをマウントできる。
 
-`wid-k8s-no-token-secrets` は、恒久的な token がどうしても避けられない場合を除き、workload、CI job、外部 tool のために `kubernetes.io/service-account-token` Secret を作らないよう述べている。避けられない場合は、誰がそれを所有し、どこに保管し、どう失効させるかを問う。そのような token は期限切れにならず rotate もされないので、漏洩した場合、Secret が削除されるまで悪用できる状態が続く。Kubernetes 1.22 以降、Pod にはすでに、kubelet が TokenRequest で取得して自ら更新する projected token が渡される。API サーバーと通信するだけの Pod では、追加で何かを作る必要はない。それ以外については、たとえば `kubectl create token` を使い、TokenRequest で期限付きの token を要求するよう item は述べている。別の path または別の audience の token と、cluster の外の process は、二つの別々の場合として扱われる。Applying it に両方を挙げる。
+`wid-k8s-no-token-secrets` は、恒久的なトークンがどうしても避けられない場合を除き、ワークロード、CI ジョブ、外部ツールのために `kubernetes.io/service-account-token` Secret を作らないよう述べている。避けられない場合は、誰がそれを所有し、どこに保管し、どう失効させるかを問う。そのようなトークンは期限切れにならずローテーションもされないので、漏えいした場合、Secret が削除されるまで悪用できる状態が続く。Kubernetes 1.22 以降、Pod にはすでに、kubelet が TokenRequest で取得して自ら更新する projected token が渡される。API サーバーと通信するだけの Pod では、追加で何かを作る必要はない。それ以外については、たとえば `kubectl create token` を使い、TokenRequest で期限付きのトークンを要求するよう item は述べている。別のパスまたは別の audience のトークンと、クラスタの外のプロセスは、二つの別々の場合として扱われる。Applying it に両方を挙げる。
 
-合わせて読むと次のようになる。Pod が token を必要とする場合は、TokenRequest で期限付きの token を取得する。どうしても避けられない場合を除き、「何かが API アクセスを必要としている」ことへの答えとして恒久的な Secret の token を置き続けてはならない。
+合わせて読むと次のようになる。Pod がトークンを必要とする場合は、TokenRequest で期限付きのトークンを取得する。どうしても避けられない場合を除き、「何かが API アクセスを必要としている」ことへの答えとして恒久的な Secret のトークンを置き続けてはならない。
 
 ## Applying it
 
 - Pod 内の何かが service account token を使っているか。使っていなければ、ServiceAccount または Pod に `automountServiceAccountToken: false` を設定する。(`wid-k8s-no-automount-token`)
-- この Pod ではどの `automountServiceAccountToken` の値が有効になるか。まず Pod spec を確認し、Pod がその field を未設定にしている場合は ServiceAccount を確認する。(`wid-k8s-no-automount-token`)
-- その process は Pod の中で動き、API サーバーと通信するだけか。そうならデフォルトの projected token で足り、何も作る必要はない。(`wid-k8s-no-token-secrets`)
-- 別の path で、または API サーバー以外の audience 向けの token が必要か。`serviceAccountToken` の projected volume source を使うか、アプリケーションから TokenRequest を呼ぶ。(`wid-k8s-no-token-secrets`)
-- それは cluster の外で動くか。まず、`wid-k8s-no-token-secrets` が挙げる、service account token を使わずに認証する方法を検討する。identity provider の OIDC token、外部の IAM service の account、CertificateSigningRequest API で発行する client certificate である。それでも service account token が必要な場合は、恒久的な token を保存せず、毎回短期間有効な token を要求する。(`wid-k8s-no-token-secrets`)
+- この Pod ではどの `automountServiceAccountToken` の値が有効になるか。まず Pod spec を確認し、Pod がそのフィールドを未設定にしている場合は ServiceAccount を確認する。(`wid-k8s-no-automount-token`)
+- そのプロセスは Pod の中で動き、API サーバーと通信するだけか。そうならデフォルトの projected token で足り、何も作る必要はない。(`wid-k8s-no-token-secrets`)
+- 別のパスで、または API サーバー以外の audience 向けのトークンが必要か。`serviceAccountToken` の projected volume source を使うか、アプリケーションから TokenRequest を呼ぶ。(`wid-k8s-no-token-secrets`)
+- それはクラスタの外で動くか。まず、`wid-k8s-no-token-secrets` が挙げる、service account token を使わずに認証する方法を検討する。ID プロバイダーの OIDC トークン、外部の IAM サービスのアカウント、CertificateSigningRequest API で発行するクライアント証明書である。それでも service account token が必要な場合は、恒久的なトークンを保存せず、毎回短期間有効なトークンを要求する。(`wid-k8s-no-token-secrets`)
 
 ## What cannot be said
 
-- どちらの item も、この二段階の順序を一般的なルールとして述べていない。この順序は両 item にまたがる pattern である。
-- `wid-k8s-no-token-secrets` は現行の cluster を前提としている。1.22 より古い cluster は、今もデフォルトで静的な Secret token を Pod に mount すると述べている。どちらの item も RBAC のスコープは規定していない。`wid-k8s-no-token-secrets` は、有効期間の短さは least-privilege の RBAC の代わりにならないと述べるにとどまる。
-- 他の workload-identity の仕組み (cloud の IAM federation、item の記述を超える projected volume の詳細) は、ここでは確認していない。
+- どちらの item も、この二段階の順序を一般的なルールとして述べていない。この順序は両 item にまたがるパターンである。
+- `wid-k8s-no-token-secrets` は現行のクラスタを前提としている。1.22 より古いクラスタは、今もデフォルトで静的な Secret トークンを Pod にマウントすると述べている。どちらの item も RBAC のスコープは規定していない。`wid-k8s-no-token-secrets` は、有効期間の短さは最小権限の RBAC の代わりにならないと述べるにとどまる。
+- 他の workload-identity の仕組み (クラウドの IAM federation、item の記述を超える projected volume の詳細) は、ここでは確認していない。

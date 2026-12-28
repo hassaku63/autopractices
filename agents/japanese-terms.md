@@ -5,7 +5,7 @@ Which words to use in Japanese text for the owner: the translations under `ja/`,
 ## Rules
 
 1. Write this repository's own terms in English. Do not replace one with a common Japanese noun, such as 項目 for item or 検証役 for verifier.
-2. Write a technical term the way Japanese technical documents write it. If no Japanese form is established, keep the English term. Do not invent a translation.
+2. Write a technical term the way Japanese technical documents write it. If no Japanese form is established, keep the English term. Do not invent a translation. "General technical terms" below settles the common ones.
 3. Do not translate a metaphor word for word. Write what it means.
 4. Use one word for one concept in every document. The table below settles the words that have varied.
 
@@ -17,9 +17,26 @@ Rule 1 covers these terms: item, practice, synthesis, claim, source, finding, ve
 - A practice is what an item tells its reader to do. Write プラクティス for the practices of someone else's framework or page, such as those the FinOps Framework rates, and ベストプラクティス for "best practice".
 - Do not call an entry of a feed an item; write エントリ.
 
+## General technical terms
+
+Write these terms in Japanese, including where they are about this repository, such as its owner, domains, agents, and skills:
+
+- In their usual katakana form (the table under "Words" settles the final ー): agent, subagent, workflow, job, step, runner, repository, commit, branch, tag, fork, checkout, merge, release, build, cache, review, domain, skill, plugin, hook, token, passkey, client, server, provider, service, account, role, policy, rule, resource, module, import, export, object, error, event, test, alert, dashboard, workload, cluster, controller, mount, digest, shell, loop, pipe, process, network, timeout, pattern, trigger, frontend, backend, toolchain.
+- In one form where several are in use: artifact is アーティファクト (成果物 is right for the result of someone's work), interface is インターフェース, index is インデックス (索引 is right for a list of documents or items), organization is 組織, and namespace is 名前空間.
+- By sense: owner is オーナー for the owner of a repository or a project, and 所有者 for the owner of data or a database object.
+- In a compound, each part in its form: アクセストークン, 認可サーバー, 再利用可能なワークフロー, IAM ロール.
+
+Keep the English in these cases:
+
+- In code, in a quote, in the enforcement labels of `AGENTS.md` such as [review], and in the name of a product, a page, a setting, or an object type written with a capital letter, such as GitHub Actions or a Kubernetes Service.
+- For check, only as an automated check of this repository, such as `make check` or an entry of the check ledger (`audit/checks.yaml`). Anywhere else, write チェック for the noun and 確認する for the verb.
+- For pull request, frontmatter, action (of GitHub Actions), lockfile, goroutine, and the React and Vue terms props and state.
+
+The list is not complete. Rule 2 decides for a term that is not in it.
+
 ## Words
 
-A word in the last column is ruled out in every text, not only in the sense its row describes. A script looks for these words (`scripts/japanese_terms.py`): a translation or a `summary_ja` that has one is not published. Nothing checks replies in a session. Put only words there that are always wrong; where a word is wrong only in some contexts, say so in the other columns. The script matches the exact characters, so for a verb list each conjugated stem.
+A word in the last column is ruled out in every text, not only in the sense its row describes. A script looks for these words (`scripts/japanese_terms.py`): a translation or a `summary_ja` that has one is not published. Nothing checks replies in a session. Put only words there that are always wrong; where a word is wrong only in some contexts, say so in the other columns. The script matches the exact characters, so for a verb list each conjugated stem. It ignores a match that ー follows: ヘッダ does not match ヘッダー.
 
 | English | Japanese | Never write |
 |---|---|---|
@@ -48,3 +65,11 @@ A word in the last column is ruled out in every text, not only in the sense its 
 | key wrapping, the name of the technique | 鍵ラップ | |
 | wrap an error, a component, or other code | ラップする; for code other than errors and components, also 渡す or 囲む where that is clearer | |
 | wrap a hash in another hash | ハッシュ値をもう一度ハッシュ化する | |
+| browser, container, computer, compiler, buffer, parameter, telemetry, cluster | ブラウザ, コンテナ, コンピュータ, コンパイラ, バッファ, パラメータ, テレメトリ, クラスタ, without a final ー | ブラウザー, コンテナー, コンピューター, コンパイラー, バッファー, パラメーター, テレメトリー, クラスター |
+| header, handler, provider, layer, parser, pointer, member, controller, validator, scanner, manager | ヘッダー, ハンドラー, プロバイダー, レイヤー, パーサー, ポインター, メンバー, コントローラー, バリデーター, スキャナー, マネージャー, with a final ー. So does any other word from an English -er, -or, or -ar that is not in the row above | ヘッダ, ハンドラ, プロバイダ, レイヤ, パーサ, ポインタ, メンバ, コントローラ, バリデータ, スキャナ, マネージャ |
+| threshold | しきい値 | 閾値 |
+| leak, of data or a credential | 漏えい. リーク is right for a memory or goroutine leak | 漏洩 |
+| retry | リトライ | 再試行 |
+| caller | 呼び出し側 | 呼び出し元 |
+| pin a version, an action, or an image | ピン留めする | |
+| finding, of a security tool | 検出結果. Keep the English for a finding of this repository's audits (ADR 0009) and writing reviews | |

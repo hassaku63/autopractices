@@ -13,7 +13,7 @@
 - ユーザー名入力は `autocomplete` 属性に `username` と `webauthn` の両方のトークンを持つか？`webauthn` がなければブラウザはそこでパスキーを提示しない。
 - 呼び出し前に条件付き mediation を feature-detect しているか: `window.PublicKeyCredential` が存在し、`PublicKeyCredential.getClientCapabilities` が存在し、返された capabilities が `conditionalGet === true` を報告するか？未対応のときページはどうするか？
 - サーバーからのリクエスト options オブジェクトは、試行ごとに新しい challenge と空の `allowCredentials` を使い、ブラウザが RP ID 向けのすべてのパスキーを一覧できるようにしているか？
-- 保留中の呼び出しに `AbortController` の signal を与え、ページが別の WebAuthn 呼び出し（例えばモーダルのパスキープロンプト）を始める前や、ユーザーがページを離れるときにキャンセルできるか？
+- 保留中の呼び出しに `AbortController` のシグナルを与え、ページが別の WebAuthn 呼び出し（例えばモーダルのパスキープロンプト）を始める前や、ユーザーがページを離れるときにキャンセルできるか？
 - `NotAllowedError` と `AbortError` は他の拒否と分けて扱っているか？
 
 ## Misuse and limits

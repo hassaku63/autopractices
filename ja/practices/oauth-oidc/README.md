@@ -3,7 +3,7 @@
 
 # oauth-oidc
 
-OAuth 2.x、OpenID Connect、および identity federation（SAML を含む）を扱う。対象は、フロー、トークン、identity provider との統合で、client 側と provider 側の両方を含む。ワークロードの identity は workload-identity に属する。範囲と上限: `practices/domains.yaml`。
+OAuth 2.x、OpenID Connect、および identity federation（SAML を含む）を扱う。対象は、フロー、トークン、ID プロバイダーとの統合で、クライアント側とプロバイダー側の両方を含む。ワークロードの identity は workload-identity に属する。範囲と上限: `practices/domains.yaml`。
 
 却下した案とその理由は [`excluded.md`](excluded.md) にある。
 

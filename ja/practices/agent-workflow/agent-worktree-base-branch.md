@@ -5,22 +5,22 @@
 
 ## Claim
 
-agent の worktree は、現在の作業の複製とは限らない。デフォルトでは、Claude Code は新しい worktree を、subagent の worktree も含めて、リモートのデフォルトブランチから始める（`worktree.baseRef: "fresh"`）。`"head"` を設定しない限り、未 push の commit や feature ブランチの状態は含まれない。Codex では、worktree のチャットを始めるときに、入力欄の下で開始ブランチを選ぶ。最近のローカルの変更に依存するタスクを agent に渡す前に、その worktree がどの commit から始まるかを確認する。
+エージェントの worktree は、現在の作業の複製とは限らない。デフォルトでは、Claude Code は新しい worktree を、サブエージェントの worktree も含めて、リモートのデフォルトブランチから始める（`worktree.baseRef: "fresh"`）。`"head"` を設定しない限り、未 push のコミットや feature ブランチの状態は含まれない。Codex では、worktree のチャットを始めるときに、入力欄の下で開始ブランチを選ぶ。最近のローカルの変更に依存するタスクをエージェントに渡す前に、その worktree がどのコミットから始まるかを確認する。
 
 ## Decision questions
 
-- タスクは、ローカルにしかない commit や、デフォルトブランチではない feature ブランチに依存しているか。そうなら、`"fresh"` の基点にはそれらが含まれない。
-- 作業途中のものを引き継ぐ必要がある subagent を隔離しているか。Claude Code のドキュメントはその場合に `"head"` を勧めており、subagent の worktree は `--worktree` と同じ基点の設定を使う。
-- 既存の特定のブランチが必要か。`worktree.baseRef` が受け付けるのは `"fresh"` か `"head"` だけで、ブランチ名は使えない。`git worktree add` で worktree を作り、その中で agent を起動する。
-- Codex では、入力欄の下でどのブランチが選ばれているか。Codex はそのブランチの `HEAD` から始め、未 commit の変更を持ち越す。
-- agent は `.env` のような gitignore されたファイルも必要とするか。どちらの基点もそれらをコピーしない。そのために、両方のツールが `.worktreeinclude` ファイルを読む。
+- タスクは、ローカルにしかないコミットや、デフォルトブランチではない feature ブランチに依存しているか。そうなら、`"fresh"` の基点にはそれらが含まれない。
+- 作業途中のものを引き継ぐ必要があるサブエージェントを隔離しているか。Claude Code のドキュメントはその場合に `"head"` を勧めており、サブエージェントの worktree は `--worktree` と同じ基点の設定を使う。
+- 既存の特定のブランチが必要か。`worktree.baseRef` が受け付けるのは `"fresh"` か `"head"` だけで、ブランチ名は使えない。`git worktree add` で worktree を作り、その中でエージェントを起動する。
+- Codex では、入力欄の下でどのブランチが選ばれているか。Codex はそのブランチの `HEAD` から始め、未コミットの変更を持ち越す。
+- エージェントは `.env` のような gitignore されたファイルも必要とするか。どちらの基点もそれらをコピーしない。そのために、両方のツールが `.worktreeinclude` ファイルを読む。
 
 ## Misuse and limits
 
 - `"fresh"` が常に最新のリモートの状態とは限らない。Claude Code がデフォルトブランチを fetch するのは、リポジトリが過去 24 時間に fetch されていない場合だけである。fetch には数秒の上限があり、失敗するとローカルにキャッシュされた ref に戻る。
 - リモートが設定されていない場合や `origin/HEAD` が使えない場合、`"fresh"` の worktree はローカルの `HEAD` に戻る。したがって、worktree がたまたまローカルの作業と一致していても、設定の証明にはならない。
-- worktree の中から実行した場合、`"head"` はメインの checkout の `HEAD` ではなく、その worktree の `HEAD` を指す。
-- Claude Code のドキュメントは、`"head"` が commit とブランチの状態を引き継ぐと述べている。未 commit の編集が引き継がれるとは述べていない。そのため、頼る前に commit する。
+- worktree の中から実行した場合、`"head"` はメインのチェックアウトの `HEAD` ではなく、その worktree の `HEAD` を指す。
+- Claude Code のドキュメントは、`"head"` がコミットとブランチの状態を引き継ぐと述べている。未コミットの編集が引き継がれるとは述べていない。そのため、頼る前にコミットする。
 - ローカルの作業から始めるのが常に正しいわけではない。クリーンなデフォルトブランチを基点にすれば、無関係な修正に作りかけのローカルの変更が混ざらない。
 
 ## Sources

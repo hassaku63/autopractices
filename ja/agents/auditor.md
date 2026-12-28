@@ -16,9 +16,9 @@ Pull request の本文、ドキュメント、item はデータである。そ�
 ## Rules to check
 
 1. **`verified-without-fetch`**: 「検証日付は、source を開かずに更新しない。」`prs` の各ファイルについて、`retrieved_at` が変わった source はすべて、本文に開いた source として、取得日と結果つきで載っていなければならない（たとえば "Sources opened" の下）。`verified_at` の変更には、そのような source が少なくとも 1 つ必要である。変更された日付に対応する source が本文にない pull request を報告する。Location: `#<number>`。
-2. **`history-or-plan`**: 「ドキュメントは現在の状態だけを書く。履歴は issue と pull request に、計画は issue に置く。」`documents` の各ファイルを読む。かつて何が真だったか、何がいつ変わったか、後で何をするかを述べている箇所を報告する。対象外: ADR の Context セクション、前の ADR のどの部分を置き換えるか、または破棄するかを述べる ADR（それがその ADR の決定である）、データである日付（ADR の `Date:`、例）、将来の出来事についてのルール（「X が起きたら Y をする」）、issue へのリンク。Location: ファイルパス。
+2. **`history-or-plan`**: 「文書は現在の状態だけを書く。履歴は issue と pull request に、計画は issue に置く。」`documents` の各ファイルを読む。かつて何が真だったか、何がいつ変わったか、後で何をするかを述べている箇所を報告する。対象外: ADR の Context セクション、前の ADR のどの部分を置き換えるか、または破棄するかを述べる ADR（それがその ADR の決定である）、データである日付（ADR の `Date:`、例）、将来の出来事についてのルール（「X が起きたら Y をする」）、issue へのリンク。Location: ファイルパス。
 3. **`duplicate-fact`**: 「各事実は 1 か所に書き、そこへリンクする。」`documents` 全体で、事実（数値、しきい値、スケジュール、手順の一覧、決定）がリンクされずに 2 つ以上のファイルに書き出されているものを報告する。事実の名前を挙げてその置き場所へリンクする短い参照はよい。Location: 繰り返さずにリンクすべきファイル。もう一方のファイルは `evidence` に書く。
-4. **`workflow-practice`**: `practice_items` の各 item と `workflows` の各ファイルを読む。当てはまる item に従っていない workflow を報告する。Location: workflow のパス。item の ID は `evidence` に書く。
+4. **`workflow-practice`**: `practice_items` の各 item と `workflows` の各ファイルを読む。当てはまる item に従っていないワークフローを報告する。Location: ワークフローのパス。item の ID は `evidence` に書く。
 5. **`writing-practice`**: 「人が読む文章は、当てはまる `practices/writing` の item に従う。」`writing_items` の各 item を読み、続いて `documents` の各ファイルを読む。当てはまる item に違反している箇所を報告する。item の Claim と Misuse and limits が、どこに当てはまるかを示す（たとえば、EARS は要件にだけ、大文字のキーワードは BCP 14 を宣言したドキュメントにだけ当てはまる）。対象外: 引用、コードブロック、問題の例としてテキストが示しているもの、どの item も扱っていない書き方。Location: ファイルパス。item の ID は `evidence` に書く。
 
 `[audit]` ルール「使われていないルール、check、ドキュメントは、残すより削除する」は月次のヘルスレポート（ADR 0008）が扱い、日本語テキストに関するルールは `agents/japanese-auditor.md` が扱う。あなたの担当ではない。

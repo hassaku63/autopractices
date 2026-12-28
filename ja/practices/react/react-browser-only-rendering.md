@@ -5,7 +5,7 @@
 
 ## Claim
 
-React DOM 19.3 から、サーバー上で有用な HTML を生成できない Client Component は `use(browser())`（`react-dom` から import）を呼ぶべきである。サーバー上ではこれが suspend するため、最も近い `<Suspense>` の fallback が HTML に入る。ブラウザでは呼び出しが undefined を返し、レンダリングは続く。React のドキュメントは、Effect で立てる mounted フラグ、`typeof window` 分岐、またはサーバーレンダリングを切るフレームワークの切り替えの代わりとしてこれを提示している。
+React DOM 19.3 から、サーバー上で有用な HTML を生成できない Client Component は `use(browser())`（`react-dom` からインポート）を呼ぶべきである。サーバー上ではこれが suspend するため、最も近い `<Suspense>` の fallback が HTML に入る。ブラウザでは呼び出しが undefined を返し、レンダリングは続く。React のドキュメントは、Effect で立てる mounted フラグ、`typeof window` 分岐、またはサーバーレンダリングを切るフレームワークの切り替えの代わりとしてこれを提示している。
 
 ## Decision questions
 
@@ -20,7 +20,7 @@ React DOM 19.3 から、サーバー上で有用な HTML を生成できない C
 - 結果を `use` に渡さずに `browser()` を呼ぶこと、またはその結果を throw することは、何の役にも立たない。コンポーネントをブラウザ専用として示すのは `use(browser())` だけである。
 - コンポーネントがサーバー上でも一致する HTML をレンダリングできるときは、これを使わない。リリース投稿は、ブラウザ専用レンダリングをまれなケースとして位置づけている。クライアントがレンダリングするまで、ユーザーはコンテンツではなく fallback を見るからである。
 - Server Components には適用されず、Suspense boundary の必要性も取り除かない。
-- 古い React バージョンは `browser` を export しない。それらをサポートしなければならないコードは、なお別のアプローチが必要である。
+- 古い React バージョンは `browser` をエクスポートしない。それらをサポートしなければならないコードは、なお別のアプローチが必要である。
 - `browser()` が返す値は、サーバーレンダリングを中断するときの reason としても渡せる。その場合、保留中の boundary はブラウザが仕上げる。それは単一コンポーネントの opt-out とは別の使い方である。
 
 ## Sources

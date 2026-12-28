@@ -5,22 +5,22 @@
 
 ## Claim
 
-PostgreSQL の row security policies は、superuser や `BYPASSRLS` を持つ role には決して適用されず、通常はテーブルの所有者にも適用されない。これらの role のいずれかとして接続したアプリケーションは、すべてのテナントの行を読み書きできる。アプリケーションは、superuser でなく、`BYPASSRLS` を持たず、テーブルを所有しない role として接続する。あるいは `FORCE ROW LEVEL SECURITY` で所有者をポリシーの対象にする。
+PostgreSQL の row security policies は、superuser や `BYPASSRLS` を持つロールには決して適用されず、通常はテーブルの所有者にも適用されない。これらのロールのいずれかとして接続したアプリケーションは、すべてのテナントの行を読み書きできる。アプリケーションは、superuser でなく、`BYPASSRLS` を持たず、テーブルを所有しないロールとして接続する。あるいは `FORCE ROW LEVEL SECURITY` で所有者をポリシーの対象にする。
 
 ## Decision questions
 
-- アプリケーションはどの role として接続するか？ superuser である、`BYPASSRLS` を持つ、または `FORCE ROW LEVEL SECURITY` なしで保護対象テーブルを所有するなら、ポリシーはそのクエリをフィルタしない。
-- 所有する role 自体をフィルタしなければならないか？ `ALTER TABLE ... FORCE ROW LEVEL SECURITY` は所有者をポリシーの対象にする。superuser と `BYPASSRLS` の role はなおバイパスする。
-- どの role がテーブルを所有するか？ row security の有効・無効化とポリシー追加ができるのは所有者だけなので、その role をテナント要求を捌く role と分けておく。
-- ポリシーはアプリケーションが実際に使う role でテストされたか？ superuser として、または `FORCE ROW LEVEL SECURITY` なしの所有者としてのテスト実行では、ポリシーの内容にかかわらずすべての行が見える。
+- アプリケーションはどのロールとして接続するか？ superuser である、`BYPASSRLS` を持つ、または `FORCE ROW LEVEL SECURITY` なしで保護対象テーブルを所有するなら、ポリシーはそのクエリをフィルターしない。
+- 所有するロール自体をフィルターしなければならないか？ `ALTER TABLE ... FORCE ROW LEVEL SECURITY` は所有者をポリシーの対象にする。superuser と `BYPASSRLS` のロールはなおバイパスする。
+- どのロールがテーブルを所有するか？ row security の有効・無効化とポリシー追加ができるのは所有者だけなので、そのロールをテナント要求を捌くロールと分けておく。
+- ポリシーはアプリケーションが実際に使うロールでテストされたか？ superuser として、または `FORCE ROW LEVEL SECURITY` なしの所有者としてのテスト実行では、ポリシーの内容にかかわらずすべての行が見える。
 
 ## Misuse and limits
 
-- `FORCE ROW LEVEL SECURITY` は superuser や `BYPASSRLS` の role には効かない。それらは常に row security をバイパスする。
-- ポリシーなしで row security を有効にすると、デフォルトですべての行を拒否するが、それは row security の対象となる role に限る。所有者は通常対象外である。
-- Row security は行をフィルタするので、テーブル全体に作用する `TRUNCATE` や `REFERENCES` には制限を置かない。アプリケーション role がどちらかの特権を持つか確認する。テナントポリシーはそれを抑えない。
-- データの一貫性のため、PostgreSQL は unique、primary key、foreign key の制約を、ポリシーが隠す行を含むすべての行に対して評価する。ドキュメントは、これらの検査が隠れた行についての情報を covert channel として漏らさないよう、スキーマとポリシーを設計しなければならないと警告している。
-- `ALTER TABLE` で row security をオフにすると、ポリシーは定義されたまま強制だけ止まる。それ以降は `GRANT` 特権だけがアクセスを決め、その特権を持つ role はすべてのテナントの行を読み書きできる。
+- `FORCE ROW LEVEL SECURITY` は superuser や `BYPASSRLS` のロールには効かない。それらは常に row security をバイパスする。
+- ポリシーなしで row security を有効にすると、デフォルトですべての行を拒否するが、それは row security の対象となるロールに限る。所有者は通常対象外である。
+- Row security は行をフィルターするので、テーブル全体に作用する `TRUNCATE` や `REFERENCES` には制限を置かない。アプリケーションロールがどちらかの特権を持つか確認する。テナントポリシーはそれを抑えない。
+- データの一貫性のため、PostgreSQL は unique、primary key、foreign key の制約を、ポリシーが隠す行を含むすべての行に対して評価する。ドキュメントは、これらの検査が隠れた行についての情報を隠れチャネル（covert channel）として漏らさないよう、スキーマとポリシーを設計しなければならないと警告している。
+- `ALTER TABLE` で row security をオフにすると、ポリシーは定義されたまま強制だけ止まる。それ以降は `GRANT` 特権だけがアクセスを決め、その特権を持つロールはすべてのテナントの行を読み書きできる。
 
 ## Sources
 

@@ -9,14 +9,14 @@
 
 ## Decision questions
 
-- セッション ID、API キー、パスワードリセットトークン、またはそれに類する値を作るコードが `math/rand` または `math/rand/v2` を import しているか？`crypto/rand` へ切り替える。
+- セッション ID、API キー、パスワードリセットトークン、またはそれに類する値を作るコードが `math/rand` または `math/rand/v2` をインポートしているか？`crypto/rand` へ切り替える。
 - プロジェクトは Go 1.24 以降で、シークレットをテキストとして必要とするか？手でバイトをエンコードする代わりに `rand.Text()` を呼ぶ。
 - 古い Go か、特定の形式が必要か？`crypto/rand` からバイトを読み、`encoding/hex` または `encoding/base64` でエンコードする。
 - Go 1.24 以降で `crypto/rand.Read` のエラーを扱っているか？その分岐はもう走れない。`crypto/rand.Reader` からの読み取りが失敗した場合、プログラムは代わりにクラッシュする。
 
 ## Misuse and limits
 
-- `math/rand` を避ける規則はすべての Go バージョンに適用される。`rand.Text` とエラーなしの `Read` だけが 1.24 に依存する。
+- `math/rand` を避けるルールはすべての Go バージョンに適用される。`rand.Text` とエラーなしの `Read` だけが 1.24 に依存する。
 - リリースノートは、`Read` が失敗を返さなくなった変更が主に関係するのは `crypto/rand.Reader` を置き換えるプログラムだと述べ、デフォルト reader がなお失敗しうる例として 3.17 より古い Linux カーネルを挙げている。
 
 ## Sources

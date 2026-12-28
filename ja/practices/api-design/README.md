@@ -3,8 +3,8 @@
 
 # api-design
 
-サービスとクライアントの間のネットワーク API の設計: HTTP のセマンティクスとステータスコード、エラー形式、冪等性とリトライ、ページネーション、バージョニングと非推奨化、キャッシュ、レート制限、OpenAPI などの API 記述、gRPC と GraphQL の API 設計。誰が API を呼べるかは authorization と oauth-oidc に属する。1 つの言語での API の実装は、その言語の domain に属する。範囲と cap: `practices/domains.yaml`。
+サービスとクライアントの間のネットワーク API の設計: HTTP のセマンティクスとステータスコード、エラー形式、冪等性とリトライ、ページネーション、バージョニングと非推奨化、キャッシュ、レート制限、OpenAPI などの API 記述、gRPC と GraphQL の API 設計。誰が API を呼べるかは authorization と oauth-oidc に属する。1 つの言語での API の実装は、その言語のドメインに属する。範囲と上限: `practices/domains.yaml`。
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 
-(The item index is in the English README.)
+（item の索引は英語版の README にある。）

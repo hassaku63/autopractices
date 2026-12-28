@@ -5,13 +5,13 @@
 
 ## Claim
 
-Debian ベースのイメージでは、`apt-get update` と `apt-get install` を 1 つの `RUN` 命令に入れる。たとえば `RUN apt-get update && apt-get install -y --no-install-recommends ...` とする。update を単独の `RUN` にすると、後で install の行を編集しても、Docker は update のステップをビルドキャッシュから取り出す。そのためインデックスが更新されず、install が失敗したり、古いパッケージを取得したりすることがある。可能なら、パッケージを 1 行に 1 つ、英数字順に並べる。
+Debian ベースのイメージでは、`apt-get update` と `apt-get install` を 1 つの `RUN` 命令に入れる。たとえば `RUN apt-get update && apt-get install -y --no-install-recommends ...` とする。update を単独の `RUN` にすると、後でインストールの行を編集しても、Docker は update のステップをビルドキャッシュから取り出す。そのためインデックスが更新されず、インストールが失敗したり、古いパッケージを取得したりすることがある。可能なら、パッケージを 1 行に 1 つ、英数字順に並べる。
 
 ## Decision questions
 
 - `apt-get update` を呼ぶ `RUN` のうち、同じ命令に `apt-get install` がないものはないか。あれば、`&&` でつないで 1 つにまとめる。Docker のページは、ヒアドキュメントの `RUN <<EOF` ブロックの中に両方のコマンドを入れる例も示している。これも 1 つの `RUN` である。
-- パッケージを特定のバージョンに固定する必要があるか。install の行で固定する。たとえば `package-foo=1.3.*` とする。そうすると、キャッシュされたレイヤーがあっても Docker はそのバージョンを取得し、固定を新しいバージョンに変えれば `apt-get update` が再び実行される。
-- apt の lists をイメージに残すべきか。同じ `RUN` の最後に `rm -rf /var/lib/apt/lists/*` を加える。そうすると、どのレイヤーにも apt のキャッシュが残らず、イメージが小さくなる。命令の先頭に独自の `apt-get update` があるため、install のたびに新しい lists が使われる。公式の Debian と Ubuntu のイメージでは `apt-get clean` が自動的に実行される、と Docker は述べている。そのため、これを呼ぶ必要はない。
+- パッケージを特定のバージョンにピン留めする必要があるか。インストールの行でピン留めする。たとえば `package-foo=1.3.*` とする。そうすると、キャッシュされたレイヤーがあっても Docker はそのバージョンを取得し、ピン留めを新しいバージョンに変えれば `apt-get update` が再び実行される。
+- apt の lists をイメージに残すべきか。同じ `RUN` の最後に `rm -rf /var/lib/apt/lists/*` を加える。そうすると、どのレイヤーにも apt のキャッシュが残らず、イメージが小さくなる。命令の先頭に独自の `apt-get update` があるため、インストールのたびに新しい lists が使われる。公式の Debian と Ubuntu のイメージでは `apt-get clean` が自動的に実行される、と Docker は述べている。そのため、これを呼ぶ必要はない。
 - パッケージの一覧は、継続行ごとに 1 つの名前で、英数字順になっているか。これは、パッケージの重複を避けやすくし、一覧を変更しやすくし、pull request をレビューしやすくする、と Docker は述べている。Docker によれば、各 `\` の前にスペースを置くことも有用である。
 
 ## Misuse and limits

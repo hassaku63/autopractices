@@ -5,20 +5,20 @@
 
 ## Claim
 
-Helm 4 のスクリプトでは、Helm 3 で `--atomic` と書いていた箇所に `--rollback-on-failure` を、`--force` と書いていた箇所に `--force-replace` を書く。旧表記でも動作するが、非推奨の警告が出力される。`--post-renderer` は実行ファイルへのパスではなく、post-renderer plugin の名前を期待するようになった。新規インストールは server-side apply を使う。upgrade と rollback は、`--server-side` を指定しない限り、その release がすでに使っている方式を維持する。Helm 3 は 2027-02-10 にセキュリティ修正の提供を終了する。
+Helm 4 のスクリプトでは、Helm 3 で `--atomic` と書いていた箇所に `--rollback-on-failure` を、`--force` と書いていた箇所に `--force-replace` を書く。旧表記でも動作するが、非推奨の警告が出力される。`--post-renderer` は実行ファイルへのパスではなく、post-renderer プラグインの名前を期待するようになった。新規インストールは server-side apply を使う。アップグレードとロールバックは、`--server-side` を指定しない限り、そのリリースがすでに使っている方式を維持する。Helm 3 は 2027-02-10 にセキュリティ修正の提供を終了する。
 
 ## Decision questions
 
 - このパイプラインまたはワークステーションで動いている Helm のメジャーバージョンはどれか。まだ 3.x なら、旧フラグが正しく、この item はまだ適用しない。
 - CI のスクリプトや Makefile が `--atomic` や `--force` を渡していないか。ログに非推奨の警告が出ないよう、名前を変更する。
-- いずれかの `helm install`、`upgrade`、または `template` の呼び出しが、`--post-renderer` にスクリプトのパスを渡していないか。post-renderer plugin としてラップし、名前で参照しなければならない。
-- その release は Helm 3 で最初にインストールされたか。その場合、バイナリを upgrade したあとも client-side apply のままである。`--server-side` で切り替えるかどうかを意図して決める。
-- operator や他の controller もチャートのリソースを管理しているか。Helm のドキュメントは、server-side apply がそのようなツール間の競合をよりうまく扱うとし、それらが動く環境では検証することを勧めている。
+- いずれかの `helm install`、`upgrade`、または `template` の呼び出しが、`--post-renderer` にスクリプトのパスを渡していないか。post-renderer プラグインとしてラップし、名前で参照しなければならない。
+- そのリリースは Helm 3 で最初にインストールされたか。その場合、バイナリをアップグレードしたあとも client-side apply のままである。`--server-side` で切り替えるかどうかを意図して決める。
+- operator や他のコントローラーもチャートのリソースを管理しているか。Helm のドキュメントは、server-side apply がそのようなツール間の競合をよりうまく扱うとし、それらが動く環境では検証することを勧めている。
 - `helm registry login` に完全な URL を渡していないか。Helm 4 は registry のドメインのみを受け付ける。
 
 ## Misuse and limits
 
-- クラスタ上のすべての release がいま server-side apply を使っていると想定しないこと。方式は release ごとに固定されるため、Helm 3 時代の release は明示的に変更するまで client-side apply のままである。
+- クラスタ上のすべてのリリースがいま server-side apply を使っていると想定しないこと。方式はリリースごとに固定されるため、Helm 3 時代のリリースは明示的に変更するまで client-side apply のままである。
 - この変更のためにチャートを書き換えないこと。対象は CLI と apply の挙動であり、Helm のメンテナーは Helm 3 のチャートが Helm 4 でもデプロイできる見込みだと述べている。
 - `--force-replace` は `--force` の改名である。Helm のドキュメントは、より明確な命名を改名の理由としている。
 - サポート終了日はプロジェクトのブログ投稿に由来し、すでに一度延長されている。計画に引用する前に再確認すること。

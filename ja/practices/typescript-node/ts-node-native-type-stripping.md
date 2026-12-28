@@ -5,13 +5,13 @@
 
 ## Claim
 
-Node.js 22.18 以降では、素の `node file.ts` が型注釈を空白化して TypeScript を実行する。型は検査せず、tsconfig.json も読まない。erasable な構文だけを書け。enum、値を持つ namespace、parameter property、import alias は使わず、型だけの import には `type` を付け、import パスには `.ts` 拡張子を明示せよ。Node が勧める tsconfig 設定（`erasableSyntaxOnly`、`verbatimModuleSyntax`、`rewriteRelativeImportExtensions`）を使い、型エラーは別に `tsc` を実行せよ。
+Node.js 22.18 以降では、素の `node file.ts` が型注釈を空白化して TypeScript を実行する。型は検査せず、tsconfig.json も読まない。erasable な構文だけを書け。enum、値を持つ名前空間、parameter property、インポートエイリアスは使わず、型だけのインポートには `type` を付け、インポートパスには `.ts` 拡張子を明示せよ。Node が勧める tsconfig 設定（`erasableSyntaxOnly`、`verbatimModuleSyntax`、`rewriteRelativeImportExtensions`）を使い、型エラーは別に `tsc` を実行せよ。
 
 ## Decision questions
 
-- すべてのランタイムは、サポートされている LTS ライン（リリース表の 22、24、または 26）で、type stripping がデフォルトで有効な版（22.18 または 23.6 以降）か。
-- コードは JavaScript を生成する構文を必要とするか。例えば enum、ランタイム値を持つ namespace、parameter property、import alias、decorator。Node はこれらを拒否する。残さなければならない場合、ドキュメントは完全な TypeScript サポートのために tsx のようなサードパーティパッケージを指す。
-- プロジェクトは `paths` alias や古い JavaScript へのコンパイルといった tsconfig 機能に依存しているか。Node は tsconfig を無視するため、これらは動かなくなる。path alias については、`#` で始まる必要がある subpath import が最も近い組み込み代替である。
+- すべてのランタイムは、サポートされている LTS 系統（リリース表の 22、24、または 26）で、type stripping がデフォルトで有効な版（22.18 または 23.6 以降）か。
+- コードは JavaScript を生成する構文を必要とするか。例えば enum、ランタイム値を持つ名前空間、parameter property、インポートエイリアス、decorator。Node はこれらを拒否する。残さなければならない場合、ドキュメントは完全な TypeScript サポートのために tsx のようなサードパーティパッケージを指す。
+- プロジェクトは `paths` エイリアスや古い JavaScript へのコンパイルといった tsconfig 機能に依存しているか。Node は tsconfig を無視するため、これらは動かなくなる。path alias については、`#` で始まる必要がある subpath import が最も近い組み込み代替である。
 - コードは実行だけか（スクリプト、ビルドツール）、公開もするか。実行専用なら tsconfig の `noEmit` が合う。公開するコードはなお emit された `.js` が必要である。
 - 各ファイルはどのモジュールシステムを使うべきか。`.ts` ファイルは `.js` ファイルと同様に最も近い package.json の `type` フィールドに従い、`.mts` は常に ESM、`.cts` は常に CommonJS であり、Node はそれらを相互変換しない。
 
@@ -19,11 +19,11 @@ Node.js 22.18 以降では、素の `node file.ts` が型注釈を空白化し�
 
 - `node` の下で動く `.ts` ファイルにも型エラーがありうる。ランタイムは検査しないため、CI に `tsc` 実行を保て。
 - TypeScript 5.8 以降が、提案された設定について Node が勧める版である。
-- `type` キーワード無しの型の import は値の import として扱われ、ランタイムで失敗する。`verbatimModuleSyntax` はコンパイラに同じ規則を強制させる。
-- 消費者が strip するよう `.ts` ソースを同梱してパッケージを公開してはならない。Node は `node_modules` 内の TypeScript を処理しない。`--experimental-strip-private-modules` は `"private": true` とマークされたパッケージ（例えば monorepo workspace）についてのみ、かつローカル開発に限りこの制限を緩める。
+- `type` キーワード無しの型のインポートは値のインポートとして扱われ、ランタイムで失敗する。`verbatimModuleSyntax` はコンパイラに同じルールを強制させる。
+- 消費者が strip するよう `.ts` ソースを同梱してパッケージを公開してはならない。Node は `node_modules` 内の TypeScript を処理しない。`--experimental-strip-private-modules` は `"private": true` とマークされたパッケージ（例えば monorepo ワークスペース）についてのみ、かつローカル開発に限りこの制限を緩める。
 - `--experimental-transform-types` は Node 26.0.0 で削除されたため、enum や parameter property を動かす組み込みスイッチは無い。
 - `.tsx` ファイルはサポートされず、TypeScript 構文は REPL、`--check`、inspect では動かない。
-- 組み込みパーサは WebAssembly を必要とする。利用できない環境では、パースは `ERR_WEBASSEMBLY_NOT_SUPPORTED` で失敗し、フォールバックは無い。`--no-strip-types` で機能をオフにできる。
+- 組み込みパーサーは WebAssembly を必要とする。利用できない環境では、パースは `ERR_WEBASSEMBLY_NOT_SUPPORTED` で失敗し、フォールバックは無い。`--no-strip-types` で機能をオフにできる。
 
 ## Sources
 

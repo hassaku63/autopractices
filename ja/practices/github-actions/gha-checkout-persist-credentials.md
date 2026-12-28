@@ -5,17 +5,17 @@
 
 ## Claim
 
-デフォルトでは、`actions/checkout` は git の認証情報をディスクに残す。v6 より前では、checkout した repo の `.git/config` に置かれる。v6 以降では `$RUNNER_TEMP` 配下に置かれ、workspace の artifact に含めて持ち出してしまう可能性は下がる。それでも、後続の step が認証付きの git を必要としない限り、認証情報を残すのは望ましくない。その必要が実際になければ `persist-credentials: false` を設定する。必要がある場合は、選択が明示されるように `persist-credentials: true` を設定する。
+デフォルトでは、`actions/checkout` は git の認証情報をディスクに残す。v6 より前では、チェックアウトしたリポジトリの `.git/config` に置かれる。v6 以降では `$RUNNER_TEMP` 配下に置かれ、ワークスペースのアーティファクトに含めて持ち出してしまう可能性は下がる。それでも、後続のステップが認証付きの git を必要としない限り、認証情報を残すのは望ましくない。その必要が実際になければ `persist-credentials: false` を設定する。必要がある場合は、選択が明示されるように `persist-credentials: true` を設定する。
 
 ## Decision questions
 
-- job 内の後続の step で、`git push` や認証付きの `git fetch` のように、checkout の認証情報を必要とする認証付きの git を実行するものはあるか。
-- checkout は v6 より前のバージョンに固定されているか。その場合、認証情報は `.git/config` にあり、workspace を artifact としてアップロードすると漏えいするおそれがある。
+- ジョブ内の後続のステップで、`git push` や認証付きの `git fetch` のように、checkout の認証情報を必要とする認証付きの git を実行するものはあるか。
+- checkout は v6 より前のバージョンにピン留めされているか。その場合、認証情報は `.git/config` にあり、ワークスペースをアーティファクトとしてアップロードすると漏えいするおそれがある。
 - 認証情報が必要な場合、`persist-credentials: true` で明示されているか。
 
 ## Misuse and limits
 
-- zizmor 1.17.0 以降は、checkout v6+ に対してはこの finding を低い severity で報告する。これは、新しい保存場所によって漏えいのおそれが下がったという意味に読む。認証情報の保持をデフォルトで有効のままにしてよいという許可ではない。
+- zizmor 1.17.0 以降は、checkout v6+ に対してはこの検出結果を低い重大度で報告する。これは、新しい保存場所によって漏えいのおそれが下がったという意味に読む。認証情報の保持をデフォルトで有効のままにしてよいという許可ではない。
 
 ## Sources
 

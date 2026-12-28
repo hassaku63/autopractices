@@ -5,21 +5,21 @@
 
 ## Claim
 
-サーバーが認証情報をもはや知らないために passkey のサインインが失敗したとき、`PublicKeyCredential.signalUnknownCredential()` を呼び、passkey provider がそれを削除できるようにする。各サインインのあと、およびユーザーが passkey を削除したとき、そのユーザーの有効なすべての認証情報 ID を付けて `signalAllAcceptedCredentials()` を呼ぶ。username または display name の変更のあとには `signalCurrentUserDetails()` を呼ぶ。ユーザーがサインインしていないあいだは最初のメソッドだけを使う。完全な一覧はアカウントがいくつの passkey を持つかを明らかにするからである。各メソッドを feature-detect する。
+サーバーが認証情報をもはや知らないためにパスキーのサインインが失敗したとき、`PublicKeyCredential.signalUnknownCredential()` を呼び、パスキープロバイダーがそれを削除できるようにする。各サインインのあと、およびユーザーがパスキーを削除したとき、そのユーザーの有効なすべての認証情報 ID を付けて `signalAllAcceptedCredentials()` を呼ぶ。username または display name の変更のあとには `signalCurrentUserDetails()` を呼ぶ。ユーザーがサインインしていないあいだは最初のメソッドだけを使う。完全な一覧はアカウントがいくつのパスキーを持つかを明らかにするからである。各メソッドを feature-detect する。
 
 ## Decision questions
 
-- ユーザーはサーバー上で passkey を削除したり、username や display name を変えたりできるか。signal がなければ、password manager は削除済みの passkey を出し続け、それでのサインイン試行はすべて失敗する。名前変更のあとも古い名前を出し続ける。
+- ユーザーはサーバー上でパスキーを削除したり、username や display name を変えたりできるか。シグナルがなければ、password manager は削除済みのパスキーを出し続け、それでのサインイン試行はすべて失敗する。名前変更のあとも古い名前を出し続ける。
 - サインインのエンドポイントは、他の失敗と区別して、認証情報が見つからなかったこと（例えば 404）をブラウザに伝えるか。`signalUnknownCredential()` にはその区別と、`navigator.credentials.get()` から戻ってきた認証情報 ID が必要である。
 - 呼び出し時点でユーザーはサインインしているか。サインインしているときだけ、認証情報の完全な一覧またはユーザーの詳細を送る。サインイン前は、未知の単一の認証情報 ID だけを送る。
-- ブラウザはそのメソッドを公開しているか。この API は Baseline ではないため、呼ぶ前に各静的メソッドが存在するかを確認し、存在しなければ、password manager から手動で passkey を削除するようユーザーに求める方法にフォールバックする。
+- ブラウザはそのメソッドを公開しているか。この API は Baseline ではないため、呼ぶ前に各静的メソッドが存在するかを確認し、存在しなければ、password manager から手動でパスキーを削除するようユーザーに求める方法にフォールバックする。
 
 ## Misuse and limits
 
-- `signalAllAcceptedCredentials()` に不完全または空の一覧を渡してはならない。provider は一覧にないすべての passkey を隠すため、バグや失敗したデータベース照会で、ユーザーを passkey サインインから締め出してしまうおそれがある。隠された passkey は、後でその ID を含む呼び出しで戻ることがあるが、すべての provider がそれをサポートしているわけではない。
-- signal は要求であり、命令ではない。各 provider が扱い方を決める。Chrome の拡張ベースの provider は無視することがあり、Google Password Manager は、relying party が後で別の名前を送っても、ユーザーがそこで編集した名前を保つ。
-- signal が片付けるのはクライアント側だけである。サーバー上での認証情報の削除または名前変更が依然として source of truth であり、認証は provider が signal に従ったかどうかに依存してはならない。
-- サーバーが別の理由（ネットワークエラー、不正な署名）で検証に失敗しただけの認証情報に対して `signalUnknownCredential()` を呼ぶと、まだ動く passkey を削除し得る。サーバーにその認証情報 ID の記録がないときにだけ呼ぶ。
+- `signalAllAcceptedCredentials()` に不完全または空の一覧を渡してはならない。プロバイダーは一覧にないすべてのパスキーを隠すため、バグや失敗したデータベース照会で、ユーザーをパスキーサインインから締め出してしまうおそれがある。隠されたパスキーは、後でその ID を含む呼び出しで戻ることがあるが、すべてのプロバイダーがそれをサポートしているわけではない。
+- シグナルは要求であり、命令ではない。各プロバイダーが扱い方を決める。Chrome の拡張ベースのプロバイダーは無視することがあり、Google Password Manager は、relying party が後で別の名前を送っても、ユーザーがそこで編集した名前を保つ。
+- シグナルが片付けるのはクライアント側だけである。サーバー上での認証情報の削除または名前変更が依然として source of truth であり、認証はプロバイダーがシグナルに従ったかどうかに依存してはならない。
+- サーバーが別の理由（ネットワークエラー、不正な署名）で検証に失敗しただけの認証情報に対して `signalUnknownCredential()` を呼ぶと、まだ動くパスキーを削除し得る。サーバーにその認証情報 ID の記録がないときにだけ呼ぶ。
 
 ## Sources
 

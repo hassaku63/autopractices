@@ -8,13 +8,13 @@
 
 ## Context
 
-ADR 0002 は英語を唯一のソースとし、オーナーのために `ja/` の下に日本語を書く翻訳ジョブを求めている。ADR 0010 は、すべての LLM ジョブを夜間ウィンドウで、少量ずつ実行することを求めている。オーナーは翻訳を P6（ロードマップ #1）の一部として望んでいる。
+ADR 0002 は英語を唯一の原文とし、オーナーのために `ja/` の下に日本語を書く翻訳ジョブを求めている。ADR 0010 は、すべての LLM ジョブを夜間ウィンドウで、少量ずつ実行することを求めている。オーナーは翻訳を P6（ロードマップ #1）の一部として望んでいる。
 
 ## Decision
 
 - **Workflow.** `.github/workflows/translate.yml` は、夜間ウィンドウ（ADR 0010）で 1 晩に最大 1 回翻訳し、オンデマンドでも実行できる。モデルは Sonnet（`TRANSLATE_MODEL`）。以前の翻訳 pull request がまだ開いている間は、LLM の作業を行わない。
-- **What is translated.** `ja/`、`.github/`、`CLAUDE.md`、および `agents/japanese-terms.md`（翻訳者が従う日本語の語の一覧）を除く、追跡されているすべての Markdown ファイル。item は、frontmatter を除いたタイトルと本文として翻訳されるため、quote が翻訳されることはない（ADR 0003）。その後ジョブは、翻訳された本文の後に item の source を、frontmatter から、LLM を使わずに並べる。各 source のタイトル、URL、発行者を書かれたとおりに載せ、quote も日付も付けない（オーナーの決定、#239）。ドメインの README は、生成されるインデックスを除いて翻訳されるため、日付だけの更新で新しい翻訳が行われることはない。
-- **What changed.** 各 `ja/` ファイルは `<!-- autopractices:translation source=<path> hash=<16 hex> commit=<sha> -->` で始まる。hash は、翻訳される英語のテキストと、item の場合はその source の一覧に対するものであり、source が変われば item は再び翻訳されるが、日付が動いただけでは翻訳されない。hash が異なる場合、文書は再び翻訳される。
+- **What is translated.** `ja/`、`.github/`、`CLAUDE.md`、および `agents/japanese-terms.md`（翻訳者が従う日本語の語の一覧）を除く、追跡されているすべての Markdown ファイル。item は、frontmatter を除いたタイトルと本文として翻訳されるため、引用が翻訳されることはない（ADR 0003）。その後ジョブは、翻訳された本文の後に item の source を、frontmatter から、LLM を使わずに並べる。各 source のタイトル、URL、発行者を書かれたとおりに載せ、引用も日付も付けない（オーナーの決定、#239）。ドメインの README は、生成される索引を除いて翻訳されるため、日付だけの更新で新しい翻訳が行われることはない。
+- **What changed.** 各 `ja/` ファイルは `<!-- autopractices:translation source=<path> hash=<16 hex> commit=<sha> -->` で始まる。ハッシュは、翻訳される英語のテキストと、item の場合はその source の一覧に対するものであり、source が変われば item は再び翻訳されるが、日付が動いただけでは翻訳されない。ハッシュが異なる場合、文書は再び翻訳される。
 - **How much per night.** 1 晩につき最大 20,000 文字の原文を、決まった順序（README と AGENTS.md、次に `docs/`、`agents/`、`practices/`）で処理し、上限を超える文書は飛ばす。最初の文書は、それが上限より大きくても取り上げる。残りは次の晩に回すため、最初の全文の翻訳には数晩かかる。
 - **When the word list changes.** `agents/japanese-terms.md` の「Never write」列にある語を含む `ja/` ファイルも、変更された文書の後に、同じ夜間の上限の中で、再び翻訳される。以下の「Compare without an LLM」の 3 つの場合のどれかで新しい翻訳が失敗したときは、古い翻訳が残り、そのヘッダーの `terms=<8 hex>` が、試した語を記録する。ジョブは、その語か文書が変わるまで再び試さない（オーナーの決定、#815）。
 - **Check the meaning.** checker は、item verifier のモデル（ADR 0005）を使う、読み取り専用ツールの新しいセッションであり、各翻訳を原文と比較して修正を返す（`agents/translation-checker.md`）。スクリプトがそれを適用する。checker が結果を返さなかった場合（修正のない結果とは異なる）、その晩は何も公開しない。pull request には、文書ごとの修正の数を記す（オーナーの決定、#803）。

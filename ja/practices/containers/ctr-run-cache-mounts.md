@@ -5,21 +5,21 @@
 
 ## Claim
 
-パッケージをインストールする各 `RUN` ステップに、パッケージマネージャのキャッシュディレクトリへ `--mount=type=cache` を付ける。ビルドをまたいで残るので、再構築したレイヤは新規または変更されたパッケージだけを取得する。apt では、まず Docker の例にあるセットアップステップを実行する（`/etc/apt/apt.conf.d/docker-clean` を削除し、ダウンロードしたパッケージの保持を有効にする）。その後 `/var/cache/apt` と `/var/lib/apt` を `sharing=locked` でマウントする。キャッシュの中身が何であれ、ステップは正しく動くようにしておく。キャッシュマウントはその builder のローカルにしか残らないので、新しい CI builder では空の状態から始まる。
+パッケージをインストールする各 `RUN` ステップに、パッケージマネージャーのキャッシュディレクトリへ `--mount=type=cache` を付ける。ビルドをまたいで残るので、再構築したレイヤーは新規または変更されたパッケージだけを取得する。apt では、まず Docker の例にあるセットアップステップを実行する（`/etc/apt/apt.conf.d/docker-clean` を削除し、ダウンロードしたパッケージの保持を有効にする）。その後 `/var/cache/apt` と `/var/lib/apt` を `sharing=locked` でマウントする。キャッシュの中身が何であれ、ステップは正しく動くようにしておく。キャッシュマウントはその builder のローカルにしか残らないので、新しい CI builder では空の状態から始まる。
 
 ## Decision questions
 
-- Dockerfile 内の各パッケージマネージャはどこにキャッシュを置くか？ Docker の例では、npm は `/root/.npm`、Go は `/go/pkg/mod` と `/root/.cache/go-build`、pip は `/root/.cache/pip`、`bundle install` は `/root/.gem`、`dotnet restore` は `/root/.nuget/packages`、Composer は `/tmp/cache` を使う。不明なときは、Docker はビルドツール自身のドキュメントを参照するよう示している。
+- Dockerfile 内の各パッケージマネージャーはどこにキャッシュを置くか？ Docker の例では、npm は `/root/.npm`、Go は `/go/pkg/mod` と `/root/.cache/go-build`、pip は `/root/.cache/pip`、`bundle install` は `/root/.gem`、`dotnet restore` は `/root/.nuget/packages`、Composer は `/tmp/cache` を使う。不明なときは、Docker はビルドツール自身のドキュメントを参照するよう示している。
 - 同時にキャッシュを使える書き込み側は一つだけでなければならないか？ apt はそうなので、マウントに `sharing=locked` を使う。これにより二つ目のビルドは、一つ目のビルドがマウントを解放するまで待つ。代わりに `sharing=private` は、並行する書き込み側それぞれに別のディレクトリを与える。オプションなしだと `shared` になり、複数の書き込み側が同じキャッシュを一緒に使える。
 - apt について、Docker の例のセットアップステップが入っているか？ それより前の `RUN` で、`rm -f` により `/etc/apt/apt.conf.d/docker-clean` を削除し、`Binary::apt::APT::Keep-Downloaded-Packages "true";` を `/etc/apt/apt.conf.d/keep-cache` に書き込む。
 - 同じ `target` を持つ二つのマウントに別々のキャッシュが必要か？ 異なる `id` を付ける。なければ `target` パスが ID になる。
-- 毎回のビルドで新しい builder になるか。たとえばジョブごとに用意される CI runner か？ その場合、マウントは毎回空から始まる。Docker がそのような builder 向けに示す外部キャッシュは助けにならない。`--cache-to` はエクスポートするキャッシュからマウントを除き、`--cache-from` も戻さない。Docker のリファレンスは GitHub Actions 向けの回避策へのリンクを載せている。
+- 毎回のビルドで新しい builder になるか。たとえばジョブごとに用意される CI ランナーか？ その場合、マウントは毎回空から始まる。Docker がそのような builder 向けに示す外部キャッシュは助けにならない。`--cache-to` はエクスポートするキャッシュからマウントを除き、`--cache-from` も戻さない。Docker のリファレンスは GitHub Actions 向けの回避策へのリンクを載せている。
 
 ## Misuse and limits
 
 - マウントは速くするためだけに使う。どのステップも中身に依存してはならない。
-- マウントの中身は instruction cache を無効化しない。レイヤ再利用は、依然として命令とその入力ファイルで決まる。
-- オプションはパッケージマネージャごとに異なり、Docker は誤ったものが予期しない挙動を招き得ると警告している。apt が排他アクセスを必要とすることが Docker の例である。
+- マウントの中身は命令キャッシュを無効化しない。レイヤー再利用は、依然として命令とその入力ファイルで決まる。
+- オプションはパッケージマネージャーごとに異なり、Docker は誤ったものが予期しない挙動を招き得ると警告している。apt が排他アクセスを必要とすることが Docker の例である。
 - Docker の Rust の例は `CARGO_HOME` をマウントしたパスに設定する。この変数は Cargo がグローバル設定と認証情報を探す場所も決めるので、Cargo はそれらをキャッシュマウント内で探す。プロジェクト内の `.cargo/config.toml` は引き続き適用される。
 
 ## Sources

@@ -11,16 +11,16 @@
 
 - 依存先は `depends_on` の下にリストで名前だけ書かれているか。その短縮形は `condition: service_started` と同じ意味である。Compose はコンテナが起動されたことだけを確かめ、それ以上はしない。
 - 依存先は、動いていてもまだ役目を果たせないことがあるか。たとえば、リレーショナルデータベースが自身のサービスを起動している間がそうである。そのエントリを `condition: service_healthy` の長い形式に変える。
-- Compose が待つための health check を依存先は持っているか。イメージで `HEALTHCHECK` が定義されていれば、それで足りる。イメージにない、またはその値が合わないときは、Compose ファイルのサービスに `healthcheck` を設定する。Docker 自身の PostgreSQL の例は、テストとして `pg_isready` を使う。
+- Compose が待つためのヘルスチェックを依存先は持っているか。イメージで `HEALTHCHECK` が定義されていれば、それで足りる。イメージにない、またはその値が合わないときは、Compose ファイルのサービスに `healthcheck` を設定する。Docker 自身の PostgreSQL の例は、テストとして `pg_isready` を使う。
 - 依存先が先に最後まで実行され、正常終了している必要があるか。`condition: service_completed_successfully` を使う。
-- Compose 自体が依存先を再起動または更新するとき、たとえば `docker compose restart` を通じて、依存する側も再起動すべきか。エントリに `restart: true` を追加する。これは、死んだコンテナを container runtime が再起動する場合は対象外である。
+- Compose 自体が依存先を再起動または更新するとき、たとえば `docker compose restart` を通じて、依存する側も再起動すべきか。エントリに `restart: true` を追加する。これは、死んだコンテナをコンテナランタイムが再起動する場合は対象外である。
 - 依存する側は依存先なしで起動できるか。`required: false` では、依存先が起動されていない、または利用できないとき、Compose は警告するだけである。`required` は設定しない限り `true` である。
 
 ## Misuse and limits
 
 - `service_healthy` は依存先の `healthcheck` が通ったことを意味する。したがって、待つことでどこまで準備完了を保証できるかは、そのチェックが何を確かめるかで決まる。
 - `links`、`volumes_from`、または `network_mode: "service:..."` から来る順序づけも、準備完了は待たない。Docker は準備できた依存先を検出する手段として `condition` を文書化しており、それを提供するのは長い `depends_on` 構文だけである。
-- サービスは `depends_on` の下に他のサービスだけを列挙でき、Compose job は決して列挙できない。Jobs は異なる。サービスや他の jobs を待つことはでき、Docker Engine が起動した scheduled job ではその `depends_on` は無視される。
+- サービスは `depends_on` の下に他のサービスだけを列挙でき、Compose ジョブは決して列挙できない。ジョブは異なる。サービスや他のジョブを待つことはでき、Docker Engine が起動したスケジュール済みジョブではその `depends_on` は無視される。
 - Compose がサービスを削除するとき、依存する側をその依存先より先に削除する。
 
 ## Sources

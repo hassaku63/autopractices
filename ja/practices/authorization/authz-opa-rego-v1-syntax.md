@@ -5,22 +5,22 @@
 
 ## Claim
 
-OPA 1.0 以降、本体を持つ rule は `if` を使わなければならず、multi-value（partial set）の rule は `contains` を使わなければならない。キーワード `in` と `every` は import 不要であり、かつては strict モードだけで動いていたいくつかの検査が、いまはデフォルトで有効である。`allow { ... }` や `deny[msg] { ... }` のような旧形式の rule はコンパイルに失敗する。自前のポリシーを持つチームは、OPA を `--v0-compatible` で動かす代わりに移行すべきである。
+OPA 1.0 以降、本体を持つルールは `if` を使わなければならず、multi-value（partial set）のルールは `contains` を使わなければならない。キーワード `in` と `every` はインポート不要であり、かつては strict モードだけで動いていたいくつかの検査が、いまはデフォルトで有効である。`allow { ... }` や `deny[msg] { ... }` のような旧形式のルールはコンパイルに失敗する。自前のポリシーを持つチームは、OPA を `--v0-compatible` で動かす代わりに移行すべきである。
 
 ## Decision questions
 
-- どの OPA バージョンがポリシーを読み込むか。Rego v1 の規則は OPA 1.0 からデフォルトである。1.0 より前では、モジュールが `rego.v1` を import すると同じ制限を受ける。1.0 より前の OPA には、Rego v1 の bundle を生成・消費するための `--v1-compatible` フラグもある。
-- その rule は値の集合（例えば拒否メッセージの一覧）を生成する意図か。`deny contains msg if { ... }` と書く。単一の値か。`allow if { ... }` と書く。
+- どの OPA バージョンがポリシーを読み込むか。Rego v1 のルールは OPA 1.0 からデフォルトである。1.0 より前では、モジュールが `rego.v1` をインポートすると同じ制限を受ける。1.0 より前の OPA には、Rego v1 のバンドルを生成・消費するための `--v1-compatible` フラグもある。
+- そのルールは値の集合（例えば拒否メッセージの一覧）を生成する意図か。`deny contains msg if { ... }` と書く。単一の値か。`allow if { ... }` と書く。
 - 読み込む Rego を自分が制御するか、顧客またはテナントが供給するか。`--v0-compatible` が想定するのは後者だけである。プラットフォームが第三者の Rego を、より長期の移行のあいだ動かし続けられるようにするためである。それ以外は移行する。
 - 既存ポリシーを移行するか。OPA 1.0 以降のバイナリで、`opa check --v0-v1` を実行し、次に `opa check --v0-v1 --strict` を実行し、`opa fmt --write --v0-v1` で書き換え、最後に `regal lint` で終える。
-- コードは OPA を Go ライブラリとして埋め込んでいるか。OPA 1.0 は v0 のパッケージを非推奨とする。例えば `github.com/open-policy-agent/opa/v1/rego` のように、v1 のパッケージを import する。
+- コードは OPA を Go ライブラリとして埋め込んでいるか。OPA 1.0 は v0 のパッケージを非推奨とする。例えば `github.com/open-policy-agent/opa/v1/rego` のように、v1 のパッケージをインポートする。
 
 ## Misuse and limits
 
-- 古い partial set の rule に `if` を足すだけではいけない。`deny[msg] if { ... }` は `msg` をキーとするオブジェクトを作るのであって、集合を作るのではない。集合を意図するときは `contains` を使う。
-- 定数と、値だけを代入する rule、例えば `p := 1` には `if` は不要である。本体も値もない裸の参照、例えば `p.a` はもはや妥当ではない。代わりに `p contains "a"` と書く。
-- OPA 1.0 は重複する import と互いに shadow する import を拒否し、`input` または `data` と名付けた rule や変数を拒否し、`any`、`all`、`re_match` のような非推奨の built-in を取り除く。アップグレード前に `opa check --strict` を実行してこれらを見つける。
-- OPA v0.64.0 以降がビルドした bundle は、manifest に `rego_version` を記録し、消費する OPA はそれに従う。`--v1-compatible` フラグより優先する。producer と consumer が異なるバージョンで動くときは、まず producer を上げる。
+- 古い partial set のルールに `if` を足すだけではいけない。`deny[msg] if { ... }` は `msg` をキーとするオブジェクトを作るのであって、集合を作るのではない。集合を意図するときは `contains` を使う。
+- 定数と、値だけを代入するルール、例えば `p := 1` には `if` は不要である。本体も値もない裸の参照、例えば `p.a` はもはや妥当ではない。代わりに `p contains "a"` と書く。
+- OPA 1.0 は重複するインポートと互いに shadow するインポートを拒否し、`input` または `data` と名付けたルールや変数を拒否し、`any`、`all`、`re_match` のような非推奨の built-in を取り除く。アップグレード前に `opa check --strict` を実行してこれらを見つける。
+- OPA v0.64.0 以降がビルドしたバンドルは、マニフェストに `rego_version` を記録し、消費する OPA はそれに従う。`--v1-compatible` フラグより優先する。producer と consumer が異なるバージョンで動くときは、まず producer を上げる。
 
 ## Sources
 

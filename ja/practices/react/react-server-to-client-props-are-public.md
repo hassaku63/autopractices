@@ -5,7 +5,7 @@
 
 ## Claim
 
-Server Component が Client Component に渡す props は、client 境界向けにシリアライズされる。したがって、その中のすべてのフィールドをブラウザで読めるものとして扱う。Client Component が必要とする値だけを渡す。シークレットや private フィールドを含むレコード全体を渡さない。React の experimental な taint API は、その境界を越えてはならないオブジェクトや一意のシークレットに印を付けられる。ただし experimental であり、何を渡すかの選択の代わりにはならない。
+Server Component が Client Component に渡す props は、クライアント境界向けにシリアライズされる。したがって、その中のすべてのフィールドをブラウザで読めるものとして扱う。Client Component が必要とする値だけを渡す。シークレットや private フィールドを含むレコード全体を渡さない。React の experimental な taint API は、その境界を越えてはならないオブジェクトや一意のシークレットに印を付けられる。ただし experimental であり、何を渡すかの選択の代わりにはならない。
 
 ## Decision questions
 
@@ -16,7 +16,7 @@ Server Component が Client Component に渡す props は、client 境界向け�
 
 ## Misuse and limits
 
-- `'use client'` ページのシリアライズ規則は、どの prop 型が境界を越えられるかを定める。シリアライズ可能な値がすべてユーザーに見せて安全だとはしない。
+- `'use client'` ページのシリアライズルールは、どの prop 型が境界を越えられるかを定める。シリアライズ可能な値がすべてユーザーに見せて安全だとはしない。
 - taint されたオブジェクトのクローンや派生は、シークレットをなお保持する untainted な値を生みうる。taint のページは、派生値とクローンが自動的には保護されないと警告している。
 - Taint API は、experimental な React ビルド上の React Server Components でのみ利用可能であり、まだ stable release にはない。
 

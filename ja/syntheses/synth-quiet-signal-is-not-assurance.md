@@ -5,14 +5,14 @@
 
 ## Question and scope
 
-check、scan、alert、score、list が問題を何も報告しないとき、それは何を示すのか。引用する item は次の 5 つのドメインのものである。
+チェック、スキャン、アラート、スコア、一覧が問題を何も報告しないとき、それは何を示すのか。引用する item は次の 5 つのドメインのものである。
 - クラウドのセキュリティ体制（posture） (`cspm`)
-- agent harness の check (`harness-upkeep`)
+- エージェントの harness のチェック (`harness-upkeep`)
 - クラウドコスト (`finops`)
 - フロントエンドのビルド設定 (`frontend`)
 - 脆弱性のトリアージ (`secops`)
 
-2 つの `cspm` の item は「finding を隠しても、リスクを取り除いたことにはならない」と直接述べている。この原則のラベルは `stated` である。残り 3 つの原則については、引用するどの item も一般的な形では述べていない。各 item はそれぞれのドメインのシグナルについて同じ点を指摘している。そのため、これらの原則は `inferred` である。
+2 つの `cspm` の item は「検出結果を隠しても、リスクを取り除いたことにはならない」と直接述べている。この原則のラベルは `stated` である。残り 3 つの原則については、引用するどの item も一般的な形では述べていない。各 item はそれぞれのドメインのシグナルについて同じ点を指摘している。そのため、これらの原則は `inferred` である。
 
 ## Evidence
 
@@ -29,13 +29,13 @@ check、scan、alert、score、list が問題を何も報告しないとき、�
 
 | Item | 問題を報告しないシグナル | 見えないもの |
 |---|---|---|
-| `cspm-iac-scan-misses-drift` | CI の IaC scan で問題が検出されない | 後からコンソール、CLI、その他のツールで加えられた変更。デプロイ済みの状態 |
-| `cspm-iac-scan-misses-drift` | CloudFormation stack が `IN_SYNC` と報告される | テンプレート自体が安全かどうか。drift 検出が確認しないリソースタイプとプロパティ。サービスのデフォルトのままのプロパティ。どの stack にも属さず手作業で作られたリソース |
+| `cspm-iac-scan-misses-drift` | CI の IaC スキャンで問題が検出されない | 後からコンソール、CLI、その他のツールで加えられた変更。デプロイ済みの状態 |
+| `cspm-iac-scan-misses-drift` | CloudFormation スタックが `IN_SYNC` と報告される | テンプレート自体が安全かどうか。drift 検出が確認しないリソースタイプとプロパティ。サービスのデフォルトのままのプロパティ。どのスタックにも属さず手作業で作られたリソース |
 | `finops-budget-alerts-not-anomaly` | 予算アラートがない | すべてのしきい値を下回り続ける急増。しきい値は期間全体で積み上がった支出に適用されるため |
 | `fe-vite8-rolldown-config` | ビルドが引き続き通る | 非推奨のオプション名。削除されるまで互換レイヤーが隠す |
 | `secops-prioritize-kev-epss-not-cvss-base` | KEV catalog に載っていない | 悪用されている欠陥のうち、CVE ID、CISA に届いた信頼できる証拠、明確な対処方法のいずれかを欠くもの |
-| `cspm-prioritize-by-exposure` | attack exposure score がゼロ、またはスコアがない | 内部犯、ゼロデイの欠陥、サードパーティのインフラ。サポート対象外のリソースタイプ。前回の実行より新しい finding |
-| `cspm-enable-posture-org-wide` | セキュリティ体制の finding が少ない、または空 | 有効化のスコープ外のアカウント、リージョン、リソースデータ (project レベルの Security Command Center。アカウント、リージョン、Config を完全には網羅していない Security Hub CSPM) |
+| `cspm-prioritize-by-exposure` | attack exposure score がゼロ、またはスコアがない | 内部犯、ゼロデイの欠陥、サードパーティのインフラ。サポート対象外のリソースタイプ。前回の実行より新しい検出結果 |
+| `cspm-enable-posture-org-wide` | セキュリティ体制の検出結果が少ない、または空 | 有効化のスコープ外のアカウント、リージョン、リソースデータ (プロジェクトレベルの Security Command Center。アカウント、リージョン、Config を完全には網羅していない Security Hub CSPM) |
 
 問題が報告されないことを安心の根拠とする前に問うべきことは、そのシグナルは何を見ていて、何がその外にあるのか、である。
 
@@ -44,26 +44,26 @@ check、scan、alert、score、list が問題を何も報告しないとき、�
 - ラベル: inferred
 - Item: `harness-prove-checks-fail`, `cspm-iac-scan-misses-drift`, `cspm-enable-posture-org-wide`
 
-`harness-prove-checks-fail` は、一度も問題を検出したところを見たことがない check は、誤った安心を与えると述べている。一度も何もブロックせず、指摘もしていない check については、そもそも動いているとどうしてわかるのかを問う。check に頼る前に、意図的に壊したケースと正しいケースで 1 回ずつ実行することを求めている。
+`harness-prove-checks-fail` は、一度も問題を検出したところを見たことがないチェックは、誤った安心を与えると述べている。一度も何もブロックせず、指摘もしていないチェックについては、そもそも動いているとどうしてわかるのかを問う。チェックに頼る前に、意図的に壊したケースと正しいケースで 1 回ずつ実行することを求めている。
 
-`cspm-iac-scan-misses-drift` は、scan が対象を見ていないために何も報告しない具体例を 2 つ挙げている。
-- Trivy の `image`、`fs`、`repo` サブコマンドは、`--scanners misconfig` を渡さない限り misconfiguration の check を飛ばす。
-- CloudFormation の drift 検出は、サポートしないリソースタイプを飛ばし (`NOT_CHECKED` と報告される)、一部のプロパティは比較しない。drift 検出をサポートするリソースを持たない stack でも `IN_SYNC` になる。
+`cspm-iac-scan-misses-drift` は、スキャンが対象を見ていないために何も報告しない具体例を 2 つ挙げている。
+- Trivy の `image`、`fs`、`repo` サブコマンドは、`--scanners misconfig` を渡さない限り misconfiguration のチェックを飛ばす。
+- CloudFormation の drift 検出は、サポートしないリソースタイプを飛ばし (`NOT_CHECKED` と報告される)、一部のプロパティは比較しない。drift 検出をサポートするリソースを持たないスタックでも `IN_SYNC` になる。
 
-`cspm-enable-posture-org-wide` は、中央で有効化しただけでは、各 finding の種類が生成できるとは確認できないと述べている。finding を組織全体のものとして扱う前に、アカウントとリージョンの網羅状況と、check が必要なリソースデータを受け取っているか (たとえば AWS Config の記録) を確認する。ローカルの自動有効化は、現在のリージョンの新しいアカウントしか対象にしないことがある。既存のアカウントと他のリージョンは別に確認する必要がある。
+`cspm-enable-posture-org-wide` は、中央で有効化しただけでは、各検出結果の種類が生成できるとは確認できないと述べている。検出結果を組織全体のものとして扱う前に、アカウントとリージョンの網羅状況と、チェックが必要なリソースデータを受け取っているか (たとえば AWS Config の記録) を確認する。ローカルの自動有効化は、現在のリージョンの新しいアカウントしか対象にしないことがある。既存のアカウントと他のリージョンは別に確認する必要がある。
 
-これらの item では、何も報告されない結果は、check が対象に対して一度も実行されなかったか、必要なデータを受け取らなかったことを意味する場合がある。
+これらの item では、何も報告されない結果は、チェックが対象に対して一度も実行されなかったか、必要なデータを受け取らなかったことを意味する場合がある。
 
 ### Hiding a finding is not removing the risk
 
 - ラベル: stated
 - Item: `cspm-suppress-with-expiry`, `cspm-prioritize-by-exposure`
 
-`cspm-suppress-with-expiry` は、ミュートしてもリスクはなくならないと述べている。Security Command Center では、ミュートされた finding も生成され続け、デフォルトの表示から隠されるだけである。また、pipeline を成功させるために agent が check をグローバルなスキップリストに追加した場合、問題を隠しただけで、直してはいないとも述べている。
+`cspm-suppress-with-expiry` は、ミュートしてもリスクはなくならないと述べている。Security Command Center では、ミュートされた検出結果も生成され続け、デフォルトの表示から隠されるだけである。また、パイプラインを成功させるためにエージェントがチェックをグローバルなスキップリストに追加した場合、問題を隠しただけで、直してはいないとも述べている。
 
-`cspm-prioritize-by-exposure` は、Security Command Center では、ミュートされた脆弱性の finding は悪用できないものとして扱われると警告している。そのため、まだ悪用できる finding をミュートすると、実在する攻撃経路が順位付けから隠れる。
+`cspm-prioritize-by-exposure` は、Security Command Center では、ミュートされた脆弱性の検出結果は悪用できないものとして扱われると警告している。そのため、まだ悪用できる検出結果をミュートすると、実在する攻撃経路が順位付けから隠れる。
 
-finding をミュートしたり抑制したりしても、もとになる状態はそのまま残る。
+検出結果をミュートしたり抑制したりしても、もとになる状態はそのまま残る。
 
 ### Cover a known blind spot by adding a second signal that sees it, and keep the first
 
@@ -71,9 +71,9 @@ finding をミュートしたり抑制したりしても、もとになる状態
 - Item: `cspm-iac-scan-misses-drift`, `finops-budget-alerts-not-anomaly`, `secops-prioritize-kev-epss-not-cvss-base`
 
 これらの item はいずれも、範囲の狭いシグナルに別のシグナルを組み合わせ、最初のシグナルは残すように述べている。
-- `cspm-iac-scan-misses-drift`: CSPM（クラウドセキュリティ体制管理）と drift 検出で、稼働中のアカウントも確認する。IaC scan をどちらかで置き換えてはならない。デプロイ前にテンプレートをルールと照合するのは scan の役割だからである。
+- `cspm-iac-scan-misses-drift`: CSPM（クラウドセキュリティ体制管理）と drift 検出で、稼働中のアカウントも確認する。IaC スキャンをどちらかで置き換えてはならない。デプロイ前にテンプレートをルールと照合するのはスキャンの役割だからである。
 - `finops-budget-alerts-not-anomaly`: サービス、タグ、ワークロードごとの異常検知を追加する。item は、これは予算を削除するという意味ではないと述べている。予算は計画に引き続き役立つ。
-- `secops-prioritize-kev-epss-not-cvss-base`: KEV のエントリを最優先にし、EPSS を severity と併用する。item は、これは CVSS を無視するという意味ではないと述べている。また、FIRST が EPSS を CVSS や KEV と組み合わせるものとして文書化していることも指摘している。
+- `secops-prioritize-kev-epss-not-cvss-base`: KEV のエントリを最優先にし、EPSS を重大度と併用する。item は、これは CVSS を無視するという意味ではないと述べている。また、FIRST が EPSS を CVSS や KEV と組み合わせるものとして文書化していることも指摘している。
 
 この 3 つの item では、ある死角を別の死角と交換するのではなく、違うものを見るシグナルを追加して抜けを狭めている。追加するシグナルにも限界がある。"A quiet signal is not evidence about what its mechanism does not look at" では、drift 検出の `IN_SYNC` と KEV catalog の死角を挙げている。2 つ目のシグナルで対応がすべて済むわけでもない。`finops-budget-alerts-not-anomaly` は、異常検知のアラートは支出の上限ではなく、対応を担当する人がいて初めて機能すると指摘している。`cspm-iac-scan-misses-drift` は、報告された drift は解消しなければならないと述べている。
 
@@ -81,16 +81,16 @@ finding をミュートしたり抑制したりしても、もとになる状態
 
 - このシグナルは何を、何と比較しているのか。例: ファイルとルール、稼働中のリソースとテンプレート、期間の支出と目標値、CVE と catalog。
 - 設計上、何が視野の外にあるのか。例: 未確認と報告されるリソース、サポートしないリソースタイプ、モデルが前提とする攻撃の起点、エントリが掲載されるために必要な条件。
-- その check が問題を検出するところを、これまでに見たことがあるか。必ず検出すべき既知の悪いケースと、通すべき既知の良いケースがあるか。
-- その check は、この対象に対して実際に有効になっているか。例: 指定しないと misconfiguration の check を飛ばす scanner のサブコマンド。組織全体を対象とするはずの CSPM 製品では、どのアカウントとリージョンがスコープに入っていて、check は必要なリソースデータを受け取っているか。
+- そのチェックが問題を検出するところを、これまでに見たことがあるか。必ず検出すべき既知の悪いケースと、通すべき既知の良いケースがあるか。
+- そのチェックは、この対象に対して実際に有効になっているか。例: 指定しないと misconfiguration のチェックを飛ばすスキャナーのサブコマンド。組織全体を対象とするはずの CSPM 製品では、どのアカウントとリージョンがスコープに入っていて、チェックは必要なリソースデータを受け取っているか。
 - シグナルに既知の死角があるなら、どの 2 つ目のシグナルがそれを見るのか。例: CSPM や drift 検出、異常検知、KEV と EPSS。
-- 結果を報告するとき、どのシグナルを確認したかを報告に書いているか。`cspm-iac-scan-misses-drift` は、IaC ファイルとアカウントのどちらを確認したかを述べるよう agent に求めている。
-- finding を抑制する必要があるとき、`cspm-suppress-with-expiry` が述べるように、抑制はその finding に限定され、理由と有効期限が付いているか。
+- 結果を報告するとき、どのシグナルを確認したかを報告に書いているか。`cspm-iac-scan-misses-drift` は、IaC ファイルとアカウントのどちらを確認したかを述べるようエージェントに求めている。
+- 検出結果を抑制する必要があるとき、`cspm-suppress-with-expiry` が述べるように、抑制はその検出結果に限定され、理由と有効期限が付いているか。
 
 ## What cannot be said
 
 - `stated` の原則を除き、引用するどの item も、これらの原則を一般的な形では述べていない。各原則は、その下に挙げた item に共通する傾向であり、それらの item が示す限りでしか成り立たない。
-- item が扱うのは 5 つのドメインである。テストスイート全般、サービスや稼働の監視、code review など、他の種類のシグナルに対して原則を確かめてはいない。
+- item が扱うのは 5 つのドメインである。テストスイート全般、サービスや稼働の監視、コードレビューなど、他の種類のシグナルに対して原則を確かめてはいない。
 - item は、問題を報告しないシグナルが実際の問題をどのくらいの頻度で隠すかを述べていない。この synthesis は、頻度についても、どのシグナルがより信頼できるかについても主張しない。
-- 2 つ目のシグナルに関する原則は、3 つの item に基づく。repository の他の item はこの原則について調べていない。
+- 2 つ目のシグナルに関する原則は、3 つの item に基づく。リポジトリの他の item はこの原則について調べていない。
 - ツール固有の詳細 (Trivy、CloudFormation、Security Command Center、Vite) は、引用する item の記述どおりである。これらは例であり、ツールの網羅的な調査ではない。

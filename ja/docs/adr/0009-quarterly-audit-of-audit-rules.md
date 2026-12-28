@@ -8,23 +8,23 @@
 
 ## Context
 
-`AGENTS.md` は一部の規則に `[audit]` を付けている。source を開かずに検証日を付けない、文書には現在の状態だけを書く、各事実は 1 か所に書く、使われていないものは削除する、の 4 つである。レビューで見つかる違反もあるが、リポジトリ全体にわたってそれらを確認する仕組みはない。多くはパターンの一致ではなく、読むことが必要である。P5（#51、第 3 部、オーナーがそこで決定した内容）は、四半期ごとに読み取り専用の LLM セッションを行うことを求めている。
+`AGENTS.md` は一部のルールに `[audit]` を付けている。source を開かずに検証日を付けない、文書には現在の状態だけを書く、各事実は 1 か所に書く、使われていないものは削除する、の 4 つである。レビューで見つかる違反もあるが、リポジトリ全体にわたってそれらを確認する仕組みはない。多くはパターンの一致ではなく、読むことが必要である。P5（#51、第 3 部、オーナーがそこで決定した内容）は、四半期ごとに読み取り専用の LLM セッションを行うことを求めている。
 
 ## Decision
 
 - **Workflow.** `.github/workflows/audit.yml` は、1 月、4 月、7 月、10 月の 3 日に、夜間ウィンドウ（ADR 0010）で実行され、オンデマンドでも実行できる。モデルは、auditor には Sonnet（`AUDIT_MODEL`）、日本語 auditor には item verifier のモデル（ADR 0005）を使う。
-- **Collect without an LLM.** `scripts/audit.py prepare` は、直近 92 日間にマージされた pull request のうち、item の `verified_at` または `retrieved_at` の行を変更したものを、その本文と変更された行とともに列挙する。また、文書（`scripts/audit.py` の `documents()` が列挙するファイル）、workflow、`github-actions` の item、`writing` の item も列挙する。日本語 auditor のためには、翻訳から 12 件を無作為に抽出し、同じ 92 日間に workflow とオーナーのセッションが投稿した日本語の要約を、新しいものから、サイズの上限（`scripts/audit.py` の `MAX_SUMMARY_CHARS`）まで集める。
-- **Audit.** auditor（`agents/auditor.md`）は、読み取り専用のファイルツールを持ち、シェルもネットワークツールも持たない。finding を JSON（`schema/agent-audit.schema.json`）で返す。規則は次の 5 つである。
+- **Collect without an LLM.** `scripts/audit.py prepare` は、直近 92 日間にマージされた pull request のうち、item の `verified_at` または `retrieved_at` の行を変更したものを、その本文と変更された行とともに列挙する。また、文書（`scripts/audit.py` の `documents()` が列挙するファイル）、ワークフロー、`github-actions` の item、`writing` の item も列挙する。日本語 auditor のためには、翻訳から 12 件を無作為に抽出し、同じ 92 日間にワークフローとオーナーのセッションが投稿した日本語の要約を、新しいものから、サイズの上限（`scripts/audit.py` の `MAX_SUMMARY_CHARS`）まで集める。
+- **Audit.** auditor（`agents/auditor.md`）は、読み取り専用のファイルツールを持ち、シェルもネットワークツールも持たない。finding を JSON（`schema/agent-audit.schema.json`）で返す。ルールは次の 5 つである。
   - `verified-without-fetch`: 変更された日付のうち、その source を pull request の本文が開いたものとして挙げていないもの
   - `history-or-plan`: 過去のこと、または後の作業について述べている文書の一節
   - `duplicate-fact`: リンクせずに 2 つの文書に書き出されている事実
-  - `workflow-practice`: `github-actions` の item に反している workflow
+  - `workflow-practice`: `github-actions` の item に反しているワークフロー
   - `writing-practice`: それに適用される `writing` の item に反している文書の一節（オーナーの決定、#506）
-- **Audit the Japanese terms.** 2 つ目のセッションである日本語 auditor（`agents/japanese-auditor.md`）は、同じツールと同じ出力スキーマを持ち、規則は `japanese-terms` の 1 つだけである。対象は、日本語のエンジニアが使わない用語、1 つの英語の用語に複数の日本語表記があること、`agents/japanese-terms.md` の行のうち、何にも使われていないもの、または従えないものである。返す finding は最大 1 件で、その一覧の変更を提案する。これを分けているのは、最初のセッションがすでにすべての文書を読んでいること、そして翻訳者自身のモデルは、自分が作り出した語に気づきにくいことによる（オーナーの決定、#816）。
-- **Publish without an LLM.** `issues: write` を持つ別のジョブが、finding ごとに 1 つの `harness` issue を、規則と場所をキーとして開く（`<!-- autopractices:audit=<rule>:<location> -->`）。1 回の実行で新規は最大 3 件で、日本語の用語に関するものを最初に開くため、上限でそれが落とされることはない。issue がまだ開いている finding は、再び開かない。
+- **Audit the Japanese terms.** 2 つ目のセッションである日本語 auditor（`agents/japanese-auditor.md`）は、同じツールと同じ出力スキーマを持ち、ルールは `japanese-terms` の 1 つだけである。対象は、日本語のエンジニアが使わない用語、1 つの英語の用語に複数の日本語表記があること、`agents/japanese-terms.md` の行のうち、何にも使われていないもの、または従えないものである。返す finding は最大 1 件で、その一覧の変更を提案する。これを分けているのは、最初のセッションがすでにすべての文書を読んでいること、そして翻訳者自身のモデルは、自分が作り出した語に気づきにくいことによる（オーナーの決定、#816）。
+- **Publish without an LLM.** `issues: write` を持つ別のジョブが、finding ごとに 1 つの `harness` issue を、ルールと場所をキーとして開く（`<!-- autopractices:audit=<rule>:<location> -->`）。1 回の実行で新規は最大 3 件で、日本語の用語に関するものを最初に開くため、上限でそれが落とされることはない。issue がまだ開いている finding は、再び開かない。
 - **No automatic closing.** LLM の finding は実行ごとに現れたり消えたりしうるため、オーナーが各 issue を閉じる。修正された場合と、誤りだった場合はその理由を添えて閉じる。
-- **Counted.** 月次のヘルスレポート（ADR 0008）は、規則ごとに開かれた audit issue の数を数える。したがって、何も見つけない audit の規則は、他のチェックと同じように疑問視される。
-- `[audit]` の規則「使われていない規則、チェック、文書は削除することを優先する」は、この audit ではなく、ヘルスレポートの未使用チェックの finding が担う。
+- **Counted.** 月次のヘルスレポート（ADR 0008）は、ルールごとに開かれた audit issue の数を数える。したがって、何も見つけない audit のルールは、他の check と同じように疑問視される。
+- `[audit]` のルール「使われていないルール、check、文書は削除することを優先する」は、この audit ではなく、ヘルスレポートの未使用の check の finding が担う。
 
 ## Consequences
 

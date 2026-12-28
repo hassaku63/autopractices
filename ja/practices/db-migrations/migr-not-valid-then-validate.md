@@ -5,20 +5,20 @@
 
 ## Claim
 
-PostgreSQL では、外部キー、CHECK、または not-null 制約を追加すると、通常は既存行の検査のためにテーブル全体を走査し、そのコマンドが commit するまでテーブルは他の書き込みを受け付けない。代わりに制約を `NOT VALID` で追加する。走査を省略し、新規の insert と update には適用され、すぐ commit できる。その後、別コマンドとして `VALIDATE CONSTRAINT` を実行する。これは SHARE UPDATE EXCLUSIVE ロックだけをテーブルに保持しながら既存行を検査する。
+PostgreSQL では、外部キー、CHECK、または not-null 制約を追加すると、通常は既存行の検査のためにテーブル全体をスキャンし、そのコマンドがコミットするまでテーブルは他の書き込みを受け付けない。代わりに制約を `NOT VALID` で追加する。スキャンを省略し、新規の insert と update には適用され、すぐコミットできる。その後、別コマンドとして `VALIDATE CONSTRAINT` を実行する。これは SHARE UPDATE EXCLUSIVE ロックだけをテーブルに保持しながら既存行を検査する。
 
 ## Decision questions
 
-- テーブルは大きいか、あるいは繁忙か。ドキュメントは、大規模テーブルでの検証走査が他の更新を待たせたまま長時間かかり得ると警告している。それが二段階形式の対象である。
+- テーブルは大きいか、あるいは繁忙か。ドキュメントは、大規模テーブルでの検証スキャンが他の更新を待たせたまま長時間かかり得ると警告している。それが二段階形式の対象である。
 - 制約は外部キー、CHECK、または not-null 制約か。`NOT VALID` は現時点でこれら三種のみに許可されている。
 - 外部キーか。追加時はテーブルと参照先テーブルの両方に SHARE ROW EXCLUSIVE ロックを取り、検証時も参照先テーブルに ROW SHARE ロックを取る。
 - テーブルはすでにルールを破る行を持っているか。`NOT VALID` 制約は新しい違反を止めるので、既存の違反は `VALIDATE CONSTRAINT` が成功するまで時間をかけて直せばよい。
-- 大きな列を `SET NOT NULL` で `NOT NULL` にしているか。有効な CHECK 制約がすでに NULL が存在しないことを証明していない限り、テーブル全体を走査する。`CHECK (col IS NOT NULL) NOT VALID` を追加して検証し、その後 `SET NOT NULL` を実行すると、PostgreSQL はその走査を省略できる。
+- 大きな列を `SET NOT NULL` で `NOT NULL` にしているか。有効な CHECK 制約がすでに NULL が存在しないことを証明していない限り、テーブル全体をスキャンする。`CHECK (col IS NOT NULL) NOT VALID` を追加して検証し、その後 `SET NOT NULL` を実行すると、PostgreSQL はそのスキャンを省略できる。
 
 ## Misuse and limits
 
 - 最初のステップで止めないこと。制約が検証されるまで、データベースはそれがテーブルのすべての行で成り立つとは仮定しない。
-- `ADD CONSTRAINT` が commit した後に `VALIDATE CONSTRAINT` を実行する。`ADD CONSTRAINT` が取るロックはその commit まで続くので、同じトランザクション内で検証すると長いロックが戻ってくる。
+- `ADD CONSTRAINT` がコミットした後に `VALIDATE CONSTRAINT` を実行する。`ADD CONSTRAINT` が取るロックはそのコミットまで続くので、同じトランザクション内で検証すると長いロックが戻ってくる。
 - 最初のステップは短いがロックフリーではない。制約追加のほとんどの形式は依然として ACCESS EXCLUSIVE ロックを取り、外部キーの追加は SHARE ROW EXCLUSIVE ロックを取る。
 - `NOT VALID` は UNIQUE または PRIMARY KEY 制約には適用されない。それらについては、同じページが `CREATE UNIQUE INDEX CONCURRENTLY` でインデックスを構築し、その後制約を `USING INDEX` で追加する方法を述べている。
 - `VALIDATE CONSTRAINT` は `NOT ENFORCED` に設定された制約に対してエラーを出す。

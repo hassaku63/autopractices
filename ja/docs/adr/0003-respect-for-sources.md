@@ -10,28 +10,28 @@
 
 このリポジトリは公開されている。他者の文書を自動的に読み、そこから短い引用を公開する。取得のしかたも公開のしかたも、サイトと権利者を尊重するものでなければならない。
 
-法的な判断はオーナーが行う。agent は行わない。
+法的な判断はオーナーが行う。エージェントは行わない。
 
 ## Decision
 
 ### Fetching
 
-- source のためにネットワークへアクセスするのは、決定的な fetch ジョブ 1 つだけである。このジョブが取得したテキストをファイルとして agent に渡す。agent のジョブにはネットワークアクセスがない。
+- source のためにネットワークへアクセスするのは、決定的な fetch ジョブ 1 つだけである。このジョブが取得したテキストをファイルとしてエージェントに渡す。エージェントのジョブにはネットワークアクセスがない。
 - 機械向けのチャネルを優先する。RSS と Atom、GitHub API、`llms.txt` である。HTML ページを取得するのは、そのようなチャネルがない場合だけにする。
 - robots.txt（RFC 9309）に従う。許可されていない URL は取得しない。避けるべき失敗は、許可されていない URL を許可されているものとして扱うことである。robots.txt が複数の読み方をできる場合は、すべての読み方が許可するものだけを取得し、さらに 2 つ目の独立したパーサーも許可する場合に限る。401、403、407、429 を返す robots.txt、パースの上限より大きい robots.txt、読めない robots.txt は、サイト全体を拒否するものとして扱う（オーナーの決定、#436）。サイトが AI での利用やテキスト・データマイニングへのオプトアウトを示している場合（例: TDMRep、または draft-romm-aipref-contentsignals に基づく、このリポジトリのグループに対する robots.txt の `Content-Signal` の `ai-input=no`。#413）は、自動的に取得しない。
-- fetcher を名乗る。User-Agent には、名前、目的、このリポジトリの URL を含める。`autopractices-fetcher/0.1 (AI input only; +https://github.com/hassaku63/autopractices)` である。個人のメールアドレスは含めない。この fetcher は、このリポジトリの AI agent にテキストを渡す目的だけに使う。したがって、AI 専用の user agent で、かつ robots.txt が許可している場合に AI 目的の bot を認める規約（例: Cloudflare の規約、#394）は、robots.txt と content signal に従うことで満たされる（オーナーの決定、#413）。
+- fetcher を名乗る。User-Agent には、名前、目的、このリポジトリの URL を含める。`autopractices-fetcher/0.1 (AI input only; +https://github.com/hassaku63/autopractices)` である。個人のメールアドレスは含めない。この fetcher は、このリポジトリの AI エージェントにテキストを渡す目的だけに使う。したがって、AI 専用の user agent で、かつ robots.txt が許可している場合に AI 目的の bot を認める規約（例: Cloudflare の規約、#394）は、robots.txt と content signal に従うことで満たされる（オーナーの決定、#413）。
 - 負荷を低く保つ。ホストごとに接続は 1 つ、リクエストの間に待ち時間を置き、条件付きリクエスト（ETag、Last-Modified）を使う。429 または 503 のときは `Retry-After` に従う。失敗が繰り返された場合は、次の実行までその source を飛ばす。
-- 拒否を回避しない。401、403、ログイン、paywall、bot チャレンジは "not fetchable" として記録する。User-Agent を偽ったり、ヘッドレスブラウザを使ったりして突破しない。その source が必要なら、オーナーが手作業で確認する。
+- 拒否を回避しない。401、403、ログイン、ペイウォール、bot チャレンジは "not fetchable" として記録する。User-Agent を偽ったり、ヘッドレスブラウザを使ったりして突破しない。その source が必要なら、オーナーが手作業で確認する。
 - 利用規約が自動取得を禁じているサイトからは、自動的に取得しない。
 - 取得した後で source が対象外だと判明した場合（その規約が自動アクセスを禁じている、その robots.txt が私たちを禁止している、またはオーナーが拒否した場合）は、その source から取得したすべてのコピー（作業領域、キャッシュ）と、それをもとに書いたすべての記述を直ちに削除する。それを引用している item から取り除き、それだけに基づく記述を取り除き、その source に claim が基づく item は廃止する。削除した内容は issue または pull request に記録する（オーナーの決定、#394 と #420）。
 - サイトの `llms.txt` は AI の読み手向けの入口であり、優先されるチャネルだが、そのサイトの規約より優先されることはない。規約が自動アクセスを制限している場合は、`llms.txt` 経由でもそれ以外でも、そのサイトを自動的に取得しない（オーナーの決定、#241）。
-- サイトごとの規則（オーナーの決定、#77 と #241）は、サイト台帳 `sources/sites.yaml` に記録する。台帳には、オーナーが規約を判断したホストごとに 1 エントリがあり、判定（`allowed`、一部のパスのみの場合もある、または `refused`）、理由、決定が行われた issue を記す。`scripts/fetcher.py` はすべてのホップで台帳を適用し、特定のサイトをコードに埋め込まない。エントリのないホストは、この ADR の残りの規則に従って取得する。規則は次のとおり。
-  - GitHub: GitHub Docs API（`docs.github.com/api/...`。docs.github.com/llms.txt が LLM や自動化ツール向けの方法として挙げている）と、github.blog のフィードだけを使う。GitHub の HTML、リリースフィード、raw ファイル、REST API の内容、GitHub Pages サイト（`*.github.io`）は使わない。ただし `google.github.io/styleguide/` 以下の Google スタイルガイドは例外とする（オーナーの決定、#389: GitHub 利用規約 D.8 と Pages の規約は、公開コンテンツを第三者が読むことを妨げていない。別の `github.io` サイトを求める後日の要望も同じ方法で判断する）。`pinned` チェックは、REST API を通じて、pin された GitHub リポジトリのコミットメタデータ（ファイルの内容ではない）を読んでよい。エントリのページが github.blog にある場合、そのテキストはフィードから取る。
+- サイトごとのルール（オーナーの決定、#77 と #241）は、サイト台帳 `sources/sites.yaml` に記録する。台帳には、オーナーが規約を判断したホストごとに 1 エントリがあり、判定（`allowed`、一部のパスのみの場合もある、または `refused`）、理由、決定が行われた issue を記す。`scripts/fetcher.py` はすべてのホップで台帳を適用し、特定のサイトをコードに埋め込まない。エントリのないホストは、この ADR の残りのルールに従って取得する。ルールは次のとおり。
+  - GitHub: GitHub Docs API（`docs.github.com/api/...`。docs.github.com/llms.txt が LLM や自動化ツール向けの方法として挙げている）と、github.blog のフィードだけを使う。GitHub の HTML、リリースフィード、raw ファイル、REST API の内容、GitHub Pages サイト（`*.github.io`）は使わない。ただし `google.github.io/styleguide/` 以下の Google スタイルガイドは例外とする（オーナーの決定、#389: GitHub 利用規約 D.8 と Pages の規約は、公開コンテンツを第三者が読むことを妨げていない。別の `github.io` サイトを求める後日の要望も同じ方法で判断する）。`pinned` check は、REST API を通じて、ピン留めされた GitHub リポジトリのコミットメタデータ（ファイルの内容ではない）を読んでよい。エントリのページが github.blog にある場合、そのテキストはフィードから取る。
   - Docker: docs.docker.com/llms.txt と llms-full.txt が挙げる Markdown URL だけを使う。Docker 利用規約は、Docker が許可する場合を除いて自動アクセスを禁じている。そして Docker の `llms.txt` は、これらの URL を一括取り込みとオフラインのインデックス作成のために提供している。これはサイト固有の許可である（オーナーの決定、#241）。
-  - AWS: docs.aws.amazon.com は、AWS 自身のツールである公式の AWS Documentation MCP server を通じてだけ読む（オーナーの決定、#252）。AWS Site Terms はデータマイニング、robot、同様のデータ収集ツールを禁じているため、fetcher は robots.txt も含め、AWS のページを自分でリクエストしない。`aws-docs` 依存グループ（`uv.lock`）で pin された server を起動し、server の User-Agent を fetcher のものに設定し、返された Markdown を検査する。他の AWS ホストは取得しない。
+  - AWS: docs.aws.amazon.com は、AWS 自身のツールである公式の AWS Documentation MCP サーバーを通じてだけ読む（オーナーの決定、#252）。AWS Site Terms はデータマイニング、robot、同様のデータ収集ツールを禁じているため、fetcher は robots.txt も含め、AWS のページを自分でリクエストしない。`aws-docs` 依存グループ（`uv.lock`）でピン留めされたサーバーを起動し、サーバーの User-Agent を fetcher のものに設定し、返された Markdown を検査する。他の AWS ホストは取得しない。
   - Anthropic（`anthropic.com`、`claude.com`、およびそのサブドメイン）: Claude Code 自身の WebFetch ツールだけで読み、fetcher では決して読まない（オーナーの決定、#252 と #256）。Anthropic の規約は、Anthropic が許可する場合を除き自動アクセスを制限している。このリポジトリは Claude Code で開発され、その Actions ジョブは Claude Code を実行する。Claude Code が Anthropic のドキュメントを読むことが、オーナーが依拠する利用方法である。
-    - Re-verification: `freshness.yml` の `claude-code` ジョブは、各ページをそのページのホストだけに対して WebFetch で取得する。各 quote の最初の数語を含むすべての文を返し、`sync` は quote 全体をそれらと比較する。WebFetch は、長い文の先頭だけをコピーすることがある。そのような一節は、quote の先頭であり、quote の 60% 以上を含む場合に有効とみなす。その quote の残りは検査しない。WebFetch はページをモデルに通すため、これらの source では quote の検査は行うがページの hash は取らない。このジョブが見られるのは quote の最初の数語だけなので、quote をそのまま返すことはできない。
-    - Anthropic の source を必要とする新しい item と更新は、オーナーが実行する Claude Code のセッションで書く。週次の agent 実行は Anthropic のページを取得しない。
+    - Re-verification: `freshness.yml` の `claude-code` ジョブは、各ページをそのページのホストだけに対して WebFetch で取得する。各引用の最初の数語を含むすべての文を返し、`sync` は引用全体をそれらと比較する。WebFetch は、長い文の先頭だけをコピーすることがある。そのような一節は、引用の先頭であり、引用の 60% 以上を含む場合に有効とみなす。その引用の残りは検査しない。WebFetch はページをモデルに通すため、これらの source では引用の検査は行うがページのハッシュは取らない。このジョブが見られるのは引用の最初の数語だけなので、引用をそのまま返すことはできない。
+    - Anthropic の source を必要とする新しい item と更新は、オーナーが実行する Claude Code のセッションで書く。週次のエージェント実行は Anthropic のページを取得しない。
   - 規約の再監査の後で拒否されたもの（オーナーの決定、#241）: OpenAI（openai.com、chatgpt.com）は、規約がプログラムによる抽出を禁じている。Microsoft（learn.microsoft.com、typescriptlang.org）は、規約が利用を個人的・非商用の利用に限っている。これらの source は、オーナーが手作業で確認する。devblogs.microsoft.com はフィードだけを通じて読む。arXiv は取得しない。arxiv.org は無差別な自動ダウンロードを禁じており、arXiv が機械向けに挙げているホスト export.arxiv.org は、robots.txt ですべての robot を禁止している（#420）。trivy.dev は拒否する。Aqua の規約にリンクしており、その規約は複製を制限している。www.cisa.gov は拒否する。自動的な読み取りに 403 を返した。RFC は www.rfc-editor.org のプレーンテキスト版だけで読む。
   - npm（docs.npmjs.com、npmjs.com）: 取得しない。npm は AI の読み手向けの経路（`llms.txt`）を提供していないためである。これを必要とする item と candidate は、提供されるまで待つ。
   - フィード（RSS、Atom）は定期的な機械読み取り向けに公開されているため、robots.txt が許可する場合は読んでよい。
@@ -39,19 +39,19 @@
 
 ### Source tiers
 
-- tier 3 の source（信頼できる実務者: 個人のブログ、記事、wiki.postgresql.org のようなコミュニティ編集の wiki。オーナーの決定 #241）は、`strength: school` の item だけを支えてよい。`strength: official` または `consensus` の item には tier 1 または tier 2 の source が必要であり、tier 3 だけでは決して支えられない（オーナーの決定、#1）。validate チェックが tier の規則を強制する（`strength-source`）。tier 3 の source が信頼できるかどうかは、レビューで判断する。
+- tier 3 の source（信頼できる実務者: 個人のブログ、記事、wiki.postgresql.org のようなコミュニティ編集の wiki。オーナーの決定 #241）は、`strength: school` の item だけを支えてよい。`strength: official` または `consensus` の item には tier 1 または tier 2 の source が必要であり、tier 3 だけでは決して支えられない（オーナーの決定、#1）。validate check が tier のルールを強制する（`strength-source`）。tier 3 の source が信頼できるかどうかは、レビューで判断する。
 - OWASP の文書（オーナーの決定、#450）: OWASP Top 10 文書の公開されバージョン付けされた版、たとえば API Security Top 10 2023 や Top 10 for LLM Applications 2025 は、tier 2 で `kind: official-doc` の source である。OWASP Cheat Sheet Series のページは、そのシリーズがコミュニティ編集であるため、tier 3 で `kind: individual` の source である。この決定は他の OWASP ページには tier を定めない。引用する前にオーナーに尋ねる。`docs/item-template.md` に、tier と source の `kind` の値が載っている。
 
 ### Publishing
 
 - claim は自分たちの言葉で書く。source の語順を変えただけの文、または言い換えただけの文は、自分たちの言葉ではない。
-- quote は検証に必要な量にとどめる。1 つの source につき英語で約 100 語（日本語の source では約 400 文字）。各 item で、quote の合計の長さは、自分たちの言葉で書いたテキストより短くなければならない。validate チェックが両方を強制する。
-- quote は自分たちのテキストと分け、`quote` フィールドに置く。常に、著者または発行者、タイトル、URL、取得日を付ける。
-- 全文のコピーを公開しない。変更の検出には、取得したテキストの hash だけをコミットする。テキストはコミットせず、Actions の artifact としてアップロードもしない（公開リポジトリの artifact は他者がダウンロードできる）。長い quote を issue や pull request に貼らない。
-- 過剰なコピーは機械で検査する。validate は item のテキスト（quote を除く）を取得した source と比較し、長い重複があれば失敗させる。
+- 引用は検証に必要な量にとどめる。1 つの source につき英語で約 100 語（日本語の source では約 400 文字）。各 item で、引用の合計の長さは、自分たちの言葉で書いたテキストより短くなければならない。validate check が両方を強制する。
+- 引用は自分たちのテキストと分け、`quote` フィールドに置く。常に、著者または発行者、タイトル、URL、取得日を付ける。
+- 全文のコピーを公開しない。変更の検出には、取得したテキストのハッシュだけをコミットする。テキストはコミットせず、Actions のアーティファクトとしてアップロードもしない（公開リポジトリのアーティファクトは他者がダウンロードできる）。長い引用を issue や pull request に貼らない。
+- 過剰なコピーは機械で検査する。validate は item のテキスト（引用を除く）を取得した source と比較し、長い重複があれば失敗させる。
 - 各 source のライセンスと帰属表示の要件を source レジストリに記録し、エクスポートに含める。
-- 迷うときは、権利者の側に立つ。quote せずに要約してリンクするか、オーナーに尋ねる。
-- 権利者向けの issue テンプレートを用意する。依頼があれば、quote または item を削除する。
+- 迷うときは、権利者の側に立つ。引用せずに要約してリンクするか、オーナーに尋ねる。
+- 権利者向けの issue テンプレートを用意する。依頼があれば、引用または item を削除する。
 
 ### Licensing of this repository
 
@@ -59,5 +59,5 @@
 
 ## Consequences
 
-- 一部の source は "not fetchable" のままとなり、手作業の確認が必要になる。各 freshness レポートには fetcher の理由が記録され、月次のヘルスレポートは、3 回連続の実行で取得できなかった source を取り上げる（ADR 0008）。規則により拒否されたサイトは、Fetching の項に挙げている。
-- validate チェックは取得した source のテキストを必要とするため、リポジトリではなく Actions のキャッシュから読む。
+- 一部の source は "not fetchable" のままとなり、手作業の確認が必要になる。各 freshness レポートには fetcher の理由が記録され、月次のヘルスレポートは、3 回連続の実行で取得できなかった source を取り上げる（ADR 0008）。ルールにより拒否されたサイトは、Fetching の項に挙げている。
+- validate check は取得した source のテキストを必要とするため、リポジトリではなく Actions のキャッシュから読む。

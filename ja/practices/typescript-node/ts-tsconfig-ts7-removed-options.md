@@ -23,8 +23,8 @@ TypeScript 7.0 は、6.0 で非推奨になったオプションをエラーに�
 - `ignoreDeprecations` を解決策として扱ってはならない。機能するのは 6.0 だけで、7.0 は非推奨のオプションをサポートしない。
 - 7.0 のアナウンスによれば、`stableTypeOrdering` を有効にし、`ignoreDeprecations` を未設定にした状態で 6.0 の型チェックがクリーンに通るコードは、実用上は 7.0 でも同じように型チェックされるはずである。まず 6.0 を導入するのが、チームが勧める移行経路である。
 - tsconfig がそのディレクトリの外のファイルを含む場合、`rootDir` は `../src` のように、それらをカバーするディレクトリを指す必要がある。
-- この item は、7.0 が拒否する 6.0 の非推奨項目をすべて扱ってはいない。7.0 は次も拒否する。`false` に設定した `esModuleInterop` や `allowSyntheticDefaultImports`、`alwaysStrict: false`、namespace の `module` キーワード、import の `asserts`、そして `tsconfig.json` があるときに `--ignoreConfig` を渡さずコマンドラインでファイルパスを指定することである。
-- 7.0 はプログラムから使う API を持たずにリリースされる。そのため、typescript-eslint などのツールや、Vue、MDX、Astro、Svelte の workflow は、引き続き 6.0 に依存する。`tsc6` 実行ファイルを提供する `@typescript/typescript6` パッケージにより、2つのバージョンを並べてインストールできる。
+- この item は、7.0 が拒否する 6.0 の非推奨項目をすべて扱ってはいない。7.0 は次も拒否する。`false` に設定した `esModuleInterop` や `allowSyntheticDefaultImports`、`alwaysStrict: false`、名前空間の `module` キーワード、インポートの `asserts`、そして `tsconfig.json` があるときに `--ignoreConfig` を渡さずコマンドラインでファイルパスを指定することである。
+- 7.0 はプログラムから使う API を持たずにリリースされる。そのため、typescript-eslint などのツールや、Vue、MDX、Astro、Svelte のワークフローは、引き続き 6.0 に依存する。`tsc6` 実行ファイルを提供する `@typescript/typescript6` パッケージにより、2つのバージョンを並べてインストールできる。
 
 ## Sources
 

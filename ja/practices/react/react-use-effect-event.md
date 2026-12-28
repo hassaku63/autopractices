@@ -9,17 +9,17 @@ React 19.2 には `useEffectEvent` が含まれる。Effect が実行するコ�
 
 ## Decision questions
 
-- プロジェクトは React 19.2 以降か。この hook は 19.2 リリースに含まれる。
+- プロジェクトは React 19.2 以降か。このフックは 19.2 リリースに含まれる。
 - この値が変わったら Effect を再実行すべきか。すべきなら依存値のままにする。Effect Event は適切な道具ではない。
-- そのロジックは、Effect が同期する内容の一部ではなく、タイマーの tick、listener の callback、「接続した」という通知のように、Effect が発生させる本当の「イベント」か。
-- linter の plugin は最新か。リリースの投稿は、`eslint-plugin-react-hooks` をアップグレードするよう述べている。これにより、Effect Event を依存値として提案しなくなる。この linter は、Effect Event を呼び出せる場所も強制する。
+- そのロジックは、Effect が同期する内容の一部ではなく、タイマーの tick、listener のコールバック、「接続した」という通知のように、Effect が発生させる本当の「イベント」か。
+- linter のプラグインは最新か。リリースの投稿は、`eslint-plugin-react-hooks` をアップグレードするよう述べている。これにより、Effect Event を依存値として提案しなくなる。この linter は、Effect Event を呼び出せる場所も強制する。
 
 ## Misuse and limits
 
 - linter の警告を抑制するためだけに、Effect の本体を Effect Event で囲んで `[]` を渡してはならない。その場合、Effect は反応すべき変化を見落とす（reference のページは、ページの変化を飛ばしてしまう訪問ログの例を示している）。
 - Effect Event を依存値に列挙してはならない。Effect Event の同一性は意図的にレンダーごとに変わるため、Effect がレンダーのたびに再実行される。
-- Effect Event は、同じコンポーネントまたは Hook 内の Effect か他の Effect Event からのみ呼び出す。レンダー中やクリックハンドラーから呼び出したり、子や別の Hook に渡したりしてはならない。それらには通常の関数か `useCallback` を使う。
-- 他の Hook と同じく、`useEffectEvent` はコンポーネントまたはカスタム Hook のトップレベルでのみ呼び出す。
+- Effect Event は、同じコンポーネントまたはフック内の Effect か他の Effect Event からのみ呼び出す。レンダー中やクリックハンドラーから呼び出したり、子や別のフックに渡したりしてはならない。それらには通常の関数か `useCallback` を使う。
+- 他のフックと同じく、`useEffectEvent` はコンポーネントまたはカスタムフックのトップレベルでのみ呼び出す。
 
 ## Sources
 

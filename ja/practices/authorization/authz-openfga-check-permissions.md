@@ -5,22 +5,22 @@
 
 ## Claim
 
-OpenFGA の model では、アプリケーションのコードは、これから許可しようとしている操作について、`booking_adder` や `can_view` のような導出された permission relation を通じて問い合わせるべきである。`owner` のような role について問い合わせてはならない。こうすれば role は model の内側にとどまる。ある操作を別の role に移したり、role を追加したりするときは、model を編集するだけで済み、リクエストハンドラは変更なしで動き続ける。
+OpenFGA のモデルでは、アプリケーションのコードは、これから許可しようとしている操作について、`booking_adder` や `can_view` のような導出された permission relation を通じて問い合わせるべきである。`owner` のようなロールについて問い合わせてはならない。こうすればロールはモデルの内側にとどまる。ある操作を別のロールに移したり、ロールを追加したりするときは、モデルを編集するだけで済み、リクエストハンドラーは変更なしで動き続ける。
 
 ## Decision questions
 
-- 操作を制御するために、role relation（`owner`、`editor`、`admin`）で Check を呼んでいるハンドラはないか。その操作に対する permission relation はあるか。なければ追加するべきか。
-- 各 permission relation は、直接の type restriction を持たず、ほかの relation からだけ定義されているか。そうでないと、permission を直接 grant でき、role を迂回できてしまう。
-- 新しい機能を設計するとき、role のグローバルな一覧から始めるのではなく、object とそれに対してユーザーが行う操作から始め、その過程で role を見つけたか。
-- 思い浮かべている role は、システム全体ではなく、ひとつの object に結び付いているか（この trip の owner、この document の viewer）。ReBAC では、たいていそうなる。
-- model の assertion は各 permission を対象にしているか。permission を role の間で移すことが、出荷前にテストされるようになっているか。
+- 操作を制御するために、role relation（`owner`、`editor`、`admin`）で Check を呼んでいるハンドラーはないか。その操作に対する permission relation はあるか。なければ追加するべきか。
+- 各 permission relation は、直接の type restriction を持たず、ほかの relation からだけ定義されているか。そうでないと、permission を直接 grant でき、ロールを迂回できてしまう。
+- 新しい機能を設計するとき、ロールのグローバルな一覧から始めるのではなく、オブジェクトとそれに対してユーザーが行う操作から始め、その過程でロールを見つけたか。
+- 思い浮かべているロールは、システム全体ではなく、ひとつのオブジェクトに結び付いているか（この trip の owner、この document の viewer）。ReBAC では、たいていそうなる。
+- モデルの assertion は各 permission を対象にしているか。permission をロールの間で移すことが、出荷前にテストされるようになっているか。
 
 ## Misuse and limits
 
-- この規則は check についてのものである。アプリケーションは今までどおり、ユーザーに role を割り当てる tuple を書く。判断の時点で問い合わせる内容だけが、permission を名指しするべきである。
+- このルールはチェックについてのものである。アプリケーションは今までどおり、ユーザーにロールを割り当てる tuple を書く。判断の時点で問い合わせる内容だけが、permission を名指しするべきである。
 - 意味が本当に「owner であること」である操作、たとえば owner の変更にも、専用の permission relation（例: `can_change_owner`）を用意する。現時点では `owner` だけに解決されるとしても同じである。
-- model の変更は、すべての check に一度に効く。コードの変更と同様に扱い、review して assertion を実行する。誤った編集は、アクセスをあらゆる場所で気づかれないまま広げたり狭めたりするためである。
-- 操作ごとに permission relation を足すと、model が大きくなりうる。常に同じ規則を共有する操作はまとめてよい。ただし、コード内で role を確認する方式に戻ってはならない。
+- モデルの変更は、すべてのチェックに一度に効く。コードの変更と同様に扱い、レビューして assertion を実行する。誤った編集は、アクセスをあらゆる場所で気づかれないまま広げたり狭めたりするためである。
+- 操作ごとに permission relation を足すと、モデルが大きくなりうる。常に同じルールを共有する操作はまとめてよい。ただし、コード内でロールを確認する方式に戻ってはならない。
 - 同じ考え方は、ほかの ReBAC やポリシーエンジンにも当てはまる。ただし、ここに挙げた source が述べているのは OpenFGA だけである。
 
 ## Sources

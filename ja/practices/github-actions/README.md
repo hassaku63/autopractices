@@ -3,7 +3,7 @@
 
 # github-actions
 
-GitHub Actions の workflow とカスタム action の書き方と保護。範囲と上限: `practices/domains.yaml`。
+GitHub Actions のワークフローとカスタム action の書き方と保護。範囲と上限: `practices/domains.yaml`。
 
 却下したアイデアとその理由は [`excluded.md`](excluded.md) にある。
 

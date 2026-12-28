@@ -26,8 +26,8 @@
 
 | Item | 値 | 方向 | item が述べる帰結 |
 |---|---|---|---|
-| `react-server-functions-untrusted-input` | `'use server'` 関数への引数 | ブラウザからサーバー | クライアントが選ぶ。検証し、出力でエスケープし、各関数で呼び出し元を認可する |
-| `react-server-functions-untrusted-input` | Server Function の戻り値 | サーバーからブラウザ | クライアントに届くので、呼び出し元が見てはならないデータを持たせてはならない |
+| `react-server-functions-untrusted-input` | `'use server'` 関数への引数 | ブラウザからサーバー | クライアントが選ぶ。検証し、出力でエスケープし、各関数で呼び出し側を認可する |
+| `react-server-functions-untrusted-input` | Server Function の戻り値 | サーバーからブラウザ | クライアントに届くので、呼び出し側が見てはならないデータを持たせてはならない |
 | `react-server-to-client-props-are-public` | Server Component が Client Component に渡す props | サーバーからブラウザ | クライアント境界向けにシリアライズされるので、全フィールドがブラウザで読める。その Client Component が必要とするフィールドだけを渡す |
 | `fe-vite-env-not-secret` | `VITE_` 接頭辞の環境変数 | ビルドからブラウザ | 値がバンドルに書き込まれるので、サイトを読み込む誰でも読める |
 
@@ -36,7 +36,7 @@
 - `react-server-to-client-props-are-public`: 境界を越えてレコード全体を渡すのは、非公開フィールドも一緒に渡っている兆候である。実験的な taint API は万一に備えた補助的な防御であり、何を渡すかの選択の代替ではない。
 - `fe-vite-env-not-secret`: クライアントコードから読めるようにするためだけにシークレットに接頭辞を付けているなら、それは漏れる兆候である。
 
-まとめると、コンポーネントコードで値を使う前に、どちら側が生み、どちら側が受け取るかを見極める。ブラウザから届く値はクライアント入力として扱う。ブラウザへ送る値は、受け取る者に見えるものとして扱う。`VITE_` 変数ならサイトを読み込む誰でも、Server Function の戻り値なら呼び出し元、Server-to-Client props の各フィールドならブラウザである。
+まとめると、コンポーネントコードで値を使う前に、どちら側が生み、どちら側が受け取るかを見極める。ブラウザから届く値はクライアント入力として扱う。ブラウザへ送る値は、受け取る者に見えるものとして扱う。`VITE_` 変数ならサイトを読み込む誰でも、Server Function の戻り値なら呼び出し側、Server-to-Client props の各フィールドならブラウザである。
 
 ### When adding server rendering, recheck state ownership, render output, and template inputs
 
@@ -48,7 +48,7 @@
 - `react-browser-only-rendering`: 一部の Client Component はサーバー上で有用な HTML を出せない。React DOM 19.3 以降では、item は Effect で立てるマウント済みフラグや `typeof window` による分岐の代わりに `use(browser())` を挙げる。その呼び出しより上に `<Suspense>` 境界がなければサーバーレンダリングが失敗する。
 - `vue-untrusted-content-as-template`: レンダリングがサーバーで起きる場合、ユーザーコンテンツから組み立てたテンプレート式もそこで動く。危険自体はサーバーレンダリングに依存しない。item がそれに結びつけるのは、コードがサーバーでも動くという点だけである。
 
-サーバーレンダリングを足すとき、またはブラウザ専用コンポーネントをサーバーレンダリングのアプリで再利用するときは、モジュールレベルの state、サーバーでレンダリングできないコンポーネント、テンプレートとしてコンパイルされうるデータを確認する。Vue のテンプレート item は、ユーザー入力を含むサーバーレンダリング HTML への Vue のマウントも扱う。`vue-ssr-per-request-state` は、一人のユーザーだけのテストではリークが現れないことも記す。同じサーバーインスタンス上の異なるユーザーからのリクエストが必要だからである。
+サーバーレンダリングを足すとき、またはブラウザ専用コンポーネントをサーバーレンダリングのアプリで再利用するときは、モジュールレベルの state、サーバーでレンダリングできないコンポーネント、テンプレートとしてコンパイルされうるデータを確認する。Vue のテンプレート item は、ユーザー入力を含むサーバーレンダリング HTML への Vue のマウントも扱う。`vue-ssr-per-request-state` は、一人のユーザーだけのテストでは漏えいが現れないことも記す。同じサーバーインスタンス上の異なるユーザーからのリクエストが必要だからである。
 
 ### Create Vue app state per request and generate a fresh, unpredictable CSP nonce per response
 
@@ -56,10 +56,10 @@
 - Items: `vue-ssr-per-request-state`, `fe-strict-csp`
 
 サーバー側の値を一回のやり取りの中に閉じ込めないと正しく動かないときは、その値を、使う境界で作る。Vue のアプリ state はリクエストに属し、CSP nonce はレスポンスに属する。
-- `vue-ssr-per-request-state`: 各リクエストで呼ばれる関数の中で新しいアプリ、ルータ、ストアを組み立て、共有 state はアプリレベルの `provide` で下へ渡す。
+- `vue-ssr-per-request-state`: 各リクエストで呼ばれる関数の中で新しいアプリ、router、ストアを組み立て、共有 state はアプリレベルの `provide` で下へ渡す。
 - `fe-strict-csp`: CSP nonce は各レスポンスごとに新しく推測不能でなければならない。item は nonce が定数になっていないか、予測可能なものから導出されていないかを問い、レスポンスごとに新しい乱数を生成せよと述べる。したがって nonce を使うページは静的 HTML にはできない。
 
-item が警告する形はありふれたコードである。モジュールのトップレベルで export されたストア（`vue-ssr-per-request-state`）、または定数の nonce や予測可能なものから導出した nonce（`fe-strict-csp`）。二つの item は失敗の中身が異なる。`vue-ssr-per-request-state` はユーザー間のデータ漏洩を述べ、`fe-strict-csp` はポリシーの要件を満たさなくなった nonce を述べる。
+item が警告する形はありふれたコードである。モジュールのトップレベルでエクスポートされたストア（`vue-ssr-per-request-state`）、または定数の nonce や予測可能なものから導出した nonce（`fe-strict-csp`）。二つの item は失敗の中身が異なる。`vue-ssr-per-request-state` はユーザー間のデータ漏えいを述べ、`fe-strict-csp` はポリシーの要件を満たさなくなった nonce を述べる。
 
 ### A value shown in the UI can drift from its tracked source
 
@@ -75,7 +75,7 @@ item が警告する形はありふれたコードである。モジュールの
 | `vue-ref-over-reactive` | `reactive()` オブジェクトからコピーしたプリミティブ、または再代入した `reactive()` 変数 | コピーは後続の変更から切り離される。再代入すると最初のオブジェクトの追跡が失われる |
 | `vue-reactive-props-destructure` | getter なしで別関数に渡した分割代入の prop、または Vue 3.4 以前の任意の分割代入 prop | 関数は現在値だけを受け取る。3.4 以前では分割代入の束縛は後の prop 変更を追跡しない |
 | `vue-define-model` | 親の束縛変数が undefined のまま使われる `defineModel()` のデフォルト値 | 子はデフォルト値を示し、親は undefined のままなので、両者がずれる |
-| `vue-computed-not-watcher-for-derived-state` | 他の reactive state から `watch` または `watchEffect` で埋めた別の `ref` | 同じ内容を二つの場所で持つことになる |
+| `vue-computed-not-watcher-for-derived-state` | 他のリアクティブな state から `watch` または `watchEffect` で埋めた別の `ref` | 同じ内容を二つの場所で持つことになる |
 
 各 item の修正は、コピーを除くか、値を追跡されるソースへ移す。
 - `react-derive-instead-of-effect`: レンダリング中に計算する、または `key` でリセットする。
@@ -97,7 +97,7 @@ item が警告する形はありふれたコードである。モジュールの
 - `vue-ref-over-reactive`: Vue の `ref()` は reactive state を宣言するデフォルトの仕方であり、受け渡しや `.value` の差し替えでも追跡が保たれる。
 - `vue-use-template-ref`: Vue 3.5 以降では、要素または子コンポーネントへのハンドルは `useTemplateRef()` から得る。3.5 より前では、文書化された仕方はテンプレートの `ref` 属性と同じ名前の `ref(null)` であった。
 
-したがってある item の規則「出力が依る値を ref の外に置け」は、そのような値の置き場が `ref()` である Vue へ持ち込むと誤りになる。
+したがってある item のルール「出力が依る値を ref の外に置け」は、そのような値の置き場が `ref()` である Vue へ持ち込むと誤りになる。
 
 導出値も形が異なる。
 - `react-derive-instead-of-effect` は、props や state から導かれる値には、レンダリング中に計算する素の変数を勧める。
@@ -108,8 +108,8 @@ item が警告する形はありふれたコードである。モジュールの
 
 ## Applying it
 
-- この値はユーザーから来てサーバーやテンプレートに届くか。例えば Server Function の引数、テンプレートに置いたユーザーコンテンツ、Vue がマウントするサーバーレンダリング HTML 内のユーザー入力など。その場合は検証し、Server Function に届くところでは呼び出し元を認可し、Vue がテンプレートとしてコンパイルするものからは外す。
-- この値はブラウザへ向かうか。`VITE_` 変数はサイトを読み込む誰でも読めるので、シークレットはサーバーコードに留める。Server Function の戻り値は呼び出し元に届くので、呼び出し元が見てはならないデータを持たせてはならない。Server Component から Client Component への props はクライアント向けにシリアライズされるので、その Client Component が必要とするフィールドだけを渡す。
+- この値はユーザーから来てサーバーやテンプレートに届くか。例えば Server Function の引数、テンプレートに置いたユーザーコンテンツ、Vue がマウントするサーバーレンダリング HTML 内のユーザー入力など。その場合は検証し、Server Function に届くところでは呼び出し側を認可し、Vue がテンプレートとしてコンパイルするものからは外す。
+- この値はブラウザへ向かうか。`VITE_` 変数はサイトを読み込む誰でも読めるので、シークレットはサーバーコードに留める。Server Function の戻り値は呼び出し側に届くので、呼び出し側が見てはならないデータを持たせてはならない。Server Component から Client Component への props はクライアント向けにシリアライズされるので、その Client Component が必要とするフィールドだけを渡す。
 - サーバーレンダリングを足すか、ブラウザ専用コンポーネントをサーバーレンダリングのアプリで再利用するか。モジュールレベルの state、サーバーでレンダリングできないコンポーネント（および React DOM 19.3 以降で `use(browser())` が必要とする `<Suspense>` 境界）、データから組み立てたテンプレートを確認する。
 - Vue のアプリ state はリクエストごとに別に作られているか。nonce ベースの CSP を使う各レスポンスは、新しく推測不能な nonce を得ているか。
 - UI はフレームワークが追跡する場所から値を読んでいるか、それともコピーからか。Effect で同期した state、レンダリング中の `ref.current`、`reactive()` から取り出したプリミティブ、別関数に渡した分割代入の prop、親が受け取っていない `defineModel()` のデフォルト値、他の reactive state から watcher で埋めた Vue の `ref` など。

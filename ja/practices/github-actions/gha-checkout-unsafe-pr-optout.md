@@ -5,21 +5,21 @@
 
 ## Claim
 
-actions/checkout v7 以降は、`pull_request_target` または PR がトリガーする `workflow_run` の job が fork の head や merge commit を取得しようとすると失敗する。この失敗は保護機能が働いた結果であり、抑制すべきバグではない。
+actions/checkout v7 以降は、`pull_request_target` または PR がトリガーする `workflow_run` のジョブがフォークの head やマージコミットを取得しようとすると失敗する。この失敗は保護機能が働いた結果であり、抑制すべきバグではない。
 `allow-unsafe-pr-checkout: true` の追加が許されるのは、取得したファイルを実行、ビルド、インストールのいずれも決してしない場合だけである。`git fetch` や `gh pr checkout` に置き換えると、何も安全にならないまま保護機能を迂回することになる。
 
 ## Decision questions
 
-- checkout の後に、fork のファイルをビルド、テスト、依存関係のインストール、その他の形で実行する step があるか。あるなら、opt-out は誤りである。その処理は `pull_request` workflow に移す。
-- opt-out は実際に必要とする step に指定されているか。コードを読むだけである理由 (たとえば、データとして diff や lint をする) をコメントで説明しているか。
-- checkout は v7 より古いバージョンに固定されているか。この保護機能は v7 以降について文書化されているため、古いバージョンにはない可能性がある。
-- 同じ workflow が別の方法 (`git`、`gh`、ダウンロードした artifact) で PR のコードを取得していないか。checkout の保護機能はこれらの経路を見ない。
+- チェックアウトの後に、フォークのファイルをビルド、テスト、依存関係のインストール、その他の形で実行するステップがあるか。あるなら、opt-out は誤りである。その処理は `pull_request` ワークフローに移す。
+- opt-out は実際に必要とするステップに指定されているか。コードを読むだけである理由 (たとえば、データとして diff や lint をする) をコメントで説明しているか。
+- checkout は v7 より古いバージョンにピン留めされているか。この保護機能は v7 以降について文書化されているため、古いバージョンにはない可能性がある。
+- 同じワークフローが別の方法 (`git`、`gh`、ダウンロードしたアーティファクト) で PR のコードを取得していないか。checkout の保護機能はこれらの経路を見ない。
 
 ## Misuse and limits
 
-- この保護機能が対象とするのは、fork PR の head と merge の ref だけである。特権のある event で無関係なサードパーティの repository を checkout することは、依然として pwn request のリスクであり、review で見つける必要がある。
-- `pull_request` と同一 repository の pull request は影響を受けない。opt-out を必要としたことのない workflow には追加しない。
-- `issue_comment` などの event を経由する pwn request は、この変更ではブロックされない。
+- この保護機能が対象とするのは、フォーク PR の head と merge の ref だけである。特権のあるイベントで無関係なサードパーティのリポジトリをチェックアウトすることは、依然として pwn request のリスクであり、レビューで見つける必要がある。
+- `pull_request` と同一リポジトリの pull request は影響を受けない。opt-out を必要としたことのないワークフローには追加しない。
+- `issue_comment` などのイベントを経由する pwn request は、この変更ではブロックされない。
 
 ## Sources
 

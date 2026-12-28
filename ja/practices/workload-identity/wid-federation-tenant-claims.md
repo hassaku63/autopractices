@@ -5,22 +5,22 @@
 
 ## Claim
 
-GitHub Actions や Terraform Cloud のような一部の OIDC issuer は、すべてのテナントに一つの issuer URL を使う。そのため有効な issuer は、トークンがそのプラットフォームから来たことだけを証明する。そうしたトークンをクラウドの認証情報と交換する trust policy は、自分の組織と workload を示す claim も検査しなければならない。その検査は、ユーザーが編集できず後で再利用されない属性、例えば数値 ID を基準にし、名前やメールにはよらない。
+GitHub Actions や Terraform Cloud のような一部の OIDC issuer は、すべてのテナントに一つの issuer URL を使う。そのため有効な issuer は、トークンがそのプラットフォームから来たことだけを証明する。そうしたトークンをクラウドの認証情報と交換する trust policy は、自分の組織とワークロードを示す claim も検査しなければならない。その検査は、ユーザーが編集できず後で再利用されない属性、例えば数値 ID を基準にし、名前やメールにはよらない。
 
 ## Decision questions
 
-- その issuer は一つの URL の下で多数の顧客にサービスを提供しているか。そうなら、トークン内のどの claim が自テナントを示すか（GitHub ならリポジトリの owner またはその ID、Terraform Cloud なら organization）。
-- trust condition や role binding は、テナントと特定の workload（例えば subject 内のリポジトリに加え environment や branch）の両方を固定しているか。それとも issuer と audience だけか。
-- 照合している属性は不変で再利用されないか。Google は、ユーザーが変更できる属性はある identity が別のものになりすませること、binding はユーザーが削除された後も残るため、メールアドレスのような再利用された属性が新しいユーザーへ binding を渡してしまうことを警告し、代わりに一意な ID を推奨している。GitHub は、2026年7月15日より後に作られたリポジトリのデフォルト subject 形式に owner と repository の ID が含まれると述べている。古いリポジトリはなお名前ベースの形式を使うことがある。
+- その issuer は一つの URL の下で多数の顧客にサービスを提供しているか。そうなら、トークン内のどの claim が自テナントを示すか（GitHub ならリポジトリのオーナーまたはその ID、Terraform Cloud なら組織）。
+- trust condition や role binding は、テナントと特定のワークロード（例えば subject 内のリポジトリに加え environment やブランチ）の両方を固定しているか。それとも issuer と audience だけか。
+- 照合している属性は不変で再利用されないか。Google は、ユーザーが変更できる属性はある identity が別のものになりすませること、binding はユーザーが削除された後も残るため、メールアドレスのような再利用された属性が新しいユーザーへ binding を渡してしまうことを警告し、代わりに一意な ID を推奨している。GitHub は、2026年7月15日より後に作られたリポジトリのデフォルト subject 形式にオーナーとリポジトリの ID が含まれると述べている。古いリポジトリはなお名前ベースの形式を使うことがある。
 - ワイルドカード付きの名前パターンに照合する場合、別テナントや新しいリポジトリがそれを満たせるか。
 - 属性マッピングや condition を変えられるのは誰か。変更すると、認証情報を受け取る相手が、気付かれないまま変わり得る。
 
 ## Misuse and limits
 
-- audience の検査はテナント検査の代わりにはならない。Google は、別 API 向けに発行されたトークンのリプレイ（confused deputy attack）を防ぐため provider URL を audience にすることを推奨し、マルチテナント provider については別に attribute condition を推奨する。その issuer URL は自組織を識別しないからである。
+- audience の検査はテナント検査の代わりにはならない。Google は、別 API 向けに発行されたトークンのリプレイ（confused deputy attack）を防ぐためプロバイダー URL を audience にすることを推奨し、マルチテナントプロバイダーについては別に attribute condition を推奨する。その issuer URL は自組織を識別しないからである。
 - federation pool 内のすべての identity にアクセスを与えて issuer だけに頼らないこと。特定の subject または属性集合にロールを付与する。
-- シングルテナントの issuer（自前の identity provider、またはクラスタごとの Kubernetes issuer）は issuer URL で識別されるため、ここでのテナントリスクは当てはまらない。それでも workload の claim を検査し、安定した属性を使う必要がある。
-- GitHub リポジトリの custom properties のようなカスタム claim は、organization の管理者が設定する。attribute-based な condition には有用だが、その信頼度は、それらのプロパティを編集できる人の信頼度を超えないものとして扱う。
+- シングルテナントの issuer（自前の ID プロバイダー、またはクラスタごとの Kubernetes issuer）は issuer URL で識別されるため、ここでのテナントリスクは当てはまらない。それでもワークロードの claim を検査し、安定した属性を使う必要がある。
+- GitHub リポジトリの custom properties のようなカスタム claim は、組織の管理者が設定する。attribute-based な condition には有用だが、その信頼度は、それらのプロパティを編集できる人の信頼度を超えないものとして扱う。
 - この item は trust-policy 側を扱う。特定のクラウドが condition をどう表すか（Google の attribute conditions、AWS の role trust policy conditions、Azure の federated credential subjects）は範囲外である。
 
 ## Sources

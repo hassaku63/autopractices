@@ -8,18 +8,18 @@
 
 ## Context
 
-item は、誰かが手で書いたときにしか入ってこなかった。P4（#43）が収集を加える。source は礼儀正しく読まなければならず（ADR 0003）、Web コンテンツを読む agent は読み取り専用にとどまる（ADR 0004、ADR 0005）。
+item は、誰かが手で書いたときにしか入ってこなかった。P4（#43）が収集を加える。source は礼儀正しく読まなければならず（ADR 0003）、Web コンテンツを読むエージェントは読み取り専用にとどまる（ADR 0004、ADR 0005）。
 
 ## Decision
 
 - **Registry.** 監視する source は `sources/registry.yaml` に置く（スキーマ: `schema/registry.schema.json`）。パイロット: `go`（Go blog、Go releases）と `github-actions`（Actions のラベルが付いた GitHub changelog のエントリ）。変更は pull request を通す。
 - **Daily watch, no LLM.** `.github/workflows/watch.yml` が、`scripts/fetcher.py` で各フィードを 1 日 1 回読み、新しいエントリをキューに入れる。GitHub changelog のフィードが保持するのは約 10 エントリ、数日分だけなので、週次で読むとエントリを取りこぼす。source の最初のスキャンでは、直近 7 日のエントリだけをキューに入れる。キューが保持するのはエントリの ID とメタデータで、ページのテキストは決して保持しない。
-- **Weekly triage.** agent の実行は、キューにあるエントリのページを取得し、読み取り専用のツールを持つ triage agent を実行する。triage agent はエントリごとに `candidate` か `skip` を決める。ADR 0005 と同じ safe-outputs のパターンを使う。
+- **Weekly triage.** エージェントの実行は、キューにあるエントリのページを取得し、読み取り専用のツールを持つ triage エージェントを実行する。triage エージェントはエントリごとに `candidate` か `skip` を決める。ADR 0005 と同じ safe-outputs のパターンを使う。
 - **At most three candidate issues per run.** マーカー `<!-- autopractices:source=<16 hex> -->` により、エントリごとに issue が 1 つに保たれる。上限を超えた candidate は実行ログに列挙し、issue は開かない。
-- **Owner selection.** オーナーは candidate に `stage:ready` を付ける。または閉じて、そのドメインの `excluded.md` に 1 行を加える。次の agent の実行が、`stage:ready` の candidate を P3 の writer と verifier で書く。新しい item は ADR 0005 のルールで auto-merge される。オーナーの管理点は `stage:ready` と月次の health report である。
+- **Owner selection.** オーナーは candidate に `stage:ready` を付ける。または閉じて、そのドメインの `excluded.md` に 1 行を加える。次のエージェントの実行が、`stage:ready` の candidate を P3 の writer と verifier で書く。新しい item は ADR 0005 のルールで auto-merge される。オーナーの管理点は `stage:ready` と月次のヘルスレポートである。
 
 ## Consequences
 
 - triage が skip したエントリは、実行ログ以外のどこにも記録されない。
 - Actions のキャッシュを失うと、キューも失われる。各 source の次のスキャンは、最初のスキャンとしてやり直しになる。
-- ハーネスの source には使えるフィードがないので、監視しない。
+- harness の source には使えるフィードがないので、監視しない。
