@@ -46,7 +46,7 @@ This section covers each sentence you write in `## Claim`, `## Decision question
 ## Summaries
 
 - `summary_en`: what you checked, what changed and why, in at most five short sentences.
-- `summary_ja`: the same in Japanese, for the owner. Do not translate quotes.
+- `summary_ja`: the same in Japanese, for the owner, following `agents/japanese-terms.md`. Do not translate quotes.
 
 ## Content fix (the manifest says `"mode": "content-fix"`)
 

@@ -367,9 +367,9 @@ def main(argv: list[str] | None = None) -> int:
         else:
             agent._gh(["issue", "edit", url, "-R", args.repo, "--add-label", "needs-decision", "--add-assignee", args.repo.split("/")[0]])
             agent._gh(["issue", "comment", url, "-R", args.repo, "--body-file", "-"],
-                      "## 日本語の要約\n\n確かめる役の評価が合格の基準（ADR 0007）を下回りました。"
+                      "## 日本語の要約\n\nverifier の評価が合格の基準（ADR 0007）を下回りました。"
                       "上の表で「not met」の行と、想定と違った判定の一覧を見てください。"
-                      "次に合格する評価までは、確かめ直しの PR は自動マージされず、あなたのレビュー待ちになります。\n")
+                      "次に合格する評価までは、再検証の PR は自動マージされず、あなたのレビュー待ちになります。\n")
         print(f"{url}: {'pass' if scored['passed'] else 'fail'}")
         return 0
     return 2
