@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check fetch tools lint-workflows line-budgets test validate index synthesis-hashes night-turn freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue audit-prepare audit-save audit-publish translate-plan translate-save translate-publish doctor
+.PHONY: check fetch tools lint-workflows line-budgets test validate index synthesis-hashes night-turn freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue audit-prepare audit-save audit-publish translate-plan translate-draft translate-save translate-publish doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -110,9 +110,12 @@ audit-save: tools
 audit-publish: tools
 	$(UV) python scripts/audit.py publish --repo "$$GITHUB_REPOSITORY" --results .cache/audit-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"
 
-## translate-plan, translate-save, translate-publish: nightly Japanese translation into ja/ (ADR 0011).
+## translate-plan, translate-draft, translate-save, translate-publish: nightly Japanese translation into ja/ (ADR 0011).
 translate-plan: tools
 	$(UV) python scripts/translate.py plan --repo "$$GITHUB_REPOSITORY" --event "$$EVENT"
+
+translate-draft: tools
+	$(UV) python scripts/translate.py draft
 
 translate-save: tools
 	$(UV) python scripts/translate.py save

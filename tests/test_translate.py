@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 import jsonschema
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import translate  # noqa: E402
@@ -124,28 +125,89 @@ class DifferencesTest(unittest.TestCase):
             self.assertEqual(translate.differences(self.SOURCE, self.GOOD.replace(old, new)), expected, old)
 
 
-class SaveTest(unittest.TestCase):
-    def test_a_document_that_differs_is_left(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            work = root / translate.WORK
-            work.mkdir(parents=True)
-            (root / "schema").symlink_to(ROOT / "schema")
-            docs = []
-            for name in ("good", "bad", "gone"):
-                (work / f"{name}.md").write_text("# T\n\nUse `a`.\n", encoding="utf-8")
-                docs.append({"path": f"docs/{name}.md", "hash": "0" * 16, "file": str(translate.WORK / f"{name}.md")})
-            (work / "plan.json").write_text(json.dumps({"documents": docs, "gone": []}), encoding="utf-8")
-            result = {"files": [{"path": "docs/good.md", "markdown": "# T\n\n`a` を使う。"},
-                                {"path": "docs/bad.md", "markdown": "# T\n\n`b` を使う。"}]}
-            out = io.StringIO()
-            with (mock.patch.object(translate, "ROOT", root), mock.patch.dict(os.environ, {"TRANSLATION": json.dumps(result)}),
-                  contextlib.redirect_stdout(out)):
-                self.assertEqual(translate.main(["save"]), 0)
-            saved = json.loads((root / translate.OUT / "translation.json").read_text(encoding="utf-8"))
+class CorrectTest(unittest.TestCase):
+    @staticmethod
+    def fix(old: str, new: str) -> dict:
+        return {"old": old, "new": new, "kind": "meaning", "reason": "r"}
+
+    def test_places_each_correction_in_the_draft(self) -> None:
+        # The first replacement contains the second passage; it must not count as a second occurrence.
+        self.assertEqual(translate.correct("甲は乙", [self.fix("甲", "乙乙"), self.fix("乙", "丙")]), ("乙乙は丙", []))
+
+    def test_refuses_what_it_cannot_place(self) -> None:
+        for draft, fixes, error in (("甲", [self.fix("乙", "丙")], "occurs 0 times"), ("甲甲", [self.fix("甲", "丙")], "occurs 2 times"),
+                                    ("甲乙丙", [self.fix("甲乙", "x"), self.fix("乙丙", "y")], "overlap")):
+            text, errors = translate.correct(draft, fixes)
+            self.assertEqual(text, draft)
+            self.assertEqual(len(errors), 1)
+            self.assertIn(error, errors[0])
+
+
+class DraftAndSaveTest(unittest.TestCase):
+    NAMES = ("good", "broken", "misplaced", "unchecked", "gone")
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        work = self.root / translate.WORK
+        work.mkdir(parents=True)
+        (self.root / "schema").symlink_to(ROOT / "schema")
+        docs = []
+        for name in self.NAMES:
+            (work / f"{name}.md").write_text("# T\n\nUse `a`.\n", encoding="utf-8")
+            docs.append({"path": f"docs/{name}.md", "hash": "0" * 16, "file": str(translate.WORK / f"{name}.md")})
+        (work / "plan.json").write_text(json.dumps({"documents": docs, "gone": ["ja/docs/old.md"]}), encoding="utf-8")
+
+    def run_step(self, command: str, **env: object) -> str:
+        out = io.StringIO()
+        values = {k: json.dumps(v) for k, v in env.items()}
+        with (mock.patch.object(translate, "ROOT", self.root), mock.patch.dict(os.environ, {"GITHUB_OUTPUT": "", **values}),
+              contextlib.redirect_stdout(out)):
+            self.assertEqual(translate.main([command]), 0)
+        return out.getvalue()
+
+    def draft(self) -> None:
+        self.run_step("draft", TRANSLATION={"files": [{"path": f"docs/{n}.md", "markdown": "# T\n\n`a` を使わない。"}
+                                                      for n in self.NAMES if n != "gone"]})
+
+    def test_corrections_are_applied_and_the_rest_is_left(self) -> None:
+        self.draft()
+        check = json.loads((self.root / translate.WORK / "check.json").read_text(encoding="utf-8"))["documents"]
+        self.assertEqual([d["path"] for d in check], [f"docs/{n}.md" for n in self.NAMES if n != "gone"])
+        self.assertTrue(all((self.root / d["file"]).is_file() and (self.root / d["draft"]).is_file() for d in check))
+        fix = CorrectTest.fix
+        log = self.run_step("save", CHECK={"documents": [
+            {"path": "docs/good.md", "corrections": [fix("使わない", "使う")]},
+            {"path": "docs/broken.md", "corrections": [fix("`a` を", "`b` を")]},
+            {"path": "docs/misplaced.md", "corrections": [fix("ない言葉", "使う")]}]})
+        saved = json.loads((self.root / translate.OUT / "translation.json").read_text(encoding="utf-8"))
         self.assertEqual([f["path"] for f in saved["files"]], ["ja/docs/good.md"])
-        self.assertIn("::warning::docs/bad.md left for a later night: inline code lost: `a`; inline code added: `b`", out.getvalue())
-        self.assertIn("::warning::docs/gone.md left for a later night: not returned", out.getvalue())
+        self.assertTrue(saved["files"][0]["content"].endswith("`a` を使う。\n"))
+        self.assertEqual(saved["corrected"], {"ja/docs/good.md": {"meaning": 1, "wording": 0}})
+        self.assertEqual(saved["remove"], ["ja/docs/old.md"])
+        for line in ("docs/broken.md left for a later night: inline code lost: `a`; inline code added: `b`",
+                     "docs/misplaced.md left for a later night: a correction's passage occurs 0 times: ない言葉",
+                     "docs/unchecked.md left for a later night: not checked", "docs/gone.md left for a later night: not translated"):
+            self.assertIn(f"::warning::{line}", log)
+
+    def test_nothing_is_published_without_the_checker(self) -> None:
+        self.draft()
+        with mock.patch.dict(os.environ), self.assertRaisesRegex(SystemExit, "the checker returned no structured output"):
+            os.environ.pop("CHECK", None)
+            self.run_step("save")
+        self.assertFalse((self.root / translate.OUT / "translation.json").exists())
+
+
+class WorkflowTest(unittest.TestCase):
+    def test_checker_step(self) -> None:
+        load = lambda name: yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))  # noqa: E731
+        workflow = load("translate.yml")
+        self.assertEqual(workflow["env"]["CHECK_MODEL"], load("agent.yml")["env"]["VERIFIER_MODEL"])
+        steps = {s["id"]: s for s in workflow["jobs"]["translate"]["steps"] if "id" in s}
+        args = {k: steps[k]["with"]["claude_args"].split("--json-schema")[0].replace("CHECK_MODEL", "TRANSLATE_MODEL")
+                for k in ("translator", "checker")}
+        self.assertEqual(args["checker"], args["translator"])
 
 
 class ResultTest(unittest.TestCase):

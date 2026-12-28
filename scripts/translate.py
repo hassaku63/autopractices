@@ -2,7 +2,8 @@
 
 plan     list the documents whose translatable text changed since their ja/ file was made, up to
          MAX_CHARS of source text per night, and write that text to .cache/translate/src. No LLM.
-save     check the translator's JSON, compare each translation with its source without an LLM (headings, lists,
+draft    check the translator's JSON and write each translation to .cache/translate/draft for the checker. No LLM.
+save     apply the checker's corrections (agents/translation-checker.md), compare each translation with its source without an LLM (headings, lists,
          tables, code, URLs, numbers), and build the ja/ files with their source header. A document that differs
          is left for a later night.
 publish  commit the ja/ files (and remove ja/ files whose source is gone) on a translate/* branch,
@@ -37,6 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORK = Path(".cache") / "translate"
 OUT = Path(".cache") / "translate-out"
 SCHEMA = Path("schema") / "agent-translation.schema.json"
+CHECK_SCHEMA = Path("schema") / "agent-translation-check.schema.json"
 JA = "ja"
 BRANCH_PREFIX = "translate/"
 MAX_CHARS = 20000  # source characters per night; the first document is taken even if larger
@@ -144,8 +146,27 @@ def ja_file(path: str, digest: str, commit: str, markdown: str, appendix: str = 
     return f"{HEADER.format(path=path, hash=digest, commit=commit)}\n{NOTICE}\n\n{body}\n"
 
 
-def check_result(result: dict, planned: list[dict]) -> list[str]:
-    paths = [f["path"] for f in result["files"]]
+def correct(draft: str, corrections: list[dict]) -> tuple[str, list[str]]:
+    """The draft with the checker's corrections, and the corrections that cannot be placed. Positions are those in the
+    draft, so a correction never changes the text of another one."""
+    spans, errors = [], []
+    for c in corrections:
+        if (n := draft.count(c["old"])) != 1:
+            errors.append(f"a correction's passage occurs {n} times: {c['old'][:60]}")
+            continue
+        start = draft.index(c["old"])
+        spans.append((start, start + len(c["old"]), c["new"]))
+    spans.sort()
+    errors += [f"two corrections overlap: {draft[b[0]:b[1]][:60]}" for a, b in zip(spans, spans[1:]) if b[0] < a[1]]
+    if errors:
+        return draft, errors
+    for start, end, new in reversed(spans):
+        draft = draft[:start] + new + draft[end:]
+    return draft, []
+
+
+def check_result(result: dict, planned: list[dict], key: str = "files") -> list[str]:
+    paths = [f["path"] for f in result[key]]
     errors = [f"not planned: {p}" for p in paths if p not in {d["path"] for d in planned}]
     errors += [f"returned twice: {p}" for p in sorted({p for p in paths if paths.count(p) > 1})]
     return errors
@@ -194,6 +215,15 @@ def open_translation_prs(repo: str) -> list[int]:
     return [p["number"] for p in prs if p["headRefName"].startswith(BRANCH_PREFIX)]
 
 
+def agent_json(variable: str, schema: Path, who: str) -> dict:
+    raw = os.environ.get(variable, "")
+    if not raw:
+        raise SystemExit(f"the {who} returned no structured output")
+    result = json.loads(raw)
+    jsonschema.Draft202012Validator(json.loads((ROOT / schema).read_text(encoding="utf-8"))).validate(result)
+    return result
+
+
 def write_output(**values: object) -> None:
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
@@ -207,6 +237,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("plan")
     p.add_argument("--repo", required=True)
     p.add_argument("--event", default="")
+    sub.add_parser("draft")
     sub.add_parser("save")
     p = sub.add_parser("publish")
     p.add_argument("--repo", required=True)
@@ -235,36 +266,57 @@ def main(argv: list[str] | None = None) -> int:
         write_output(count=len(picked) + len(gone), translate=len(picked))
         return 0
 
+    if args.command == "draft":
+        work = ROOT / WORK
+        planned = {d["path"]: d for d in json.loads((work / "plan.json").read_text(encoding="utf-8"))["documents"]}
+        result = agent_json("TRANSLATION", SCHEMA, "translator")
+        if errors := check_result(result, list(planned.values())):
+            raise SystemExit("; ".join(errors))
+        (work / "draft").mkdir(parents=True, exist_ok=True)
+        documents = []
+        for f in result["files"]:
+            draft = str(WORK / "draft" / f"{text_hash(f['path'])}.md")
+            (ROOT / draft).write_text(f["markdown"], encoding="utf-8")
+            documents.append({"path": f["path"], "file": planned[f["path"]]["file"], "draft": draft})
+        (work / "check.json").write_text(json.dumps({"documents": documents}, indent=2), encoding="utf-8")
+        print(f"{len(documents)} drafts to check")
+        write_output(count=len(documents))
+        return 0
+
     if args.command == "save":
         planned = json.loads((ROOT / WORK / "plan.json").read_text(encoding="utf-8"))
         out = ROOT / OUT
         out.mkdir(parents=True, exist_ok=True)
-        files, left = [], {}
+        files, left, corrected = [], {}, {}
         if planned["documents"]:
-            raw = os.environ.get("TRANSLATION", "")
-            if not raw:
-                raise SystemExit("the translator returned no structured output")
-            result = json.loads(raw)
-            jsonschema.Draft202012Validator(json.loads((ROOT / SCHEMA).read_text(encoding="utf-8"))).validate(result)
-            errors = check_result(result, planned["documents"])
-            if errors:
-                raise SystemExit("; ".join(errors))
-            digests = {d["path"]: d["hash"] for d in planned["documents"]}
-            appendices = {d["path"]: d.get("appendix", "") for d in planned["documents"]}
+            drafts = {d["path"]: d for d in json.loads((ROOT / WORK / "check.json").read_text(encoding="utf-8"))["documents"]}
+            checked = {}
+            if drafts:
+                result = agent_json("CHECK", CHECK_SCHEMA, "checker")
+                if errors := check_result(result, list(drafts.values()), "documents"):
+                    raise SystemExit("; ".join(errors))
+                checked = {d["path"]: d["corrections"] for d in result["documents"]}
             commit = os.environ.get("GITHUB_SHA", "local")
-            for f in result["files"]:
-                source = next(d["file"] for d in planned["documents"] if d["path"] == f["path"])
-                if found := differences((ROOT / source).read_text(encoding="utf-8"), f["markdown"]):
-                    left[f["path"]] = "; ".join(found)
+            for d in planned["documents"]:
+                path = d["path"]
+                if path not in drafts or path not in checked:
+                    left[path] = "not translated" if path not in drafts else "not checked"
                     continue
-                files.append({"path": f"{JA}/{f['path']}", "content": ja_file(f["path"], digests[f["path"]], commit, f["markdown"],
-                                                                       appendices[f["path"]])})
-            left |= {p: "not returned" for p in set(digests) - {f["path"] for f in result["files"]}}
+                draft = (ROOT / drafts[path]["draft"]).read_text(encoding="utf-8")
+                text, found = correct(draft, checked[path])
+                found = found or differences((ROOT / d["file"]).read_text(encoding="utf-8"), text)
+                if found:
+                    left[path] = "; ".join(found)
+                    continue
+                corrected[f"{JA}/{path}"] = {k: sum(c["kind"] == k for c in checked[path]) for k in ("meaning", "wording")}
+                files.append({"path": f"{JA}/{path}", "content": ja_file(path, d["hash"], commit, text, d.get("appendix", ""))})
             for path, reason in sorted(left.items()):
                 print(f"::warning::{path} left for a later night: {' '.join(reason.split())}")
-        (out / "translation.json").write_text(json.dumps({"files": files, "remove": planned["gone"]}, ensure_ascii=False, indent=2), encoding="utf-8")
-        usage = health.extract_usage(os.environ.get("EXEC_TRANSLATOR", ""))
-        (out / "usage.json").write_text(json.dumps([{"step": "translator", **usage}] if usage else [], indent=2), encoding="utf-8")
+        (out / "translation.json").write_text(json.dumps(
+            {"files": files, "remove": planned["gone"], "corrected": corrected}, ensure_ascii=False, indent=2), encoding="utf-8")
+        usage = [{"step": step, **u} for step in ("translator", "checker")
+                 if (u := health.extract_usage(os.environ.get(f"EXEC_{step.upper()}", "")))]
+        (out / "usage.json").write_text(json.dumps(usage, indent=2), encoding="utf-8")
         print(f"{len(files)} ja files, {len(planned['gone'])} to remove")
         return 0
 
@@ -284,7 +336,10 @@ def main(argv: list[str] | None = None) -> int:
         branch = f"{BRANCH_PREFIX}{today}"
         agent.commit_files(args.repo, branch, files, f"Translate {len(files)} documents into ja/", remove=data["remove"])
         lines = ["Japanese translation by the nightly translation job (ADR 0002, ADR 0011). Changes only `ja/`; auto-merge.", ""]
-        lines += [f"- `{p}`" for p in files] + [f"- removed `{p}` (source gone)" for p in data["remove"]]
+        counts = data.get("corrected", {})
+        lines += [f"- `{p}`" + (f" (corrected by the checker: {c['meaning']} of meaning, {c['wording']} of wording)"
+                                if any((c := counts.get(p, {})).values()) else "") for p in files]
+        lines += [f"- removed `{p}` (source gone)" for p in data["remove"]]
         lines += ["", f"Run: {args.run_url or 'local'}", "", "🤖 Generated with [Claude Code](https://claude.com/claude-code)", ""]
         url = agent._gh(["pr", "create", "-R", args.repo, "--head", branch, "--base", "main",
                          "--title", f"Translate {len(files)} documents into ja/ ({today})", "--body-file", "-"], "\n".join(lines)).strip()

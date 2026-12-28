@@ -89,4 +89,4 @@ GitHub drops the labels that a user without push access passes when opening an i
 ## Consequences
 
 - `AGENTS.md` names the kind and the title form; this ADR holds the details of both.
-- A new kind needs an ADR change, an `AGENTS.md` change, an issue template, its name in the list of issue kinds in `agents/translator.md`, a label, and entries in `scripts/issue_labels.py` and `scripts/health.py`.
+- A new kind needs an ADR change, an `AGENTS.md` change, an issue template, its name in the list of issue kinds in `agents/japanese-terms.md`, a label, and entries in `scripts/issue_labels.py` and `scripts/health.py`.
