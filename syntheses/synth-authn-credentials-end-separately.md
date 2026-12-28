@@ -15,16 +15,29 @@ cites:
   - authn-password-length-bytes-vs-characters
   - authn-session-cookie-attributes
   - authn-passkey-form-autofill
-verified_at: 2026-12-06
-edited_at: 2026-12-07
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  authn-regenerate-session-id-on-login: f21c0e336b47576a
+  authn-password-reset-token-handling: 00e5e51de5ba085c
+  authn-end-sessions-on-credential-change: 6cd2d47659f56aa9
+  authn-totp-replay-and-window: 4a23bf7b0ce25a09
+  authn-bcrypt-prehash-pitfalls: 77554a5b1534cc4b
+  authn-webauthn-signal-api: 6185ef54c440e45e
+  oauth-public-client-refresh-tokens: cc84ab21a8acc1aa
+  authn-generic-auth-responses: 08a748f596071b9a
+  authn-password-policy-length-not-composition: 18a1b4bf3dc4e799
+  authn-password-length-bytes-vs-characters: 13b14ed20c3fc82d
+  authn-session-cookie-attributes: 4b81134bf19ceee2
+  authn-passkey-form-autofill: c5fe2302764f990a
 ---
 
 ## Question and scope
 
 When an application verifies who a user is, which decisions span more than one of its credentials, sessions, and endpoints? This synthesis covers all eleven active items in the `authentication` domain, and one `oauth-oidc` item, `oauth-public-client-refresh-tokens`, for what it says about revoking refresh tokens.
 
-Each item covers one mechanism: a session ID, a reset token, a logged-in password or MFA change, a TOTP seed, a password hash, a password policy, a password-length unit boundary, a passkey, a refresh token, a response, or a cookie. No cited item states any of the principles below in general terms, so all of them are `inferred`.
+Each item covers one mechanism: a session ID, a reset token, a logged-in password or MFA change, a TOTP seed, a password hash, a password policy, a password-length unit boundary, a passkey, a refresh token, a response, or a cookie. No cited item states the principles below in general terms across all of the items listed under them (`authn-password-length-bytes-vs-characters` states the unit gap that the fourth builds on), so all of them are `inferred`: the fourth also joins the policy and hash items, which do not state it.
 
 ## Evidence
 
@@ -61,7 +74,7 @@ Each item names an event and something that can remain valid or present after it
 | `authn-regenerate-session-id-on-login` | Logout | Earlier IDs kept valid for a grace interval, IDs from successive or concurrent rotations, and renewals still running | Invalidate the session on the server and revoke every ID of the logical session; clearing the cookie is only the client half |
 | `authn-password-reset-token-handling` | Password reset | The user's existing sessions; the used reset token | Invalidate the sessions or ask the user whether to; make the used token stop working; send the user to the normal login instead of signing them in |
 | `authn-password-reset-token-handling` | Recovery of a compromised account | An attacker's session, recovery details or MFA methods the attacker changed, outstanding reset or recovery links and codes | Invalidate existing sessions and outstanding links and codes; the item says a new password may not be enough |
-| `authn-end-sessions-on-credential-change` | Password change outside a forgot-password reset | Other sessions and tokens | Reauthenticate with the current password; renew the session ID; ending other sessions and rotating tokens is an application choice the item leaves open |
+| `authn-end-sessions-on-credential-change` | Password change outside a forgot-password reset | Other sessions and tokens | Reauthenticate with the current password; renew the session ID; after reauthentication, invalidate sessions and rotate tokens (the item's Claim). The item notes that the Session Management sheet does not require other sessions to end on every password change |
 | `authn-end-sessions-on-credential-change` | MFA factor added, replaced, or removed | Other sessions (the cited sheets do not force session-ID regeneration for this event) | Reauthenticate with an enrolled factor; notify the user out of band |
 | `authn-totp-replay-and-window` | Password change | The TOTP seed, which goes on producing valid codes | The item states only that the seed keeps working |
 | `authn-totp-replay-and-window` | A seed that may have leaked, for example through a database breach | The leaked seed, which yields valid codes until replaced | Re-enroll to replace the seed |
@@ -90,7 +103,7 @@ Taken together, the two items count more than the wording: `authn-generic-auth-r
 - Label: inferred
 - Items: `authn-password-policy-length-not-composition`, `authn-totp-replay-and-window`, `authn-password-reset-token-handling`, `authn-generic-auth-responses`
 
-Three items name attempt limits or rate limiting: `authn-password-policy-length-not-composition` (NIST requires limiting failed attempts on each account; the password rules do not replace that limit, and NIST sizes the blocklist on the assumption that it exists), `authn-totp-replay-and-window` (strict attempt limits apply to TOTP verification, as to codes the server sends), and `authn-password-reset-token-handling` (protect the reset URL against someone trying token after token, for example with rate limiting). `authn-generic-auth-responses` calls for brute-force protection without specifying a limit: defending against brute force also limits enumeration, because it keeps an attacker from probing many accounts in bulk.
+Three items name attempt limits or rate limiting: `authn-password-policy-length-not-composition` (NIST requires limiting failed attempts on each account; the password rules do not replace that limit, and NIST sizes the blocklist on the assumption that it exists), `authn-totp-replay-and-window` (strict attempt limits apply to TOTP verification, as to codes the server sends), and `authn-password-reset-token-handling` (protect the reset URL against someone trying token after token, for example with rate limiting). `authn-generic-auth-responses` specifies no limit; it notes that defending against brute force also limits enumeration, because it keeps an attacker from probing many accounts in bulk.
 
 The password-policy item explains that NIST sizes the blocklist on the assumption that the account has an attempt limit. The other specific limits apply at TOTP verification and the reset URL. Review each flow separately. `authn-password-reset-token-handling` adds a constraint on the form of the limit: do not answer a forgotten-password attack with lockout, because anyone who knows a username could then keep its owner out. That constraint comes from one item and is not generalized here.
 
@@ -132,7 +145,7 @@ The server's part differs by item: it keeps sending the cookie attributes and ke
 ## What cannot be said
 
 - No cited item states any of these principles in general terms. Each is a pattern across the items listed under it and holds only as far as those items show.
-- The first principle lists what the cited items say to end for the events they cover. `authn-end-sessions-on-credential-change` covers password and MFA changes outside reset, but leaves whether every password change must end other sessions as an application choice, and the cited sheets do not force session-ID regeneration when only MFA factors change. `oauth-public-client-refresh-tokens` still leaves refresh-token revocation optional.
+- The first principle lists what the cited items say to end for the events they cover. `authn-end-sessions-on-credential-change` covers password and MFA changes outside reset and asks to invalidate sessions and rotate tokens after reauthentication; it also notes that the Session Management sheet does not require other sessions to end on every password change, and the cited sheets do not force session-ID regeneration when only MFA factors change. `oauth-public-client-refresh-tokens` still leaves refresh-token revocation optional.
 - None of the items under "Choose the password length rules and the password hash together" gives a bytes-per-character conversion, so this synthesis does not claim a fixed character count that always fits under 72 bytes. `authn-password-length-bytes-vs-characters` only states that a password meeting the character policy can still exceed the byte cap once non-ASCII characters are encoded.
 - Eight of the eleven cited authentication items cite OWASP cheat sheets, which this repository counts as tier 3 sources, and six rest on them alone; the Evidence table shows the tiers. The principles are no stronger than the items under them.
 - Delegated login (OAuth, OIDC, SAML) belongs to `oauth-oidc`. Only one item from that domain is cited, for refresh tokens, and the principles were not checked against the rest of it, or against `authorization` or `workload-identity`.

@@ -12,9 +12,19 @@ cites:
   - go-testing-synctest
   - go-waitgroup-go
   - go-vet-stdversion
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  go-mod-go-line-is-minimum: f7116d5539023243
+  go-loopvar-per-iteration: 63139654be07c916
+  go-range-over-func-iterators: 541a19e4e897e2ae
+  go-json-omitzero: fd52794868725bc3
+  go-mod-tool-directive: a9305eee57980709
+  go-benchmark-b-loop: c020206f9f2ee48d
+  go-testing-synctest: 53b09f884281fd18
+  go-waitgroup-go: 5a7e86eb052aab8d
+  go-vet-stdversion: aeac74384a00b51f
 ---
 
 ## Question and scope
@@ -53,7 +63,7 @@ In a Go module, what decides whether a piece of version-gated advice applies? Th
 - toolchains older than it refuse the module;
 - every module that depends on it inherits it as a floor.
 
-`go-loopvar-per-iteration` shows one effect. Per-iteration loop variables are keyed to the module's declared version, not to the toolchain that runs the build, and a `//go:build go1.N` constraint on a file can change its language version. A module that declares `go 1.21` keeps the old shared-variable semantics even when a newer toolchain builds it.
+`go-loopvar-per-iteration` shows one effect. Per-iteration loop variables are keyed to the module's declared version, not to the toolchain that runs the build. The item also asks whether a `//go:build go1.N` constraint on a file changes its language version. A module that declares `go 1.21` keeps the old shared-variable semantics even when a newer toolchain builds it.
 
 ### Each idiom has its own release, checked against the module's own `go` line
 

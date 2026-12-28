@@ -9,9 +9,16 @@ cites:
   - obs-logs-exclude-secrets
   - obs-log-injection
   - obs-log-retention-and-disposal
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  obs-metric-label-cardinality: cda695a23be6b2a9
+  obs-histogram-over-summary: 514c059b41e19efe
+  obs-metric-unit-naming: 9cb10edf9618f1dd
+  obs-logs-exclude-secrets: 742f8551f598b4c4
+  obs-log-injection: ec15d5b135f0ec6b
+  obs-log-retention-and-disposal: 9abf0221fe31dc02
 ---
 
 ## Question and scope
@@ -34,7 +41,7 @@ When designing application telemetry for export, what must be decided about seri
 
 ## Principles
 
-### Series identity and merge shape are chosen for the aggregation the dashboard or alert will run
+### Labels, histogram versus summary, and unit spelling follow the query and the export interface
 
 - Label: inferred
 - Items: `obs-metric-label-cardinality`, `obs-histogram-over-summary`, `obs-metric-unit-naming`
@@ -45,14 +52,14 @@ When designing application telemetry for export, what must be decided about seri
 
 `obs-metric-unit-naming` says the unit spelling follows the interface that exposes the metric: Prometheus wants base units and plural suffixes in the name (and `_total` on accumulating counts); OpenTelemetry semantic conventions normally keep the unit in metadata and out of the name. Series of the same metric must share one unit. OpenMetrics exposition has its own naming guidance when OpenTelemetry data is exported that way.
 
-Read together: labels, histogram versus summary, and unit spelling are all fixed before many instances report. An unbounded label makes every later aggregation pay for series for which no fixed query set is needed. A summary quantile cannot feed a cross-replica percentile. A name that disagrees with its exposition interface, or series that disagree on units, breaks the same aggregation path. Choose bounded labels the query will group on, a histogram when the percentile must cover all replicas, and the unit convention of the interface the metric is leaving through.
+Read together: an unbounded label multiplies the series count and with it the cost in memory, CPU, storage, and network (`obs-metric-label-cardinality`). A summary quantile cannot feed a cross-replica percentile (`obs-histogram-over-summary`). Unit spelling follows the interface the metric leaves through, and all series of one metric share a unit (`obs-metric-unit-naming`). Choose bounded labels the query will group on, a histogram when the percentile must cover all replicas, and the unit convention of the interface the metric is leaving through.
 
 ### A log export is controlled field by field and copy by copy: secrets stay out, untrusted values are encoded, and retention covers every store that holds the records
 
 - Label: inferred
 - Items: `obs-logs-exclude-secrets`, `obs-log-injection`, `obs-log-retention-and-disposal`
 
-`obs-logs-exclude-secrets` says to omit or redact credentials and sensitive fields before recording the event, including URL credentials and sensitive query values, and to consider a hash when a session needs a stable correlation value. Keep the security event; remove the sensitive fields. Debugging output is part of the same surface.
+`obs-logs-exclude-secrets` says to omit or redact credentials and sensitive fields before recording the event, including URL credentials and sensitive query values, and to consider a hash when a session needs a stable correlation value. Keep the log event; remove the sensitive fields. Debugging output is part of the same surface.
 
 `obs-log-injection` says untrusted data belongs in a structured encoder that escapes separators and line breaks for the format readers consume. Keep the message template constant, pass external values as fields or arguments, and bound their size. Parameterization alone does not neutralize special characters in the rendered output.
 

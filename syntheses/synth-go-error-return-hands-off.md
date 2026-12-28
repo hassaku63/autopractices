@@ -5,9 +5,12 @@ status: active
 cites:
   - go-error-wrap-boundary
   - go-log-or-return-error
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2026-12-23
+edited_at: 2026-12-23
 review_interval_days: 180
+cited_hashes:
+  go-error-wrap-boundary: 5540804c6dbd9555
+  go-log-or-return-error: e3cc22a765c457f9
 ---
 
 ## Question and scope
@@ -28,7 +31,7 @@ When a Go function returns an error, what must the author decide at that boundar
 
 ## Principles
 
-### A returned error transfers match surface and diagnosis ownership; do not keep both by wrapping with `%w` and logging then returning
+### A returned error transfers the matchable cause and diagnosis ownership; wrapping with `%w` and logging before returning are two separate choices
 
 - Label: inferred
 - Items: `go-error-wrap-boundary`, `go-log-or-return-error`
@@ -37,7 +40,7 @@ When a Go function returns an error, what must the author decide at that boundar
 
 `go-log-or-return-error` says that when a function returns an error, usually leave logging to the caller. The caller can log, rate-limit, recover, or stop. Logging the failure and then returning it duplicates the diagnosis entry and can produce logspam the caller cannot suppress. When logging is left to the caller, the source location in the log is the caller's, rather than the line where the error arose. If this function handles the failure without returning it and reports through a log, include enough context to diagnose while keeping sensitive user data out of unsuitable logs.
 
-Read together: at one return you choose two contracts. `%w` versus `%v` decides whether the cause stays matchable for callers. Returning versus logging decides who owns the diagnosis entry. The risky default is to do both "to be safe": wrap with `%w` for context and log at this layer before returning. That publishes an unwrap API you may not intend and produces duplicate log entries the caller cannot suppress. Choose the match verb for the API you mean to keep, and usually return without logging so the caller decides whether a log entry is needed.
+Read together: at one return you choose two contracts. `%w` versus `%v` decides whether the cause stays matchable for callers. Returning versus logging decides who owns the diagnosis entry. If you both wrap with `%w` and log before returning, you make the cause part of the API and leave the caller a duplicate log entry; each is its own choice (`go-error-wrap-boundary`, `go-log-or-return-error`). Choose `%w` or `%v` according to whether callers should be able to match the cause, and usually return without logging so the caller decides whether a log entry is needed.
 
 ## Applying it
 
