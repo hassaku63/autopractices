@@ -9,8 +9,8 @@ cites:
   - ts-node-require-esm
   - ts-node-util-parseargs-styletext
   - ts-tsconfig-ts7-removed-options
-verified_at: 2026-12-23
-edited_at: 2026-12-23
+verified_at: 2026-12-28
+edited_at: 2026-12-28
 review_interval_days: 180
 cited_hashes:
   ts-node-env-file-over-dotenv: 8f1c860d3e59604f
@@ -46,7 +46,7 @@ In a TypeScript or Node.js repository, what decides whether a piece of version-g
 - Label: inferred
 - Items: `ts-node-import-meta-dirname`, `ts-node-require-esm`, `ts-node-native-type-stripping`, `ts-tsconfig-ts7-removed-options`
 
-Each of these items asks which release the code must still run or build on before it recommends a built-in. `ts-node-import-meta-dirname` asks for the minimum Node.js version consumers run, and keeps the existing `import.meta.url` conversion if a stable API is required and an earlier release is still supported. `ts-node-require-esm` asks which Node.js versions the code must run on, and only then prefers plain `require()` of an ESM-only package over `import()` workarounds. `ts-node-native-type-stripping` asks whether every runtime on a supported LTS line is at a version where type stripping is on by default. `ts-tsconfig-ts7-removed-options` asks which TypeScript version builds the project, because under 6.0 the deprecated options produce deprecation errors that `"ignoreDeprecations": "6.0"` can silence, while under 7.0 they are hard errors.
+Each of these items asks which release the code must still run or build on before it recommends a built-in or, for the tsconfig item, removing options. `ts-node-import-meta-dirname` asks for the minimum Node.js version consumers run, and keeps the existing `import.meta.url` conversion if a stable API is required and an earlier release is still supported. `ts-node-require-esm` asks which Node.js versions the code must run on, and only then prefers plain `require()` of an ESM-only package over `import()` workarounds. `ts-node-native-type-stripping` asks whether every runtime on a supported LTS line is at a version where type stripping is on by default. `ts-tsconfig-ts7-removed-options` asks which TypeScript version builds the project, because under 6.0 the deprecated options produce deprecation errors that `"ignoreDeprecations": "6.0"` can silence, while under 7.0 they are hard errors.
 
 For `ts-node-import-meta-dirname`, `ts-node-require-esm`, and `ts-node-native-type-stripping`, taken together, whether to adopt the built-in is not "is the feature available on some current Node?" It is "does every release this repository still supports sit at or above the feature's floor?" If any required runtime is below that floor, the built-in advice does not apply yet. For `ts-tsconfig-ts7-removed-options` the TypeScript version decides how urgent the cleanup is, not whether it applies: deprecation errors under 6.0, hard errors under 7.0.
 
@@ -68,35 +68,34 @@ The five Node.js items do not share one threshold. Their claims name different p
 
 `ts-node-util-parseargs-styletext` itself splits two APIs: `parseArgs()` is stable from 20.0, while `styleText()` waits for 22.13 or 23.5. Updating to "modern Node" is not one switch. Each built-in's floor is checked separately against the repository's minimum supported release on the release line in use.
 
-### Below a feature's floor, two items name the older form to keep; two name only the form the built-in replaces
+### Below a feature's floor, one item names the older form to keep; two name only the form the built-in replaces
 
 - Label: inferred
-- Items: `ts-node-import-meta-dirname`, `ts-node-require-esm`, `ts-node-native-type-stripping`, `ts-tsconfig-ts7-removed-options`
+- Items: `ts-node-import-meta-dirname`, `ts-node-require-esm`, `ts-node-native-type-stripping`
 
-Where the repository must stay below a floor, `ts-node-import-meta-dirname` and `ts-tsconfig-ts7-removed-options` say what to keep. `ts-node-require-esm` and `ts-node-native-type-stripping` name only the form the built-in replaces, as the alternative they argue against:
+Where the repository must stay below a floor, `ts-node-import-meta-dirname` says what to keep. `ts-node-require-esm` and `ts-node-native-type-stripping` name only the form the built-in replaces, as the alternative they argue against:
 
 | Item | Below the floor, keep |
 |---|---|
-| `ts-node-import-meta-dirname` | Path reconstruction from `import.meta.url`, if a stable API is required and an earlier release is still supported (the item also offers `new URL(...)` for a nearby resource, at any version) |
+| `ts-node-import-meta-dirname` | Path reconstruction from `import.meta.url`, if a stable API is required and an earlier release is still supported (the item also offers `new URL(...)` for a nearby resource) |
 | `ts-node-require-esm` | No older form stated for versions below the floor; the item prefers `require()` over converting the project to ESM or wrapping `import()` |
 | `ts-node-native-type-stripping` | No older form stated for versions below the floor; the item names a loader (`tsx`) only for syntax that must stay non-erasable |
-| `ts-tsconfig-ts7-removed-options` | The deprecated tsconfig options under TypeScript 6.0 only with `"ignoreDeprecations": "6.0"`; remove them before moving to 7.0 |
 
-Only the first and last rows say what to keep below the floor. `ts-node-env-file-over-dotenv` gates adopting the built-in loader on the stability floor but does not name a form to keep below it, so it is not listed here. `ts-node-util-parseargs-styletext` likewise does not name a form to keep below 22.13 for styling; it only says to check `parseArgs()` before adding a CLI framework when the tool's needs fit that API.
+`ts-tsconfig-ts7-removed-options` names no form to keep: it says to remove the deprecated options and not to treat `"ignoreDeprecations": "6.0"` as the fix, so it is not listed here. `ts-node-env-file-over-dotenv` gates adopting the built-in loader on the stability floor but does not name a form to keep below it, so it is not listed here. `ts-node-util-parseargs-styletext` likewise does not name a form to keep below 22.13 for styling; it only says to check `parseArgs()` before adding a CLI framework when the tool's needs fit that API.
 
 ## Applying it
 
 - What is the repository's minimum supported Node.js release on each release line it still ships for, and which TypeScript version builds it? Answer this before applying any of the cited items.
-- For the change at hand, which built-in is being considered, and what point-release floor does that item name on the release line in use? If the repository floor is below that release, stop: keep the older form where the item names one (`ts-node-import-meta-dirname`, `ts-tsconfig-ts7-removed-options`), or raise the support floor on purpose before adopting the built-in.
+- For the change at hand, which built-in is being considered, and what point-release floor does that item name on the release line in use? If the repository floor is below that release, stop: keep the older form where the item names one (`ts-node-import-meta-dirname`, if a stable API is required), or raise the support floor on purpose before adopting the built-in.
 - Are two built-ins being adopted in one change? Check each floor separately. A repository whose floor is Node.js 22.18 can use type stripping, `require()` of ESM, and stable `styleText()` (22.13), but not stable `--env-file` on the 22 line until 22.21.
-- Is the change a TypeScript upgrade toward 7.0? Under 6.0, remove or replace `baseUrl`, `node10`/`classic` resolution, `target: es5`, and AMD/UMD/`systemjs`/`none` modules (or silence deprecations only with `"ignoreDeprecations": "6.0"`). Do not treat that silence as the 7.0 plan: 7.0 turns those options into hard errors.
+- Is the change a TypeScript upgrade toward 7.0? When TypeScript 6.0 builds the project, remove or replace `baseUrl`, `node10`/`classic` resolution, `target: es5`, and AMD/UMD/`systemjs`/`none` modules. `"ignoreDeprecations": "6.0"` can silence the deprecation errors that 6.0 reports, but `ts-tsconfig-ts7-removed-options` says not to treat it as the fix: 7.0 turns those options into hard errors.
 - After raising a Node.js floor to adopt one built-in, which other cited floors does the new minimum now clear, and which older forms can stop?
 
 ## What cannot be said
 
-- The cited items give the releases involved and ask whether the repository's support floor allows them. They do not say what Node.js or TypeScript does when a built-in is used below that floor, and this synthesis does not claim it.
+- The cited items give the releases involved, and the four items under the first principle ask which release the code must run or build on. None says what Node.js does when a built-in is used on a release below its floor, and this synthesis does not claim it.
 - The principles rest on six items. Other Node.js or TypeScript built-ins may be gated differently.
-- The options named here for a feature above the support floor (adopt the built-in) or below it (keep the older form, or raise the floor) are the ones the items discuss. The items do not say that no other option exists.
+- When the repository's minimum supported release is below a feature's floor, this synthesis names two options: keeping the older form, which only `ts-node-import-meta-dirname` discusses, and raising the floor, which no item discusses. The items do not say that no other option exists.
 - Production guidance to stay on Active or Maintenance LTS appears in `ts-node-require-esm` and `ts-node-native-type-stripping` only, and is not generalized beyond those items' decision questions.
 - `ts-node-package-exports-breaking` and `ts-node-stream-pipeline-over-pipe` were considered and are not cited. They address package export surface for consumers and stream teardown (`pipeline` over `.pipe()`), not Node.js or TypeScript release floors, so they sit outside this synthesis's floor question and do not change the principles.
 - This synthesis covers the cited `typescript-node` items only. It was not checked against other languages or domains.
