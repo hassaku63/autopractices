@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Audit output (agents/auditor.md)",
+  "title": "Audit output (agents/auditor.md, agents/japanese-auditor.md)",
   "type": "object",
   "additionalProperties": false,
   "required": ["summary", "findings"],
@@ -14,12 +14,12 @@
         "additionalProperties": false,
         "required": ["rule", "location", "title", "problem", "evidence", "suggestion"],
         "properties": {
-          "rule": { "enum": ["verified-without-fetch", "history-or-plan", "duplicate-fact", "workflow-practice", "writing-practice"] },
+          "rule": { "enum": ["verified-without-fetch", "history-or-plan", "duplicate-fact", "workflow-practice", "writing-practice", "japanese-terms"] },
           "location": { "type": "string", "pattern": "^(#[0-9]+|[A-Za-z0-9._/-]+)$", "maxLength": 200 },
           "title": { "type": "string", "minLength": 1, "maxLength": 100 },
           "problem": { "type": "string", "minLength": 1, "maxLength": 600 },
-          "evidence": { "type": "string", "minLength": 1, "maxLength": 600 },
-          "suggestion": { "type": "string", "minLength": 1, "maxLength": 400 }
+          "evidence": { "type": "string", "minLength": 1, "maxLength": 4000 },
+          "suggestion": { "type": "string", "minLength": 1, "maxLength": 4000 }
         }
       }
     }

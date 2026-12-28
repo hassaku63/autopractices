@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 import jsonschema
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import audit  # noqa: E402
@@ -51,6 +52,39 @@ class PrepareTest(unittest.TestCase):
         files = ctx["documents"] + ctx["workflows"] + ctx["practice_items"] + ctx["writing_items"]
         self.assertTrue(all((ROOT / p).is_file() for p in files))
         self.assertEqual(ctx["prs"], [".cache/audit/prs/12.md"])
+
+
+class JapaneseTest(unittest.TestCase):
+    def test_sample_is_stable_for_a_date_and_pairs_exist(self) -> None:
+        sample = audit.ja_sample(ROOT, "2027-01-03")
+        self.assertEqual(len(sample), audit.JA_SAMPLE)
+        self.assertEqual(sample, audit.ja_sample(ROOT, "2027-01-03"))
+        self.assertNotEqual(sample, audit.ja_sample(ROOT, "2027-04-03"))
+        self.assertTrue(all((ROOT / p["source"]).is_file() and (ROOT / p["ja"]).is_file() for p in sample))
+
+    def test_summaries_newest_first_within_the_window_and_the_limit(self) -> None:
+        def comment(day: str, body: str) -> dict:
+            return {"url": f"u{day}", "created_at": f"2026-12-{day}T00:00:00Z", "body": body}
+        comments = [comment("01", "## 日本語の要約\n\n古い"), comment("10", "English\n\n## 日本語の要約\n\n一"), comment("11", "no summary"),
+                    comment("12", "## 日本語の要約\n\n二")]
+        self.assertEqual(audit.summaries(comments, "2026-12-05"), "# u12\n\n二\n\n# u10\n\n一\n")
+        self.assertEqual(audit.summaries(comments, "2026-12-05", limit=10), "# u12\n\n二\n")
+        self.assertEqual(audit.summaries([], "2026-12-05"), "(none)\n")
+
+    def test_the_cap_never_drops_the_finding_about_terms(self) -> None:
+        findings = [finding(location=f"docs/{i}.md") for i in range(3)] + [finding("japanese-terms", "agents/japanese-terms.md")]
+        new, _, over = audit.plan_issues(findings, set(), cap=3)
+        self.assertEqual((new[0]["rule"], [f["location"] for f in over]), ("japanese-terms", ["docs/2.md"]))
+
+    def test_both_auditors_are_saved(self) -> None:
+        both = audit.combine([{"summary": "a", "findings": [finding()]}, {"summary": "b", "findings": [finding("japanese-terms")]}])
+        jsonschema.Draft202012Validator(SCHEMA).validate(both)
+        self.assertEqual((both["summary"], len(both["findings"])), ("a\n\nb", 2))
+
+    def test_workflow_uses_the_verifiers_model(self) -> None:
+        def env(name: str) -> dict:
+            return yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))["env"]
+        self.assertEqual(env("audit.yml")["JAPANESE_AUDIT_MODEL"], env("agent.yml")["VERIFIER_MODEL"])
 
 
 class PublishTest(unittest.TestCase):

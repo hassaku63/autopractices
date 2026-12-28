@@ -1,8 +1,9 @@
 """Quarterly LLM audit of the [audit] rules in AGENTS.md (ADR 0009, #51).
 
 prepare  collect what the auditor reads (no LLM): merged pull requests of the window that changed a
-         verification or retrieval date, and the lists of documents, workflows, and github-actions items.
-save     check the auditor's JSON against its schema and keep it with the usage numbers.
+         verification or retrieval date, the lists of documents, workflows, and github-actions items, a sample of the
+         translations in ja/, and the Japanese summaries posted in the window.
+save     check the JSON of both auditors against its schema and keep it with the usage numbers.
 publish  open one harness issue per new finding, at most MAX_NEW_FINDINGS per run.
 """
 
@@ -12,6 +13,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import random
 import re
 import subprocess
 import sys
@@ -21,6 +23,7 @@ from zoneinfo import ZoneInfo
 import jsonschema
 
 import health
+import translate
 import window
 from issue_title import issue_title
 
@@ -32,7 +35,10 @@ DATE_ZONE = ZoneInfo("Asia/Tokyo")
 WINDOW_DAYS = 92
 MAX_PATCH_CHARS = 20000
 MAX_NEW_FINDINGS = 3
-RULES = ("verified-without-fetch", "history-or-plan", "duplicate-fact", "workflow-practice", "writing-practice")
+JA_SAMPLE = 12
+MAX_SUMMARY_CHARS = 40000
+SUMMARY_HEADING = "## 日本語の要約"
+RULES = ("verified-without-fetch", "history-or-plan", "duplicate-fact", "workflow-practice", "writing-practice", "japanese-terms")
 DATE_LINE_RE = re.compile(r"^[+-]\s*(?:-\s+)?(?:verified_at|retrieved_at):", re.M)
 MARKER = "<!-- autopractices:audit={key} -->"
 MARKER_RE = re.compile(r"<!-- autopractices:audit=(\S+) -->")
@@ -82,6 +88,30 @@ def context(root: Path, since: dt.date, until: dt.date, prs: list[int]) -> dict:
     }
 
 
+def ja_sample(root: Path, seed: str, size: int = JA_SAMPLE) -> list[dict]:
+    """Translations with their sources, another sample each quarter."""
+    pairs = []
+    for path in sorted((root / translate.JA).rglob("*.md")):
+        m = translate.HEADER_RE.match(path.read_text(encoding="utf-8"))
+        if m and (root / m.group(1)).is_file():
+            pairs.append({"source": m.group(1), "ja": str(path.relative_to(root))})
+    return sorted(random.Random(seed).sample(pairs, min(size, len(pairs))), key=lambda p: p["ja"])
+
+
+def summaries(comments: list[dict], since: str, limit: int = MAX_SUMMARY_CHARS) -> str:
+    """The Japanese summaries of the comments since the date, newest first, up to the limit."""
+    parts, total = [], 0
+    for c in sorted(comments, key=lambda c: c["created_at"], reverse=True):
+        if c["created_at"] < since or SUMMARY_HEADING not in c["body"]:
+            continue
+        text = f"# {c['url']}\n\n{c['body'].split(SUMMARY_HEADING, 1)[1].strip()}\n"
+        if total + len(text) > limit:
+            break
+        parts.append(text)
+        total += len(text)
+    return "\n".join(parts) or "(none)\n"
+
+
 def finding_key(finding: dict) -> str:
     return f"{finding['rule']}:{finding['location']}"
 
@@ -103,9 +133,10 @@ def issue_body(finding: dict, run_url: str | None) -> str:
 
 
 def plan_issues(findings: list[dict], existing: set[str], cap: int = MAX_NEW_FINDINGS) -> tuple[list[dict], list[dict], list[dict]]:
-    """(new issues to open, findings already open, findings over the cap). One finding per key."""
+    """(new issues to open, findings already open, findings over the cap). One finding per key. The one about Japanese
+    terms goes first, so that the cap never drops it: nothing else finds a new invented term in a summary."""
     seen, new, known, over = set(), [], [], []
-    for f in findings:
+    for f in sorted(findings, key=lambda f: f["rule"] != "japanese-terms"):
         key = finding_key(f)
         if key in seen:
             continue
@@ -117,6 +148,10 @@ def plan_issues(findings: list[dict], existing: set[str], cap: int = MAX_NEW_FIN
         else:
             over.append(f)
     return new, known, over
+
+
+def combine(results: list[dict]) -> dict:
+    return {"summary": "\n\n".join(r["summary"] for r in results), "findings": [f for r in results for f in r["findings"]]}
 
 
 def summary(result: dict, links: dict[str, str]) -> str:
@@ -160,6 +195,12 @@ def prepare(repo: str, root: Path, since: dt.date, until: dt.date) -> dict:
         numbers.append(pr["number"])
     ctx = context(root, since, until, numbers)
     (out / "context.json").write_text(json.dumps(ctx, indent=2), encoding="utf-8")
+    (out / "japanese.json").write_text(json.dumps({"documents": ja_sample(root, str(until))}, indent=2), encoding="utf-8")
+    # Only comments of the workflows and of the owner's sessions: anyone else's text is not an agent's summary.
+    comments = health._lines(_gh(["api", "--paginate", f"repos/{repo}/issues/comments?since={since}T00:00:00Z&per_page=100", "--jq",
+                                  f'.[] | select(.user.type == "Bot" or .user.login == "{repo.split("/")[0]}")'
+                                  " | {url: .html_url, created_at, body}"]))
+    (out / "summaries.md").write_text(summaries(comments, str(since)), encoding="utf-8")
     return ctx
 
 
@@ -213,16 +254,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "save":
-        raw = os.environ.get("FINDINGS", "")
-        if not raw:
-            raise SystemExit("the auditor returned no structured output")
-        result = json.loads(raw)
-        jsonschema.Draft202012Validator(json.loads((ROOT / SCHEMA).read_text(encoding="utf-8"))).validate(result)
+        result = combine([translate.agent_json(variable, SCHEMA, who) for variable, who in
+                          (("FINDINGS", "auditor"), ("FINDINGS_JAPANESE", "Japanese auditor"))])
         out = ROOT / SAVE
         out.mkdir(parents=True, exist_ok=True)
-        (out / "findings.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-        usage = health.extract_usage(os.environ.get("EXEC_AUDITOR", ""))
-        (out / "usage.json").write_text(json.dumps([{"step": "auditor", **usage}] if usage else [], indent=2), encoding="utf-8")
+        (out / "findings.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        usage = [{"step": step, **u} for step in ("auditor", "japanese_auditor")
+                 if (u := health.extract_usage(os.environ.get(f"EXEC_{step.upper()}", "")))]
+        (out / "usage.json").write_text(json.dumps(usage, indent=2), encoding="utf-8")
         print(f"{len(result['findings'])} findings")
         return 0
 
