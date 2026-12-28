@@ -64,7 +64,7 @@ List every use of RSA or elliptic-curve and finite-field algorithms, and count h
 
 Some changes to symmetric algorithms have a classical reason: NIST rules out anything under 112 bits of classical security (`crypto-symmetric-keep-not-migrate`), and disallows its few 112-bit symmetric standards in 2030 (`crypto-classical-pubkey-sunset-2030-2035`). Do that work, but do not count it as progress in the post-quantum migration.
 
-Track hybrids separately. A hybrid protects traffic recorded today, but it still contains a classical algorithm, and the items leave open whether that half needs a second move (see What cannot be said).
+Track hybrids separately. A hybrid protects traffic recorded today, but it still contains a classical algorithm. NCSC expects a second move, to post-quantum-only (`crypto-hybrid-kex-not-pure`), and no item says whether NIST's 2035 date reaches that half.
 
 ### Take deadlines from published dates and from how long the data or key must hold; a headline alone does not move them
 
@@ -85,7 +85,7 @@ Use whichever input requires action earlier. The longer the lifetime, the earlie
 - Label: inferred
 - Items: `crypto-hybrid-kex-not-pure`, `crypto-ssh-pq-kex-warning-fix-server`
 
-Even if a report is right and the post-quantum half is broken, the hybrid is at least as strong as its own classical half, so removing it gains no security. If the report is confirmed, plan to replace the post-quantum half. `crypto-ssh-pq-kex-warning-fix-server` says this about OpenSSH's hybrids. This synthesis extends it to the standardized TLS hybrids, because `crypto-hybrid-kex-not-pure` describes the same property for them: an attacker has to break both halves.
+Even if a report is right and the post-quantum half is broken, the hybrid is at least as strong as its own classical half, so removing it gains no security. `crypto-ssh-pq-kex-warning-fix-server` says this about OpenSSH's hybrids. This synthesis extends it to the standardized TLS hybrids, because `crypto-hybrid-kex-not-pure` describes the same property for them: an attacker has to break both halves. If the report is confirmed, plan to replace the post-quantum half.
 
 `crypto-ai-cryptanalysis-news-triage` gives the same advice for a different reason: the December 2026 papers on attacks against lattice problems do not threaten ML-KEM or ML-DSA. That reason has to be checked again for each report. The hybrid property does not, but it covers key exchange only: a signature made with ML-DSA alone has no classical half.
 
@@ -116,7 +116,7 @@ So first try an upgrade, or remove or correct the setting. Judge the result by t
 - **How much of today's traffic is at risk.** `crypto-hybrid-kex-not-pure` reports both positions. OpenSSH counts everything sent without post-quantum key agreement as exposed. NCSC expects the cost of long storage to limit the attack to very high-value data. Under both, valuable traffic that must stay secret for long is at risk, so this synthesis puts it first.
 - **Whether research may move a schedule.** `crypto-ai-cryptanalysis-news-triage` keeps to the published timelines while standards bodies have not changed their advice. In a source quoted by `crypto-signature-keys-outlive-migration`, Cloudflare says that authentication could once come second, but that AI-accelerated research changed that. This also questions the order in the first principle. This synthesis keeps the order, because only key exchange exposes traffic sent today, but Cloudflare's position is a reason to start on signatures soon. Neither side uses news as a reason to go back to classical algorithms.
 - **Whether the hybrid is the destination.** OpenSSH implements post-quantum key exchange only as hybrids. NCSC would use a hybrid only for the time being, and asks owners to count the cost of a second migration. `crypto-hybrid-kex-not-pure` reports both.
-- **Hybrid signatures.** `crypto-hybrid-kex-not-pure`, whose scope includes SSH, advises against carrying the hybrid approach to signatures, and reports NCSC's caution about hybrid authentication. `crypto-signature-keys-outlive-migration` reports that for a PKI (public key infrastructure, the system that issues and checks certificates), NCSC prefers a direct path to post-quantum-only. `crypto-ssh-pq-kex-warning-fix-server` reports that OpenSSH 10.6 enables a hybrid signature algorithm, `ssh-mldsa44-ed25519`, which Portable OpenSSH 10.6p2 can also accept for certificate authorities. No item reports NCSC's view of SSH keys specifically.
+- **Hybrid signatures.** `crypto-hybrid-kex-not-pure`, whose scope includes SSH, advises against carrying the hybrid approach to signatures, and reports NCSC's caution about hybrid authentication. `crypto-signature-keys-outlive-migration` reports that for a PKI (public key infrastructure, the system that issues and checks certificates), NCSC prefers a clear path to post-quantum-only. `crypto-ssh-pq-kex-warning-fix-server` reports that OpenSSH 10.6 enables a hybrid signature algorithm, `ssh-mldsa44-ed25519`, which Portable OpenSSH 10.6p2 can also accept for certificate authorities. No item reports NCSC's view of SSH keys specifically.
 
 ## What cannot be said
 
