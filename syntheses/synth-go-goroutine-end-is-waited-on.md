@@ -10,8 +10,8 @@ cites:
   - go-loopvar-per-iteration
   - go-goroutine-stop-signal
   - go-errgroup-limit-and-cancel
-verified_at: 2026-12-23
-edited_at: 2026-12-23
+verified_at: 2026-12-28
+edited_at: 2026-12-28
 review_interval_days: 180
 cited_hashes:
   go-goroutine-lifetimes: f3938218c56e6829
@@ -29,7 +29,9 @@ When Go code starts a goroutine, how do the items say its end should be made vis
 - `go-goroutine-lifetimes` is the review question: what ends each goroutine, and what can it damage while it lingers.
 - `go-waitgroup-go`, `go-errgroup-limit-and-cancel`, `go-goroutine-stop-signal`, `go-testing-synctest`, `go-range-over-func-iterators`, and `go-loopvar-per-iteration` each describe a language or library feature that answers part of that question.
 
-Which Go release each feature needs, and how that is checked against the module's `go` line, is the subject of `synth-go-declared-version-governs`. The releases are named below only where a question depends on them. No single cited item states principles 1, 3, and 5 below in general terms. For principles 2 and 4 only one cited item states the practice (`go-errgroup-limit-and-cancel`; `go-goroutine-stop-signal`), and the others add the part it leaves out, so all are `inferred`.
+Which Go release each feature needs, and how that is checked against the module's `go` line, is the subject of `synth-go-declared-version-governs`. The releases are named below only where a question depends on them.
+
+No single cited item states principles 1, 3, and 5 below in general terms. For principle 2 only one cited item states the practice (`go-errgroup-limit-and-cancel`); the other two do not. For principle 4 two items each state one half: `go-range-over-func-iterators` states the iterator preference, and `go-goroutine-stop-signal` states the guarded send. So no principle is stated by every item listed under it, and all are `inferred`.
 
 ## Evidence
 
@@ -55,7 +57,7 @@ Which Go release each feature needs, and how that is checked against the module'
 
 `go-goroutine-lifetimes` names a harm that does not need a leak: a goroutine that is still running when the caller stops waiting for its result can race on inputs the caller starts changing again. It asks the code or a comment to show what ends each goroutine.
 
-`go-waitgroup-go` describes the other side: a task started with `wg.Go` counts in the group until its function returns, and its writes are safe to read after that `Wait` returns.
+`go-waitgroup-go` describes the other side: a task started with `wg.Go` counts in the group until its function returns, and its writes are safe to read after the `Wait` it unblocks returns.
 
 Together: the race in `go-goroutine-lifetimes` comes from the caller going on before the goroutine has ended. When the `Wait` that the task unblocks returns, the caller can read the task's writes. So the risky shape is code that stops waiting early, for example a timeout or an early return that leaves while the goroutine still runs. It looks finished to the caller, but it has given up the guarantee `Wait` gives, and the goroutine can go on reading and writing what the caller now uses. Stopping the wait does not stop the goroutine.
 
@@ -64,13 +66,13 @@ Together: the race in `go-goroutine-lifetimes` comes from the caller going on be
 - Label: inferred
 - Items: `go-errgroup-limit-and-cancel`, `go-waitgroup-go`, `go-goroutine-lifetimes`
 
-`go-waitgroup-go` counts each task until its function returns and makes a task's writes safe to read after the `Wait` it unblocks returns. Each `Go` starts a new goroutine, so a loop over a large input starts one per element unless a limit is added. The function passed to `Go` has no result, so a WaitGroup has no error of its own to return.
+`go-waitgroup-go` counts each task until its function returns and makes a task's writes safe to read after the `Wait` it unblocks returns. Each `Go` starts a new goroutine, so a loop starts one per element of its input unless a limit is added. The function passed to `Go` has no result; `go-errgroup-limit-and-cancel` adds that a WaitGroup has no way of its own to return a task's error.
 
 `go-errgroup-limit-and-cancel` says that when a loop fans out tasks that can fail, prefer `golang.org/x/sync/errgroup`: `WithContext` cancels a shared context on the first error so peers can stop, `Wait` returns that error, and `SetLimit` bounds how many goroutines run at once. Cancel alone does not stop work that never checks the context. A zero Group does not cancel on error and has no limit; those behaviors need `WithContext` and `SetLimit`.
 
 `go-goroutine-lifetimes` asks what ends each goroutine, and wants that exit visible in the code or a comment.
 
-Together: a bare WaitGroup can show that every task returned, but it does not surface which error the caller should see, does not end peers after the first failure, and does not set the limit `go-waitgroup-go` says a large fan-out may need. errgroup's `Wait` returns that error; `WithContext` plus tasks that honor `ctx.Done()` is what ends the others; `SetLimit` is how the bound is set. The shared cancel answers the lifetime question for peers that check it; tasks that ignore the context still do not end.
+Together: a bare WaitGroup can show that every task returned, but it does not surface which error the caller should see, does not end peers after the first failure, and does not limit how many tasks run at once. errgroup's `Wait` returns that error; `WithContext` plus tasks that honor `ctx.Done()` is what ends the others; `SetLimit` is how the bound is set. The shared cancel answers the lifetime question for peers that check it.
 
 ### A `synctest` bubble turns the lifetime question into a test result
 
@@ -81,7 +83,7 @@ Together: a bare WaitGroup can show that every task returned, but it does not su
 
 `go-testing-synctest` says `synctest.Test` waits for every goroutine started in the bubble to exit, so a leaked goroutine makes the test hang or fail, and a bubble whose goroutines are all blocked with no timer left is reported as a deadlock.
 
-So for code a test runs inside a bubble, a goroutine with no end on that path stops being something only a reviewer can spot: the test does not pass. The item also notes limits. The fake clock advances only when all goroutines in the bubble are blocked on operations the bubble can track, such as channels it owns. Mutex waits, network I/O, and system calls do not meet that condition. Beyond the test hanging or failing, the item does not say how a leak blocked on one of them shows up. Code that talks to a real network has to be given an in-process fake first. The bubble also sees only the paths the test drives. And it catches goroutines that never end, not the harm in the first principle: a goroutine that ends late and races with the caller in the meantime.
+So for code a test runs inside a bubble, a goroutine with no end on that path stops being something only a reviewer can spot: the test does not pass. The item also notes limits. The fake clock advances only when all goroutines in the bubble are blocked on operations the bubble can track, such as channels it owns. Mutex waits, network I/O, and system calls do not meet that condition. Beyond the test hanging or failing, the item does not say how a leak blocked on one of them shows up. Code that talks to a real network has to be given an in-process fake first. `go-testing-synctest` speaks only of goroutines that never end; it does not say whether a bubble detects a goroutine that ends late and races with the caller. No cited item says anything about paths the test does not drive.
 
 ### Where the consumer may stop early, prefer an iterator; if a goroutine still sends on a channel, guard that send with a cancellation select
 
@@ -92,9 +94,9 @@ So for code a test runs inside a bubble, a goroutine with no end on that path st
 
 `go-goroutine-lifetimes` says a goroutine that sends on a channel whose other side never acts blocks for good, and the garbage collector does not end it. It asks that exit points be easy to see, and notes that its source gives no single pattern for ending goroutines.
 
-`go-goroutine-stop-signal` names one send-side pattern those sources leave open: put the send in a `select` that also receives from `ctx.Done()` or a done channel, and cancel or close that signal when the consumer leaves. A bare `ch <- v` stays blocked once nobody receives. Closing `done` or cancelling the context unblocks senders; it does not by itself wait for them.
+`go-goroutine-stop-signal` names one send-side pattern: put the send in a `select` that also receives from `ctx.Done()` or a done channel, and cancel or close that signal when the consumer leaves. A bare `ch <- v` stays blocked once nobody receives. Closing `done` or cancelling the context unblocks senders; it does not by itself wait for them.
 
-Read together: when a channel generator feeds its channel from a goroutine and the consumer stops receiving, `go-goroutine-lifetimes` says that goroutine can block for good. The stop-signal item is what ends that send on the early-stop path. The iterator item still prefers returning an iterator for traversal the caller may abandon early: early stop has a defined `yield` rule whose violation is a runtime panic. No cited item says whether an iterator runs a goroutine of its own. The iterator item adds one limit: a sequence that reads from a stream may be single-use.
+Read together: when a channel generator feeds its channel from a goroutine and the consumer stops receiving, `go-goroutine-lifetimes` says that goroutine can block for good. The stop-signal item is what ends that send on the early-stop path. The iterator item still prefers returning an iterator for traversal the caller may abandon early. No cited item says whether an iterator runs a goroutine of its own. The iterator item adds one limit: a sequence that reads from a stream may be single-use.
 
 ### In Go 1.22+ code, per-iteration loop variables fix only the loop variable for goroutines started in the loop
 
@@ -113,16 +115,16 @@ A per-iteration variable gives each goroutine its own binding. Mutable data the 
 - Does the caller ever stop waiting before the goroutine ends (a timeout, an early return)? If so, which inputs could it change, or which results could it read, while the goroutine still runs?
 - Does a loop fan out tasks that can fail? Prefer `errgroup` with `WithContext` so peers can stop, read the error from `Wait`, and call `SetLimit` before `Go` when the input could start too many at once. Does each task honor `ctx.Done()`?
 - Does a channel send run while a consumer may return before every value is taken? Is that send in a `select` with `ctx.Done()` or a done channel, and who cancels or closes the signal? After senders unblock, does the caller still wait for them when it must see the work finished?
-- Is the module's `go` line at 1.25 or later? Then can the test of this code run inside `synctest.Test`, so that a goroutine left blocked fails the test? Does the code block only on things the bubble controls, or does it need an in-process fake first?
+- Is the module's `go` line at 1.25 or later? Then can the test of this code run inside `synctest.Test`, so that a goroutine left blocked makes the test hang or fail? Does the code block only on things the bubble controls, or does it need an in-process fake first?
 - Does the code return a channel that a goroutine fills? Might the consumer stop before the end? If so, would an iterator (Go 1.23 or later) fit, and does its body stop calling `yield` once it returns false? If the channel form stays, does the send use the cancellation select above?
 - Before removing loop-variable copies, check the module’s `go` line and any file build constraint that changes its language version. What mutable data do the goroutines still share after that change?
 
 ## What cannot be said
 
-- `go-goroutine-lifetimes` still says its source gives no single pattern for ending every goroutine. `go-goroutine-stop-signal` names one: a send-side `select` on the value and on `ctx.Done()` or a done channel when the consumer may leave early. That does not cover every kind of work a goroutine does (for example a long receive, or a loop that never sends). Cancelling the signal unblocks senders; it does not wait for them.
-- `go-waitgroup-go` itself has no limit API. `go-errgroup-limit-and-cancel` supplies `SetLimit` for an errgroup fan-out. The items do not say every fan-out must use errgroup, or that a WaitGroup loop is wrong when tasks cannot fail and need no shared cancel.
+- `go-goroutine-lifetimes` says its source gives no single pattern for ending goroutines. `go-goroutine-stop-signal` names one: a send-side `select` on the value and on `ctx.Done()` or a done channel when the consumer may leave early. That does not cover every kind of work a goroutine does (for example a long receive, or a loop that never sends). Cancelling the signal unblocks senders; it does not wait for them.
+- `go-waitgroup-go` names no way to set a limit. `go-errgroup-limit-and-cancel` supplies `SetLimit` for an errgroup fan-out. The items do not say every fan-out must use errgroup, or that a WaitGroup loop is wrong when tasks cannot fail and need no shared cancel.
 - No cited item says that the starting code must always wait for each goroutine it starts. `go-goroutine-lifetimes` asks what ends each goroutine and wants its exit visible in the code or a comment; the first principle concerns only a caller that uses a goroutine's results or shares data with it.
 - The items do not say that iterators should replace every channel. They compare iterators with channel generators for traversal only. Channels used between goroutines that both keep running are not covered. A buffer large enough to hold every value that will be sent is an alternative the stop-signal item allows when the total is known and fits; a smaller buffer is not.
-- A `synctest` test detects leaks only on the paths it runs. For a goroutine blocked on a mutex, real I/O, or a system call, the item says only that the fake clock does not advance past such waits; it does not say how such a leak shows up beyond the test hanging or failing. The items make no claim about leaks on paths the test does not run.
+- A `synctest` test detects leaks only on the paths it runs. For a goroutine blocked on a mutex, network I/O, or a system call, `go-testing-synctest` says only that the fake clock does not advance past such waits; it does not say how such a leak shows up beyond the test hanging or failing. The items make no claim about leaks on paths the test does not run.
 - The items do not say how often goroutine leaks or races happen in practice.
 - This synthesis covers Go only. It was not checked against concurrency in other languages.
