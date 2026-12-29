@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Dockerfiles, building container images, and Compose. Not Kubernetes. Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ctr-add-remote-checksum, ctr-apt-get-update-same-run, ctr-compose-depends-on-healthy, ctr-compose-no-version-key, ctr-compose-secrets-not-env, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts, ctr-dockerignore-root-anchored, ctr-exec-form-entrypoint-cmd, ctr-init-for-pid1, ctr-pin-base-image-digest, ctr-run-cache-mounts, ctr-run-pipefail."
+description: "Use when writing or reviewing Dockerfiles, container image builds, or Compose files. Load it before writing the answer, also for a small edit or a review of pasted code: its items are verified against current sources and track changes newer than many models know. Dockerfiles, building container images, and Compose. Not Kubernetes. Items: ctr-add-remote-checksum, ctr-apt-get-update-same-run, ctr-compose-depends-on-healthy, ctr-compose-no-version-key, ctr-compose-secrets-not-env, ctr-dockerfile-build-checks, ctr-dockerfile-secret-mounts, ctr-dockerignore-root-anchored, ctr-exec-form-entrypoint-cmd, ctr-init-for-pid1, ctr-pin-base-image-digest, ctr-run-cache-mounts, ctr-run-pipefail."
 ---
 
 # containers practices

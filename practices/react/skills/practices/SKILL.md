@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "React and its official companions (React DOM, Server Components). Not Next.js. Use when writing or reviewing React components, hooks, or Server Components. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: react-browser-only-rendering, react-compiler-manual-memoization, react-derive-instead-of-effect, react-effect-cleanup-not-ref-guard, react-no-nested-component-definitions, react-refs-not-during-render, react-server-functions-untrusted-input, react-server-to-client-props-are-public, react-use-effect-event."
+description: "Use when writing or reviewing React components, hooks, or Server Components. Load it before writing the answer, also for a small edit or a review of pasted code: its items are verified against current sources and track changes newer than many models know. React and its official companions (React DOM, Server Components). Not Next.js. Items: react-browser-only-rendering, react-compiler-manual-memoization, react-derive-instead-of-effect, react-effect-cleanup-not-ref-guard, react-no-nested-component-definitions, react-refs-not-during-render, react-server-functions-untrusted-input, react-server-to-client-props-are-public, react-use-effect-event."
 ---
 
 # react practices

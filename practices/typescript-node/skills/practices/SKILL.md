@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "The TypeScript language and tsconfig, the Node.js runtime, and package management (npm and similar). Not browser-side code. Use when writing or reviewing TypeScript, tsconfig, Node.js code, package.json, or npm dependencies. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: ts-node-env-file-over-dotenv, ts-node-import-meta-dirname, ts-node-native-type-stripping, ts-node-package-exports-breaking, ts-node-require-esm, ts-node-stream-pipeline-over-pipe, ts-node-util-parseargs-styletext, ts-tsconfig-ts7-removed-options."
+description: "Use when writing or reviewing TypeScript, tsconfig, Node.js code, package.json, or npm dependencies. Load it before writing the answer, also for a small edit or a review of pasted code: its items are verified against current sources and track changes newer than many models know. The TypeScript language and tsconfig, the Node.js runtime, and package management (npm and similar). Not browser-side code. Items: ts-node-env-file-over-dotenv, ts-node-import-meta-dirname, ts-node-native-type-stripping, ts-node-package-exports-breaking, ts-node-require-esm, ts-node-stream-pipeline-over-pipe, ts-node-util-parseargs-styletext, ts-tsconfig-ts7-removed-options."
 ---
 
 # typescript-node practices
