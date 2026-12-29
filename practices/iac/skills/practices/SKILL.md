@@ -20,7 +20,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 - **iac-cdk-stable-construct-ids** [anti-pattern] Keep AWS CDK construct IDs and placement stable for stateful resources, since a changed logical ID replaces the resource (verified 2026-12-06)
 - **iac-refactor-with-moved-blocks** [anti-pattern] Record Terraform and OpenTofu address changes in moved blocks instead of accepting a destroy and re-create (verified 2026-12-06)
-- **iac-s3-native-state-locking** [version-dependent; terraform >=1.11, opentofu >=1.10] Move Terraform S3 state locking from DynamoDB to use_lockfile through a dual-lock period; OpenTofu supports both (verified 2026-12-06)
+- **iac-s3-native-state-locking** [version-dependent; terraform >=1.11, opentofu >=1.10] Set use_lockfile on S3 state backends: OpenTofu does not lock by default; replace a DynamoDB lock in two stages (verified 2026-12-29)
 
 ## Feedback
 
