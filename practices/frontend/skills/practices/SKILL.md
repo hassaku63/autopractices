@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice. Use when writing or reviewing HTML, CSS, browser Web API code, accessibility, or front-end build configuration. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: fe-aria-role-is-a-promise, fe-invoker-commands, fe-strict-csp, fe-vite-env-not-secret, fe-vite8-rolldown-config, fe-wcag22-review-lens."
+description: "Use when writing or reviewing HTML, CSS, browser Web API code, accessibility, or front-end build configuration. Load it before writing the answer, also for a small edit or a review of pasted code: its items are verified against current sources and track changes newer than many models know. Browser-side work independent of framework: HTML, CSS, Web APIs, accessibility, and build tools such as Vite. Not React- or Vue-specific practice. Items: fe-aria-role-is-a-promise, fe-invoker-commands, fe-strict-csp, fe-vite-env-not-secret, fe-vite8-rolldown-config, fe-wcag22-review-lens."
 ---
 
 # frontend practices

@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt. Use when writing or reviewing Vue 3 components, Vue Router routes, or Pinia stores. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: vue-computed-not-watcher-for-derived-state, vue-define-model, vue-no-v-if-with-v-for, vue-reactive-props-destructure, vue-ref-over-reactive, vue-router-builtin-file-routing, vue-ssr-per-request-state, vue-untrusted-content-as-template, vue-use-template-ref."
+description: "Use when writing or reviewing Vue 3 components, Vue Router routes, or Pinia stores. Load it before writing the answer, also for a small edit or a review of pasted code: its items are verified against current sources and track changes newer than many models know. Vue 3 and its official companions (Vue Router, Pinia). Not Nuxt. Items: vue-computed-not-watcher-for-derived-state, vue-define-model, vue-no-v-if-with-v-for, vue-reactive-props-destructure, vue-ref-over-reactive, vue-router-builtin-file-routing, vue-ssr-per-request-state, vue-untrusted-content-as-template, vue-use-template-ref."
 ---
 
 # vue practices

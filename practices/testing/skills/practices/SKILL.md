@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Testing practice independent of language. A tool tied to one language belongs to that language's domain. Use when writing, reviewing, or structuring tests in any language. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: test-coverage-not-a-target, test-no-bare-sleeps, test-prefer-real-and-fakes-over-mocks, test-quarantine-flaky-tests."
+description: "Use when writing, reviewing, or structuring tests in any language. Load it before writing the answer, also for a small edit or a review of pasted code: its items are verified against current sources and track changes newer than many models know. Testing practice independent of language. A tool tied to one language belongs to that language's domain. Items: test-coverage-not-a-target, test-no-bare-sleeps, test-prefer-real-and-fakes-over-mocks, test-quarantine-flaky-tests."
 ---
 
 # testing practices

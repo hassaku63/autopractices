@@ -269,7 +269,7 @@ class ValidateTest(unittest.TestCase):
         write_item(self.root, draft)
         self.assertEqual(run(self.root), [])
         skill = (self.root / "practices" / "example" / "skills" / "practices" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn(f'description: "Tests. Use when testing. {validate.SKILL_NUDGE} Items: {VALID_META["id"]}."', skill)
+        self.assertIn(f'description: "Use when testing. {validate.SKILL_NUDGE} Tests. Items: {VALID_META["id"]}."', skill)
         active, deprecated = skill.split("### Deprecated: do not apply")
         self.assertIn(f"**{VALID_META['id']}**", active)
         self.assertIn("**ex-old-item**", deprecated)
