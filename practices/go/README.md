@@ -24,7 +24,7 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`go-pq-in-stdlib-not-godebug-optouts`](go-pq-in-stdlib-not-godebug-optouts.md) | Check Go's built-in post-quantum support and distinguish TLS defaults from compatibility settings | version-dependent | official | active | 2026-12-06 |
 | [`go-range-over-func-iterators`](go-range-over-func-iterators.md) | Use range-over-func iterators and the iter-based slices/maps helpers instead of hand-rolled collection loops | version-dependent | official | active | 2026-12-05 |
 | [`go-slog-logvaluer-redaction`](go-slog-logvaluer-redaction.md) | Give secret values a safe log representation with slog.LogValuer | anti-pattern | official | active | 2026-12-06 |
-| [`go-ssh-keyexchanges-keep-mlkem`](go-ssh-keyexchanges-keep-mlkem.md) | Keep ssh.KeyExchangeMLKEM768X25519 in any ssh.Config.KeyExchanges list you set in Go | version-dependent | official | draft | 2026-12-29 |
+| [`go-ssh-keyexchanges-keep-mlkem`](go-ssh-keyexchanges-keep-mlkem.md) | Keep ssh.KeyExchangeMLKEM768X25519 in any ssh.Config.KeyExchanges list you set in Go | version-dependent | official | active | 2026-12-29 |
 | [`go-testing-synctest`](go-testing-synctest.md) | Test timeouts and background goroutines with testing/synctest instead of real sleeps | version-dependent | official | active | 2026-12-05 |
 | [`go-vet-stdversion`](go-vet-stdversion.md) | Check standard-library calls against the go line with the stdversion vet check | version-dependent | official | active | 2026-12-06 |
 | [`go-waitgroup-go`](go-waitgroup-go.md) | Start counted goroutines with sync.WaitGroup.Go instead of Add(1) plus defer Done | version-dependent | official | active | 2026-12-05 |

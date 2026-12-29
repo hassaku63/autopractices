@@ -7,7 +7,7 @@ strength: official
 applies_to:
   golang.org/x/crypto: ">=0.38.0"
   go: ">=1.24"
-status: draft
+status: active
 sources:
   - url: https://go.dev/blog/go-256ecc-pqc
     title: Go, 256-bit ECC, and Post-Quantum Cryptography
@@ -25,17 +25,17 @@ related: [go-pq-in-stdlib-not-godebug-optouts]
 
 ## Claim
 
-When Go code sets `ssh.Config.KeyExchanges` for `golang.org/x/crypto/ssh`, include `ssh.KeyExchangeMLKEM768X25519` in the list. The package's own preference already puts this post-quantum hybrid, `mlkem768x25519-sha256`, first when x/crypto v0.38.0 or later is built with Go 1.24 or later, and the Go blog asks anyone who sets the list to keep it there. A list holding only that constant makes post-quantum key exchange mandatory; use it only when every peer supports the hybrid, because connections to the rest fail.
+Do not let an explicit key exchange list drop post-quantum protection from a Go SSH program: leave `ssh.Config.KeyExchanges` unset, or name `ssh.KeyExchangeMLKEM768X25519` in it. The package's own preference already puts this post-quantum hybrid, `mlkem768x25519-sha256`, first when x/crypto v0.38.0 or later is built with Go 1.24 or later. A list holding only that constant makes post-quantum key exchange mandatory; use it only when every peer supports the hybrid, because connections to the rest fail.
 
 ## Decision questions
 
 - Is the program built with Go 1.24 or later? The blog ties the package's support for the hybrid to that toolchain as well as to x/crypto v0.38.0.
-- Which SSH implementation runs on the other end? If it is OpenSSH 9.9 or later, the session already negotiates the hybrid and so resists passive and harvest-now-decrypt-later attacks; the blog names that version as one example of such a peer.
+- Does each connection really settle on the hybrid? Both ends decide. Your program needs the two versions above and no list that omits the hybrid; the peer needs support too, which OpenSSH has from 9.9. A session that ends up on another exchange stays open to an attacker who records it now and decrypts it later.
 - Can every peer the program connects to use the hybrid? Only then will a list holding `ssh.KeyExchangeMLKEM768X25519` alone keep all connections working, since the package does not fall back to a classical exchange for a peer that lacks it.
 
 ## Misuse and limits
 
 - A list copied from older code that names only `curve25519-sha256` and `ecdh-sha2-nistp256` leaves the hybrid out, and keeps just the two exchanges that x/crypto v0.62.0 and later rank behind post-quantum, P-384, P-521, and 3072-bit or larger Diffie-Hellman exchanges.
 - The key exchange setting covers confidentiality, not authentication. To authenticate hosts and users with post-quantum keys, plan on the `ssh-mldsa44-ed25519` type, which works with OpenSSH 10.6 or later and, in Go, needs x/crypto v0.60.0 or later built with Go 1.27 or later.
-- Changing `ssh.ClientConfig.HostKeyAlgorithms` to rank a post-quantum host key first is the last step of a migration, after every client holds the new key. Until then a Go client does not ask for such keys, which the package does to keep `ssh.FixedHostKey` working.
+- Handing out a post-quantum host key does not make Go clients pick it. Once every client holds the new key, rank its type first in `ssh.ClientConfig.HostKeyAlgorithms` yourself; the package leaves this to you for the sake of programs that use `ssh.FixedHostKey`.
 - For TLS in Go, the setting to check is `tls.Config.CurvePreferences`, not this one; see `go-pq-in-stdlib-not-godebug-optouts`.
