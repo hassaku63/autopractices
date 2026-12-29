@@ -47,7 +47,7 @@ jobs:
       - id: translator
         name: Translate (read-only tools, no network tools)
         if: steps.plan.outputs.translate != '0' && steps.plan.outputs.translate != ''
-        uses: anthropics/claude-code-action@v1.0.296
+        uses: anthropics/claude-code-action@v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
@@ -72,7 +72,7 @@ jobs:
       - id: checker
         name: Checker (new session; read-only tools, no network tools)
         if: steps.draft.outputs.count != '0' && steps.draft.outputs.count != ''
-        uses: anthropics/claude-code-action@v1.0.296
+        uses: anthropics/claude-code-action@v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
@@ -120,7 +120,7 @@ jobs:
       - id: app
         name: Token of the publishing GitHub App, so CI starts without an approval click (#164)
         if: vars.PUBLISH_APP_CLIENT_ID != ''
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.PUBLISH_APP_CLIENT_ID }}
           private-key: ${{ secrets.PUBLISH_APP_PRIVATE_KEY }}
