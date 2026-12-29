@@ -11,4 +11,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`wid-k8s-no-automount-token`](wid-k8s-no-automount-token.md) | Disable automatic service account token mounts for Kubernetes Pods that do not need them | anti-pattern | official | active | 2026-12-06 |
 | [`wid-k8s-no-token-secrets`](wid-k8s-no-token-secrets.md) | Get Kubernetes service account tokens from TokenRequest, not from long-lived token Secrets | anti-pattern | official | active | 2026-12-05 |
 | [`wid-spiffe-prefer-x509-svid`](wid-spiffe-prefer-x509-svid.md) | Prefer X.509-SVIDs; when a JWT-SVID is unavoidable, scope it to one audience and reject the rest | review-lens | official | active | 2026-12-05 |
+| [`wid-spire-ml-dsa-key-types`](wid-spire-ml-dsa-key-types.md) | Test SPIRE ML-DSA key settings separately: the CA key does not change handshake signatures, and JWT-SVIDs grow | version-dependent | school | draft | 2026-12-29 |
 <!-- index:end -->
