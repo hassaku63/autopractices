@@ -10,4 +10,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`finops-allocation-shift-left`](finops-allocation-shift-left.md) | Require ownership and cost-allocation tags when a resource is provisioned, not through a later tagging cleanup | anti-pattern | consensus | active | 2026-12-05 |
 | [`finops-budget-alerts-not-anomaly`](finops-budget-alerts-not-anomaly.md) | Do not treat a budget alert as runaway-cost protection; add granular anomaly detection routed to owners | anti-pattern | official | active | 2026-12-05 |
 | [`finops-focus-effective-vs-billed`](finops-focus-effective-vs-billed.md) | In FOCUS data, compare and allocate consumption with EffectiveCost, not BilledCost | anti-pattern | official | active | 2026-12-05 |
+| [`finops-focus-requester-principal-id`](finops-focus-requester-principal-id.md) | In FOCUS 1.5 data, group spend by requester with Principal ID, not Credential ID | version-dependent | consensus | draft | 2026-12-29 |
 <!-- index:end -->
