@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Managing cloud cost: cost visibility and allocation (tagging, showback and chargeback), cost data formats such as FOCUS, rate optimization (commitments, spot), usage optimization (rightsizing, idle resources), budgets and anomaly alerts, and cost-aware architecture. Practice that holds across providers; a provider's own service is cited only as an example. Use when tagging, allocating, budgeting, or reducing cloud cost, or choosing a cost-aware architecture. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: finops-allocation-shift-left, finops-budget-alerts-not-anomaly, finops-focus-effective-vs-billed."
+description: "Managing cloud cost: cost visibility and allocation (tagging, showback and chargeback), cost data formats such as FOCUS, rate optimization (commitments, spot), usage optimization (rightsizing, idle resources), budgets and anomaly alerts, and cost-aware architecture. Practice that holds across providers; a provider's own service is cited only as an example. Use when tagging, allocating, budgeting, or reducing cloud cost, or choosing a cost-aware architecture. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: finops-allocation-shift-left, finops-budget-alerts-not-anomaly, finops-focus-effective-vs-billed, finops-focus-requester-principal-id."
 ---
 
 # finops practices
@@ -21,6 +21,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **finops-allocation-shift-left** [anti-pattern] Require ownership and cost-allocation tags when a resource is provisioned, not through a later tagging cleanup (verified 2026-12-05)
 - **finops-budget-alerts-not-anomaly** [anti-pattern] Do not treat a budget alert as runaway-cost protection; add granular anomaly detection routed to owners (verified 2026-12-05)
 - **finops-focus-effective-vs-billed** [anti-pattern] In FOCUS data, compare and allocate consumption with EffectiveCost, not BilledCost (verified 2026-12-05)
+- **finops-focus-requester-principal-id** [version-dependent; focus >=1.5] In FOCUS 1.5 data, group spend by requester with Principal ID, not Credential ID (verified 2026-12-29)
 
 ## Feedback
 
