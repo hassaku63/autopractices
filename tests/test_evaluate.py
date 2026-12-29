@@ -176,8 +176,8 @@ class WorkflowParityTest(unittest.TestCase):
     def load(self, name: str) -> dict:
         return yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))
 
-    def verifier_step(self, workflow: dict) -> dict:
-        steps = [s for job in workflow["jobs"].values() for s in job.get("steps", []) if s.get("id") == "verifier"]
+    def verifier_step(self, workflow: dict, step_id: str = "verifier") -> dict:
+        steps = [s for job in workflow["jobs"].values() for s in job.get("steps", []) if s.get("id") == step_id]
         self.assertEqual(len(steps), 1)
         return steps[0]
 
@@ -186,6 +186,8 @@ class WorkflowParityTest(unittest.TestCase):
         self.assertEqual(agent_wf["env"]["VERIFIER_MODEL"], eval_wf["env"]["VERIFIER_MODEL"])
         a, e = self.verifier_step(agent_wf), self.verifier_step(eval_wf)
         self.assertEqual((a["uses"], a["with"]), (e["uses"], e["with"]))
+        fix = self.verifier_step(agent_wf, "verifier_fix")  # the verifier of a corrected proposal
+        self.assertEqual((fix["uses"], fix["with"]), (a["uses"], a["with"]))
 
 
 if __name__ == "__main__":

@@ -114,6 +114,13 @@ class UsageSectionTest(unittest.TestCase):
                              [{"step": "verifier", "num_turns": 1}])
         self.assertIn("## Agent run", body)
         self.assertIn("| verifier | - | 1 |", body)
+        self.assertNotIn("second verdict", body)
+
+    def test_pr_body_shows_the_problems_of_the_first_verdict(self) -> None:
+        first = {"verdict": "fail", "claims": [], "problems": ["Bullet 2 copies the source."]}
+        body = agent.pr_body(4, manifest(), {"summary_en": "s"}, PASS, FOUND, [], "2026-12-07", None, [], first)
+        self.assertIn("Verdict: **pass**", body)
+        self.assertIn("- Bullet 2 copies the source.", body)
 
 
 def item_text(meta=None, body=VALID_BODY) -> str:
@@ -336,6 +343,41 @@ class CheckProposalTest(unittest.TestCase):
 
     def test_needs_owner_is_not_checked(self) -> None:
         self.assertEqual(agent.check_proposal(self.root, self.new_manifest(), {"outcome": "needs-owner", "item_markdown": ""}, "2026-12-07"), [])
+
+
+class AcceptFixTest(unittest.TestCase):
+    """After a failed verification: the correction replaces the first proposal only when it is usable (ADR 0005)."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_root(Path(self._tmp.name))
+        agent.validate.run(self.root, None, True, agent.dt.date(2026, 12, 7))
+        self.work = self.root / ".cache" / "agent"
+        self.work.mkdir(parents=True)
+        for name, data in (("manifest.json", dict(manifest(), mode="new", path=None)), ("proposal.json", {"first": True}), ("verdict.json", {"verdict": "fail"})):
+            (self.work / name).write_text(json.dumps(data), encoding="utf-8")
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def accept(self, **change):
+        proposal = {"outcome": "update", "item_markdown": item_text(old_meta()), "summary_en": "s", "summary_ja": "s", **change}
+        return agent.accept_fix(self.root, self.work, json.dumps(proposal), "2026-12-07")
+
+    def test_usable_correction_replaces_the_proposal_and_drops_the_verdict(self) -> None:
+        self.assertEqual(self.accept(), [])
+        self.assertEqual((self.work / "proposed.md").read_text(encoding="utf-8"), item_text(old_meta()))
+        self.assertEqual(json.loads((self.work / "proposal.json").read_text(encoding="utf-8"))["outcome"], "update")
+        self.assertTrue((self.work / "quotes.json").exists())
+        self.assertFalse((self.work / "verdict.json").exists())
+
+    def test_unusable_correction_keeps_the_first_proposal_and_verdict(self) -> None:
+        too_long = item_text(old_meta(), VALID_BODY.replace("Do the safe thing,", "word " * 90))
+        self.assertTrue(self.accept(item_markdown=too_long))
+        self.assertTrue(self.accept(outcome="needs-owner", item_markdown=""))
+        self.assertTrue(agent.accept_fix(self.root, self.work, "", "2026-12-07"))
+        self.assertEqual(json.loads((self.work / "proposal.json").read_text(encoding="utf-8")), {"first": True})
+        self.assertTrue((self.work / "verdict.json").exists())
 
 
 class PrepareAndQuotesTest(unittest.TestCase):

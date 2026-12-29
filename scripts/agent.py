@@ -8,6 +8,7 @@ everything around them, without an LLM:
 - prepare:      fetch the item's sources (or, for a candidate, the URLs in the issue) with
                 scripts/fetcher.py into .cache/agent (never uploaded).
 - check-quotes: write the proposed item from the writer's JSON and check its quotes against the sources.
+- accept-fix:   after a failed verification, replace the proposal with the writer's correction if it is usable.
 - publish:      apply the proposal, validate, commit through the GitHub API, open a pull request,
                 and enable auto-merge when merge_gate and the evaluation gate find no reason (ADR 0005).
 """
@@ -48,7 +49,7 @@ GATE_CODE_RE = re.compile(r"(?:^|\s)\[([a-z]+(?:-[a-z]+)*)\]")
 # Items are dated in the owner's time zone; runners use UTC.
 DATE_ZONE = ZoneInfo("Asia/Tokyo")
 # Files that leave the work job in the artifact. None of them holds page text (ADR 0003).
-ARTIFACT_FILES = ("issue.json", "manifest.json", "proposal.json", "verdict.json", "quotes.json", "usage.json")
+ARTIFACT_FILES = ("issue.json", "manifest.json", "proposal.json", "verdict.json", "verdict_first.json", "quotes.json", "usage.json")
 
 
 # ---------------------------------------------------------------------------
@@ -323,7 +324,8 @@ def commit_files(repo: str, branch: str, files: dict[str, str], message: str, re
     return commit
 
 
-STEP_NAMES = {"writer": "writer", "writer_retry": "writer (second attempt)", "verifier": "verifier"}
+STEP_NAMES = {"writer": "writer", "writer_retry": "writer (second attempt)", "verifier": "verifier",
+              "writer_fix": "writer (after a failed verification)", "verifier_fix": "verifier (of the corrected proposal)"}
 
 
 def _num(value, fmt: str = "{:,}") -> str:
@@ -349,7 +351,7 @@ def usage_section(usage: list[dict]) -> str:
 
 
 def pr_body(issue: int, manifest: dict, proposal: dict, verdict: dict | None, quotes: list[dict], reasons: list[str], today: str,
-            run_url: str | None, usage: list[dict] | None = None) -> str:
+            run_url: str | None, usage: list[dict] | None = None, first: dict | None = None) -> str:
     sources = "\n".join(
         f"- [{s['index']}] {s['url']}: {s['outcome']}" + (f" ({s['reason']})" if s["reason"] else "")
         + (f", moved permanently to {s['final_url']}" if s["moved"] else "")
@@ -360,6 +362,9 @@ def pr_body(issue: int, manifest: dict, proposal: dict, verdict: dict | None, qu
         for c in (verdict or {}).get("claims", [])
     ) or "- (no verdict)"
     problems = "\n".join(f"- {p}" for p in (verdict or {}).get("problems", [])) or "- none"
+    if first:
+        problems += "\n\nThis is the second verdict. The first one was **fail**, and the writer corrected the item once. Problems of the first text:\n\n"
+        problems += "\n".join(f"- {p}" for p in first.get("problems", [])) or "- none listed"
     quote_lines = "\n".join(f"- source {q['source']}: {q['status']}" for q in quotes) or "- no quotes"
     gate = AUTO_MERGE_NOTE if not reasons else "Auto-merge: no. Needs owner review because:\n" + "\n".join(f"- {r}" for r in reasons)
     return f"""Closes #{issue}
@@ -474,12 +479,40 @@ def check_item(root: Path, manifest: dict, proposal: dict, today: str) -> list[s
     return errors
 
 
+def proposed_text(proposal: dict, manifest: dict, work: Path) -> str:
+    if proposal["outcome"] == "update":
+        return proposal["item_markdown"]
+    return "" if manifest.get("mode") == "new" else (work / "item.md").read_text(encoding="utf-8")
+
+
+def accept_fix(root: Path, work: Path, raw: str, today: str) -> list[str]:
+    """Replace the proposal with the writer's correction. Reasons why it is not usable; then the first proposal and its verdict stay."""
+    try:
+        proposal = json.loads(raw)
+    except json.JSONDecodeError:
+        return ["the writer returned no structured output"]
+    if proposal["outcome"] != "update":
+        return [f"the writer returned {proposal['outcome']}: {proposal['summary_en']}"]
+    manifest = json.loads((work / "manifest.json").read_text(encoding="utf-8"))
+    errors = check_proposal(root, manifest, proposal, today)
+    if errors:
+        return errors
+    quotes = check_quotes(proposal["item_markdown"], manifest, root)
+    (work / "proposal.json").write_text(raw, encoding="utf-8")
+    (work / "proposed.md").write_text(proposal["item_markdown"], encoding="utf-8")
+    (work / "quotes.json").write_text(json.dumps(quotes, indent=2), encoding="utf-8")
+    (work / "verdict.json").unlink()  # the next verifier must not see the first verdict
+    return []
+
+
 def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | None) -> str:
     issue = json.loads((art / "issue.json").read_text(encoding="utf-8"))
     manifest = json.loads((art / "manifest.json").read_text(encoding="utf-8"))
     proposal = json.loads((art / "proposal.json").read_text(encoding="utf-8"))
     verdict_file = art / "verdict.json"
     verdict = json.loads(verdict_file.read_text(encoding="utf-8")) if verdict_file.exists() else None
+    first_file = art / "verdict_first.json"
+    first = json.loads(first_file.read_text(encoding="utf-8")) if first_file.exists() else None
     quotes_file = art / "quotes.json"
     quotes = json.loads(quotes_file.read_text(encoding="utf-8")) if quotes_file.exists() else []
     usage_file = art / "usage.json"
@@ -557,7 +590,7 @@ def publish_one(repo: str, art: Path, root: Path, today: str, run_url: str | Non
     branch = f"{BRANCH_PREFIX}{manifest['item']}-{number}"
     verb = "Add" if new else "Fix" if fix else "Re-verify"
     commit_files(repo, branch, files, f"{verb} {manifest['item']}\n\nCloses #{number}")
-    body = pr_body(number, manifest, proposal, verdict, quotes, reasons, today, run_url, usage)
+    body = pr_body(number, manifest, proposal, verdict, quotes, reasons, today, run_url, usage, first)
     url = _gh(["pr", "create", "-R", repo, "--base", "main", "--head", branch,
                "--title", f"{verb} {manifest['item']}", "--body-file", "-"], body).strip()
     _gh(["pr", "comment", url, "-R", repo, "--body-file", "-"], f"## 日本語の要約\n\n{summary_ja}\n")
@@ -582,6 +615,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", required=True)
     sub.add_parser("check-quotes")
     p = sub.add_parser("check-proposal")
+    p.add_argument("--today", default=dt.datetime.now(DATE_ZONE).date().isoformat())
+    p = sub.add_parser("accept-fix")
     p.add_argument("--today", default=dt.datetime.now(DATE_ZONE).date().isoformat())
     p = sub.add_parser("publish")
     p.add_argument("--repo", required=True)
@@ -623,12 +658,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check-quotes":
         proposal = json.loads((WORK / "proposal.json").read_text(encoding="utf-8"))
         manifest = json.loads((WORK / "manifest.json").read_text(encoding="utf-8"))
-        if proposal["outcome"] == "update":
-            proposed = proposal["item_markdown"]
-        elif manifest.get("mode") == "new":
-            proposed = ""
-        else:
-            proposed = (WORK / "item.md").read_text(encoding="utf-8")
+        proposed = proposed_text(proposal, manifest, WORK)
         (WORK / "proposed.md").write_text(proposed, encoding="utf-8")
         quotes = check_quotes(proposed, manifest, ROOT) if proposed else []
         (WORK / "quotes.json").write_text(json.dumps(quotes, indent=2), encoding="utf-8")
@@ -645,6 +675,15 @@ def main(argv: list[str] | None = None) -> int:
         if output:
             with open(output, "a", encoding="utf-8") as fh:
                 fh.write(f"valid={'false' if errors else 'true'}\n")
+        return 0
+
+    if args.command == "accept-fix":
+        reasons = accept_fix(ROOT, WORK, os.environ.get("PROPOSAL", ""), args.today)
+        print("\n".join(["the correction is not usable; the first proposal stays:", *reasons]) if reasons else "the correction replaces the first proposal")
+        output = os.environ.get("GITHUB_OUTPUT")
+        if output:
+            with open(output, "a", encoding="utf-8") as fh:
+                fh.write(f"usable={'false' if reasons else 'true'}\n")
         return 0
 
     if args.command == "publish":

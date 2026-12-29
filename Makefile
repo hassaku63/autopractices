@@ -1,7 +1,7 @@
 BIN := .tools/bin
 UV := $(BIN)/uv run --locked --quiet
 
-.PHONY: check fetch tools lint-workflows line-budgets test validate index synthesis-hashes night-turn freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-publish watch-scan watch-triage-prepare watch-triage-check watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue dependencies-merge audit-prepare audit-save audit-publish translate-plan translate-draft translate-save translate-publish doctor
+.PHONY: check fetch tools lint-workflows line-budgets test validate index synthesis-hashes night-turn freshness-scan freshness-claude-code-plan freshness-sync agent-pick agent-prepare agent-check-quotes agent-check-proposal agent-accept-fix agent-publish watch-scan watch-triage-prepare watch-triage-check watch-triage-finish watch-publish-candidates evaluate-plan evaluate-prepare evaluate-save evaluate-record health-usage health-report label-issue dependencies-merge audit-prepare audit-save audit-publish translate-plan translate-draft translate-save translate-publish doctor
 
 ## check: everything CI requires. CI runs this target and nothing else.
 check: lint-workflows line-budgets test validate
@@ -61,6 +61,9 @@ agent-check-quotes: tools
 
 agent-check-proposal: tools
 	$(UV) python scripts/agent.py check-proposal
+
+agent-accept-fix: tools
+	$(UV) python scripts/agent.py accept-fix
 
 agent-publish: tools
 	$(UV) python scripts/agent.py publish --repo "$$GITHUB_REPOSITORY" --artifacts .cache/agent-in --run-url "$$GITHUB_SERVER_URL/$$GITHUB_REPOSITORY/actions/runs/$$GITHUB_RUN_ID"

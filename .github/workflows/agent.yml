@@ -62,7 +62,7 @@ jobs:
     needs: pick
     if: needs.pick.outputs.count != '0'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     environment: agent
     permissions:
       contents: read
@@ -165,27 +165,91 @@ jobs:
             --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
             --max-turns 40
             --json-schema '${{ steps.schemas.outputs.verdict }}'
-      - name: Save the verdict
+      - id: verdict
+        name: Save the verdict
         if: (steps.proposal_retry.outputs.outcome || steps.proposal.outputs.outcome) != 'needs-owner'
         run: |
+          # Outside .cache/agent: the second verifier must not come across the first one's reasoning.
+          if [ -n "$EXEC" ]; then cp "$EXEC" "$RUNNER_TEMP/exec-verifier.json"; fi
           test -n "$VERDICT" || { echo "::error::the verifier returned no structured output"; exit 1; }
           printf '%s' "$VERDICT" > .cache/agent/verdict.json
+          # Only a text the writer wrote goes back to the writer.
+          if [ "$OUTCOME" = "update" ] && [ "$(jq -r .verdict .cache/agent/verdict.json)" = "fail" ]; then
+            echo "fix=true" >> "$GITHUB_OUTPUT"
+          fi
         env:
           VERDICT: ${{ steps.verifier.outputs.structured_output }}
+          EXEC: ${{ steps.verifier.outputs.execution_file }}
+          OUTCOME: ${{ steps.proposal_retry.outputs.outcome || steps.proposal.outputs.outcome }}
+      - id: writer_fix
+        name: Writer, after a failed verification (once; ADR 0005)
+        if: steps.verdict.outputs.fix == 'true'
+        uses: anthropics/claude-code-action@v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: >-
+            Follow the instructions in agents/writer.md. Your previous proposal is in .cache/agent/proposal.json
+            and the verifier failed it; its verdict is in .cache/agent/verdict.json. Follow the section
+            "After a failed verification" and return a corrected proposal.
+          claude_args: >-
+            --model ${{ env.WRITER_MODEL }}
+            --permission-mode default
+            --allowedTools Read,Grep,Glob
+            --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
+            --max-turns 40
+            --json-schema '${{ steps.schemas.outputs.proposal }}'
+      - id: proposal_fix
+        name: Save the corrected proposal and check it
+        if: steps.verdict.outputs.fix == 'true'
+        run: |
+          if [ -n "$EXEC" ]; then cp "$EXEC" .cache/agent/exec-writer_fix.json; fi
+          make agent-accept-fix
+        env:
+          PROPOSAL: ${{ steps.writer_fix.outputs.structured_output }}
+          EXEC: ${{ steps.writer_fix.outputs.execution_file }}
+      - id: verifier_fix
+        name: Verifier of the corrected proposal (new session; does not see the first verdict)
+        if: steps.proposal_fix.outputs.usable == 'true'
+        uses: anthropics/claude-code-action@v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Follow the instructions in agents/verifier.md.
+          claude_args: >-
+            --model ${{ env.VERIFIER_MODEL }}
+            --permission-mode default
+            --allowedTools Read,Grep,Glob
+            --disallowedTools Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Task
+            --max-turns 40
+            --json-schema '${{ steps.schemas.outputs.verdict }}'
+      - name: Save the verdict on the corrected proposal
+        if: steps.proposal_fix.outputs.usable == 'true'
+        run: |
+          if [ -n "$EXEC" ]; then cp "$EXEC" .cache/agent/exec-verifier_fix.json; fi
+          test -n "$VERDICT" || { echo "::error::the verifier returned no structured output"; exit 1; }
+          printf '%s' "$VERDICT" > .cache/agent/verdict.json
+          printf '%s' "$FIRST" > .cache/agent/verdict_first.json
+        env:
+          VERDICT: ${{ steps.verifier_fix.outputs.structured_output }}
+          EXEC: ${{ steps.verifier_fix.outputs.execution_file }}
+          FIRST: ${{ steps.verifier.outputs.structured_output }}
       - name: Collect outputs (no page text)
         run: |
           mkdir -p .cache/agent-out
           make health-usage
-          for f in issue.json manifest.json proposal.json verdict.json quotes.json usage.json; do
+          for f in issue.json manifest.json proposal.json verdict.json verdict_first.json quotes.json usage.json; do
             if [ -f ".cache/agent/$f" ]; then cp ".cache/agent/$f" .cache/agent-out/; fi
           done
         env:
           # Usage numbers only, for the monthly health report (ADR 0008).
           USAGE_OUT: .cache/agent/usage.json
-          # Copies made right after each writer step; the verifier ran last, so its file is its own.
+          # Copies made right after each step.
           EXEC_WRITER: .cache/agent/exec-writer.json
           EXEC_WRITER_RETRY: .cache/agent/exec-writer_retry.json
-          EXEC_VERIFIER: ${{ steps.verifier.outputs.execution_file }}
+          EXEC_VERIFIER: ${{ runner.temp }}/exec-verifier.json
+          EXEC_WRITER_FIX: .cache/agent/exec-writer_fix.json
+          EXEC_VERIFIER_FIX: .cache/agent/exec-verifier_fix.json
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: agent-${{ matrix.issue }}
