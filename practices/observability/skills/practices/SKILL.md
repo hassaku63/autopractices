@@ -1,6 +1,6 @@
 ---
 name: practices
-description: "Instrumenting software and handling its telemetry: metric design (types, naming, labels and cardinality), logging (structure, what and when to log, data that must not be logged, redaction, log injection, and retention and disposal), distributed tracing and context propagation, OpenTelemetry, and sampling. Alerting, SLOs, on-call, and incidents belong to sre; which security events to record and how detection uses them belong to secops; logging APIs of one language belong to that language's domain. Use when adding or reviewing logging, metrics, traces, or OpenTelemetry instrumentation, including what a log line may contain and how long logs are kept. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: obs-histogram-over-summary, obs-log-injection, obs-log-retention-and-disposal, obs-logs-exclude-secrets, obs-metric-label-cardinality, obs-metric-unit-naming."
+description: "Instrumenting software and handling its telemetry: metric design (types, naming, labels and cardinality), logging (structure, what and when to log, data that must not be logged, redaction, log injection, and retention and disposal), distributed tracing and context propagation, OpenTelemetry, and sampling. Alerting, SLOs, on-call, and incidents belong to sre; which security events to record and how detection uses them belong to secops; logging APIs of one language belong to that language's domain. Use when adding or reviewing logging, metrics, traces, or OpenTelemetry instrumentation, including what a log line may contain and how long logs are kept. Check this index before relying on memory: its items are verified against current sources and track changes newer than many models know. Items: obs-histogram-over-summary, obs-log-injection, obs-log-retention-and-disposal, obs-logs-exclude-secrets, obs-metric-label-cardinality, obs-metric-unit-naming, obs-otel-transform-error-mode-ignore."
 ---
 
 # observability practices
@@ -24,6 +24,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 - **obs-logs-exclude-secrets** [anti-pattern] Keep credentials and sensitive fields out of logs (verified 2026-12-06)
 - **obs-metric-label-cardinality** [anti-pattern] Keep unbounded values out of Prometheus metric labels (verified 2026-12-06)
 - **obs-metric-unit-naming** [contested] Follow metric unit conventions at instrumentation and exposition (verified 2026-12-06)
+- **obs-otel-transform-error-mode-ignore** [version-dependent; opentelemetry-collector-contrib >=1.6.0] Set the Transform processor's error_mode to propagate yourself when a failing statement must refuse the payload (verified 2026-12-29)
 
 ## Feedback
 
