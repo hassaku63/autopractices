@@ -13,4 +13,5 @@ Rejected ideas and the reasons are in [`excluded.md`](excluded.md).
 | [`obs-logs-exclude-secrets`](obs-logs-exclude-secrets.md) | Keep credentials and sensitive fields out of logs | anti-pattern | school | active | 2026-12-06 |
 | [`obs-metric-label-cardinality`](obs-metric-label-cardinality.md) | Keep unbounded values out of Prometheus metric labels | anti-pattern | official | active | 2026-12-06 |
 | [`obs-metric-unit-naming`](obs-metric-unit-naming.md) | Follow metric unit conventions at instrumentation and exposition | contested | official | active | 2026-12-06 |
+| [`obs-otel-transform-error-mode-ignore`](obs-otel-transform-error-mode-ignore.md) | Set error_mode explicitly in the OpenTelemetry Transform processor; since v1 it defaults to ignore, not propagate | version-dependent | consensus | draft | 2026-12-29 |
 <!-- index:end -->
