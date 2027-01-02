@@ -11,8 +11,8 @@ sources:
     publisher: The Git Project
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-16
-    quote: "Only clean worktrees (no untracked files and no modification in tracked files) can be removed."
+    retrieved_at: 2027-01-02
+    quote: "The worktree has untracked files or modifications in tracked files."
     license: unknown
   - url: https://learn.chatgpt.com/docs/environments/git-worktrees.md
     title: Worktrees
@@ -27,21 +27,21 @@ sources:
     publisher: Anthropic
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-06
+    retrieved_at: 2027-01-02
     quote: "To clean up a worktree that the sweep keeps, run `git worktree remove`, adding `--force` if the worktree has uncommitted changes or untracked files."
     license: unknown
 verified_at: 2026-12-06
-edited_at: 2026-12-16
+edited_at: 2027-01-02
 review_interval_days: 90
 ---
 
 ## Claim
 
-Git lets a branch be checked out in only one worktree at a time, so `git worktree add` refuses when that branch is already checked out elsewhere unless you override with `--force`. Prefer switching the other worktree off that branch, or use the tool's handoff, rather than forcing a second checkout. When done, remove the worktree with `git worktree remove`, which refuses unclean worktrees; deleting the directory by hand leaves stale records until `git worktree prune` or gc clears them.
+By default, `git worktree add` refuses a branch that another worktree has checked out. Do not force it: switch the other worktree off that branch or, if your tool has one, use its handoff. Clean up with `git worktree remove` instead of deleting the directory. It refuses while the worktree has uncommitted or untracked files, contains submodules, or is mid-operation, as in a rebase. A directory deleted by hand leaves stale records until `git worktree prune` or gc clears them.
 
 ## Decision questions
 
-- Does the agent's worktree sit on a named branch, or on a detached HEAD that leaves every branch free for you?
+- Does the agent's worktree sit on a named branch, or on a detached HEAD, which holds no branch?
 - Do you need the work in your main checkout (your IDE, a single running dev server)? If so, does your tool offer a handoff that moves the work for you?
 - Can you test the change inside the worktree instead, so the branch never needs to move?
 - Before removing a worktree, does it still hold uncommitted changes, untracked files, unpushed commits, or gitignored files such as `.env` you want to keep?
@@ -50,6 +50,6 @@ Git lets a branch be checked out in only one worktree at a time, so `git worktre
 ## Misuse and limits
 
 - `git worktree add --force` overrides the one-branch safeguard. Do not use it to dodge the error.
-- `git worktree remove --force` discards uncommitted and untracked work. Commit, push, or copy out what you need first. Claude Code's exit check and sweep ignore gitignored files such as `.env`, so copy those out before the tool cleans up; that limit is Claude Code's, not git's clean check for `worktree remove`.
-- If a directory was already deleted by hand, run `git worktree prune` (try `-n` first to see what it would drop) instead of leaving stale entries; until then, `git worktree add` refuses to reuse that path without `--force`.
+- `git worktree remove --force` discards uncommitted and untracked work. A refusal can have other causes: submodules alone, or an unfinished rebase, am, bisect, cherry-pick, or revert, whose state the forced removal throws away. Run `git status` in the worktree before you force it. Commit, push, or copy out what you need first. Claude Code's exit check and sweep ignore gitignored files such as `.env`, so copy those out before the tool cleans up. Do the same before `git worktree remove`: git's page does not list ignored files among the reasons to refuse.
+- If a directory was already deleted by hand, run `git worktree prune` (try `-n` first to see what it would drop) instead of leaving stale entries; until then, `git worktree add` refuses to reuse that path without `--force`. A locked entry is not pruned.
 - Agent tools may create and clean up their own worktrees automatically, with their own retention rules; this item covers worktrees you manage or clean up yourself.
