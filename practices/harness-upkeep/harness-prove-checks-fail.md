@@ -11,7 +11,7 @@ sources:
     publisher: Anthropic (Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe)
     kind: vendor-blog
     tier: 2
-    retrieved_at: 2026-12-06
+    retrieved_at: 2027-01-02
     quote: "You won't know if your graders are working well unless you read the transcripts and grades from many trials."
     license: unknown
   - url: https://code.claude.com/docs/en/best-practices.md
@@ -19,18 +19,18 @@ sources:
     publisher: Anthropic
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-06
-    quote: "To check the hook, ask Claude to add a badly indented line to a file Prettier formats."
+    retrieved_at: 2027-01-02
+    quote: "To see it work, introduce a type error in your code, then ask Claude a question."
     license: unknown
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+verified_at: 2027-01-02
+edited_at: 2027-01-02
 review_interval_days: 90
 related: [harness-hard-rules-outside-prompts, harness-review-stale-assumptions]
 ---
 
 ## Claim
 
-A harness check that has never been seen to fire gives false confidence. Before relying on a new hook, lint rule, skill, or grader, run it once on a deliberately broken case and once on a correct one, and read what the agent actually did. Prefer cases taken from real failures.
+A new harness check is unproven until someone has seen it work. Before you rely on one, give it a seeded failure that it must catch and a valid case that it must pass. For a hook, break something on purpose and watch the hook react. For a grader, one run is not enough, because the agent's output varies and a model-based grader can vary too: grade many trials, and read the transcripts. Prefer cases from real failures.
 
 ## Decision questions
 
@@ -42,5 +42,6 @@ A harness check that has never been seen to fire gives false confidence. Before 
 ## Misuse and limits
 
 - One seeded case proves the check is wired up, not that it is complete; keep adding cases as new failures appear.
-- Do not grade a fixed sequence of steps when several paths can reach a correct result; check the outcome.
-- This is a minimum bar for adopting a check, not a substitute for a maintained eval suite on high-stakes agents.
+- Prefer grading the outcome to grading a fixed sequence of steps: when several paths lead to a correct result, a grader tied to one of them can fail valid work.
+- This is a minimum bar for adopting a check. An eval suite still needs upkeep after that.
+- The sources describe the seeded failure for hooks and deny rules, and the valid case for graders. Asking for both from every kind of check is this item's own extension.
