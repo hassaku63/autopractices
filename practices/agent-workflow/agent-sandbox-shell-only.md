@@ -7,36 +7,60 @@ strength: official
 status: active
 sources:
   - url: https://code.claude.com/docs/en/sandboxing.md
-    title: Configure the sandboxed Bash tool
+    title: Bash sandboxing overview
     publisher: Anthropic
     kind: official-doc
     tier: 2
-    retrieved_at: 2026-12-06
-    quote: "The sandbox covers shell commands only."
+    retrieved_at: 2027-01-02
+    quote: "Bash sandboxing isn't a security boundary."
     license: unknown
-verified_at: 2026-12-06
-edited_at: 2026-12-06
+  - url: https://code.claude.com/docs/en/sandbox-reference.md
+    title: Bash sandboxing reference
+    publisher: Anthropic
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2027-01-02
+    quote: "The list applies only to sandboxed commands."
+    license: unknown
+  - url: https://code.claude.com/docs/en/sandbox-setup.md
+    title: Set up Bash sandboxing
+    publisher: Anthropic
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2027-01-02
+    quote: "Sandboxed commands can read your other credential files and see secrets you exported as environment variables."
+    license: unknown
+  - url: https://code.claude.com/docs/en/sandbox-admin-config.md
+    title: Require Bash sandboxing for your organization
+    publisher: Anthropic
+    kind: official-doc
+    tier: 2
+    retrieved_at: 2027-01-02
+    quote: "On Windows, Bash sandboxing runs only in WSL2."
+    license: unknown
+verified_at: 2027-01-02
+edited_at: 2027-01-02
 review_interval_days: 90
 related: [harness-hard-rules-outside-prompts]
 ---
 
 ## Claim
 
-Turning on Claude Code's sandbox does not contain the whole agent. It confines shell commands and their subprocesses; built-in file and web tools answer to permission rules, and hooks and local MCP servers run with full access. Sandboxed commands can still read most of the machine, `~/.ssh` included. If the sandbox is your security gate, set `allowUnsandboxedCommands: false` so failed commands are never retried outside it, and `failIfUnavailable: true` so an unsupported platform or failed dependency check stops the launch.
+Turning on Claude Code's sandbox does not contain the agent. It limits the commands that Claude starts through Bash, PowerShell, and Monitor. File and web tools answer to permission rules, and command hooks and local MCP servers keep your full access. To contain Claude Code itself, put it in a container or virtual machine. Where you rely on the sandbox, set `allowUnsandboxedCommands: false` to stop retries outside it, and `failIfUnavailable: true` so that Claude Code does not start without it.
 
 ## Decision questions
 
-- Which of the agent's actions bypass the sandbox here? The built-in tools (Read, Edit, Write, WebFetch, WebSearch) are governed by permission rules, so `denyRead` leaves the Read tool free and `allowedDomains` puts no limit on WebFetch. Command hooks, local MCP servers, LSP servers, plugin monitors, the status line command, and `apiKeyHelper` run unconfined. To enclose all of them too, the page says to place Claude Code as a whole inside a container, a virtual machine, or the sandbox runtime.
-- Who approves an unsandboxed retry? Claude may rerun a failed command with `dangerouslyDisableSandbox`. In an interactive terminal session, `bypassPermissions` mode runs it without asking, auto mode leaves it to a classifier, manual and `acceptEdits` modes prompt, and `dontAsk` denies it. A matching allow rule (for example `Bash(curl *)`) also approves it, but an ask rule for `Bash(dangerouslyDisableSandbox:true)` beats that allow rule and forces a prompt on Bash retries even in auto and `bypassPermissions` modes.
-- Can the sandbox start on every machine that runs the agent? It runs on macOS, Linux, and WSL2; on Linux and WSL2 it needs `bubblewrap` and `socat`. On native Windows, commands run unsandboxed. Without `failIfUnavailable`, an unsupported platform or a failed startup dependency check also means unsandboxed commands; with it, Claude Code exits at startup, native Windows included. With it set, a session in an Anthropic-hosted environment can still start.
-- Which credentials can a sandboxed command see? Reads cover most of the machine, `~/.ssh` and `~/.aws/credentials` among them, and the environment, secrets included, is inherited from Claude Code. No credential is denied unless you list it: add each file and variable under `sandbox.credentials` with `"mode": "deny"`. That protects sandboxed Bash commands only, and the file entries stop applying if filesystem isolation is turned off; the variable entries still apply.
-- Where is `allowUnsandboxedCommands: false` set? Placed in user or managed settings, or passed with `--settings`, it wins over a project's `true`. Before v2.1.285, a project's `true` beat a user-settings `false`. Set in managed settings or with `--settings`, it makes the sandbox admin-required, and Claude Code then disregards any sandbox-loosening setting found in the repository's files, including its `excludedCommands`.
+- Which of the agent's actions bypass the sandbox here? Read, Edit, Write, WebFetch, and WebSearch are governed by permission rules, so a path that the sandbox hides stays open to the Read tool until a Read deny rule covers it. Command hooks, local MCP servers, plugin LSP servers and monitors, mods, the status line command, and the `apiKeyHelper` script run unconfined, and so do apps driven through computer use.
+- Who approves an unsandboxed retry? Manual and `acceptEdits` modes ask you, auto mode leaves it to a classifier, `dontAsk` denies it, and `bypassPermissions` can let it run without a prompt. An allow rule that matches the command, such as `Bash(curl *)`, can also skip the prompt.
+- Can the sandbox start on every machine that runs the agent? It needs macOS, Linux, or WSL2, and on the last two also `bubblewrap` and `socat`. If it cannot start, Bash commands run unsandboxed by default; with the sandbox enabled and `failIfUnavailable: true`, Claude Code exits at startup instead, native Windows included. A session in an Anthropic-hosted environment is the exception: it can start without the dependencies and then ignores your sandbox rules.
+- Which credentials can a sandboxed command see? Since v2.1.341 a default list hides `~/.aws` and most of `~/.ssh`, but not everywhere: for example, not in some Claude Desktop sessions, and not where filesystem isolation is off. Do not take that list as complete: it leaves out what some everyday tools log in with, such as `~/.npmrc` and `~/.kube/config`, and every exported variable. Add what you want to withhold to `sandbox.credentials` with `"mode": "deny"`.
+- Can a repository loosen your sandbox? Its `.claude/settings.json` can hold entries that do. From v2.1.285 you can make Claude Code ignore some of them. Managed settings must turn the sandbox on (`enabled: true` under `sandbox`) and also set `network.allowManagedDomainsOnly: true` or `allowUnsandboxedCommands: false`. The second key also works through `--settings`, unless managed settings set it to `true`.
 
 ## Misuse and limits
 
-- Strict sandbox mode (`allowUnsandboxedCommands: false`) does not cover everything: commands that match `excludedCommands` still run outside, and what you type yourself at the `!` prompt is not confined either, except in background sessions and in Linux sessions with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set.
-- The sandbox is off by default, and the page says it lowers risk without being a complete isolation boundary. Read its limitations before using it as a hard control.
-- Network filtering trusts the hostname the client sends and, by default, does not look inside TLS. An allowed broad domain such as `github.com` can become an exfiltration route, and domain fronting may reach hosts the allowlist does not name. For stronger guarantees the page points to a custom proxy that terminates and inspects TLS.
-- Widening the defaults can undo the boundary. Allowing `/var/run/docker.sock` through `allowUnixSockets` effectively opens the host; write access to `$PATH` directories, system configuration, or shell files such as `.bashrc` can lead to code execution elsewhere; `enableWeakerNestedSandbox` considerably weakens the Linux sandbox.
-- Filesystem and network isolation depend on each other: without the network side, a compromised agent could send out SSH keys. Before widening either side with an extra `allowWrite` path, `excludedCommands` exception, or broad entry in `allowedDomains`, check that it does not cancel what the other side blocks.
-- Subagents share the parent session's sandbox settings. A mod's own processes are not confined, and computer use acts on your real desktop, not in an isolated environment.
+- Strict sandbox mode (`allowUnsandboxedCommands: false`) stops the retries, but it is not a full lock. Commands that match `excludedCommands`, and what you type after `!`, can still run outside the sandbox. Before you exclude a command, check whether it runs files that Claude can edit: such an exclusion can let Claude run its own code unsandboxed.
+- The sandbox is off by default.
+- An allowed host is a way out for whatever a command can read, so do not allow a host as broad as `github.com`. The proxy judges hostnames only, which domain fronting can exploit.
+- Extra write access can defeat the sandbox later: a program placed in a folder on `$PATH`, or a changed shell startup file such as `~/.bashrc`, may run outside it.
+- Treat `.git` as an open route even with the default access. The sandbox leaves part of that folder writable, so a later git run, yours or CI's, can execute what a sandboxed command put there, and no sandbox limits that run.
+- Subagents run their commands in the same sandbox.

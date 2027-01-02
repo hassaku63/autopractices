@@ -18,7 +18,7 @@ Practice items from autopractices (https://github.com/hassaku63/autopractices), 
 
 ## Index
 
-- **agent-sandbox-shell-only** [anti-pattern] Do not treat Claude Code's sandbox as agent containment: it covers only shell commands and can let them run unsandboxed (verified 2026-12-06)
+- **agent-sandbox-shell-only** [anti-pattern] Do not treat Claude Code's sandbox as agent containment: it covers only shell commands and can let them run unsandboxed (verified 2027-01-02)
 - **agent-separate-evaluator** [anti-pattern] Do not let an agent be the only judge of its own work; add a separate, skeptical evaluator for tasks at its limits (verified 2026-12-06)
 - **agent-worktree-base-branch** [anti-pattern] Check which commit a new agent worktree starts from before asking the agent to build on local work (verified 2026-12-05)
 - **agent-worktree-branch-and-cleanup** [anti-pattern] Do not force an agent worktree's branch into another checkout; hand off, and clean up with git worktree remove (verified 2026-12-06)
